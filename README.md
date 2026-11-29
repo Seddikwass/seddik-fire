@@ -1,5 +1,8 @@
 # Seddik Fire
 
+## Nouveautés 2.51 — Champs labourés réalistes
+- La terre labourée (Île de Seddik, Cap Bon, Sousse, Sfax) ne ressemble plus à un plancher : sillons plus larges et légèrement ondulés, crêtes de terre claire, et selon le champ de jeunes plants verts ou du blé le long des rangs.
+
 ## Nouveautés 2.50 — Ombres portées
 - Bâtiments : ombre portée vers le bas à droite (soleil en haut à gauche), longueur selon la hauteur du bâtiment.
 - Arbres et palmiers : ombre douce au sol, décalée dans le même sens.

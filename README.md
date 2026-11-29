@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.50 — Ombres portées
+- Bâtiments : ombre portée vers le bas à droite (soleil en haut à gauche), longueur selon la hauteur du bâtiment.
+- Arbres et palmiers : ombre douce au sol, décalée dans le même sens.
+- Désactivées la nuit.
+
 ## Nouveautés 2.49 — Mouvements des joueurs et intérieurs meublés
 - **Course dans la bonne direction** (animations Mixamo du Pro Rifle Pack) : avant, arrière, à gauche, à droite selon l’angle entre la visée et le déplacement — fini le « moonwalk ».
 - **Marche** quand on avance doucement (joystick léger, rechargement), **sprint** avec la vraie animation de sprint (fusil en travers).

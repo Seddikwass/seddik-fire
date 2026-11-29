@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.49</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.50</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7055,6 +7055,16 @@ function furnBuild(b){const PX=1.5,cv=document.createElement('canvas');cv.width=
 function drawFurniture(){for(const b of blds){if(b.al>.98||!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;let f=FURN.get(b);if(!f){try{f=furnBuild(b)}catch(e){f={cv:null}}FURN.set(b,f);if(FURN.size>14)FURN.delete(FURN.keys().next().value)}else{FURN.delete(b);FURN.set(b,f)}
   if(f.cv)ctx.drawImage(f.cv,b.x,b.y,b.w,b.h)}}
 {const _db2=drawBlood;drawBlood=function(){_db2();try{drawFurniture()}catch(e){}}}
+
+/* ===== v2.50 — ombres portées (soleil en haut à gauche) : bâtiments selon leur hauteur, arbres ===== */
+const SHD={blob:null};
+function shdBlob(){if(SHD.blob)return SHD.blob;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),r=g.createRadialGradient(48,48,4,48,48,48);r.addColorStop(0,'rgba(22,16,8,.62)');r.addColorStop(.55,'rgba(22,16,8,.38)');r.addColorStop(1,'rgba(22,16,8,0)');g.fillStyle=r;g.fillRect(0,0,96,96);SHD.blob=c;return c}
+function drawCastShadows(){if(stats.tod==='night')return;const SX=.62,SY=.8;ctx.save();
+  ctx.fillStyle='rgba(28,18,8,.3)';for(const b of blds){const L=(b.fh||20)*2.3,dx=SX*L,dy=SY*L;if(!vis(b.x+b.w/2+dx/2,b.y+b.h/2+dy/2,Math.max(b.w,b.h)+L))continue;
+    ctx.beginPath();ctx.moveTo(b.x+b.w,b.y);ctx.lineTo(b.x+b.w+dx,b.y+dy);ctx.lineTo(b.x+b.w+dx,b.y+b.h+dy);ctx.lineTo(b.x+dx,b.y+b.h+dy);ctx.lineTo(b.x,b.y+b.h);ctx.lineTo(b.x+b.w,b.y+b.h);ctx.closePath();ctx.fill()}
+  const B=shdBlob();for(const t of trees){const r=t.r||20;if(!vis(t.x,t.y,r*2))continue;if(isWater(t.x,t.y))continue;const k=t.k==='palm'?.85:1.15;ctx.globalAlpha=t.k==='palm'?.7:.85;ctx.drawImage(B,t.x+r*.75-r*k,t.y+r*.95-r*k*.8,r*k*2,r*k*1.6)}
+  ctx.restore()}
+{const _db3=drawBlood;drawBlood=function(){try{drawCastShadows()}catch(e){}_db3()}}
 setLang(detectLang(),false);
 
 

@@ -6,14 +6,19 @@ A=[('idle','pack/idle aiming.fbx',16,True,None,.62,False),
    ('reload','Reload_1.fbx',24,False,None,.66,False),
    ('toss','Toss_Grenade_1.fbx',24,False,None,.8,False),
    ('dance','Hip_Hop_Dancing_1.fbx',24,True,(2.0,6.0),.85,False),
-   ('death','pack/death from the front.fbx',20,False,None,1.4,True)]
+   ('death','pack/death from the front.fbx',20,False,None,1.4,True),
+   ('runB','pack/run backward.fbx',12,True,None,.76,False),
+   ('runL','pack/run left.fbx',12,True,None,.76,False),
+   ('runR','pack/run right.fbx',12,True,None,.76,False),
+   ('walk','pack/walk forward.fbx',12,True,None,.7,False),
+   ('sprint','pack/sprint forward.fbx',12,True,None,.8,False)]
 only=sys.argv[1:] 
 async def main():
     os.makedirs('frames',exist_ok=True)
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--js-flags=--max-old-space-size=4096'])
         pg=await b.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
-        await pg.goto('http://localhost:8767/mx.html');await pg.wait_for_function('window.READY',timeout=300000)
+        await pg.goto('http://localhost:8767/mx.html?ch='+os.environ.get('CH','pack/Ch15_nonPBR.fbx'));await pg.wait_for_function('window.READY',timeout=300000)
         print('info',await pg.evaluate('INFO'))
         meta={}
         for name,url,n,loop,seg,span,keep in A:

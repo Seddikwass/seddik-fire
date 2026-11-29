@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 2.49 — Mouvements des joueurs et intérieurs meublés
+- **Course dans la bonne direction** (animations Mixamo du Pro Rifle Pack) : avant, arrière, à gauche, à droite selon l’angle entre la visée et le déplacement — fini le « moonwalk ».
+- **Marche** quand on avance doucement (joystick léger, rechargement), **sprint** avec la vraie animation de sprint (fusil en travers).
+- **Nage** : soldat à moitié immergé, teinté par l’eau, ronds et sillage, arme rangée.
+- **Intérieurs meublés** selon le bâtiment : maisons tunisiennes (tapis kilim, banquettes, meïda, lits, armoire, cuisine avec bouteille de gaz, télé, plantes), boutiques (rayons, comptoir, frigo, cagettes de fruits), bases militaires (lits superposés, casiers, table avec carte, caisses de munitions), bureaux, fermes (foin, tonneaux, sacs) et port (palettes, tonneaux). Décor seulement : aucune collision ajoutée, les portes restent dégagées.
+
 ## Nouveautés 2.48 — Radio d’équipe à la voix dans toutes les langues
 - **Correction Android** : l’application n’avait pas de moteur de voix (la vue web d’Android ne parle pas toute seule). Le module officiel `@capacitor-community/text-to-speech` 6 (Capacitor 7) est ajouté, et l’APK déclare le service de synthèse vocale demandé par Android 11 et plus. La radio d’équipe parle maintenant dans l’application.
 - **Langue de la radio** : 11 choix au lieu de 5 — comme le jeu, tunisien, arabe, français, anglais, espagnol, allemand, italien, portugais, turc, russe.

@@ -9,6 +9,7 @@ on:
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'icons/**'
+      - 'img/**'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -98,6 +99,7 @@ jobs:
           cp index.html manifest.webmanifest sw.js www/
           cp icons/*.png www/icons/
           if [ -d audio ]; then cp -r audio www/; fi
+          if [ -d img ]; then cp -r img www/; fi
       - name: Inject AdMob identifiers into the game
         run: |
           python3 - <<'PY'
@@ -401,7 +403,7 @@ jobs:
           PY
       - name: Set Android version (V200)
         run: |
-          sed -i -E 's/versionCode [0-9]+/versionCode 242/; s/versionName "[^"]*"/versionName "2.4.2"/' android/app/build.gradle
+          sed -i -E 's/versionCode [0-9]+/versionCode 243/; s/versionName "[^"]*"/versionName "2.4.3"/' android/app/build.gradle
           grep -n 'version' android/app/build.gradle
       - name: Build installable debug APK
         run: |

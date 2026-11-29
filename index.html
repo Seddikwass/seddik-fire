@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V242</span>
+    <span id="build-tag" aria-label="Version">V243</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -3385,7 +3385,8 @@ function buildVan(stripe) {
   const wx = hW - 0.14;
   return finishModel(mb, { style: 'van', L, W, H: 2.04, wr: r, ww: 0.27, wheels: [[wx, r, zf, 1], [-wx, r, zf, 1], [wx, r, zr, 0], [-wx, r, zr, 0]], exhaust: [[0.5, 0.3, -hL - 0.25]], heads: [[hW * 0.65, 0.72, hL + 0.05], [-hW * 0.65, 0.72, hL + 0.05]], roofY: 2.04, roofZ: 0, tailY: 0.9, rim: 'disc' });
 }
-function buildTruck() {
+function add3(mb, o) { mb.append(o); }
+function buildTruck(kind = 'box') {
   // camion porteur à cabine avancée : cabine aux arêtes arrondies, grande calandre, rétroviseurs sur bras,
   // réservoir, caisse nervurée avec bandes réfléchissantes, portes arrière à crémones, roues jumelées
   const L = 7.6, W = 2.45, hL = L / 2, hW = W / 2, r = 0.5, WHITE = [1, 1, 1], GL = [0.05, 0.07, 0.09], BLK = [0.04, 0.04, 0.045], CH = CHROME;
@@ -3411,6 +3412,26 @@ function buildTruck() {
   // châssis et caisse
   mb.box(0, 0.62, -0.4, W * 0.62, 0.3, L - 1.2, BLK, 0);
   const zb0 = -hL + 0.02, zb1 = zc0 - 0.2, zbm = (zb0 + zb1) / 2, lb = zb1 - zb0, BOX = [0.9, 0.9, 0.88];
+  if (kind === 'tanker') {   // V243 — citerne inox : réservoir cylindrique, cerclages, passerelle, échelle, vannes
+    const R0 = 1.12, cy = 0.95 + R0, ALUM = [0.78, 0.8, 0.83];
+    add3(mb, loftSE([{ z: zb0 + 0.05, yb: cy - R0 * 0.82, yt: cy + R0 * 0.82, w: R0 * 1.64 }, { z: zb0 + 0.3, yb: cy - R0, yt: cy + R0, w: R0 * 2 }, { z: zb1 - 0.3, yb: cy - R0, yt: cy + R0, w: R0 * 2 }, { z: zb1 - 0.05, yb: cy - R0 * 0.82, yt: cy + R0 * 0.82, w: R0 * 1.64 }], ALUM, 4, 2.0, 20));
+    for (let k = 0; k < 4; k++) { const z = zb0 + 0.5 + k * (lb - 1.0) / 3; add3(mb, loftSE([{ z: z - 0.05, yb: cy - R0 - 0.02, yt: cy + R0 + 0.02, w: R0 * 2 + 0.04 }, { z: z + 0.05, yb: cy - R0 - 0.02, yt: cy + R0 + 0.02, w: R0 * 2 + 0.04 }], [0.55, 0.56, 0.58], 4, 2.0, 20)); }
+    mb.box(0, cy + R0 + 0.06, zbm, 0.5, 0.04, lb - 0.8, [0.3, 0.3, 0.32], 4);
+    for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) bar(mb, [sx * 0.25, cy + R0 + 0.06, zb0 + 0.6 + k * (lb - 1.2) / 5], [sx * 0.25, cy + R0 + 0.5, zb0 + 0.6 + k * (lb - 1.2) / 5], 0.015, [0.85, 0.85, 0.2], 0);
+    for (const sx of [-1, 1]) bar(mb, [sx * 0.25, cy + R0 + 0.5, zb0 + 0.6], [sx * 0.25, cy + R0 + 0.5, zb1 - 0.6], 0.015, [0.85, 0.85, 0.2], 0);
+    for (let k = 0; k < 7; k++) bar(mb, [-0.3, 1.0 + k * 0.32, zb0 - 0.03], [0.3, 1.0 + k * 0.32, zb0 - 0.03], 0.018, ALUM, 4);   // échelle arrière
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { mb.box(sx * (hW - 0.15), 0.75, zb0 + 0.9 + k * 0.5, 0.2, 0.2, 0.2, [0.3, 0.3, 0.32], 4); discX(mb, sx * (hW - 0.03), 0.75, zb0 + 0.9 + k * 0.5, 0.06, [0.85, 0.1, 0.08], 0, 10, sx * 0.02); }
+    mb.box(0, cy + 0.15, zb0 - 0.02, 0.6, 0.4, 0.02, [1, 0.55, 0.05], 0); mb.box(0, cy + 0.15, zb0 - 0.03, 0.4, 0.25, 0.01, [0.1, 0.1, 0.1], 0);   // plaque matières dangereuses
+  } else if (kind === 'benne') {   // V243 — benne de chantier : caisse ouverte renforcée, vérin, bâche roulée
+    const Y0 = 1.05, Hb = 1.35, YEL = [0.95, 0.68, 0.06];
+    mb.box(0, Y0, zbm, W * 1.0, 0.12, lb, YEL, 0);
+    for (const sx of [-1, 1]) { mb.box(sx * W * 0.49, Y0 + 0.12, zbm, 0.06, Hb, lb, YEL, 0); for (let k = 0; k <= 6; k++) mb.box(sx * (W * 0.5 + 0.03), Y0 + 0.12, zb0 + 0.1 + k * (lb - 0.2) / 6, 0.05, Hb, 0.09, V3.sc(YEL, 0.8), 0); }
+    mb.box(0, Y0 + 0.12, zb1 - 0.03, W, Hb + 0.4, 0.06, YEL, 0); mb.box(0, Y0 + 0.12, zb0 + 0.03, W, Hb, 0.08, V3.sc(YEL, 0.85), 0);
+    mb.box(0, Y0 + 0.14, zbm, W * 0.94, 0.55, lb - 0.2, [0.62, 0.5, 0.36], 16);   // chargement de terre / sable
+    bar(mb, [0, 0.7, zb1 - 0.4], [0, Y0 + 0.1, zb1 - 0.9], 0.09, [0.75, 0.76, 0.8], 4);
+    bar(mb, [-W * 0.48, Y0 + Hb + 0.2, zb1 - 0.1], [W * 0.48, Y0 + Hb + 0.2, zb1 - 0.1], 0.1, [0.15, 0.3, 0.18], 0);
+    for (const sx of [-1, 1]) mb.box(sx * hW * 0.82, 0.62, -hL - 0.01, 0.26, 0.22, 0.04, [1, 0.06, 0.04], 5);
+  } else {
   mb.box(0, 0.95, zbm, W * 1.02, 2.75, lb, BOX, 18);
   for (let k = 0; k <= 10; k++) for (const sx of [-1, 1]) mb.box(sx * (W * 0.51 + 0.012), 0.95, zb0 + 0.15 + k * (lb - 0.3) / 10, 0.035, 2.75, 0.07, [0.74, 0.74, 0.72], 4);
   for (const sx of [-1, 1]) {
@@ -3424,9 +3445,10 @@ function buildTruck() {
   }
   mb.box(0, 0.95, -hL - 0.012, 0.02, 2.7, 0.02, BLK, 0);
   for (const xx of [-0.85, -0.3, 0.3, 0.85]) bar(mb, [xx, 1.05, -hL - 0.04], [xx, 3.55, -hL - 0.04], 0.018, [0.55, 0.55, 0.57], 4);
+  }
   mb.box(0, 0.42, -hL - 0.05, W * 0.92, 0.12, 0.1, [0.3, 0.3, 0.32], 4);
   const wx = hW - 0.25, wx2 = hW - 0.6;
-  return finishModel(mb, { style: 'truck', L, W, H: 3.85, wr: r, ww: 0.32, wheels: [[wx, r, hL - 1.1, 1], [-wx, r, hL - 1.1, 1], [wx, r, -hL + 1.4, 0], [-wx, r, -hL + 1.4, 0], [wx, r, -hL + 2.5, 0], [-wx, r, -hL + 2.5, 0], [wx2, r, -hL + 1.4, 0], [-wx2, r, -hL + 1.4, 0], [wx2, r, -hL + 2.5, 0], [-wx2, r, -hL + 2.5, 0]], exhaust: [[-hW + 0.25, 3.75, zc0 - 0.12]], heads: [[hW * 0.72, 0.85, hL + 0.1], [-hW * 0.72, 0.85, hL + 0.1]], roofY: 3.8, roofZ: 0, tailY: 0.7, rim: 'disc' });
+  return finishModel(mb, { style: kind === 'box' ? 'truck' : 'truck_' + kind, L, W, H: kind === 'benne' ? 3.4 : 3.85, wr: r, ww: 0.32, wheels: [[wx, r, hL - 1.1, 1], [-wx, r, hL - 1.1, 1], [wx, r, -hL + 1.4, 0], [-wx, r, -hL + 1.4, 0], [wx, r, -hL + 2.5, 0], [-wx, r, -hL + 2.5, 0], [wx2, r, -hL + 1.4, 0], [-wx2, r, -hL + 1.4, 0], [wx2, r, -hL + 2.5, 0], [-wx2, r, -hL + 2.5, 0]], exhaust: [[-hW + 0.25, 3.75, zc0 - 0.12]], heads: [[hW * 0.72, 0.85, hL + 0.1], [-hW * 0.72, 0.85, hL + 0.1]], roofY: 3.8, roofZ: 0, tailY: 0.7, rim: 'disc' });
 }
 
 function finishModel(mb, o) {
@@ -3458,10 +3480,10 @@ STYLES.sport_wide = Object.assign({}, STYLES.sports, {L:4.86,W:2.04,bot:0.19,wr:
 
 const MODEL_BUILDERS = {
   police: () => buildCarModel('sedan', { police: true }), polgt: () => buildCarModel('gt', { police: true }), taxi: () => buildCarModel('sedan', { taxi: true }),
-  van: () => buildVan(), louage: () => buildVan([0.8, 0.08, 0.08]), truck: () => buildTruck(), bus: () => buildBus(),
-  moto_sport: () => buildMoto('sport'), moto_trail: () => buildMoto('trail'), moto_rally: () => buildMoto('rally'), moto_enduro: () => buildMoto('enduro'), moto_scoot: () => buildMoto('scoot'), moto_naked: () => buildMoto('naked'), moto_cruiser: () => buildMoto('cruiser'),
-  bike_piste: () => buildBike('piste'), bike_fat: () => buildBike('fat'),
-  quad_sport: () => buildQuad('sport'), quad_cross: () => buildQuad('cross'), quad_dune: () => buildQuad('dune'), quad_util: () => buildQuad('util'), quad_mini: () => buildQuad('mini'), quad_elec: () => buildQuad('elec'), quad_raid: () => buildQuad('raid'),
+  van: () => buildVan(), louage: () => buildVan([0.8, 0.08, 0.08]), truck: () => buildTruck(), truck_tanker: () => buildTruck('tanker'), truck_benne: () => buildTruck('benne'), bus: () => buildBus(),
+  moto_sport: () => buildMoto('sport'), moto_trail: () => buildMoto('trail'), moto_rally: () => buildMoto('rally'), moto_enduro: () => buildMoto('enduro'), moto_supermoto: () => buildMoto('supermoto'), moto_scoot: () => buildMoto('scoot'), moto_naked: () => buildMoto('naked'), moto_cruiser: () => buildMoto('cruiser'),
+  bike_piste: () => buildBike('piste'), bike_fat: () => buildBike('fat'), bike_gravel: () => buildBike('gravel'),
+  quad_sport: () => buildQuad('sport'), quad_cross: () => buildQuad('cross'), quad_dune: () => buildQuad('dune'), quad_util: () => buildQuad('util'), quad_mini: () => buildQuad('mini'), quad_elec: () => buildQuad('elec'), quad_raid: () => buildQuad('raid'), quad_race: () => buildQuad('race'),
   bike_ville: () => buildBike('ville'), bike_bmx: () => buildBike('bmx'), bike_vtt: () => buildBike('vtt'), bike_route: () => buildBike('route'), bike_elec: () => buildBike('elec'), bike_clm: () => buildBike('clm'),
 };
 const MODELS_BUILT = {};
@@ -3530,10 +3552,11 @@ function buildMoto(kind) {
     brakes(zf, 0.22, [0.15, 0.15, 0.16]); discX(mb, 0.085, r, zr, 0.15, DISC, 4, 14, 0.005);
     bar(mb, [0.16, 0.38, -0.05], [0.21, 0.78, -0.62], 0.055, TI, 4); mb.box(0, 0.95, -0.99, 0.1, 0.04, 0.02, RED, 5);
     heads = [[0, 1.06, 0.8]]; exhaust = [[0.21, 0.78, -0.66]];
-  } else if (kind === 'rally' || kind === 'enduro') {
+  } else if (kind === 'rally' || kind === 'enduro' || kind === 'supermoto') {
     // V239 — rallye-raid (tour de navigation, grande bulle, réservoirs avant) et enduro (fin, plaque numéro, garde-boue haut)
     const ral = kind === 'rally';
-    L = ral ? 2.36 : 2.2; r = ral ? 0.38 : 0.36; zf = ral ? 0.82 : 0.78; zr = ral ? -0.76 : -0.74; H = ral ? 1.62 : 1.36; rim = 'ten'; ww = 0.13;
+    const sm = kind === 'supermoto';   // V243 — supermotard : base d'enduro, roues de 17 pouces et pneus route
+    L = ral ? 2.36 : 2.2; r = ral ? 0.38 : sm ? 0.31 : 0.36; zf = ral ? 0.82 : 0.78; zr = ral ? -0.76 : -0.74; H = ral ? 1.62 : 1.33; rim = sm ? 'five' : 'ten'; ww = sm ? 0.17 : 0.13;
     if (ral) {
       add(loftSE([{ z: 0.78, yb: 0.9, yt: 1.12, w: 0.3 }, { z: 0.66, yb: 0.84, yt: 1.34, w: 0.5 }, { z: 0.46, yb: 0.86, yt: 1.32, w: 0.46 }, { z: 0.36, yb: 0.92, yt: 1.12, w: 0.32 }], P, 1, 2.6));
       add(loftSE([{ z: 0.62, yb: 1.32, yt: 1.36, w: 0.4 }, { z: 0.56, yb: 1.34, yt: 1.5, w: 0.38 }, { z: 0.48, yb: 1.36, yt: 1.66, w: 0.32 }], GL, 3, 2.2));
@@ -3647,11 +3670,12 @@ const BIKE_G = {
   elec: { r: 0.35, ww: 0.05, zf: 0.56, zr: -0.52, bb: [0.3, 0.02], st: [0.76, -0.16], ht: [0.84, 0.4, 0.64, 0.46], sd: [0.93, -0.2], tr: 0.03, ratio: 2.5, rim: 'spk', H: 1.1 },
   piste: { r: 0.34, ww: 0.023, zf: 0.5, zr: -0.47, bb: [0.29, 0.02], st: [0.8, -0.12], ht: [0.8, 0.41, 0.66, 0.46], sd: [0.94, -0.16], tr: 0.022, ratio: 3.4, rim: 'deep', H: 1.0 },
   fat: { r: 0.37, ww: 0.11, zf: 0.58, zr: -0.53, bb: [0.33, 0.03], st: [0.76, -0.15], ht: [0.86, 0.41, 0.68, 0.47], sd: [0.92, -0.19], tr: 0.03, ratio: 2.1, rim: 'spk', H: 1.12 },
+  gravel: { r: 0.35, ww: 0.038, zf: 0.53, zr: -0.5, bb: [0.29, 0.02], st: [0.78, -0.15], ht: [0.81, 0.4, 0.64, 0.45], sd: [0.93, -0.19], tr: 0.021, ratio: 2.7, rim: 'spk', H: 1.02 },
   clm: { r: 0.34, ww: 0.024, zf: 0.52, zr: -0.47, bb: [0.27, 0.02], st: [0.78, -0.1], ht: [0.74, 0.42, 0.62, 0.46], sd: [0.92, -0.14], tr: 0.024, ratio: 3.2, rim: 'bdisc', rimF: 'tri', H: 0.98 },
 };
 function buildBike(kind) {
   const mb = new MB(), P = [1, 1, 1], BLK = [0.035, 0.035, 0.04], ALU = [0.62, 0.63, 0.66], CHR = [0.8, 0.81, 0.84], RUB = [0.06, 0.06, 0.065], BRN = [0.36, 0.2, 0.1], DISC = [0.58, 0.58, 0.6];
-  const K = kind === 'piste' ? 'route' : kind === 'fat' ? 'vtt' : kind, G2 = BIKE_G[kind], { r, zf, zr, tr } = G2, BB = [0, G2.bb[0], G2.bb[1]], ST = [0, G2.st[0], G2.st[1]], HT = [0, G2.ht[0], G2.ht[1]], HB = [0, G2.ht[2], G2.ht[3]], SD = [0, G2.sd[0], G2.sd[1]];
+  const K = kind === 'piste' || kind === 'gravel' ? 'route' : kind === 'fat' ? 'vtt' : kind, G2 = BIKE_G[kind], { r, zf, zr, tr } = G2, BB = [0, G2.bb[0], G2.bb[1]], ST = [0, G2.st[0], G2.st[1]], HT = [0, G2.ht[0], G2.ht[1]], HB = [0, G2.ht[2], G2.ht[3]], SD = [0, G2.sd[0], G2.sd[1]];
   const tube = (a, b, k = 1, c = P, m = 1) => bar(mb, a, b, tr * k, c, m);
   // cadre : tube horizontal, diagonal, de selle, de direction, bases et haubans
   if (K === 'ville') { tube(lerp3(ST, BB, 0.35), lerp3(HT, HB, 0.55), 1); tube(ST, HT, 0.8); } else tube(ST, HT, K === 'clm' ? 0.85 : 1);
@@ -3740,6 +3764,7 @@ const QUAD_G = {
   mini: { r: 0.21, ww: 0.17, wx: 0.39, zf: 0.44, zr: -0.43, seat: 0.66, dy: -0.2, rim: 'dish' },
   elec: { r: 0.28, ww: 0.23, wx: 0.51, zf: 0.6, zr: -0.58, seat: 0.87, dy: 0.01, rim: 'disc' },
   raid: { r: 0.32, ww: 0.26, wx: 0.57, zf: 0.68, zr: -0.64, seat: 0.96, dy: 0.1, rim: 'mesh' },
+  race: { r: 0.27, ww: 0.24, wx: 0.56, zf: 0.6, zr: -0.58, seat: 0.84, dy: -0.02, rim: 'five' },
 };
 function buildQuad(kind) {
   const mb = new MB(), P = [1, 1, 1], BLK = [0.035, 0.035, 0.04], MET = [0.12, 0.12, 0.13], ALU = [0.62, 0.63, 0.66], CHR = [0.8, 0.81, 0.84], RUB = [0.06, 0.06, 0.065];
@@ -3829,7 +3854,7 @@ function buildQuad(kind) {
     for (const sx of [-1, 1]) { add(loftSE([{ x: sx * 0.3, z: 0.12, yb: r + 0.32, yt: seat - 0.1, w: 0.14 }, { x: sx * 0.32, z: -0.2, yb: r + 0.3, yt: seat - 0.08, w: 0.16 }], accent, 0, 2.4, 10)); mb.box(sx * 0.1, hy + 0.12, zf + r * 0.6, 0.09, 0.09, 0.04, HEAD, 15); heads.push([sx * 0.1, hy + 0.16, zf + r * 0.64]); }
     discZ(mb, 0, r + r + 0.36, zr - r * 0.9, 0.24, RUB, 0, 14); discZ(mb, 0, r + r + 0.36, zr - r * 0.9 - 0.005, 0.13, ALU, 4, 10);
   }
-  if (kind === 'cross' || kind === 'sport') {
+  if (kind === 'cross' || kind === 'sport' || kind === 'race') {
     // plaques numéro et déco latérale
     mb.box(0, r + 0.3, zf + r * 0.95, 0.26, 0.16, 0.012, [0.96, 0.96, 0.96], 0); mb.box(0, r + 0.3, zf + r * 0.96, 0.12, 0.1, 0.006, BLK, 0);
     for (const sx of [-1, 1]) mb.box(sx * 0.31, r + 0.42, zr + r * 0.1, 0.012, 0.12, 0.3, accent === BLK ? [0.9, 0.9, 0.9] : accent, 0);
@@ -4362,6 +4387,7 @@ const POSES = {
   scoot: { hip: [0, 0.88, -0.32], sh: [0, 1.39, -0.24], head: [0, 1.56, -0.2], hands: [[0.32, 1.02, 0.41], [-0.32, 1.02, 0.41]], knees: [[0.18, 0.9, 0.12], [-0.18, 0.9, 0.12]], feet: [[0.15, 0.31, 0.13], [-0.15, 0.31, 0.13]], helmet: true },
 };
 Object.assign(POSES, CYC_POSES, QUAD_POSES);
+POSES.supermoto = Object.assign({}, POSES.trail, { hands: [[0.37, 1.16, 0.46], [-0.37, 1.16, 0.46]] }); POSES.cyc_gravel = POSES.cyc_route;
 POSES.rally = Object.assign({}, POSES.trail, { hip: [0, 1.08, -0.26], sh: [0, 1.6, -0.12], head: [0, 1.77, -0.06] }); POSES.enduro = Object.assign({}, POSES.trail, { hands: [[0.38, 1.18, 0.47], [-0.38, 1.18, 0.47]] });   // V239   // V224 : postures des cyclistes ; V234 : pilotes de quad
 const DRV_MESH = {};
 function driverMesh(idx, pose) {
@@ -4437,6 +4463,18 @@ function driverMesh(idx, pose) {
     }
   } else {
     sphere(mb, hc[0], hc[1], hc[2], 0.105, skin, 0, -Math.PI / 2, Math.PI / 2, 10, 1.08);
+    { // V243 — traits du visage
+      const dk = V3.sc(skin, 0.78), brow = V3.sc(hair, 0.9);
+      for (const sx of [-1, 1]) {
+        sphere(mb, hc[0] + sx * 0.036, hc[1] + 0.014, hc[2] + 0.084, 0.017, [0.95, 0.94, 0.92], 0, -Math.PI / 2, Math.PI / 2, 8, 0.8, 0.7);   // blanc de l'œil
+        sphere(mb, hc[0] + sx * 0.036, hc[1] + 0.014, hc[2] + 0.095, 0.009, [0.12, 0.08, 0.05], 0, -Math.PI / 2, Math.PI / 2, 6, 1, 0.6);   // iris
+        mb.box(hc[0] + sx * 0.037, hc[1] + 0.039, hc[2] + 0.091, 0.034, 0.008, 0.012, brow, 0);   // sourcil
+        sphere(mb, hc[0] + sx * 0.103, hc[1] + 0.0, hc[2] - 0.005, 0.024, dk, 0, -Math.PI / 2, Math.PI / 2, 6, 1.3, 0.6);   // oreille
+      }
+      sphere(mb, hc[0], hc[1] - 0.012, hc[2] + 0.1, 0.017, dk, 0, -Math.PI / 2, Math.PI / 2, 6, 1.25, 1.2);   // nez
+      mb.box(hc[0], hc[1] - 0.048, hc[2] + 0.094, 0.036, 0.008, 0.01, [0.52, 0.22, 0.2], 0);   // bouche
+      if (d.beard) sphere(mb, hc[0], hc[1] - 0.05, hc[2] + 0.02, 0.09, hair, 0, -Math.PI / 2, -0.15, 8, 0.9, 1.05);
+    }
     const cap = (r, la0, dz = -0.008, dy = 0.012, c = hair) => sphere(mb, hc[0], hc[1] + dy, hc[2] + dz, r, c, 0, la0, Math.PI / 2, 10, 1.04);
     if (d.hair === 'short' || d.hair === 'long' || d.hair === 'bun' || d.hair === 'pony') cap(0.112, 0.12);
     if (d.hair === 'long') bar(mb, add(hc, [0, 0.03, -0.07]), add(hc, [0, -0.2, -0.11]), 0.1, hair, 0, 0.04);
@@ -7452,6 +7490,11 @@ const CARS = [
   { id: 'erg_t1', name: 'Grand Erg T1 Proto', cls: 'S', tier: 4, cat: 'offroad', style: 'proto_t1', price: 125000, vmax: 255, acc: 10.8, lat: 22.8, nos: 1.22, mass: 1.45, desc: 'Prototype de rallye-raid : très large, grandes roues, débattement énorme. Le roi des dunes.' },
   { id: 'douz_rally', name: 'Douz Rally 450', cls: 'A', tier: 3, cat: 'moto', style: 'moto_rally', price: 52000, vmax: 208, acc: 11.0, lat: 22.4, nos: 1.15, mass: 0.5, desc: 'Moto de rallye-raid : tour de navigation, grande bulle, réservoirs avant et protège-mains.' },
   { id: 'chambi_enduro', name: 'Chambi Enduro 300', cls: 'C', tier: 1, cat: 'moto', style: 'moto_enduro', price: 14000, vmax: 168, acc: 9.4, lat: 21.6, nos: 1.1, mass: 0.45, desc: 'Enduro léger et agile : garde-boue haut, plaque numéro, parfait pour les lacets de montagne.' },
+  { id: 'sfax_citerne', name: 'Sfax Citerne Inox', cls: 'C', tier: 1, cat: 'heavy', style: 'truck_tanker', price: 34000, vmax: 160, acc: 4.8, lat: 15.2, nos: 1.18, mass: 4.6, desc: 'Camion-citerne en inox : cerclages, passerelle sur le toit, échelle et vannes de dépotage.' },
+  { id: 'gabes_benne', name: 'Gabès Benne Chantier', cls: 'D', tier: 0, cat: 'heavy', style: 'truck_benne', price: 22000, vmax: 152, acc: 4.6, lat: 15, nos: 1.18, mass: 4.8, desc: 'Benne de chantier jaune chargée de sable, vérin de levage et bâche roulée.' },
+  { id: 'hammamet_sm', name: 'Hammamet Supermotard 450', cls: 'B', tier: 2, cat: 'moto', style: 'moto_supermoto', price: 29000, vmax: 190, acc: 10.6, lat: 23.2, nos: 1.14, mass: 0.46, desc: 'Supermotard : châssis d\'enduro, jantes de 17 pouces et pneus route. Roi des épingles.' },
+  { id: 'quad_monastir', name: 'Monastir Quad Racing 450 R', cls: 'A', tier: 3, cat: 'quad', style: 'quad_race', price: 30000, vmax: 150, acc: 10.6, lat: 23.6, nos: 1.2, mass: 0.42, desc: 'Quad de course sur asphalte : voie très large, assise basse, plaques numéro.' },
+  { id: 'gravel_zaghouan', name: 'Zaghouan Gravel', cls: 'B', tier: 2, cat: 'velo', style: 'bike_gravel', price: 9000, vmax: 70, acc: 4.8, lat: 18.6, nos: 1.2, mass: 0.1, desc: 'Vélo gravel : guidon de route, pneus larges cramponnés, pour les pistes et l\'asphalte.' },
   { id: 'chaambi', name: 'Chaambi 4x4', cls: 'C', tier: 1, cat: 'offroad', style: 'offroad', price: 26000, vmax: 210, acc: 7.8, lat: 19.8, nos: 1.1, mass: 1.55, desc: '4x4 tout-terrain.' },
   { id: 'kerkennah', name: 'Kerkennah Pick-up', cls: 'C', tier: 1, cat: 'offroad', style: 'pickup', price: 21000, vmax: 202, acc: 7.4, lat: 19.4, nos: 1.1, mass: 1.6, desc: 'Pick-up double cabine.' },
   // poids lourds
@@ -8845,7 +8888,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V242';
+const GAME_VERSION = 'V243';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -9352,7 +9395,33 @@ function aerialTerrain(def, Wc, Hc, M, pts, forceR) {
   }
   return TRK_AERIAL[key] = cv;
 }
+// V243 — photo réelle de chaque circuit (img/tracks/<id>.jpg, capturée dans le jeu) ; le tracé reste en médaillon
+const TRK_IMG = {};
+function trackPhoto(def, cb) {
+  let im = TRK_IMG[def.id];
+  if (!im) { im = TRK_IMG[def.id] = new Image(); im.cbs = []; im.decoding = 'async'; im.onload = () => { im.ok = 1; const c = im.cbs; im.cbs = []; c.forEach(f => f()); }; im.onerror = () => { im.bad = 1; }; im.src = 'img/tracks/' + def.id + '.jpg'; }
+  if (im.ok) return im; if (!im.bad && cb) im.cbs.push(cb); return null;
+}
 function drawTrackPreview(cv, def, on, pro) {
+  if (!pro) { const ph = trackPhoto(def, () => { if (cv.isConnected) drawTrackPreview(cv, def, on, pro); }); if (ph) return drawTrackPhoto(cv, def, on, ph); }
+  return drawTrackPreviewMap(cv, def, on, pro);
+}
+function drawTrackPhoto(cv, def, on, ph) {
+  if (!cv.dataset.w) { cv.dataset.w = cv.width; cv.dataset.h = cv.height; }
+  const k = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1)), Wc = +cv.dataset.w, Hc = +cv.dataset.h;
+  if (cv.width !== Math.round(Wc * k)) { cv.width = Math.round(Wc * k); cv.height = Math.round(Hc * k); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const ar = ph.width / ph.height, sw = Hc * ar >= Wc ? Hc * ar : Wc, sh = sw / ar; ctx.drawImage(ph, (Wc - sw) / 2, (Hc - sh) / 2, sw, sh);
+  const gr = ctx.createLinearGradient(0, Hc * 0.55, 0, Hc); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, Wc, Hc);
+  // médaillon du tracé, en haut à droite
+  const g = trackGeom(def), pts = g.pts; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const bw = Wc * 0.3, bh = Hc * 0.36, bx = 6, by = 6, sc = Math.min((bw - 10) / (x1 - x0), (bh - 10) / (z1 - z0)), ox = bx + (bw - (x1 - x0) * sc) / 2, oz = by + (bh - (z1 - z0) * sc) / 2;
+  ctx.fillStyle = 'rgba(6,10,18,0.55)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 6) : ctx.rect(bx, by, bw, bh); ctx.fill();
+  ctx.beginPath(); pts.forEach(([x, z], i) => { const X = ox + (x - x0) * sc, Y = by + bh - (oz - by + (z - z0) * sc); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.strokeStyle = on ? (getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff8a1f') : '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
+  if (on) { ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#ff8a1f'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, Wc - 3, Hc - 3); }
+}
+function drawTrackPreviewMap(cv, def, on, pro) {
   if (!cv.dataset.w) { cv.dataset.w = cv.width; cv.dataset.h = cv.height; }
   const k = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1)), Wc = +cv.dataset.w, Hc = +cv.dataset.h;
   if (cv.width !== Math.round(Wc * k)) { cv.width = Math.round(Wc * k); cv.height = Math.round(Hc * k); }

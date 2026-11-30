@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## Nouveautés 2.63 — 5 nouvelles animations Mixamo
+- **Couché dans les buissons** : un soldat immobile dans un buisson se met à plat ventre, arme en avant, et tire couché (Prone Firing Rifle).
+- **À genoux pour se soigner** : trousse, bandage ou boisson se prennent à genoux (Pistol Kneeling Idle).
+- **Coup de pied** au corps à corps à mains nues (Rifle Turn And Kick).
+- **Réception** au sol après le parachute, en se rattrapant accroupi (Jumping Down).
+- **Nouvelle chute** quand on est touché de face : le soldat tournoie et tombe sur le dos (Dying). Une fois sur deux, au hasard.
+- Nouvelle planche : `assets/mixamo/swat4.webp`.
+
 ## Nouveautés 2.62 — Vraie nage Mixamo
 - **Animation « Swimming » de Mixamo** (Swat bleu) : une brasse complète en 16 images, au lieu de la marche dans l'eau.
 - Les jambes s'effacent sous l'eau et le corps prend une teinte bleutée. La brasse ralentit quand le nageur fait du surplace.

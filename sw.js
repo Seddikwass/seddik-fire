@@ -1,5 +1,5 @@
 /* Seddik Fire — service worker : le jeu se lance hors ligne après la première ouverture. */
-const VERSION = 'seddik-fire-v263';
+const VERSION = 'seddik-fire-v264';
 const FONTS = 'seddik-fire-fonts';
 const LEGACY_CACHES = ['super-joud-v10'];
 const CORE = [
@@ -15,6 +15,7 @@ const CORE = [
   './assets/mixamo/swat.webp',
   './assets/mixamo/swat2.webp',
   './assets/mixamo/swat3.webp',
+  './assets/mixamo/swat4.webp',
   './assets/trees/trees3d.webp',
   './assets/props/props3d.webp',
   './assets/props/roofprops.webp',

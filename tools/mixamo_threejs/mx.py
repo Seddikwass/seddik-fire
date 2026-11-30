@@ -21,7 +21,13 @@ A=[('idle','pack/idle aiming.fbx',16,True,None,.62,False),
    ('deathR','pack/death from right.fbx',16,False,None,1.45,True),
    ('deathHF','pack/death from front headshot.fbx',16,False,None,1.45,True),
    ('deathHB','pack/death from back headshot.fbx',16,False,None,1.9,True),
-   ('swim','Swimming.fbx',16,True,(0.0,2.265),1.3,False)]
+   ('swim','Swimming.fbx',16,True,(0.0,2.265),1.3,False),
+   ('kick','new/Rifle_Turn_And_Kick.fbx',12,False,(1.05,1.95),.95,False),
+   ('land','new/Jumping_Down.fbx',12,False,(1.45,2.45),.8,False),
+   ('prone','new/Prone_Firing_Rifle.fbx',8,True,None,1.15,False),
+   ('kneel','new/Pistol_Kneeling_Idle.fbx',16,True,None,.7,False),
+   ('dying','new/Dying.fbx',20,False,None,1.7,True),
+   ('deathR2','new/Death_From_Right.fbx',16,False,None,1.6,True)]
 only=sys.argv[1:] 
 async def main():
     os.makedirs('frames',exist_ok=True)

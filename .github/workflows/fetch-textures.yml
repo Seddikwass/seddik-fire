@@ -4,11 +4,16 @@ on:
   push:
     branches: [super-joud]
     paths: ['tools/fetch_textures.py', '.github/workflows/fetch-textures.yml']
+permissions:
+  contents: write
 jobs:
   tex:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: pip install pillow && python3 tools/fetch_textures.py
-      - uses: actions/upload-artifact@v4
-        with: { name: textures, path: img/tex }
+      - name: Publier sur la branche tex
+        run: |
+          mkdir /tmp/out && cp -r img/tex/* /tmp/out/ && cd /tmp/out && git init -q -b tex && git add -A
+          git -c user.name=ci -c user.email=ci@local commit -qm "Textures CC0 Poly Haven"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tex

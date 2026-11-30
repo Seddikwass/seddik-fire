@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V243</span>
+    <span id="build-tag" aria-label="Version">V244</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2066,7 +2066,14 @@ uniform float uFogDen; uniform float uTime; uniform float uBrake; uniform float 
 uniform float uExpo; uniform float uDetail; uniform float uShOn; uniform float uShTex; uniform float uStudio; uniform float uGlass;
 uniform float uDirt; uniform float uDirtY; uniform vec3 uDirtCol;
 uniform sampler2D uNoise; uniform sampler2D uShadow;
+uniform sampler2D uTxA; uniform sampler2D uTxG; uniform sampler2D uTxS; uniform sampler2D uTxR; uniform sampler2D uTxD;
 ${GLSL_COMMON}
+// V244 — textures photo CC0 (Poly Haven) : carte de détail (moyenne = gris 50 %), teinte du circuit conservée
+vec3 txd(vec3 t){ float l = dot(t, vec3(0.3,0.59,0.11)); return mix(vec3(l), t, 0.45)*2.0; }
+vec3 tx2(sampler2D s, vec2 p){ return txd(texture2D(s, p*0.21).rgb) * mix(vec3(1.0), txd(texture2D(s, p*0.043 + 0.37).rgb), 0.55); }
+vec3 txBump(sampler2D s, vec2 p, float k){ vec2 q = p*0.21; float e = 1.0/512.0;
+  float h = dot(texture2D(s,q).rgb, vec3(0.33)), hx = dot(texture2D(s,q+vec2(e,0.0)).rgb, vec3(0.33)), hz = dot(texture2D(s,q+vec2(0.0,e)).rgb, vec3(0.33));
+  return vec3(h-hx, 0.0, h-hz)*k; }
 float unpackD(vec4 c){ return dot(c, vec4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
 float shadowF(float ndl){
 #ifdef LITE
@@ -2137,8 +2144,10 @@ void main(){
     if (uDetail > 0.5) {
       float g = texture2D(uNoise, W.xz*0.31).r, md = texture2D(uNoise, W.xz*0.043).g, lg = texture2D(uNoise, W.xz*0.0061).b, ck = texture2D(uNoise, W.xz*0.017).a;
       if (mi == 8) {
-        base *= (0.72 + 0.5*g) * (0.82 + 0.36*md) * mix(0.8,1.0,step(lg,0.66)) * mix(0.62,1.0,ck);
-        n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.18);
+        base *= (0.8 + 0.34*g) * (0.86 + 0.28*md) * mix(0.84,1.0,step(lg,0.66)) * mix(0.7,1.0,ck);
+        float nr = clamp(1.0 - dist/160.0, 0.0, 1.0);
+        base *= mix(vec3(1.0), tx2(uTxA, W.xz), 0.35 + 0.55*nr);
+        n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.12 + txBump(uTxA, W.xz, 9.0)*nr);
         float pd = smoothstep(0.58,0.64,lg)*uWet;
         refl = mix(refl, 0.95, pd); base *= 1.0-pd*0.6; spec = mix(spec,1.8,pd); n = normalize(mix(n, vec3(0.0,1.0,0.0), pd));
       } else {
@@ -2157,7 +2166,13 @@ void main(){
   else if (mi == 16) {
     if (uDetail > 0.5) { float g = texture2D(uNoise, W.xz*0.21).r, md = texture2D(uNoise, W.xz*0.027).g, lg = texture2D(uNoise, W.xz*0.0042).b;
       float gr = step(base.r, base.g), fn = texture2D(uNoise, W.xz*1.37).r*texture2D(uNoise, W.xz*0.61+0.31).g*1.6, near = clamp(1.0 - dist/70.0, 0.0, 1.0);
-      base *= (0.84+0.32*g)*(0.66+0.68*md)*mix(1.0, 0.72 + 0.62*fn, near*gr);
+      base *= (0.84+0.32*g)*(0.66+0.68*md)*mix(1.0, 0.86 + 0.3*fn, near*gr);
+      { float nr = clamp(1.0 - dist/180.0, 0.0, 1.0), sd = step(base.g*1.12, base.r), stp = smoothstep(0.86, 0.6, n.y);
+        vec3 tg = tx2(uTxG, W.xz), ts = tx2(uTxS, W.xz*1.4), td = tx2(uTxD, W.xz*0.8);
+        vec3 tt = gr > 0.5 ? tg : mix(td, ts, sd);
+        vec2 ru = abs(n.x) > abs(n.z) ? W.zy : W.xy; tt = mix(tt, tx2(uTxR, ru*0.7), stp);
+        base *= mix(vec3(1.0), tt, 0.4 + 0.5*nr);
+        n = normalize(n + (gr > 0.5 ? txBump(uTxG, W.xz, 6.0) : txBump(uTxD, W.xz*0.8, 7.0))*nr); }
       base = mix(base, base*vec3(1.3,1.12,0.62), smoothstep(0.42,0.78,lg)*0.75*gr);
       base *= mix(1.0, 0.74, smoothstep(0.58,0.74,texture2D(uNoise, W.xz*0.08+0.5).b)*gr);
       n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.35);
@@ -2169,7 +2184,8 @@ void main(){
   else if (mi == 17) {
     if (uDetail > 0.5) { vec2 uv = abs(n.y)>0.7 ? W.xz : (abs(n.x)>abs(n.z) ? W.zy : W.xy);
       float md = texture2D(uNoise, uv*0.06).g, ck = texture2D(uNoise, uv*0.03).a, g = texture2D(uNoise, uv*0.3).r;
-      base *= (0.7+0.5*md)*(0.88+0.24*g)*(0.8+0.2*sin(W.y*1.7+md*5.0))*mix(0.55,1.0,ck); n = normalize(n + vec3(md-0.5,g-0.5,ck-0.5)*0.4); }
+      base *= (0.76+0.4*md)*(0.9+0.2*g)*(0.84+0.16*sin(W.y*1.7+md*5.0))*mix(0.62,1.0,ck); n = normalize(n + vec3(md-0.5,g-0.5,ck-0.5)*0.3);
+      base *= mix(vec3(1.0), tx2(uTxR, uv*0.8), 0.8); vec3 rb = txBump(uTxR, uv*0.8, 10.0); n = normalize(n + vec3(rb.x, rb.z, rb.x*0.5)); }
     spec = 0.12; shin = 14.0;
   }
   else if (mi == 18) {
@@ -2447,6 +2463,17 @@ const R = {
     const af = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
     if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     this.lineBuf = gl.createBuffer();
+    // V244 — textures photo CC0 : gris neutre tant que l'image n'est pas chargée
+    this.tx = {};
+    for (const nm of ['asphalt', 'grass', 'sand', 'rock', 'dirt']) {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255])); this.tx[nm] = t;
+      const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
+      im.src = 'img/tex/' + nm + '.jpg';
+    }
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
     this.ident = M4.ident(); this.shMat = M4.ident();
     return true;
@@ -2592,6 +2619,8 @@ const R = {
     const sh = !!(this.shOn && env.shadows);
     gl.uniform1f(u.uShOn, sh ? 1 : 0); gl.uniformMatrix4fv(u.uShMat, false, this.shMat); gl.uniform1f(u.uShTex, this.shadowSize);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sh ? this.shFB.t : this.noise); gl.uniform1i(u.uShadow, 1);
+    if (this.tx && u.uTxA) { const L = [['uTxA', 'asphalt'], ['uTxG', 'grass'], ['uTxS', 'sand'], ['uTxR', 'rock'], ['uTxD', 'dirt']];
+      for (let i = 0; i < 5; i++) { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, this.tx[L[i][1]]); gl.uniform1i(u[L[i][0]], 2 + i); } }
     gl.activeTexture(gl.TEXTURE0);
     const AL = P.al || (P.al = Object.values(P.a)); for (let k = 0; k < AL.length; k++) gl.enableVertexAttribArray(AL[k]);
     this.lastBuf = null;
@@ -8473,15 +8502,35 @@ function mxMeshes(look) {
   return (MXMESH[key] = out);
 }
 // pose interpolée (positions locales des articulations) dans out
-function mxPose(anim, t, out) {
-  const A = MXA[anim] || MXA.idle, n = A.f.length, ft = (t * A.fps) % n, i0 = Math.floor(ft), i1 = (i0 + 1) % n, k = ft - i0, f0 = A.f[i0], f1 = A.f[i1];
-  for (let j = 0; j < f0.length; j++) for (let a = 0; a < 3; a++) out[j * 3 + a] = f0[j][a] + (f1[j][a] - f0[j][a]) * k;
+// V244 — mouvement fluide : interpolation cubique (Catmull-Rom) entre les images Mixamo,
+// boucle sans à-coup (fondu de 0,4 s entre la fin et le début) et fondu entre deux animations
+const MXT1 = new Float32Array(60), MXT2 = new Float32Array(60), MXT3 = new Float32Array(60);
+function mxSample(A, ft, out) {
+  const n = A.f.length, i1 = Math.floor(ft), k = ft - i1, F = A.f, f0 = F[Math.max(0, i1 - 1)], f1 = F[i1], f2 = F[Math.min(n - 1, i1 + 1)], f3 = F[Math.min(n - 1, i1 + 2)];
+  const k2 = k * k, k3 = k2 * k;
+  for (let j = 0; j < f1.length; j++) for (let a = 0; a < 3; a++) { const p0 = f0[j][a], p1 = f1[j][a], p2 = f2[j][a], p3 = f3[j][a];
+    out[j * 3 + a] = 0.5 * (2 * p1 + (p2 - p0) * k + (2 * p0 - 5 * p1 + 4 * p2 - p3) * k2 + (3 * p1 - p0 - 3 * p2 + p3) * k3); }
+  return out;
+}
+function mxPose1(anim, t, out) {
+  const A = MXA[anim] || MXA.idle, n = A.f.length, X = Math.min(n * 0.3, A.fps * 0.4), cyc = n - 1 - X, ft = ((t * A.fps) % cyc + cyc) % cyc;
+  if (ft >= X) return mxSample(A, ft, out);
+  mxSample(A, ft + cyc, MXT3); mxSample(A, ft, out); const w = ft / X, e = w * w * (3 - 2 * w);
+  for (let i = 0; i < out.length; i++) out[i] = MXT3[i] + (out[i] - MXT3[i]) * e;
+  return out;
+}
+function mxPose(anim, t, out, prev, pt, w) {
+  if (!prev || w >= 1) return mxPose1(anim, t, out);
+  mxPose1(prev, pt, MXT2); mxPose1(anim, t, out); const e = w * w * (3 - 2 * w);
+  for (let i = 0; i < out.length; i++) out[i] = MXT2[i] + (out[i] - MXT2[i]) * e;
   return out;
 }
 const MXP = new Float32Array(MXA.J.length * 3), MXS = new Float32Array(16), MXO = new Float32Array(16);
 // dessine un personnage : W = matrice monde (position au sol + orientation), anim, temps
-function drawPerson(look, anim, t, W) {
-  const meshes = mxMeshes(look), P = mxPose(anim, t, MXP), g = j => MXI[j] * 3;
+function drawPerson(look, anim, t, W, q) {
+  let prev = null, w = 1;
+  if (q) { if (q.anim !== anim) { q.prev = q.anim || null; q.anim = anim; q.tb = t; } if (q.prev) { w = (t - q.tb) / 0.55; if (w >= 1 || w < 0) { q.prev = null; w = 1; } else prev = q.prev; } }
+  const meshes = mxMeshes(look), P = mxPose(anim, t, MXP, prev, t, w), g = j => MXI[j] * 3;
   const l = g('LeftUpLeg'), r = g('RightUpLeg');
   let fx = -(P[l + 2] - P[r + 2]), fz = P[l] - P[r]; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;   // avant du corps = (gauche − droite) × haut
   for (let k = 0; k < MXSEG.length; k++) {
@@ -8515,7 +8564,7 @@ function drawPeople(T, eye) {
     if ((q.x - eye[0]) ** 2 + (q.z - eye[2]) ** 2 > 130 * 130) continue;
     const anim = q.kind === 'crew' ? (fin ? (good ? 'cheer' : 'sad') : (G.state === 'countdown' ? 'idle' : 'clap')) : ((Math.floor(tm / 6 + q.ph * 3) % 2) ? 'cheer' : 'clap');
     M4.basisTo(MXW, q.x, q.y, q.z, Math.sin(q.yaw), 0, Math.cos(q.yaw), 0, 1, 0);
-    drawPerson(q.look, anim, tm + q.ph * 2.1, MXW);
+    drawPerson(q.look, anim, tm + q.ph * 2.1, MXW, q);
   }
 }
 
@@ -8694,7 +8743,7 @@ function renderGarage(dt) {
   if (R.detail && !m.bike && !m.rider) { try {   // V241 — le pilote se tient à côté de son véhicule (animation Mixamo)
     const inG = UI.screen === 'garage', rad = Math.max(m.L, m.W) / 2 + (inG ? 0.9 : 0.75), an = inG ? 0.5 + Math.PI - 0.5 : 0.5 - 0.42, PM = GAR.PM || (GAR.PM = new Float32Array(16)), px = Math.cos(an) * rad, pz = Math.sin(an) * rad;   // au garage : debout derrière le véhicule ; au menu : devant, à côté   // devant le véhicule, côté caméra, hors du plateau tournant
     M4.basisTo(PM, px, 0, pz, ex - px, 0, ez - pz, 0, 1, 0); R.setDirt(0, 0);
-    drawPerson(lookOfDriver(fake.drv, false), GAR.happy > t ? 'cheer' : 'idle', t, PM);
+    drawPerson(lookOfDriver(fake.drv, false), GAR.happy > t ? 'cheer' : 'idle', t, PM, GAR.pst || (GAR.pst = {}));
   } catch (e) { } }
   R.blendAlpha(); R.setAlpha(1); R.draw(m.shadow, M);
   if (fake.under) { R.blendAdd(); R.setUnder(fake.under); R.draw(m.under, M); }
@@ -8888,7 +8937,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V243';
+const GAME_VERSION = 'V244';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

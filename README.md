@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 2.58 — Palmiers, figuiers de Barbarie et buissons en 3D
+- **Palmiers et palmiers-dattiers** (three.js) : 14 à 20 palmes à folioles qui retombent, palmes basses sèches et jaunies, régimes de dattes sur les dattiers.
+- **Figuiers de Barbarie (hendi)** : raquettes superposées à différents angles, points d’épines, fruits rouge orangé sur les bords.
+- **Buissons** : feuillage dense vert olive, 6 variantes.
+- Toute la végétation des cartes (7 espèces × 6 variantes) tient dans `assets/trees/trees3d.webp` (480 Ko).
+
 ## Nouveautés 2.57 — Cartes plus grandes, plus réalistes et plus claires
 - **Arbres 3D environ 25 % plus grands** (le feuillage devient transparent au-dessus des joueurs, comme avant).
 - **Bâtiments 30 % plus hauts** : murs plus visibles en perspective et ombres portées plus longues.

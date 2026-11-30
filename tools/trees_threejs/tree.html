@@ -1,4 +1,4 @@
-<!doctype html><html><body style="margin:0;background:transparent">
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
 <script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ const KINDS={
  olive:{leaf:[[0x76875a,.35],[0x8a9a6b,.3],[0x5d6d48,.25],[0xa4b088,.1]],clusters:[15,20],rad:[.26,.38],spread:.55,height:.55,leafSz:.07,leaves:2600,trunk:0x5a4a3a,gap:.18,flat:.75},
  orange:{leaf:[[0x2f6b2a,.4],[0x3d7d33,.3],[0x245a22,.25],[0x4f8f3e,.05]],clusters:[12,16],rad:[.32,.44],spread:.45,height:.6,leafSz:.06,leaves:3200,trunk:0x4a3a2a,gap:.02,flat:.9,fruit:0xf08a1c},
  pine:{leaf:[[0x2c4a2a,.4],[0x35562f,.3],[0x1f3a22,.25],[0x456b3a,.05]],clusters:[9,13],rad:[.28,.42],spread:.58,height:.75,leafSz:.09,leaves:2600,trunk:0x5b4433,gap:.1,flat:.45,needle:true},
+ bush:{leaf:[[0x4d6e34,.35],[0x5d7e3c,.3],[0x3f5d2b,.25],[0x7a9450,.1]],clusters:[5,8],rad:[.3,.42],spread:.42,height:.35,leafSz:.085,leaves:2000,trunk:0x4d3b2b,gap:.02,flat:.9},
  oak:{leaf:[[0x3f6e2e,.35],[0x4f8238,.3],[0x335c27,.25],[0x6a9a45,.1]],clusters:[15,20],rad:[.28,.42],spread:.55,height:.6,leafSz:.08,leaves:3600,trunk:0x4d3b2b,gap:.06,flat:.8}};
 const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff5e0,0x3a3324,1.25));const sun=new THREE.DirectionalLight(0xfff2d8,2.5);sun.position.set(-4,9,-5);sc.add(sun);
 const cam=new THREE.OrthographicCamera(-1.15,1.15,1.15,-1.15,.1,50);cam.position.set(0,20,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);
@@ -30,6 +31,29 @@ window.make=(kind,sd)=>{seed=sd*7919+13;while(sc.children.length>2)sc.remove(sc.
     const depth=(rr/c[3]),low=(y/c[3]+1)/2;col.setHex(pickCol(K.leaf)).multiplyScalar(.55+.45*depth*(.6+.4*low));im.setColorAt(i,col)}
   im.instanceColor.needsUpdate=true;g.add(im);
   if(K.fruit){const fm=new THREE.MeshStandardMaterial({color:K.fruit,roughness:.55});const fg=new THREE.SphereGeometry(.035,8,6);const nf=26+Math.floor(rnd()*14);for(let i=0;i<nf;i++){const c=cl[Math.floor(rnd()*cl.length)];const a=rnd()*6.28,b=rnd()*1.2;const m=new THREE.Mesh(fg,fm);m.position.set(c[0]+Math.cos(a)*Math.cos(b)*c[3]*.95,c[1]+Math.sin(b)*c[3]*.75,c[2]+Math.sin(a)*Math.cos(b)*c[3]*.95);g.add(m)}}
+  g.rotation.y=rnd()*6.283;R.render(sc,cam);return R.domElement.toDataURL('image/png')};
+
+const MS=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r??.75,side:THREE.DoubleSide});
+window.palm=(sd,dates)=>{seed=sd*7919+31;while(sc.children.length>2)sc.remove(sc.children[2]);const g=new THREE.Group();sc.add(g);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.2,14),MS(0x6b5235,1));top.position.y=.55;g.add(top);
+  const nf=14+Math.floor(rnd()*7),leaf=new THREE.PlaneGeometry(1,1);const L=[];const col=new THREE.Color();
+  for(let f=0;f<nf;f++){const a=f/nf*6.283+rnd()*.25,len=.82+rnd()*.3,old=f%3===0&&rnd()<.6,lift=old?-.25:.15+rnd()*.2;const steps=22;
+    for(let i=1;i<=steps;i++){const t=i/steps,r=t*len,y=.6+lift*t-0.55*t*t*(old?1.4:1),cx=Math.cos(a)*r,cz=Math.sin(a)*r;const ll=(.26-.17*t)*(old?.9:1);
+      for(const sgn of[-1,1]){const la=a+sgn*(1.05-.3*t);L.push({x:cx+Math.cos(la)*ll*.5,y:y-.03*sgn*sgn,z:cz+Math.sin(la)*ll*.5,ry:-la,len:ll,w:.022+.012*(1-t),old,t})}}
+    const rib=new THREE.Mesh(new THREE.CylinderGeometry(.006,.014,len,5),MS(old?0x8a7440:0x5b7a2e,.8));rib.position.set(Math.cos(a)*len/2,.6+lift*.5-.12,Math.sin(a)*len/2);rib.rotation.set(0,-a,Math.PI/2-(lift-.3)*.6);g.add(rib)}
+  const im=new THREE.InstancedMesh(leaf,MS(0xffffff,.7),L.length),o=new THREE.Object3D();
+  L.forEach((q,i)=>{o.position.set(q.x,q.y,q.z);o.rotation.set(-Math.PI/2+(rnd()-.5)*.6,q.ry,0);o.scale.set(q.len,q.w,1);o.updateMatrix();im.setMatrixAt(i,o.matrix);
+    col.setHex(q.old?(rnd()<.5?0xa08a48:0x8c7a3e):pickCol([[0x4f7d2c,.35],[0x5f8f34,.3],[0x3f6a26,.25],[0x7da043,.1]])).multiplyScalar(.75+.35*q.t);im.setColorAt(i,col)});
+  im.instanceColor.needsUpdate=true;g.add(im);
+  if(dates){const dm=MS(0xb5651d,.55),dg=new THREE.SphereGeometry(.03,8,6);for(let k=0;k<3;k++){const a=rnd()*6.28;for(let j=0;j<18;j++){const m=new THREE.Mesh(dg,dm);m.position.set(Math.cos(a)*(.16+rnd()*.12)+(rnd()-.5)*.08,.48+rnd()*.06,Math.sin(a)*(.16+rnd()*.12)+(rnd()-.5)*.08);g.add(m)}}}
+  g.rotation.y=rnd()*6.283;R.render(sc,cam);return R.domElement.toDataURL('image/png')};
+window.hendi=(sd)=>{seed=sd*7919+37;while(sc.children.length>2)sc.remove(sc.children[2]);const g=new THREE.Group();sc.add(g);
+  const pg=new THREE.SphereGeometry(1,20,14);const spot=new THREE.SphereGeometry(.012,5,4),sm=MS(0xe8e4c8,.9),fm=MS(0xd2452a,.5),fg=new THREE.SphereGeometry(.045,10,8);
+  const pads=[];const grow=(x,y,z,a,depth)=>{const n=depth===0?5+Math.floor(rnd()*3):1+Math.floor(rnd()*2.2);for(let i=0;i<n;i++){const aa=depth===0?i/n*6.28+rnd()*.5:a+(rnd()-.5)*1.4,d=depth===0?.18:.26,px=x+Math.cos(aa)*d,pz=z+Math.sin(aa)*d,py=y+.12+rnd()*.06;pads.push([px,py,pz,aa,depth]);if(depth<2&&rnd()<.75)grow(px,py,pz,aa,depth+1)}};
+  grow(0,.05,0,0,0);
+  for(const [x,y,z,a,dp] of pads){const c=new THREE.Color(pickCol([[0x5d8c46,.4],[0x6c9a50,.3],[0x4f7a3c,.3]]));const m=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({color:c,roughness:.6}));m.scale.set(.2,.045,.15);m.position.set(x,y,z);m.rotation.set((rnd()-.5)*.9,-a,(rnd()-.5)*.7);g.add(m);
+    for(let k=0;k<9;k++){const s=new THREE.Mesh(spot,sm);const u=(rnd()-.5)*1.6,v=(rnd()-.5)*1.6;if(u*u+v*v>.9)continue;s.position.set(u*.2,.05,v*.15);m.add(s)}
+    if(dp>0&&rnd()<.55){for(let k=0;k<2+Math.floor(rnd()*3);k++){const f=new THREE.Mesh(fg,fm);const aa=(rnd()-.5)*1.2;f.position.set(x+Math.cos(a+aa)*.19,y+.06,z+Math.sin(a+aa)*.19);g.add(f)}}}
   g.rotation.y=rnd()*6.283;R.render(sc,cam);return R.domElement.toDataURL('image/png')};
 window.READY=true;
 </script></body></html>

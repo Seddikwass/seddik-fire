@@ -1,0 +1,8 @@
+Textures CC0 de Poly Haven (https://polyhaven.com/license)
+asphalt: Asphalt 02 (asphalt_02) — polyhaven.com, licence CC0
+grass: Aerial Grass Rock (aerial_grass_rock) — polyhaven.com, licence CC0
+sand: Aerial Beach 01 (aerial_beach_01) — polyhaven.com, licence CC0
+rock: Rock Face (rock_face) — polyhaven.com, licence CC0
+dirt: Dry Ground 01 (dry_ground_01) — polyhaven.com, licence CC0
+plaster: White Plaster 02 (white_plaster_02) — polyhaven.com, licence CC0
+leaves: Forest Leaves 02 (forest_leaves_02) — polyhaven.com, licence CC0

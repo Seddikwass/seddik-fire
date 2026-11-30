@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.62 — Vraie nage Mixamo
+- **Animation « Swimming » de Mixamo** (Swat bleu) : une brasse complète en 16 images, au lieu de la marche dans l'eau.
+- Les jambes s'effacent sous l'eau et le corps prend une teinte bleutée. La brasse ralentit quand le nageur fait du surplace.
+
 ## Nouveautés 2.61 — Armes en 3D
 - **16 armes modélisées en 3D** (three.js) : pistolets (culasse striée, guidon), Vipère et Zéphyr, fusils à pompe (pompe striée, tube magasin), Atlas-7 (chargeur courbe, bois), Éclair 5 et Sentinelle (rails Picatinny, cache-flamme), Épervier, et snipers avec vraie lunette (verre bleuté, tourelles, levier de culasse à boule, frein de bouche).
 - Utilisées **dans les mains des soldats** et **au sol** (objets à ramasser), sans changer les dimensions ni la prise en main. Image : `assets/props/guns3d.webp` (11 Ko).

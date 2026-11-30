@@ -21,11 +21,11 @@ for name, (cands, subs) in WANT.items():
     files = json.loads(get(f'{API}/files/{pick}'))
     url = files['Diffuse']['1k']['jpg']['url']
     im = Image.open(io.BytesIO(get(url))).convert('RGB').resize((512, 512), Image.LANCZOS)
-    mean = ImageStat.Stat(im).mean   # carte de détail : moyenne ramenée à 128, le jeu garde la teinte du circuit
-    px = im.load()
+    m = ImageStat.Stat(im).mean; lum = 0.3 * m[0] + 0.59 * m[1] + 0.11 * m[2]   # carte de détail : luminosité moyenne ramenée à 128, teinte conservée
+    k = 128 / max(lum, 1); px = im.load()
     for y in range(512):
         for x in range(512):
-            r, g, b = px[x, y]; px[x, y] = tuple(max(0, min(255, int(v * 128 / max(m, 1)))) for v, m in zip((r, g, b), mean))
+            r, g, b = px[x, y]; px[x, y] = (min(255, int(r * k)), min(255, int(g * k)), min(255, int(b * k)))
     im.save(f'img/tex/{name}.jpg', quality=86)
     if 'nor_gl' in files and '1k' in files['nor_gl']:
         Image.open(io.BytesIO(get(files['nor_gl']['1k']['jpg']['url']))).convert('RGB').resize((512, 512), Image.LANCZOS).save(f'img/tex/{name}_n.jpg', quality=88)

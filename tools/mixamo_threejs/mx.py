@@ -11,7 +11,16 @@ A=[('idle','pack/idle aiming.fbx',16,True,None,.62,False),
    ('runL','pack/run left.fbx',12,True,None,.76,False),
    ('runR','pack/run right.fbx',12,True,None,.76,False),
    ('walk','pack/walk forward.fbx',12,True,None,.7,False),
-   ('sprint','pack/sprint forward.fbx',12,True,None,.8,False)]
+   ('sprint','pack/sprint forward.fbx',12,True,None,.8,False),
+   ('runFL','pack/run forward left.fbx',12,True,None,.78,False),
+   ('runFR','pack/run forward right.fbx',12,True,None,.78,False),
+   ('runBL','pack/run backward left.fbx',12,True,None,.78,False),
+   ('runBR','pack/run backward right.fbx',12,True,None,.78,False),
+   ('walkB','pack/walk backward.fbx',12,True,None,.72,False),
+   ('deathBk','pack/death from the back.fbx',16,False,None,1.9,True),
+   ('deathR','pack/death from right.fbx',16,False,None,1.45,True),
+   ('deathHF','pack/death from front headshot.fbx',16,False,None,1.45,True),
+   ('deathHB','pack/death from back headshot.fbx',16,False,None,1.9,True)]
 only=sys.argv[1:] 
 async def main():
     os.makedirs('frames',exist_ok=True)

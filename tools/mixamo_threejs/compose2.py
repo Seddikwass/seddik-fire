@@ -1,8 +1,8 @@
 import json,math,os
 from PIL import Image, ImageFilter, ImageEnhance
 m=json.load(open('meta.json'));S=160
-SHEETS=[('swat.webp',['idle','run','fire','reload','toss','dance','death']),('swat2.webp',['runB','runL','runR','walk','sprint'])]
-GUN={'idle','run','fire','runB','runL','runR','walk','sprint'}
+SHEETS=[('swat.webp',['idle','run','fire','reload','toss','dance','death']),('swat2.webp',['runB','runL','runR','walk','sprint','runFL','runFR','runBL','runBR','walkB']),('swat3.webp',['deathBk','deathR','deathHF','deathHB'])]
+GUN={'idle','run','fire','runB','runL','runR','walk','sprint','runFL','runFR','runBL','runBR','walkB'}
 def med(l):l=sorted(l);return l[len(l)//2]
 ga=lambda h:math.atan2(h[3]-h[1],h[2]-h[0])
 corr={k:med([ga(h) for h in m[k]['hands']]) for k in GUN};corr['reload']=corr['idle'];corr['sprint']=0.0

@@ -1,5 +1,5 @@
 /* Seddik Fire — service worker : le jeu se lance hors ligne après la première ouverture. */
-const VERSION = 'seddik-fire-v252';
+const VERSION = 'seddik-fire-v253';
 const FONTS = 'seddik-fire-fonts';
 const LEGACY_CACHES = ['super-joud-v10'];
 const CORE = [
@@ -13,7 +13,8 @@ const CORE = [
   './icons/maskable-512-v2.png',
   './icons/apple-touch-icon-v2.png',
   './assets/mixamo/swat.webp',
-  './assets/mixamo/swat2.webp'
+  './assets/mixamo/swat2.webp',
+  './assets/mixamo/swat3.webp'
 ];
 
 self.addEventListener('install', (event) => {

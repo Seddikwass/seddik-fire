@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.52 — Mouvements Mixamo plus fluides et plus complets
+- **Course dans 8 directions** : avant, arrière, gauche, droite et les 4 diagonales, choisies selon l’angle entre la visée et le déplacement.
+- **Marche arrière** quand on recule doucement.
+- **Fondu entre les images** d’animation (et position de l’arme interpolée) : mouvements continus, sans saccades.
+- **Morts selon l’impact** : tir de face (chute en arrière), dans le dos (chute en avant), sur le côté (chute sur le côté, à gauche ou à droite), et parfois une chute « tir à la tête ».
+- Trois planches d’animations : `assets/mixamo/swat.webp`, `swat2.webp`, `swat3.webp` (≈ 720 Ko au total).
+
 ## Nouveautés 2.51 — Champs labourés réalistes
 - La terre labourée (Île de Seddik, Cap Bon, Sousse, Sfax) ne ressemble plus à un plancher : sillons plus larges et légèrement ondulés, crêtes de terre claire, et selon le champ de jeunes plants verts ou du blé le long des rangs.
 

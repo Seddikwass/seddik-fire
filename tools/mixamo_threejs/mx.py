@@ -27,7 +27,11 @@ A=[('idle','pack/idle aiming.fbx',16,True,None,.62,False),
    ('prone','new/Prone_Firing_Rifle.fbx',8,True,None,1.15,False),
    ('kneel','new/Pistol_Kneeling_Idle.fbx',16,True,None,.7,False),
    ('dying','new/Dying.fbx',20,False,None,1.7,True),
-   ('deathR2','new/Death_From_Right.fbx',16,False,None,1.6,True)]
+   ('deathR2','new/Death_From_Right.fbx',16,False,None,1.6,True),
+   ('mBay','new/Bayonet_Stab.fbx',12,False,(0.6,1.65),1.05,False),
+   ('mOver','new/Stabbing.fbx',12,False,(0.4,1.3),.95,False),
+   ('mSlash','new/Stabbing_2.fbx',12,False,(0.15,1.1),.95,False),
+   ('mKnife','new/Stabbing_1.fbx',12,False,(0.2,1.0),.9,False)]
 only=sys.argv[1:] 
 async def main():
     os.makedirs('frames',exist_ok=True)

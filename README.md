@@ -1,5 +1,14 @@
 # Seddik Fire
 
+## Nouveautés 2.65 — Corps à corps animé (Mixamo)
+- **Tout le corps bouge pendant le coup**, avec une animation propre à chaque arme :
+  - **Lance** : fente à deux mains (Bayonet Stab).
+  - **Hache et marteau** : coup venu d'en haut (Stabbing).
+  - **Machette et glaive** : coup de taille, en miroir pour partir de la main droite (Stabbing 2).
+  - **Couteau** : estoc rapide (Stabbing 1).
+- **L'arme suit la main** pendant le coup, avec une traînée courbe derrière la lame. La durée suit la cadence de chaque arme.
+- Nouvelle planche : `assets/mixamo/swat5.webp`.
+
 ## Nouveautés 2.64 — Armes blanches en main
 - Avec les soldats Mixamo, **couteau, machette, glaive, hache, marteau et lance** s'affichent dans la main droite.
 - **Vrai mouvement de frappe** : la machette, la hache, le marteau et le glaive frappent en arc de cercle, avec une traînée blanche. Le couteau et la lance frappent d'estoc, vers l'avant.

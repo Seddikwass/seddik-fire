@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.54</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.55</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7097,6 +7097,21 @@ function t3Kind(t){if(t.k==='pine'||t.k==='apine')return'pine';if(t.k==='cork')r
   const S=T3.S,v=Math.floor((t.c||0)*6)%6,h=t.r*1.22;ctx.save();ctx.translate(t.x,t.y);
   if(!reduceMotion){const wv=Math.sin(TIME*1.15+t.x*.013+t.y*.007);ctx.rotate((t.rot||0)+wv*.035);const k2=1+wv*.012;ctx.scale(k2,k2)}else ctx.rotate(t.rot||0);
   ctx.drawImage(T3.img,v*S,T3.row[K]*S,S,S,-h,-h,h*2,h*2);ctx.restore()}}
+
+/* ===== v2.55 — objets 3D (three.js) : rochers, caisses, voitures garées, conteneurs ===== */
+const PR3={img:null,ok:false,m:{"rock0_0":[0,0,128,128],"rock0_1":[128,0,128,128],"rock0_2":[256,0,128,128],"rock0_3":[384,0,128,128],"rock1_0":[512,0,128,128],"rock1_1":[640,0,128,128],"rock1_2":[768,0,128,128],"rock1_3":[896,0,128,128],"rock2_0":[1024,0,128,128],"rock2_1":[1152,0,128,128],"rock2_2":[1280,0,128,128],"rock2_3":[1408,0,128,128],"crate0_0":[0,128,128,128],"crate0_1":[128,128,128,128],"crate0_2":[256,128,128,128],"crate1_0":[384,128,128,128],"crate1_1":[512,128,128,128],"crate1_2":[640,128,128,128],"car0":[0,256,96,224],"car1":[96,256,96,224],"car2":[192,256,96,224],"car3":[288,256,96,224],"car4":[384,256,96,224],"car5":[480,256,96,224],"car6":[576,256,96,224],"car7":[672,256,96,224],"car8":[768,256,96,224],"cont0":[0,480,256,104],"cont1":[256,480,256,104],"cont2":[512,480,256,104],"cont3":[768,480,256,104],"cont4":[1024,480,256,104]},rockC:['#9a9082','#8c8476','#a69b8a'],carC:['#c0392b','#2f6fb5','#e8e6e0','#1d1f22','#7f8c8d','#d4a72c','#2e7d4f','#8e2a2a','#5a6a7a'],contC:['#9b4a2c','#2f5f8a','#3f6e45','#c49a2c','#7a2f3a']};
+{const im=new Image();im.onload=()=>{PR3.img=im;PR3.ok=true};im.src='assets/props/props3d.webp'}
+function p3h(c){return Math.abs(Math.floor(c.x*7.31+c.y*3.17))}
+function p3blit(key,cx,cy,w,h,rot){const r=PR3.m[key];if(!r)return false;ctx.save();ctx.translate(cx,cy);if(rot)ctx.rotate(rot);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;ctx.drawImage(PR3.img,r[0],r[1],r[2],r[3],-w/2,-h/2,w,h);ctx.imageSmoothingEnabled=sm;ctx.restore();return true}
+function p3shadow(cx,cy,rx,ry){const B=shdBlob();ctx.save();ctx.globalAlpha=.75;ctx.drawImage(B,cx+rx*.3-rx,cy+ry*.4-ry,rx*2,ry*2);ctx.restore()}
+{const _ds=drawSolid;drawSolid=function(c){if(!PR3.ok||stats.noT3)return _ds(c);const h=p3h(c);
+  switch(c.k){
+   case 'rock':{const ci=Math.max(0,PR3.rockC.indexOf(c.col)),r=c.r/.9;p3shadow(c.x,c.y,r*1.05,r*.85);if(p3blit('rock'+ci+'_'+(h%4),c.x,c.y,r*2.35,r*2.35,(h%628)/100))return;break}
+   case 'crate':{if(!c.alive)return;const cx=c.x+c.w/2,cy=c.y+c.h/2;p3shadow(cx,cy,c.w*.62,c.h*.55);if(p3blit('crate'+(c.mil?1:0)+'_'+(h%3),cx,cy,c.w*1.25,c.h*1.25,(h%4)*Math.PI/2))return;break}
+   case 'pcar':{const cx=c.x+c.w/2,cy=c.y+c.h/2,L=Math.max(c.w,c.h),W=Math.min(c.w,c.h);const ci=Math.max(0,PR3.carC.indexOf(c.col));p3shadow(cx,cy,L*.58,L*.5);
+     const rot=(c.w>c.h?(h%2?Math.PI/2:-Math.PI/2):(h%2?0:Math.PI));if(p3blit('car'+ci,cx,cy,W*1.12,L*1.12,rot))return;break}
+   case 'cont':{const cx=c.x+c.w/2,cy=c.y+c.h/2,L=Math.max(c.w,c.h),W=Math.min(c.w,c.h),ci=Math.max(0,PR3.contC.indexOf(c.col));p3shadow(cx,cy,L*.55,W*.9);if(p3blit('cont'+ci,cx,cy,L*1.06,W*1.06,c.h>c.w?Math.PI/2:0))return;break}}
+  return _ds(c)}}
 setLang(detectLang(),false);
 
 

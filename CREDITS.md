@@ -17,3 +17,6 @@ Noms d'armes, de cartes et de personnages : inventés. Aucune marque, aucun logo
 
 ## Arbres 3D (version 2.54)
 - Générés par le projet avec **three.js** (licence MIT) : aucun modèle externe. Outil : `tools/trees_threejs/`.
+
+## Objets 3D (version 2.55)
+- Rochers, caisses, voitures génériques et conteneurs générés par le projet avec **three.js** (MIT). Outil : `tools/props_threejs/`.

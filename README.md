@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.55 — Objets du décor en 3D (three.js)
+- **Rochers** : pierre à facettes, 3 teintes × 4 formes, orientation aléatoire.
+- **Caisses** : bois avec planches, cadre en relief, renfort en diagonale et coins métalliques ; caisses militaires vert olive marquées « 7.62 × 39 ◆ TN ◆ ».
+- **Voitures garées** (ville) : carrosserie bombée, pare-brise et lunette arrière, rétroviseurs, phares et feux — 9 couleurs, aucune marque.
+- **Conteneurs du port** : tôle ondulée et traces de rouille, 5 couleurs.
+- Chaque objet a son ombre douce dans le sens du soleil. Image unique : `assets/props/props3d.webp` (61 Ko). Outil : `tools/props_threejs/`.
+
 ## Nouveautés 2.54 — Arbres en 3D (three.js)
 - Oliviers, orangers (avec leurs oranges), pins (dont le pin d’Alep) et chênes (dont le chêne-liège de Kroumirie) sont maintenant de **vrais arbres 3D** générés avec three.js : des milliers de feuilles, volume, ombre interne et lumière venant d’en haut à gauche (comme les ombres portées). 6 variantes par espèce, légère oscillation au vent.
 - Palmiers, figuiers de Barbarie et bougainvilliers gardent leur dessin actuel.

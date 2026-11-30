@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V245</span>
+    <span id="build-tag" aria-label="Version">V246</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5553,6 +5553,15 @@ function buildTrack(def, quality) {
       for (let k = 0; k < 14; k++) { const q = P((r() - 0.5) * 20, 0.45, 8 + r() * 10); sphere(mb, q[0], q[1], q[2], 0.45, [0.92, 0.9, 0.84], 0, -Math.PI / 2, Math.PI / 2, 8, 0.8, 1.3); sphere(mb, q[0], q[1] + 0.15, q[2] + 0.5, 0.18, [0.15, 0.12, 0.1], 0, -Math.PI / 2, Math.PI / 2, 6); }
       flag(mb, P(0, 0, -6), 8, o.yaw);
     }
+    // V246 — village bleu et blanc en gradins (Sidi Bou Saïd) : maisons chaulées, portes cloutées, grilles bleues, coupoles, bougainvilliers
+    function village(o) {
+      const mb = ch(rk(o.i)), P = LF(o);
+      for (let k = 0; k < 7; k++) {
+        const row = Math.floor(k / 3), lx = (k % 3 - 1) * 9.5 + (r() - 0.5) * 2, lz = -row * 10 - r() * 2, q = P(lz, 0, lx), y0 = o.y + row * 2.6;
+        if (row) mb.box(q[0], o.y - 0.5, q[2], 9, row * 2.6 + 0.5, 9, [0.93, 0.93, 0.9], 18, o.yaw);
+        building(mb, q[0], y0, q[2], o.yaw, 7 + r() * 2, 7 + r() * 2, 5.5 + r() * 4, 1, { noShop: true });
+      }
+    }
     function terraces(o) {
       // terrasses de café de Sidi Bou Saïd : gradins chaulés, garde-corps bleus, parasols
       const mb = ch(rk(o.i)), P = LF(o);
@@ -5606,7 +5615,7 @@ function buildTrack(def, quality) {
     if (id === 'tunis') { put(gate, 0.2, 0, W + 22, 12, [0.86, 0.82, 0.74]); put(o => minaret(o, 40, [0.82, 0.74, 0.6]), 0.55, 0, W + 30, 6); put(rampart, 0.8, 0, W + 26, 32); }
     if (id === 'sahara') { put(camels, 0.2, 0, W + 24, 16); put(camels, 0.62, 0, W + 30, 16); }
     if (id === 'atlas') { put(shepherd, 0.25, 0, W + 22, 14); put(shepherd, 0.7, 0, W + 26, 14); }
-    if (id === 'corniche') { put(terraces, 0.3, land, W + 14, 9); put(lighthouse, 0.6, sea, W + 20, 5); put(o => minaret(o, 18, WHITE), 0.85, land, W + 22, 6); }
+    if (id === 'corniche') { for (const f of [0.12, 0.45, 0.68, 0.9]) put(village, f, land, W + 24, 18); put(terraces, 0.3, land, W + 14, 9); put(lighthouse, 0.6, sea, W + 20, 5); put(o => minaret(o, 18, WHITE), 0.85, land, W + 22, 6); }
     if (id === 'circuit') { put(baths, 0.35, 0, W + 40, 22); put(baths, 0.75, 0, W + 46, 22); }
     if (id === 'port') { put(stadium, 0.3, land, W + 110, 80); put(ferry, 0.7, sea, W + 70, 40); }
     if (id === 'aindraham') { for (const f of [0.1, 0.32, 0.55, 0.78]) put(chalet, f, 0, W + 16, 8); }
@@ -5753,25 +5762,49 @@ function buildTrack(def, quality) {
     mb.box(x, y0, z, wLat, h, dAl, c, 18, yaw, 1, 1, V3.sc(c, 1.15));
     const hx = wLat / 2, hz = dAl / 2, warm = r() < 0.65, prob = 0.2 + r() * 0.35;
     const faces = front === 1 ? ['x+', 'z+', 'z-'] : front === -1 ? ['x-', 'z+', 'z-'] : ['x+', 'x-', 'z+', 'z-'];
+    let tnDoor = false;
     if (TP) {
       // façade tunisienne : fenêtres à volets ouverts de la couleur de la ville, moucharabiehs, corniche de terrasse, coupoles
       const sh = TP.shut[Math.floor(r() * TP.shut.length)], GL = [0.07, 0.09, 0.11], nfl = Math.floor((h - 1.2) / 3.3);
-      for (const f of (front ? faces.slice(0, 1) : faces)) {
+      // V246 — style tunisien : fenêtres cintrées à grilles bleues bombées, porte cloutée en arc, encadrement en pierre, bougainvilliers
+      const FQ = (isX, sg, du, dy, dd) => isX ? P(sg * (hx + dd), dy, du) : P(du, dy, sg * (hz + dd));
+      const arch = (isX, sg, u, yb, rad, dd, col, m = 0) => { const S = 8; for (let k = 0; k < S; k++) { const a0 = k / S * Math.PI, a1 = (k + 1) / S * Math.PI;
+        mb.tri(FQ(isX, sg, u, yb, dd), FQ(isX, sg, u + Math.cos(a0) * rad, yb + Math.sin(a0) * rad, dd), FQ(isX, sg, u + Math.cos(a1) * rad, yb + Math.sin(a1) * rad, dd), col, m); } };
+      const STONE = [0.82, 0.74, 0.58], BOUG = [[0.82, 0.12, 0.5], [0.72, 0.1, 0.55], [0.9, 0.3, 0.55]];
+      for (const f of (R.detail ? ['x+', 'x-', 'z+', 'z-'] : front ? faces.slice(0, 1) : faces)) {
         const isX = f[0] === 'x', sg = f[1] === '+' ? 1 : -1, along = isX ? dAl : wLat, nc = Math.floor((along - 2) / 3.2);
-        for (let fy = (front ? 1 : 0); fy < nfl; fy++) for (let k = 0; k < nc; k++) {
+        for (let fy = (front && f[0] === 'x' && (f[1] === '+') === (front > 0) ? 1 : 0); fy < nfl; fy++) for (let k = 0; k < nc; k++) {
           if (r() > 0.85) continue;
           const u = -along / 2 + 1.6 + k * 3.2 + (along - 2 - nc * 3.2) / 2 + 1.6 - 1.6, yy = fy * 3.3 + 1.0;
           const Q = (du, dd) => isX ? P(sg * (hx + dd), yy, u + du) : P(u + du, yy, sg * (hz + dd));
           const g = Q(0, 0.03); mb.box(g[0], g[1], g[2], isX ? 0.06 : 1.0, 1.6, isX ? 1.0 : 0.06, GL, 0, yaw);
+          if (R.detail) { arch(isX, sg, u, yy + 1.6, 0.5, 0.06, GL); arch(isX, sg, u, yy + 1.6, 0.62, 0.035, V3.sc(c, 0.86), 18);
+            if ((fy === 0 || r() < 0.35) && !(TP.mouch && fy > 0 && r() < TP.mouch)) {   // grille bombée (kafess)
+              for (let b = -2; b <= 2; b++) bar(mb, FQ(isX, sg, u + b * 0.2, yy - 0.05, 0.08), FQ(isX, sg, u + b * 0.2, yy + 1.65, 0.08 + (2 - Math.abs(b)) * 0.06), 0.018, sh, 4, 0.018, 4);
+              bar(mb, FQ(isX, sg, u - 0.5, yy + 0.8, 0.12), FQ(isX, sg, u + 0.5, yy + 0.8, 0.12), 0.018, sh, 4, 0.018, 4); } }
           for (const sd of [-1, 1]) { const q = Q(sd * 0.82, 0.07); mb.box(q[0], q[1], q[2], isX ? 0.05 : 0.6, 1.6, isX ? 0.6 : 0.05, sh, 0, yaw); }
           if (TP.mouch && fy > 0 && r() < TP.mouch) { const m2 = Q(0, 0.4); mb.box(m2[0], m2[1] - 0.2, m2[2], isX ? 0.8 : 1.6, 2.1, isX ? 1.6 : 0.8, TP.mouchC || [0.42, 0.28, 0.16], 0, yaw); }
+        }
+      }
+      tnDoor = !!front && R.detail && r() < 0.55;
+      if (tnDoor) {
+        const isX = true, sg = front, u = (r() - 0.5) * Math.max(0, dAl - 4);
+        const fr = FQ(isX, sg, u, 0, 0.05); mb.box(fr[0], fr[1], fr[2], 0.1, 2.5, 1.9, STONE, 18, yaw); arch(isX, sg, u, 2.5, 0.95, 0.1, STONE, 18);
+        const dr = FQ(isX, sg, u, 0, 0.12); mb.box(dr[0], dr[1], dr[2], 0.06, 2.4, 1.5, sh, 0, yaw); arch(isX, sg, u, 2.4, 0.75, 0.15, sh);
+        for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) { const st = FQ(isX, sg, u - 0.45 + a * 0.45, 0.45 + b * 0.5, 0.17); mb.box(st[0], st[1], st[2], 0.04, 0.05, 0.05, [0.12, 0.12, 0.13], 4, yaw); }
+        const pl = FQ(isX, sg, 0, 0, 0.02); mb.box(pl[0], pl[1], pl[2], 0.05, 0.55, dAl + 0.02, V3.sc(sh, 0.9), 0, yaw);   // soubassement peint
+        if (r() < (TP.dome > 0.1 ? 0.55 : 0.25)) {   // bougainvillier qui grimpe sur le mur
+          const bu = (r() < 0.5 ? -1 : 1) * (dAl / 2 - 0.8), bc = BOUG[Math.floor(r() * 3)], top = Math.min(h - 0.5, 3.5 + r() * 3);
+          bar(mb, FQ(isX, sg, bu, 0, 0.15), FQ(isX, sg, bu, top, 0.25), 0.07, [0.32, 0.22, 0.14], 0, 0.04, 5);
+          for (let k = 0; k < 9; k++) { const t = k / 8, p = FQ(isX, sg, bu + (r() - 0.5) * 2.2 * (0.4 + t), 1.2 + t * (top - 0.8), 0.32);
+            sphere(mb, p[0], p[1], p[2], 0.45 + r() * 0.3, k % 3 === 0 ? [0.14, 0.3, 0.1] : jit(bc, r, 0.08), 20, -Math.PI / 2, Math.PI / 2, 5, 0.85, 1); }
         }
       }
       mb.box(x, y0 + h, z, wLat + 0.3, 0.6, dAl + 0.3, V3.sc(c, 1.05), 18, yaw);
       if (r() < (TP.dome || 0)) mb.dome(x + (r() - 0.5) * wLat * 0.3, y0 + h + 0.6, z + (r() - 0.5) * dAl * 0.3, 2.6, 2.4, 2.6, 10, 3, V3.sc(c, 1.04), 18, V3.sc(c, 1.08));
       if (r() < 0.3) { const sat = P((r() - 0.5) * wLat * 0.6, h + 0.6, (r() - 0.5) * dAl * 0.6); discX(mb, sat[0], sat[1] + 0.6, sat[2], 0.45, [0.85, 0.85, 0.86], 4, 10, 0.02); }
     } else for (const f of faces) windowsOnFace(mb, P, hx, hz, h, f, f.startsWith('z') && front ? prob * 0.6 : prob, warm, yaw);
-    if (front && !opts.noShop) {
+    if (front && !opts.noShop && !tnDoor) {
       const fx = front * (hx + 0.08);
       const sc = r() < 0.5 ? [1, 0.75, 0.45] : [0.8, 0.9, 1];
       // vitrine : vitres séparées par des montants, lumière plus forte en haut, store en toile au-dessus
@@ -6137,6 +6170,7 @@ function buildTrack(def, quality) {
       const off = W + 9 + r() * 50, p = objAt(i, ins, off), w = 5 + r() * 5, d = 5 + r() * 5;
       if (placeOK(p[0], p[2], Math.max(w, d) * 0.75) && i > 8) {
         const CP = def.pal || {}, mb = ch(rk(i)), y = T.groundY(p[0], p[2]) - 0.6, h = 4 + r() * 3.5, yaw = hd[i] + (r() - 0.5) * 0.3, wc = jit(CP.walls ? CP.walls[Math.floor(r() * CP.walls.length)] : [0.84, 0.83, 0.8], r, 0.03);
+        if (CP.walls && R.detail) { building(mb, p[0], y, p[2], yaw, w, d, 7 + r() * 3.5, -ins, { noShop: true }); i += 3 + Math.floor(r() * 6); continue; }   // V246 — maison détaillée
         mb.box(p[0], y, p[2], w, h, d, wc, 18, yaw);
         // corniche du toit-terrasse, soubassement gris et volets bleus sur les pignons
         mb.box(p[0], y + h - 0.05, p[2], w + 0.22, 0.32, d + 0.22, V3.sc(wc, 1.04), 18, yaw);
@@ -8965,7 +8999,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V245';
+const GAME_VERSION = 'V246';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

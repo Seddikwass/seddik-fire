@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.56 — Toits-terrasses réalistes
+- **Équipements de toit en 3D** (three.js) : réservoirs d’eau nervurés (blancs ou noirs, avec couvercle et tuyau), paraboles avec tête de réception, chauffe-eau solaires tunisiens (capteur vitré incliné + ballon blanc), climatiseurs (ventilateur et ailettes). Ombre douce sous chacun.
+- **Muret (acrotère)** autour des toits-terrasses : arête éclairée en haut à gauche, sombre en bas à droite, ombre intérieure au pied du muret (plus marquée côté soleil), trop-pleins avec traces d’eau sur la façade.
+- Mosquées, monuments et maisons à toit stylisé gardent leur dessin. Image : `assets/props/roofprops.webp` (5 Ko).
+
 ## Nouveautés 2.55 — Objets du décor en 3D (three.js)
 - **Rochers** : pierre à facettes, 3 teintes × 4 formes, orientation aléatoire.
 - **Caisses** : bois avec planches, cadre en relief, renfort en diagonale et coins métalliques ; caisses militaires vert olive marquées « 7.62 × 39 ◆ TN ◆ ».

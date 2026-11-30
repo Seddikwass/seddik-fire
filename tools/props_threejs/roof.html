@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff5e0,0x50473a,1.3));const sun=new THREE.DirectionalLight(0xfff2d8,2.7);sun.position.set(-4,9,-5);sc.add(sun);
+const clear=()=>{while(sc.children.length>2)sc.remove(sc.children[2])};
+// 1 unité three = 1 unité du jeu ; image : 4 px par unité
+function shot(hw,hh){const W=Math.round(hw*2*4),H=Math.round(hh*2*4);R.setSize(W,H);const cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,.1,500);cam.position.set(0,200,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);R.render(sc,cam);return R.domElement.toDataURL('image/png')}
+const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r??.6,metalness:m??0});
+window.tank=(white)=>{clear();const col=white?0xeeece5:0x24262a;const g=new THREE.Group();sc.add(g);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(8,8,14,40),M(col,.55));body.position.y=7;g.add(body);
+  for(const y of[3,7,11]){const r=new THREE.Mesh(new THREE.TorusGeometry(8.05,.45,8,40),M(col,.5));r.rotation.x=Math.PI/2;r.position.y=y;g.add(r)}
+  const top=new THREE.Mesh(new THREE.SphereGeometry(8,40,12,0,Math.PI*2,0,Math.PI/2),M(col,.5));top.scale.y=.28;top.position.y=14;g.add(top);
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,1.2,24),M(white?0xd8d4c8:0x3a3c40,.5));lid.position.y=16.4;g.add(lid);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,9,10),M(0x9a9a9a,.4,.5));pipe.rotation.z=Math.PI/2;pipe.position.set(9,2,2);g.add(pipe);
+  return shot(11,11)};
+window.dish=()=>{clear();const g=new THREE.Group();sc.add(g);
+  const pts=[];for(let i=0;i<=16;i++){const r=i/16*8;pts.push(new THREE.Vector2(r,r*r*.045))}const d=new THREE.Mesh(new THREE.LatheGeometry(pts,40),Object.assign(M(0xf3f1ea,.45),{side:THREE.DoubleSide}));
+  d.rotation.x=-.55;d.position.set(0,6,0);g.add(d);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,9,8),M(0x9b9b9b,.4,.6));arm.rotation.x=Math.PI/2-.4;arm.position.set(0,8,-4.5);g.add(arm);
+  const lnb=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.6,2.2),M(0x3a3a3a,.5));lnb.position.set(0,10,-8.5);g.add(lnb);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,6,10),M(0x8a8a8a,.4,.5));pole.position.y=3;g.add(pole);
+  g.rotation.y=Math.PI/2;return shot(11,11)};
+window.solar=()=>{clear();const g=new THREE.Group();sc.add(g);
+  // panneau capteur incliné vers le sud (bas de l'image), ballon blanc horizontal en haut
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(28,1,17),M(0xc9ccd0,.4,.6));fr.rotation.x=.55;fr.position.set(0,6,3.5);g.add(fr);
+  const gl=new THREE.Mesh(new THREE.BoxGeometry(26.6,.6,15.6),M(0x1f3f66,.15,.35));gl.rotation.x=.55;gl.position.set(0,6.55,3.4);g.add(gl);
+  for(let i=-3;i<=3;i++){const t=new THREE.Mesh(new THREE.BoxGeometry(.45,.4,15),M(0x6f8fb3,.3,.5));t.rotation.x=.55;t.position.set(i*3.7,6.9,3.4);g.add(t)}
+  const tk=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,28,28),M(0xf0eee8,.45));tk.rotation.z=Math.PI/2;tk.position.set(0,11,-7.5);g.add(tk);
+  for(const sx of[-14,14]){const cap=new THREE.Mesh(new THREE.SphereGeometry(3.4,20,10),M(0xe2e0d8,.45));cap.scale.x=.35;cap.position.set(sx,11,-7.5);g.add(cap)}
+  for(const sx of[-12,12]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.8,10,.8),M(0x9a9da0,.4,.6));leg.position.set(sx,5,-7);g.add(leg)}
+  return shot(16,13)};
+window.ac=()=>{clear();const g=new THREE.Group();sc.add(g);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(18,7,14),M(0xdfe1e2,.5,.1));b.position.y=3.5;g.add(b);
+  const gr=new THREE.Mesh(new THREE.CylinderGeometry(5,5,.6,32),M(0x3b3f42,.7));gr.position.set(-2,7.1,0);g.add(gr);
+  for(let i=0;i<3;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(8.6,.3,1.5),M(0x8d9396,.4,.4));bl.rotation.y=i*Math.PI/3+.3;bl.position.set(-2,7.5,0);g.add(bl)}
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.35,8,32),M(0xc8cacb,.4,.3));ring.rotation.x=Math.PI/2;ring.position.set(-2,7.6,0);g.add(ring);
+  for(let z=-5;z<=5;z+=1.6){const f=new THREE.Mesh(new THREE.BoxGeometry(4,.3,.5),M(0xb4b8ba,.5));f.position.set(6,7.2,z);g.add(f)}
+  return shot(11,9)};
+window.READY=true;
+</script></body></html>

@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.61 — Armes en 3D
+- **16 armes modélisées en 3D** (three.js) : pistolets (culasse striée, guidon), Vipère et Zéphyr, fusils à pompe (pompe striée, tube magasin), Atlas-7 (chargeur courbe, bois), Éclair 5 et Sentinelle (rails Picatinny, cache-flamme), Épervier, et snipers avec vraie lunette (verre bleuté, tourelles, levier de culasse à boule, frein de bouche).
+- Utilisées **dans les mains des soldats** et **au sol** (objets à ramasser), sans changer les dimensions ni la prise en main. Image : `assets/props/guns3d.webp` (11 Ko).
+
 ## Nouveautés 2.60 — Avion, ravitaillement et parachute en 3D
 - **Avion de transport** (three.js) : fuselage arrondi, aile haute avec volets et ailerons, 4 moteurs, empennage, vitres, livrée blanche à bande orange. Hélices, feux de navigation et traînées toujours animés.
 - **Caisse de ravitaillement** : conteneur militaire avec montants, sangles, bande rouge, anneaux de levage et étiquette. Flamme rouge et signal pulsé conservés.

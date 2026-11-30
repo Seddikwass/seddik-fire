@@ -1,5 +1,5 @@
 /* Seddik Fire — service worker : le jeu se lance hors ligne après la première ouverture. */
-const VERSION = 'seddik-fire-v261';
+const VERSION = 'seddik-fire-v262';
 const FONTS = 'seddik-fire-fonts';
 const LEGACY_CACHES = ['super-joud-v10'];
 const CORE = [
@@ -19,7 +19,8 @@ const CORE = [
   './assets/props/props3d.webp',
   './assets/props/roofprops.webp',
   './assets/props/veh3d.webp',
-  './assets/props/air3d.webp'
+  './assets/props/air3d.webp',
+  './assets/props/guns3d.webp'
 ];
 
 self.addEventListener('install', (event) => {

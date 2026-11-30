@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.60</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.61</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7173,6 +7173,12 @@ function air3(k,x,y,w,h){const r=AIR3.m[k];const sm=ctx.imageSmoothingEnabled;ct
   ctx.save();ctx.translate(d.x,d.y);ctx.scale(s,s);air3('crate',-24,-24,48,48);
   ctx.translate(-6,-16);ctx.strokeStyle='rgba(30,22,14,.45)';ctx.lineWidth=.8;ctx.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8;ctx.moveTo(6,16);ctx.lineTo(Math.cos(a)*38,Math.sin(a)*38)}ctx.stroke();
   ctx.rotate(TIME*.4);air3('chute',-42,-42,84,84);ctx.restore()}}
+
+// v2.61 — armes en 3D (three.js) : sprites des armes en main et au sol
+const GUN3={img:null,ok:false,m:{"m9":[0,0,156,80],"m1911":[0,82,156,80],"pm":[0,164,148,80],"uzi":[0,246,164,80],"mp5":[0,328,180,80],"m870":[0,410,212,80],"spas":[0,492,204,80],"ak":[0,574,216,80],"m4":[0,656,212,80],"m16":[0,738,228,80],"sks":[0,820,228,80],"kar":[0,902,244,80],"m24":[0,984,244,80],"mirage":[0,1066,240,80],"awm":[0,1148,252,80],"aigle":[0,1230,264,80]}};
+function gun3Apply(){if(!GUN3.ok||stats.noT3)return;for(const k in GUN3.m){const G=GSPR[k],r=GUN3.m[k];if(!G||G._3d)continue;const raw=mkCv(r[2],r[3]),c=raw.getContext('2d');c.drawImage(GUN3.img,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);G.cv=bakeOutline(raw,3);G._3d=1}try{ITC.clear()}catch(e){}}
+{const im=new Image();im.onload=()=>{GUN3.img=im;GUN3.ok=true;gun3Apply()};im.src='assets/props/guns3d.webp'}
+{const _bs=buildSoldierSprites;buildSoldierSprites=function(){const r=_bs.apply(this,arguments);gun3Apply();return r}}
 setLang(detectLang(),false);
 
 

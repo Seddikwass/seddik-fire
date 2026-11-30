@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.53 — Mouvements naturels et cartes plus lisibles
+- **Cadence des pas réglée sur la vitesse réelle** pour chaque animation Mixamo (course, diagonales, marche, marche arrière, sprint, nage) : moins de glissement des pieds, et le soldat ralentit le pas quand on pousse moins le joystick.
+- **Fondu de 0,16 s entre deux animations** (course → arrêt, marche → tir, etc.) au lieu d’un changement sec.
+- **Rotation du corps adoucie** à l’affichage (la visée et les tirs restent exacts).
+- **Zoom caméra « très proche »** (jusqu’à 1,6) pour mieux voir les détails des cartes ; ton réglage actuel n’est pas modifié.
+- **Image plus claire** : vignettage et voile coloré atténués.
+
 ## Nouveautés 2.52 — Mouvements Mixamo plus fluides et plus complets
 - **Course dans 8 directions** : avant, arrière, gauche, droite et les 4 diagonales, choisies selon l’angle entre la visée et le déplacement.
 - **Marche arrière** quand on recule doucement.

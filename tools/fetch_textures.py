@@ -13,6 +13,8 @@ WANT = {
   'sand':    (['aerial_beach_01', 'coast_sand_01', 'sand_01', 'aerial_sand', 'coast_sand_rocks_02'], ['sand']),
   'rock':    (['rock_face', 'rocky_terrain_02', 'rock_wall_08', 'aerial_rocks_02', 'rocks_ground_01'], ['rock']),
   'dirt':    (['dry_ground_01', 'brown_mud_leaves_01', 'dirt', 'dry_ground_rocks', 'aerial_mud_1'], ['ground', 'dirt', 'mud']),
+  'plaster': (['white_plaster_02', 'painted_plaster_wall', 'plastered_wall_04', 'plastered_wall_02', 'beige_wall_001'], ['plaster', 'stucco']),
+  'leaves':  (['forest_leaves_02', 'forest_leaves_03', 'forest_leaves_04', 'leaves_forest_ground'], ['leaves', 'foliage']),
 }
 os.makedirs('img/tex', exist_ok=True); lic = []
 for name, (cands, subs) in WANT.items():
@@ -31,4 +33,8 @@ for name, (cands, subs) in WANT.items():
         Image.open(io.BytesIO(get(files['nor_gl']['1k']['jpg']['url']))).convert('RGB').resize((512, 512), Image.LANCZOS).save(f'img/tex/{name}_n.jpg', quality=88)
     lic.append(f'{name}: {assets[pick]["name"]} ({pick}) — polyhaven.com, licence CC0')
     print(name, '->', pick)
+# V245 — quatre cartes de détail en niveaux de gris réunies dans une seule image RGBA (économise des unités de texture)
+from PIL import ImageOps
+ch = [ImageOps.grayscale(Image.open(f'img/tex/{n}.jpg')) for n in ('sand', 'dirt', 'plaster', 'leaves')]
+Image.merge('RGBA', ch).save('img/tex/mix.png', optimize=True)
 open('img/tex/LICENCE.txt', 'w').write('Textures CC0 de Poly Haven (https://polyhaven.com/license)\n' + '\n'.join(lic) + '\n')

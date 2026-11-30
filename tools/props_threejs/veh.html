@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff5e0,0x50473a,1.35));const sun=new THREE.DirectionalLight(0xfff2d8,2.6);sun.position.set(-40,90,-50);sc.add(sun);
+const clear=()=>{while(sc.children.length>2)sc.remove(sc.children[2])};
+const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r??.55,metalness:m??.05});
+const glass=new THREE.MeshStandardMaterial({color:0x1b2733,roughness:.1,metalness:.7}),black=M(0x1a1a1a,.85),steel=M(0x8a8f92,.35,.6),tire=M(0x161616,.95);
+// x = avant (droite de l'image), z = côté, y = hauteur ; 1 unité = 1 unité du jeu
+const box=(g,w,h,d,mat,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;g.add(m);return m};
+const cyl=(g,r,len,mat,x,y,z,axis)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,18),mat);m.position.set(x,y,z);if(axis==='z')m.rotation.x=Math.PI/2;if(axis==='x')m.rotation.z=Math.PI/2;g.add(m);return m};
+const wheels=(g,L,W,r,wid)=>{for(const sx of[-.3,.3])for(const sz of[-1,1])cyl(g,r,wid,tire,sx*L,r,sz*(W/2-wid*.35),'z')};
+function shot(L,W){const hw=L*.62,hh=W*.68;R.setSize(Math.round(hw*2*4),Math.round(hh*2*4));const cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,.1,500);cam.position.set(0,200,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);R.render(sc,cam);return R.domElement.toDataURL('image/png')}
+window.tout=()=>{clear();const g=new THREE.Group();sc.add(g);const c=M(0x5b6b45,.6),c2=M(0x45533a,.7);const L=62,W=34;wheels(g,L,W,7,7);
+  box(g,L*.9,10,W*.86,c,0,12,0);box(g,L*.46,8,W*.78,glass,-L*.06,20,0);box(g,L*.4,1.2,W*.72,c,-L*.08,24.6,0);
+  for(const z of[-W*.3,-W*.1,W*.1,W*.3])box(g,L*.38,.8,1,black,-L*.08,25.6,z);box(g,L*.38,.8,1,black,-L*.08,25.6,0).rotation.y=0;
+  box(g,L*.26,1.5,W*.8,c2,L*.32,17.6,0);box(g,3,6,W*.92,black,L*.46,9,0);box(g,3,6,W*.92,black,-L*.46,9,0);cyl(g,6.5,4,tire,-L*.49,13,0,'x');
+  for(const z of[-W*.3,W*.3])box(g,1.2,2.2,4,M(0xfff3c4,.2),L*.46,13,z);return shot(L,W)};
+window.buggy=()=>{clear();const g=new THREE.Group();sc.add(g);const c=M(0xd0892f,.5),tube=M(0x2a2a2a,.4,.6);const L=52,W=32;wheels(g,L,W,8,9);
+  box(g,L*.7,5,W*.5,c,0,9,0);box(g,L*.22,6,W*.46,M(0x3a3a3a,.6),-L*.3,12,0);box(g,L*.2,3,W*.42,c,L*.3,11,0);
+  for(const z of[-W*.18,W*.18])box(g,9,3,8,M(0x222222,.8),-L*.04,13,z);
+  const bar=(x1,z1,x2,z2,y)=>{const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),m=cyl(g,.9,len,tube,(x1+x2)/2,y,(z1+z2)/2,'x');m.rotation.set(0,-Math.atan2(dz,dx),Math.PI/2)};
+  for(const z of[-W*.24,W*.24]){bar(-L*.22,z,L*.12,z,22);}bar(-L*.22,-W*.24,-L*.22,W*.24,22);bar(L*.12,-W*.24,L*.12,W*.24,22);bar(-L*.22,-W*.24,L*.12,W*.24,22);
+  return shot(L,W)};
+window.moto=()=>{clear();const g=new THREE.Group();sc.add(g);const c=M(0xb83a2e,.4,.2);const L=40,W=14;
+  cyl(g,6,3.5,tire,L*.36,6,0,'z');cyl(g,6,4,tire,-L*.36,6,0,'z');box(g,L*.34,5,6,c,L*.06,12,0);box(g,L*.3,3,6.5,M(0x1e1e1e,.8),-L*.16,13,0);
+  box(g,3,2,W*1.05,steel,L*.3,15,0);for(const z of[-W*.52,W*.52])box(g,3,2.2,2.2,black,L*.3,15.5,z);box(g,L*.2,2,4,M(0x9a9a9a,.4,.6),-L*.2,9,-3.5);
+  cyl(g,1.8,1,M(0xfff3c4,.2),L*.44,13,0,'x');return shot(L,W*2.2)};
+window.pickup=()=>{clear();const g=new THREE.Group();sc.add(g);const c=M(0x68734f,.6),c2=M(0x414b37,.7);const L=72,W=38;wheels(g,L,W,7.5,7);
+  box(g,L*.92,8,W*.86,c,0,11,0);box(g,L*.3,9,W*.84,c,L*.16,19,0);box(g,L*.08,7,W*.76,glass,L*.29,19,0);box(g,L*.26,1.2,W*.78,c,L*.15,23.8,0);box(g,L*.18,1.5,W*.8,c2,L*.38,15.6,0);
+  // benne ouverte
+  box(g,L*.44,1,W*.78,M(0x3d4433,.9),-L*.24,15.6,0);for(const z of[-W*.42,W*.42])box(g,L*.44,5,1.6,c,-L*.24,17.5,z);box(g,1.6,5,W*.84,c,-L*.46,17.5,0);
+  box(g,8,6,8,M(0x8a6a3c,.8),-L*.36,19,W*.2);box(g,8,6,8,M(0x55603f,.8),-L*.36,19,-W*.2);
+  // mitrailleuse sur trépied
+  cyl(g,1.5,8,steel,-L*.14,20,0,null);const gun=box(g,22,2.4,2.4,M(0x2b2b2b,.5,.5),-L*.06,24.5,0);box(g,5,4,4,M(0x3a3a3a,.5,.4),-L*.15,24.5,0);box(g,1,6,9,M(0x4a4f45,.6),-L*.11,26,0);
+  for(const z of[-W*.3,W*.3])box(g,1.2,2.2,4,M(0xfff3c4,.2),L*.47,12,z);return shot(L,W)};
+window.jeep=()=>{clear();const g=new THREE.Group();sc.add(g);const c=M(0x505b5d,.55,.25),c2=M(0x30393b,.6,.3);const L=68,W=40;wheels(g,L,W,8,8);
+  const hg=new THREE.BoxGeometry(L*.9,14,W*.94);{const q=hg.attributes.position;for(let i=0;i<q.count;i++){if(q.getY(i)>0){q.setZ(i,q.getZ(i)*.72);q.setX(i,q.getX(i)*.86-L*.02)}}hg.computeVertexNormals()}const hull=new THREE.Mesh(hg,c);hull.position.y=15;g.add(hull);
+  box(g,L*.86,6,W*.92,c2,0,10,0);box(g,L*.12,3,W*.5,glass,L*.22,22,0);for(const z of[-W*.34,W*.34])box(g,L*.3,2,2,glass,-L*.02,21,z);
+  cyl(g,6.5,3,c2,-L*.1,24,0,null);cyl(g,4.5,1.2,M(0x262b2c,.5,.4),-L*.1,26,0,null);box(g,L*.18,2,W*.7,c2,-L*.38,21,0);
+  for(const z of[-W*.3,W*.3])box(g,1.2,2,3.5,M(0xfff3c4,.2),L*.47,13,z);return shot(L,W)};
+window.READY=true;
+</script></body></html>

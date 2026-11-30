@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.58</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.59</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7138,6 +7138,20 @@ function roofAO(b){const c=ctx,x=b.x,y=b.y,w=b.w,h=b.h,P=5,D=Math.min(16,Math.mi
 const RAO_SKIP=b=>{const K=b.tun||b.tunRoof;return (typeof MONK!=='undefined'&&MONK[K])||K==='mosq'||(b.hs&&b.hs!=='white'&&b.hs!=='blue')};
 {const _r=drawRoof;drawRoof=function(b){_r(b);if(!stats.noT3&&!RAO_SKIP(b))try{roofAO(b)}catch(e){}}}
 {const _t=drawTunRoof;drawTunRoof=function(b){_t(b);if(!stats.noT3&&!RAO_SKIP(b))try{roofAO(b)}catch(e){}}}
+
+/* ===== v2.59 — véhicules conduisibles en 3D (three.js) ===== */
+const VH3={img:null,ok:false,m:{"tout":[0,0,308,185],"buggy":[310,0,258,174],"moto":[570,0,198,168],"pickup":[770,0,357,207],"jeep":[1129,0,337,218]}};
+{const im=new Image();im.onload=()=>{VH3.img=im;VH3.ok=true};im.src='assets/props/veh3d.webp'}
+{const _dv=drawVehicle;drawVehicle=function(v){const r=VH3.ok&&!stats.noT3&&VH3.m[v.type];if(!r)return _dv(v);const V=VEH[v.type],L=v.L,W=v.W,dmg=1-v.hp/V.hp;
+  ctx.save();ctx.translate(v.x,v.y);ctx.scale(VDS,VDS);
+  ctx.fillStyle='rgba(0,0,0,.26)';ctx.save();ctx.translate(5,7);ctx.rotate(v.a);rrect(ctx,-L/2,-W/2,L,W,v.type==='moto'?6:7);ctx.fill();ctx.restore();
+  ctx.rotate(v.a);const w=r[2]/4,h=r[3]/4,sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;ctx.drawImage(VH3.img,r[0],r[1],r[2],r[3],-w/2,-h/2,w,h);ctx.imageSmoothingEnabled=sm;
+  if(dmg>.35){ctx.fillStyle='rgba(20,16,12,'+(Math.min(.45,(dmg-.35)*.9)).toFixed(3)+')';ctx.beginPath();ctx.arc(-L*.1,W*.1,W*.35,0,TAU);ctx.arc(L*.25,-W*.15,W*.2,0,TAU);ctx.fill()}
+  const e=v.drv;if(e){const hx=v.type==='moto'?-2:-L*.02,hy=v.type==='moto'?0:-W*.18;ctx.drawImage(headSpr(e.helmet&&!e.sk.sp?'h'+e.helmet:e.sk.hg,e.helmet&&!e.sk.sp?HELM_WEAR[e.helmet]:e.sk.hc,e.sk.ftr?e.sk.base:e.skin||'#c8946a'),hx-12.6,hy-12.6,25.2,25.2)}
+  if(v.boomT>0){ctx.fillStyle='rgba(255,220,140,.6)';ctx.fillRect(-L/2,-W/2,L,W)}
+  ctx.restore();
+  if(v===GP.nearVeh){ctx.strokeStyle='rgba(255,192,97,.85)';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(v.x,v.y,v.L*.62*VDS,0,TAU);ctx.stroke();ctx.setLineDash([])}
+  if(v.hp<V.hp&&dd2(v.x,v.y,cam.x,cam.y)<500*500&&(v.drv===player||v===GP.nearVeh)){const bw=40;ctx.fillStyle='rgba(28,23,18,.7)';ctx.fillRect(v.x-bw/2-1,v.y-v.L*.6*VDS-8,bw+2,6);ctx.fillStyle=v.hp<V.hp*.3?'#e5482b':'#ffc061';ctx.fillRect(v.x-bw/2,v.y-v.L*.6*VDS-7,bw*v.hp/V.hp,4)}}}
 setLang(detectLang(),false);
 
 

@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.59 — Véhicules conduisibles en 3D
+- **Tout-terrain** (galerie de toit, roue de secours), **buggy** (arceau tubulaire, grosses roues), **moto**, **pick-up tactique** (benne avec mitrailleuse et caisses), **4×4 blindé** (coque à plaques inclinées, trappe de tourelle) — générés avec three.js.
+- Conservés : ombre, assombrissement quand le véhicule est très abîmé, tête du conducteur, éclair d’explosion, cercle « monter », barre de vie. Image : `assets/props/veh3d.webp` (8 Ko).
+
 ## Nouveautés 2.58 — Palmiers, figuiers de Barbarie et buissons en 3D
 - **Palmiers et palmiers-dattiers** (three.js) : 14 à 20 palmes à folioles qui retombent, palmes basses sèches et jaunies, régimes de dattes sur les dattiers.
 - **Figuiers de Barbarie (hendi)** : raquettes superposées à différents angles, points d’épines, fruits rouge orangé sur les bords.

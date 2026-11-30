@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.63</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.64</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7188,7 +7188,19 @@ function gun3Apply(){if(!GUN3.ok||stats.noT3)return;for(const k in GUN3.m){const
 {const _bs=buildSoldierSprites;buildSoldierSprites=function(){const r=_bs.apply(this,arguments);gun3Apply();return r}}
 
 // v2.63 — nouvelles animations Mixamo : coup de pied, réception, couché dans les buissons, à genoux pour se soigner, chute « Dying »
-{const _pu=punch;punch=function(e){const r=_pu.apply(this,arguments);if(!e.mel&&!e.inPlane&&!e.veh)e.kkT=matchT;return r}}
+{const _pu=punch;punch=function(e){const r=_pu.apply(this,arguments);if(!e.inPlane&&!e.veh){if(e.mel)e.mwT=matchT;else e.kkT=matchT}return r}}
+// v2.64 — armes blanches dans les mains des soldats Mixamo, avec un vrai mouvement de frappe et une traînée
+function mxMelee(c,e){const an=e._mxA,A=MX.meta.anims[an];if(!A||!A.hands||an==='kneel'||an==='dance'||an==='toss'||an==='swim')return;
+  const h=A.hands[e._mxF||0]||A.hands[0],rx=h[0]*MXK,ry=h[1]*MXK,M=MELEE[e.mel]||{},big=e.mel==='spear'||e.mel==='axe'||e.mel==='hammer'||e.mel==='gladius';
+  const q=e.mwT!=null?(matchT-e.mwT)/Math.max(.26,(M.cd||.4)*.75):1,sw=q>=0&&q<1,ea=sw?1-Math.pow(1-q,3):0,stab=e.mel==='spear'||e.mel==='knife';
+  const rot=sw?(stab?-.1:-1.25+ea*2.1):-.28,push=sw&&stab?Math.sin(q*Math.PI)*10:0;
+  c.save();c.scale(SV,SV);
+  if(sw&&!stab&&!reduceMotion){const R=big?34:20;c.save();c.translate(rx,ry);c.globalAlpha=(1-q)*.55;c.strokeStyle='rgba(255,248,230,1)';c.lineWidth=big?5:3.5;c.lineCap='round';c.beginPath();c.arc(0,0,R,-1.25,-1.25+ea*2.1);c.stroke();c.globalAlpha=(1-q)*.3;c.lineWidth=big?10:7;c.beginPath();c.arc(0,0,R*.86,-1.25+ea*1.2,-1.25+ea*2.1);c.stroke();c.restore()}
+  c.translate(rx+push,ry);c.rotate(rot);
+  if(big)drawWarMelee(c,e.mel,-6,.95);
+  else{const L=e.mel==='machete'?19:11;c.fillStyle='#3a2a1c';c.fillRect(-4,-1.6,6,3.2);c.fillStyle='#8c8f93';c.fillRect(1.6,-2.4,1.4,4.8);const g=c.createLinearGradient(0,-2,0,2);g.addColorStop(0,'#eef1f3');g.addColorStop(1,'#a9adb1');c.fillStyle=g;c.beginPath();c.moveTo(3,-1.7);c.lineTo(3+L,e.mel==='machete'?-1.2:-.2);c.lineTo(3+L+(e.mel==='machete'?1.5:0),.6);c.lineTo(3,1.7);c.closePath();c.fill();c.strokeStyle=OUTL;c.lineWidth=.8;c.stroke()}
+  const gl=(e.sk&&e.sk.glove)||'#1e1e1c';c.rotate(-rot);c.fillStyle=gl;c.strokeStyle='rgba(10,8,6,.85)';c.lineWidth=.9;c.beginPath();c.arc(0,0,3,0,TAU);c.fill();c.stroke();c.restore()}
+{const _md=sfMxDraw;sfMxDraw=function(c,e){const r=_md(c,e);if(r&&e.mel&&!curW(e)&&MELEE[e.mel])try{mxMelee(c,e)}catch(err){}return r}}
 {const _kl2=kill;kill=function(t,src,wn){const n=corpses.length;_kl2(t,src,wn);const k=corpses[n];if(k&&k.dk==='death'&&MX.meta.anims.dying&&Math.random()<.5){k.dk='dying';k.fl=Math.random()<.5}}}
 setLang(detectLang(),false);
 

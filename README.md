@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.64 — Armes blanches en main
+- Avec les soldats Mixamo, **couteau, machette, glaive, hache, marteau et lance** s'affichent dans la main droite.
+- **Vrai mouvement de frappe** : la machette, la hache, le marteau et le glaive frappent en arc de cercle, avec une traînée blanche. Le couteau et la lance frappent d'estoc, vers l'avant.
+
 ## Nouveautés 2.63 — 5 nouvelles animations Mixamo
 - **Couché dans les buissons** : un soldat immobile dans un buisson se met à plat ventre, arme en avant, et tire couché (Prone Firing Rifle).
 - **À genoux pour se soigner** : trousse, bandage ou boisson se prennent à genoux (Pistol Kneeling Idle).

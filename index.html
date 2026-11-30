@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.53</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.54</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7088,6 +7088,15 @@ function drawCastShadows(){if(stats.tod==='night')return;const SX=.62,SY=.8;ctx.
 /* ===== v2.53 — rotation du corps adoucie (affichage seulement : la visée reste exacte) ===== */
 function sfDA(e){if(!mxOn()||reduceMotion){e._da=e.angle;return e.angle}const t=TIME,dt=Math.min(.1,Math.max(0,t-(e._dat||t)));e._dat=t;if(e._da==null){e._da=e.angle;return e.angle}
   let d=e.angle-e._da;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>2.6){e._da=e.angle;return e.angle}e._da+=d*(1-Math.exp(-dt*22));return e._da}
+
+/* ===== v2.54 — arbres 3D (three.js) : olivier, oranger, pin d'Alep, chêne — 6 variantes chacun ===== */
+const T3={img:null,ok:false,S:192,row:{olive:0,orange:1,pine:2,oak:3}};
+{const im=new Image();im.onload=()=>{T3.img=im;T3.ok=true;try{TRC.clear()}catch(e){}};im.src='assets/trees/trees3d.webp'}
+function t3Kind(t){if(t.k==='pine'||t.k==='apine')return'pine';if(t.k==='cork')return'oak';if(t.k==='orange')return'orange';if(t.k==='olive')return MAP.gen==='forest'||MAP.st==='foret'?'oak':'olive';return null}
+{const _dt=drawTree;drawTree=function(t){const K=T3.ok&&!stats.noT3?t3Kind(t):null;if(!K)return _dt(t);
+  const S=T3.S,v=Math.floor((t.c||0)*6)%6,h=t.r*1.22;ctx.save();ctx.translate(t.x,t.y);
+  if(!reduceMotion){const wv=Math.sin(TIME*1.15+t.x*.013+t.y*.007);ctx.rotate((t.rot||0)+wv*.035);const k2=1+wv*.012;ctx.scale(k2,k2)}else ctx.rotate(t.rot||0);
+  ctx.drawImage(T3.img,v*S,T3.row[K]*S,S,S,-h,-h,h*2,h*2);ctx.restore()}}
 setLang(detectLang(),false);
 
 

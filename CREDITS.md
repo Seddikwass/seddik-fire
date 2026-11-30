@@ -14,3 +14,6 @@ Noms d'armes, de cartes et de personnages : inventés. Aucune marque, aucun logo
 ## Soldats 3D (version 2.45)
 - Personnage « Swat » (version 2.47 ; auparavant « Steve » puis « Swat Guy ») et animations (Pro Rifle Pack, Firing Rifle, Reload, Toss Grenade, Hip Hop Dancing) : **Mixamo** (Adobe), utilisés dans le jeu selon les conditions de Mixamo (usage libre dans un projet, y compris commercial ; les fichiers bruts ne sont pas redistribués : seules les images rendues sont dans le jeu).
 - Rendu vu de dessus : **three.js** (licence MIT), outils dans `tools/mixamo_threejs/`.
+
+## Arbres 3D (version 2.54)
+- Générés par le projet avec **three.js** (licence MIT) : aucun modèle externe. Outil : `tools/trees_threejs/`.

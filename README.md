@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.54 — Arbres en 3D (three.js)
+- Oliviers, orangers (avec leurs oranges), pins (dont le pin d’Alep) et chênes (dont le chêne-liège de Kroumirie) sont maintenant de **vrais arbres 3D** générés avec three.js : des milliers de feuilles, volume, ombre interne et lumière venant d’en haut à gauche (comme les ombres portées). 6 variantes par espèce, légère oscillation au vent.
+- Palmiers, figuiers de Barbarie et bougainvilliers gardent leur dessin actuel.
+- Image des arbres : `assets/trees/trees3d.webp` (293 Ko). Outil de génération : `tools/trees_threejs/`.
+
 ## Nouveautés 2.53 — Mouvements naturels et cartes plus lisibles
 - **Cadence des pas réglée sur la vitesse réelle** pour chaque animation Mixamo (course, diagonales, marche, marche arrière, sprint, nage) : moins de glissement des pieds, et le soldat ralentit le pas quand on pousse moins le joystick.
 - **Fondu de 0,16 s entre deux animations** (course → arrêt, marche → tir, etc.) au lieu d’un changement sec.

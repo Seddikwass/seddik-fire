@@ -1,5 +1,5 @@
 /* SUPER SEDDIK@JOUD — service worker : le jeu se lance hors ligne après la première ouverture. */
-const VERSION = 'super-joud-v247';
+const VERSION = 'super-joud-v248';
 const FONTS = 'super-joud-fonts';
 const CORE = [
   './',

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V247</span>
+    <span id="build-tag" aria-label="Version">V248</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2181,12 +2181,12 @@ void main(){
     if (uDetail > 0.5) { float g = texture2D(uNoise, W.xz*0.21).r, md = texture2D(uNoise, W.xz*0.027).g, lg = texture2D(uNoise, W.xz*0.0042).b;
       float gr = step(base.r, base.g), fn = texture2D(uNoise, W.xz*1.37).r*texture2D(uNoise, W.xz*0.61+0.31).g*1.6, near = clamp(1.0 - dist/70.0, 0.0, 1.0);
       base *= (0.84+0.32*g)*(0.66+0.68*md)*mix(1.0, 0.86 + 0.3*fn, near*gr);
-      { float nr = clamp(1.0 - dist/180.0, 0.0, 1.0), sd = step(base.g*1.12, base.r), stp = smoothstep(0.86, 0.6, n.y);
+      { float nr = clamp(1.0 - dist/180.0, 0.0, 1.0), sd = smoothstep(1.0, 1.14, base.r/max(base.g, 0.001)), stp = smoothstep(0.86, 0.6, n.y);
         vec3 tg = tx2(uTxG, W.xz); float ts = txm(W.xz*1.4, vec4(1.0,0.0,0.0,0.0)), td = txm(W.xz*0.8, vec4(0.0,1.0,0.0,0.0));
         vec3 tt = gr > 0.5 ? tg : vec3(mix(td, ts, sd));
         vec2 ru = abs(n.x) > abs(n.z) ? W.zy : W.xy; tt = mix(tt, tx2(uTxR, ru*0.7), stp);
         base *= mix(vec3(1.0), tt, 0.4 + 0.5*nr);
-        n = normalize(n + (gr > 0.5 ? txBump(uTxG, W.xz, 6.0) : txmBump(W.xz*0.8, vec4(0.0,1.0,0.0,0.0), 7.0))*nr); }
+        n = normalize(n + (gr > 0.5 ? txBump(uTxG, W.xz, 6.0) : (sd > 0.5 ? txmBump(W.xz*1.4, vec4(1.0,0.0,0.0,0.0), 5.0) : txmBump(W.xz*0.8, vec4(0.0,1.0,0.0,0.0), 7.0)))*nr); }
       base = mix(base, base*vec3(1.3,1.12,0.62), smoothstep(0.42,0.78,lg)*0.75*gr);
       base *= mix(1.0, 0.74, smoothstep(0.58,0.74,texture2D(uNoise, W.xz*0.08+0.5).b)*gr);
       n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.35);
@@ -2199,7 +2199,8 @@ void main(){
     if (uDetail > 0.5) { vec2 uv = abs(n.y)>0.7 ? W.xz : (abs(n.x)>abs(n.z) ? W.zy : W.xy);
       float md = texture2D(uNoise, uv*0.06).g, ck = texture2D(uNoise, uv*0.03).a, g = texture2D(uNoise, uv*0.3).r;
       base *= (0.76+0.4*md)*(0.9+0.2*g)*(0.84+0.16*sin(W.y*1.7+md*5.0))*mix(0.62,1.0,ck); n = normalize(n + vec3(md-0.5,g-0.5,ck-0.5)*0.3);
-      base *= mix(vec3(1.0), tx2(uTxR, uv*0.8), 0.8); vec3 rb = txBump(uTxR, uv*0.8, 10.0); n = normalize(n + vec3(rb.x, rb.z, rb.x*0.5)); }
+      float snw = step(0.62, min(base.r, min(base.g, base.b)));   // neige : pas de texture de roche, léger grain
+      base *= mix(mix(vec3(1.0), tx2(uTxR, uv*0.8), 0.8), vec3(0.95 + 0.1*g), snw); vec3 rb = txBump(uTxR, uv*0.8, 10.0); n = normalize(n + vec3(rb.x, rb.z, rb.x*0.5)*(1.0 - snw*0.7)); spec = mix(spec, 0.5, snw); shin = mix(shin, 40.0, snw); }
     spec = 0.12; shin = 14.0;
   }
   else if (mi == 18) {
@@ -4889,6 +4890,39 @@ function addTuft(mb, x, y, z, h, col, r, nb) {
     V(bx - ox, y, bz - oz, cB, 0); V(bx + ox, y, bz + oz, cB, 0); V(bx + Math.cos(la) * lean * hh, y + hh, bz + Math.sin(la) * lean * hh, cT, 1);
   }
 }
+// V248 — reliefs réalistes
+// sommet de montagne : maillage polaire avec arêtes, ravines, pentes rocheuses, pied boisé et neige sur les crêtes
+function addPeak(mb, x, y, z, s, h, col, r, snow) {
+  const SEG = 16, RING = 7, ph = r() * 6.28, k1 = 3 + Math.floor(r() * 3), k2 = 7 + Math.floor(r() * 4), skew = (r() - 0.5) * 0.5, V = [];
+  for (let i = 0; i <= RING; i++) { const t = i / RING, row = [];
+    for (let j = 0; j < SEG; j++) { const a = j / SEG * 6.2832, rid = 1 + 0.22 * Math.sin(a * k1 + ph) + 0.1 * Math.sin(a * k2 + ph * 2.3);
+      const rr = s * (1 - t) * rid * (0.85 + 0.3 * Math.sin(a * 2 + ph + t * 3)), hh = h * Math.pow(t, 0.85) * (1 + 0.06 * Math.sin(a * k2 + ph) * (1 - t)) * (i === RING ? 1 : 1 - 0.05 * Math.sin(a * 5 + ph));
+      const hy = Math.min(1, hh / h);
+      let c = hy < 0.18 ? V3.sc([0.22, 0.3, 0.16], 0.9 + r() * 0.2) : jit(col, r, 0.06); if (snow && hy > 0.7 - 0.08 * Math.sin(a * k1 + ph)) c = [0.93, 0.95, 0.98];
+      row.push([[x + Math.cos(a) * rr + skew * s * t, y + hh, z + Math.sin(a) * rr], c]); }
+    V.push(row); }
+  for (let i = 0; i < RING; i++) for (let j = 0; j < SEG; j++) { const j2 = (j + 1) % SEG, A = V[i][j], B = V[i][j2], C = V[i + 1][j2], D = V[i + 1][j];
+    if (i === RING - 1) mb.tri(A[0], B[0], C[0], A[1], 17, B[1], C[1]); else mb.quad(A[0], B[0], C[0], D[0], A[1], 17, B[1], C[1], D[1]); }
+}
+// dune en croissant (barkhane) : pente douce au vent, crête vive, face sous le vent abrupte, cornes qui s'étirent
+function addDune(mb, x, y, z, L, H, Wd, yaw, c0, c1) {
+  const NU = 12, NV = 9, cs = Math.cos(yaw), sn = Math.sin(yaw), G = [];
+  for (let iv = 0; iv <= NV; iv++) { const v = iv / NV * 2 - 1, row = [];
+    for (let iu = 0; iu <= NU; iu++) { const u = iu / NU * 2 - 1, cr = 0.25 - 0.55 * v * v;
+      const prof = u < cr ? Math.pow(Math.max(0, (u + 1) / (cr + 1)), 1.6) : Math.max(0, 1 - (u - cr) / 0.32);
+      const hh = H * prof * Math.max(0, 1 - Math.pow(Math.abs(v), 2.2)), lu = u * L + v * v * L * 0.35, lv = v * Wd;
+      const col = u > cr ? V3.sc(c0, 0.86) : [c0[0] + (c1[0] - c0[0]) * prof, c0[1] + (c1[1] - c0[1]) * prof, c0[2] + (c1[2] - c0[2]) * prof];
+      row.push([[x + lu * cs + lv * sn, y + hh - 0.3, z - lu * sn + lv * cs], col]); }
+    G.push(row); }
+  for (let iv = 0; iv < NV; iv++) for (let iu = 0; iu < NU; iu++) { const A = G[iv][iu], B = G[iv][iu + 1], C = G[iv + 1][iu + 1], D = G[iv + 1][iu]; mb.quad(A[0], B[0], C[0], D[0], A[1], 16, B[1], C[1], D[1]); }
+}
+// butte / mesa : couches de grès (strates) de teintes alternées, éboulis au pied
+function addMesa(mb, x, y, z, s, h, col, yaw, r) {
+  const n = 5; let w = s, yy = y;
+  for (let k = 0; k < n; k++) { const hk = h / n * (0.8 + r() * 0.4), ck = k % 2 ? V3.sc(col, 1.12) : jit(col, r, 0.05), tw = k === n - 1 ? 0.97 : 0.93 - r() * 0.05;
+    mb.box(x, yy, z, w, hk, w * 0.8, ck, 17, yaw, tw, tw, V3.sc(ck, 1.05)); yy += hk; w *= tw; }
+  for (let k = 0; k < 7; k++) { const a = r() * 6.28, d = s * (0.5 + r() * 0.15); mb.dome(x + Math.cos(a) * d, y - 1, z + Math.sin(a) * d * 0.8, s * 0.18, h * 0.12, s * 0.18, 6, 2, V3.sc(col, 0.95), 17, V3.sc(col, 1.1)); }
+}
 function addRock(mb, x, y, z, s, r, col) {
   const c = jit(col || [0.42, 0.4, 0.38], r, 0.1);
   mb.dome(x, y - s * 0.25, z, s * (0.8 + r() * 0.6), s * (0.5 + r() * 0.5), s * (0.8 + r() * 0.6), 6, 3, V3.sc(c, 0.75), 17, V3.sc(c, 1.1));
@@ -6098,12 +6132,14 @@ function buildTrack(def, quality) {
       const x = cx + (r() - 0.5) * (rad * 2 + 1400), z = cz + (r() - 0.5) * (rad * 2 + 1400), rx2 = 25 + r() * 60;
       if (!placeOK(x, z, rx2 + 20)) continue;
       const c0 = jit([0.74, 0.49, 0.29], r, 0.05), c1 = jit([0.9, 0.66, 0.42], r, 0.04);
-      ch(ok(x, z)).dome(x, yG - 2, z, rx2, 6 + r() * 18, rx2 * (0.5 + r() * 0.6), 12, 4, c0, 16, c1);
+      if (R.detail) addDune(ch(ok(x, z)), x, yG - 2, z, rx2, 6 + r() * 18, rx2 * (0.6 + r() * 0.5), 0.6 + (r() - 0.5) * 0.5, c0, c1);
+      else ch(ok(x, z)).dome(x, yG - 2, z, rx2, 6 + r() * 18, rx2 * (0.5 + r() * 0.6), 12, 4, c0, 16, c1);
     }
     for (let k = 0; k < 26; k++) {
       const x = cx + (r() - 0.5) * (rad * 2 + 1600), z = cz + (r() - 0.5) * (rad * 2 + 1600), s = 30 + r() * 50;
       if (!placeOK(x, z, s + 90)) continue;
       const h = 25 + r() * 55, col = jit([0.56, 0.32, 0.19], r, 0.08), mb = ch(ok(x, z)), yaw = r() * 3;
+      if (R.detail) { addMesa(mb, x, yG - 2, z, s, h, col, yaw, r); continue; }
       mb.box(x, yG - 2, z, s, h * 0.7, s * 0.8, col, 17, yaw, 0.85, 0.85, V3.sc(col, 1.1));
       mb.box(x, yG - 2 + h * 0.7, z, s * 0.85, h * 0.3, s * 0.68, V3.sc(col, 1.05), 17, yaw, 0.92, 0.92, [0.66, 0.42, 0.27]);
     }
@@ -6151,6 +6187,7 @@ function buildTrack(def, quality) {
       const x = cx + (r() - 0.5) * (rad * 2 + 1800), z = cz + (r() - 0.5) * (rad * 2 + 1800), s = 90 + r() * 140;
       if (!placeOK(x, z, s + 40)) continue;
       const h = 120 + r() * 220, col = jit([0.38, 0.36, 0.34], r, 0.08);
+      if (R.detail) { addPeak(ch(ok(x, z)), x, yG - 5, z, s, h, col, r, h > 200); continue; }
       ch(ok(x, z)).cyl(x, yG - 5, z, s, h, 7, col, 17, 0, h > 220 ? [0.95, 0.96, 1] : V3.sc(col, 1.3), false);
     }
     for (let i = 0; i < N; i += 5) {
@@ -9009,7 +9046,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V247';
+const GAME_VERSION = 'V248';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

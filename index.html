@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V248</span>
+    <span id="build-tag" aria-label="Version">V249</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2137,7 +2137,9 @@ void main(){
   float spec=0.06, shin=10.0, refl=0.0, emis=0.0, trans=0.0, coat=0.0, ga=1.0, wglit=0.0;
   vec3 W = vW;
   if (mi == 0) { }
-  else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.6; shin=60.0; coat=1.0; }
+  else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.6; shin=60.0; coat=1.0;
+    if (uDetail > 0.5 && dist < 30.0) { float fk = texture2D(uNoise, vW.xz*9.0 + vW.y*7.3).r; wglit = step(0.86, fk)*0.35*(1.0 - dist/30.0);   // V249 — paillettes métalliques
+      n = normalize(n + (texture2D(uNoise, vW.xz*2.3 + vW.y*1.7).rgb - 0.5)*0.012); } }
   else if (mi == 2) { emis = 1.6 + uNight*0.9; }
   else if (mi == 3) { spec=1.6; shin=220.0; refl=0.9; coat=2.0; }
   else if (mi == 4) { spec=1.0; shin=50.0; refl=0.6; }
@@ -2222,9 +2224,9 @@ void main(){
     if (uDetail > 0.5) { float g = texture2D(uNoise, W.xz*0.35+vec2(W.y*0.31,0.0)).g; base *= 0.72 + 0.56*g;
       // V245 — touffes de feuilles : détail photo, variations de teinte (jeunes pousses / feuilles sèches) et relief
       vec2 lu = vec2(W.x + W.z*0.6, W.y*1.3 - W.z*0.4)*2.2; float lf = txm(lu, vec4(0.0,0.0,0.0,1.0)), nr = clamp(1.0 - dist/90.0, 0.0, 1.0);
-      base *= mix(1.0, 0.45 + 0.6*lf, 0.5 + 0.4*nr);
+      base *= mix(1.0, 0.6 + 0.4*lf, 0.3 + 0.3*nr);
       float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(0.92,1.05,0.85), vec3(1.08,1.0,0.86), hv);
-      vec3 lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 9.0)*nr; n = normalize(n + vec3(lb.x, lb.z, -lb.x)); }
+      vec3 lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 4.0)*nr; n = normalize(n + vec3(lb.x, lb.z, -lb.x)); }
     trans = 0.45; spec = 0.05;
   }
   else if (mi == 23) { base = lin(uRim)*vCol.r; spec=1.1; shin=70.0; refl=0.55; }
@@ -5390,6 +5392,11 @@ function buildTrack(def, quality) {
       for (let k = -2; k <= 2; k++) { const q = P(k * w * 0.18, 0.6, -o.s * (d / 2 + 0.05)); mb.box(q[0], q[1], q[2], 1.6, 3.2, 0.12, k ? DARK : [0.1, 0.36, 0.3], 0, o.yaw); }
       minaret(o, 22 * scale, c, w / 2 - 1.8, d / 2 - 1.8);
     }
+    // V249 — voûte en berceau (ghorfa) et arc de porte, en coordonnées locales
+    function vault(mb, P, lx, ly, lz, w, len, h, c, m = 18) { const S = 8; for (let k = 0; k < S; k++) { const a0 = k / S * Math.PI, a1 = (k + 1) / S * Math.PI, c0 = V3.sc(c, 0.94 + 0.1 * Math.sin(a0)), c1 = V3.sc(c, 0.94 + 0.1 * Math.sin(a1));
+      const p = (a, dz) => P(lx + Math.cos(a) * w / 2, ly + Math.sin(a) * h, lz + dz); mb.quad(p(a0, -len / 2), p(a1, -len / 2), p(a1, len / 2), p(a0, len / 2), c0, m, c1, c1, c0);
+      for (const e of [-1, 1]) mb.tri(P(lx, ly, lz + e * len / 2), p(a0, e * len / 2), p(a1, e * len / 2), c, m); } }
+    function archX(mb, P, lx, ly, lz, rad, c, m = 0) { const S = 8; for (let k = 0; k < S; k++) { const a0 = k / S * Math.PI, a1 = (k + 1) / S * Math.PI; mb.tri(P(lx, ly, lz), P(lx, ly + Math.sin(a0) * rad, lz + Math.cos(a0) * rad), P(lx, ly + Math.sin(a1) * rad, lz + Math.cos(a1) * rad), c, m); } }
     function troglo(o) {
       // maison troglodyte de Matmata : cratère de terre percé de portes, encadrements chaulés
       const mb = ch(rk(o.i)), R0 = 9 + r() * 4, h = 3.2 + r() * 1.5, c = jit(EARTH, r, 0.04), x = o.p[0], z = o.p[2];
@@ -5398,6 +5405,9 @@ function buildTrack(def, quality) {
       for (let k = 0; k < 5; k++) { const a = o.yaw + k / 5 * Math.PI * 2 + r() * 0.4, rx = Math.sin(a), rz = Math.cos(a), q = [x + rx * R0 * 0.93, o.y + 0.1, z + rz * R0 * 0.93];
         mb.box(q[0], q[1], q[2], 1.5, 2.1, 1.5, WHITE, 0, a); mb.box(q[0] + rx * 0.2, q[1], q[2] + rz * 0.2, 1.05, 1.8, 1.2, DARK, 0, a); if (r() < 0.6) mb.box(q[0] + rx * 0.25, q[1] + 0.05, q[2] + rz * 0.25, 0.9, 1.6, 1.0, BLUE, 0, a); }
       for (let k = 0; k < 3; k++) { const a = r() * 6.28; addPalm(mb, x + Math.sin(a) * (R0 + 4), o.y, z + Math.cos(a) * (R0 + 4), 5 + r() * 4, r); }
+      if (R.detail) for (let k = 0; k < 5; k++) { const a = o.yaw + k / 5 * Math.PI * 2, rx = Math.sin(a), rz = Math.cos(a), q = [x + rx * (R0 * 0.93 + 0.8), o.y + 2.2, z + rz * (R0 * 0.93 + 0.8)];
+        sphere(mb, q[0], q[1], q[2], 0.78, [0.95, 0.95, 0.93], 0, 0, Math.PI / 2, 8, 1, 0.9);   // arc chaulé
+        for (let b = -1; b <= 1; b++) bar(mb, [q[0] + rz * b * 0.5, q[1] + 0.6, q[2] - rx * b * 0.5], [q[0] + rz * b * 0.5 + rx * 0.5, q[1] + 0.55, q[2] - rx * b * 0.5 + rz * 0.5], 0.05, [0.36, 0.26, 0.16], 0, 0.04, 5); }
     }
     function ksar(o) {
       // ksar de Tataouine : ghorfas (greniers voûtés) sur trois niveaux autour d'une cour, escaliers extérieurs
@@ -5405,10 +5415,12 @@ function buildTrack(def, quality) {
       for (const side of [-1, 1]) for (let k = 0; k < 7; k++) for (let lv = 0; lv < 3; lv++) {
         if (lv === 2 && (k * 3 + side) % 4 === 0) continue;
         const c = jit(EARTH, r, 0.05), q = P(side * 8, lv * 2.4, -11 + k * 3.5);
-        mb.box(q[0], q[1], q[2], 4.2, 2.4, 3.4, c, 17, o.yaw);
+        mb.box(q[0], q[1], q[2], 4.2, 2.4, 3.4, c, R.detail ? 18 : 17, o.yaw);
         const dd = P(side * 8 - side * 2.13, lv * 2.4 + 0.35, -11 + k * 3.5); mb.box(dd[0], dd[1], dd[2], 0.08, 1.15, 0.85, k % 3 ? DARK : [0.3, 0.2, 0.12], 0, o.yaw);
         const bm = P(side * 8 - side * 2.3, lv * 2.4 + 1.8, -11 + k * 3.5 + 0.8); mb.box(bm[0], bm[1], bm[2], 0.5, 0.12, 0.12, [0.32, 0.22, 0.12], 0, o.yaw);
-        if (lv === 2 || (lv === 1 && (k * 3 + side) % 4 === 0)) mb.dome(q[0], q[1] + 2.4, q[2], 1.9, 1.0, 1.9, 8, 2, c, 17, V3.sc(c, 1.06));
+        if (lv === 2 || (lv === 1 && (k * 3 + side) % 4 === 0)) { if (R.detail) vault(mb, P, side * 8, lv * 2.4 + 2.4, -11 + k * 3.5, 4.2, 3.4, 1.1, V3.sc(c, 1.04)); else mb.dome(q[0], q[1] + 2.4, q[2], 1.9, 1.0, 1.9, 8, 2, c, 17, V3.sc(c, 1.06)); }
+        if (R.detail) { archX(mb, P, side * 8 - side * 2.16, lv * 2.4 + 1.5, -11 + k * 3.5, 0.43, k % 3 ? DARK : [0.3, 0.2, 0.12]);
+          if (lv > 0 && (k + lv) % 3 === 0) for (let t = 0; t < 4; t++) { const st = P(side * 8 - side * 2.4, (lv - 1) * 2.4 + 0.4 + t * 0.55, -11 + k * 3.5 - 1.0); mb.box(st[0], st[1], st[2], 0.12, 0.08, 0.7, [0.34, 0.24, 0.14], 0, o.yaw); } }
       }
       for (const side of [-1, 1]) for (let s = 0; s < 6; s++) { const q = P(side * 5.3, s * 0.8, 6 - s * 0.9); mb.box(q[0], q[1], q[2], 1.2, 0.8, 0.9, jit(EARTH, r, 0.04), 17, o.yaw); }
       const g = P(0, 0, -13.5); mb.box(g[0], g[1], g[2], 12, 4.2, 1.2, jit(EARTH, r, 0.03), 17, o.yaw); const gd = P(0, 0.2, -12.85); mb.box(gd[0], gd[1], gd[2], 2.2, 3, 0.1, DARK, 0, o.yaw);
@@ -5424,7 +5436,11 @@ function buildTrack(def, quality) {
       const mb = ch(rk(o.i)), P = LF(o), c = [0.8, 0.7, 0.54], W2 = 34, D2 = 24;
       for (const [lx, lz, w, d] of [[0, -D2 / 2, W2, 1.6], [0, D2 / 2, W2, 1.6], [-W2 / 2, 0, 1.6, D2], [W2 / 2, 0, 1.6, D2]]) { const q = P(lx, 0, lz); mb.box(q[0], q[1], q[2], w, 7, d, jit(c, r, 0.03), 18, o.yaw);
         const n = Math.floor(Math.max(w, d) / 2.2); for (let k = 0; k < n; k += 2) { const t = (k + 0.5) / n - 0.5, e = P(lx + (w > d ? t * w : 0), 7, lz + (d > w ? t * d : 0)); mb.box(e[0], e[1], e[2], w > d ? 1 : 1.7, 0.9, d > w ? 1 : 1.7, c, 18, o.yaw); } }
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const q = P(sx * W2 / 2, 0, sz * D2 / 2); mb.box(q[0], q[1], q[2], 4.4, 10, 4.4, V3.sc(c, 0.96), 18, o.yaw); }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const q = P(sx * W2 / 2, 0, sz * D2 / 2); mb.box(q[0], q[1], q[2], 4.4, 10, 4.4, V3.sc(c, 0.96), R.detail ? 17 : 18, o.yaw);
+        if (R.detail) { for (let k = 0; k < 4; k++) { const e = P(sx * W2 / 2 + (k % 2 ? 1.2 : -1.2), 10, sz * D2 / 2 + (k < 2 ? 1.2 : -1.2)); mb.box(e[0], e[1], e[2], 1.1, 0.9, 1.1, V3.sc(c, 0.96), 17, o.yaw); }
+          for (let lv = 0; lv < 2; lv++) { const sl = P(sx * (W2 / 2 + 2.22), 4 + lv * 3, sz * D2 / 2); mb.box(sl[0], sl[1], sl[2], 0.05, 1.0, 0.2, DARK, 0, o.yaw); } } }
+      if (R.detail) { const gx = W2 / 2 + 0.85; const gt = P(gx, 0, 0); mb.box(gt[0], gt[1], gt[2], 1.4, 8.5, 6, V3.sc(c, 0.9), 17, o.yaw);
+        const dr = P(gx + 0.72, 0, 0); mb.box(dr[0], dr[1], dr[2], 0.08, 3.6, 2.8, [0.3, 0.2, 0.12], 0, o.yaw); archX(mb, P, gx + 0.73, 3.6, 0, 1.4, [0.3, 0.2, 0.12]); archX(mb, P, gx + 0.71, 3.6, 0, 1.75, [0.62, 0.55, 0.44], 17); }
       flag(mb, P(0, 7, 0), 9, o.yaw);
     }
     function pottery(o) {
@@ -5645,7 +5661,12 @@ function buildTrack(def, quality) {
       const mb = ch(rk(o.i)), P = LF(o), BR = [0.74, 0.52, 0.32];
       for (let k = 0; k < 4; k++) { const lz = -12 + k * 8, h = 6 + r() * 3, q = P(0, 0, lz); mb.box(q[0], q[1], q[2], 7, h, 7, jit(BR, r, 0.04), 18, o.yaw);
         for (let row = 1; row < h / 1.1 - 1; row++) for (let u = 0; u < 5; u++) if ((row + u) % 2) { const m2 = P(-o.s * 3.55, row * 1.1, lz - 2.6 + u * 1.3); mb.box(m2[0], m2[1], m2[2], 0.12, 0.4, 0.55, V3.sc(BR, 0.78), 18, o.yaw); }
-        const d = P(-o.s * 3.56, 0.2, lz); mb.box(d[0], d[1], d[2], 0.1, 2.4, 1.3, [0.35, 0.22, 0.12], 0, o.yaw); }
+        const d = P(-o.s * 3.56, 0.2, lz); mb.box(d[0], d[1], d[2], 0.1, 2.4, 1.3, [0.35, 0.22, 0.12], 0, o.yaw);
+        if (R.detail) { const fx = -o.s * 3.6;
+          archX(mb, P, fx, 2.6, lz, 0.65, [0.35, 0.22, 0.12]); archX(mb, P, fx + o.s * 0.02, 2.6, lz, 0.85, V3.sc(BR, 0.8), 18);
+          for (let b = 0; b < 4; b++) bar(mb, P(fx + o.s * 0.1, h - 0.9, lz - 2.4 + b * 1.6), P(fx - o.s * 0.5, h - 0.95, lz - 2.4 + b * 1.6), 0.07, [0.38, 0.27, 0.16], 0, 0.06, 5);   // poutres de palmier
+          for (let u = 0; u < 7; u++) { const m3 = P(fx + o.s * 0.15, h, lz - 3 + u * 1.0); mb.box(m3[0], m3[1], m3[2], 0.3, 0.5, 0.45, jit(BR, r, 0.03), 18, o.yaw); }   // créneaux
+          for (let row = 2; row < h / 1.1 - 1; row += 2) { const bnd = P(fx - o.s * 0.01, row * 1.1 - 0.35, lz); mb.box(bnd[0], bnd[1], bnd[2], 0.06, 0.12, 6.4, V3.sc(BR, 0.78), 0, o.yaw); } } }
     }
     function addOlive(mb, x, y, z, s) {
       mb.cyl(x, y - 0.05, z, 0.25 * s, 0.75 * s, 6, [0.93, 0.93, 0.9], 0, 0.22 * s, null, false);
@@ -8582,14 +8603,21 @@ function mxMeshes(look) {
   const out = MXSEG.map((s, k) => {
     const mb = new MB(), L = MXLEN[k], part = s[4], A = [0, 0, 0], B = [0, 0, L], up = (z, y = 0) => [0, y, z];
     const suit = look.suit, pants = look.pants || suit, skin = look.skin, shoes = look.shoes || [0.06, 0.06, 0.07];
-    if (part === 'belly') { taper(mb, A, B, 0.15, 0.14, pants === suit ? suit : V3.sc(suit, 0.95), 0, 14, 0.68); sphere(mb, 0, 0, 0.02, 0.15, pants, 0, -Math.PI / 2, Math.PI / 2, 12, 0.62, 0.75); }
+    if (part === 'belly') { taper(mb, A, B, 0.15, 0.14, pants === suit ? suit : V3.sc(suit, 0.95), 0, 14, 0.68); sphere(mb, 0, 0, 0.02, 0.15, pants, 0, -Math.PI / 2, Math.PI / 2, 12, 0.62, 0.75);
+      if (pants !== suit) taper(mb, [0, 0, 0.06], [0, 0, 0.1], 0.152, 0.152, [0.12, 0.09, 0.07], 0, 14, 0.68); }   // V249 — ceinture
     else if (part === 'chest') { taper(mb, A, B, 0.14, 0.12, suit, 0, 14, 0.66); sphere(mb, 0, 0, L * 0.35, 0.17, suit, 0, -Math.PI / 2, Math.PI / 2, 12, 0.64, 0.8);
       for (const sx of [-1, 1]) sphere(mb, sx * 0.165, 0, L * 0.72, 0.065, suit, 0, -Math.PI / 2, Math.PI / 2, 10);
-      if (look.stripe) { mb.box(0, 0.115, L * 0.45, 0.06, 0.01, L * 0.7, look.stripe, 0); } }
+      if (look.stripe) { mb.box(0, 0.115, L * 0.45, 0.06, 0.01, L * 0.7, look.stripe, 0); }
+      taper(mb, [0, 0, L * 0.98], [0, 0, L * 1.06], 0.07, 0.062, V3.sc(suit, 0.85), 0, 10);   // col
+      if (look.short && !look.hijab) mb.box(0, 0.13, L * 0.92, 0.07, 0.02, 0.05, skin, 0); }
     else if (part === 'arm' || part === 'farm') { taper(mb, A, B, s[2], s[3], part === 'farm' && look.short ? skin : suit, 0, 10); sphere(mb, 0, 0, 0, s[2] * 1.02, part === 'farm' && look.short ? skin : suit, 0, -Math.PI / 2, Math.PI / 2, 10); }
     else if (part === 'thigh' || part === 'shin') { taper(mb, A, B, s[2], s[3], pants, 0, 12); sphere(mb, 0, 0, 0, s[2] * 1.02, pants, 0, -Math.PI / 2, Math.PI / 2, 10); }
-    else if (part === 'foot') { sphere(mb, 0, -0.01, L * 0.45, 0.055, shoes, 0, -Math.PI / 2, Math.PI / 2, 10, 0.7, 2.0); }
-    else if (part === 'hand') { sphere(mb, 0, 0, -0.02, 0.048, look.glove || skin, 0, -Math.PI / 2, Math.PI / 2, 10, 0.75, 1.3); }
+    else if (part === 'foot') { sphere(mb, 0, -0.01, L * 0.45, 0.055, shoes, 0, -Math.PI / 2, Math.PI / 2, 10, 0.7, 2.0);   // V249 — semelle claire et lacets
+      mb.box(0, -0.052, L * 0.45 - 0.11, 0.1, 0.022, 0.22, look.sole || [0.86, 0.85, 0.82], 0); mb.box(0, 0.035, L * 0.45 + 0.02, 0.05, 0.008, 0.06, V3.sc(shoes, 1.8), 0); }
+    else if (part === 'hand') {   // V249 — main : paume + 4 doigts légèrement repliés + pouce
+      const hc = look.glove || skin; sphere(mb, 0, -0.008, 0.045, 0.042, hc, 0, -Math.PI / 2, Math.PI / 2, 8, 0.55, 1.15);
+      for (let f = 0; f < 4; f++) { const fx = -0.027 + f * 0.018, ln = f === 0 || f === 3 ? 0.05 : 0.062; bar(mb, [fx, -0.008, 0.085], [fx, -0.016, 0.085 + ln * 0.6], 0.009, hc, 0, 0.008, 5); bar(mb, [fx, -0.016, 0.085 + ln * 0.6], [fx, -0.034, 0.085 + ln], 0.008, hc, 0, 0.007, 5); }
+      bar(mb, [0.03, -0.005, 0.03], [0.05, -0.025, 0.075], 0.01, hc, 0, 0.009, 5); }
     else if (part === 'head') {   // cou + tête : visage vers l'avant (+Y local)
       taper(mb, A, [0, 0, L * 0.32], 0.05, 0.048, look.helmet ? V3.sc(suit, 0.6) : skin, 0, 10);
       const hz = L * 0.6, hc = [0, 0.01, hz];
@@ -8598,10 +8626,22 @@ function mxMeshes(look) {
         mb.box(0, 0.12, hz + 0.01, 0.17, 0.035, 0.08, [0.04, 0.05, 0.07], 3);   // visière
       } else {
         sphere(mb, hc[0], hc[1], hc[2], 0.112, skin, 0, -Math.PI / 2, Math.PI / 2, 14, 0.95, 1.18);
-        for (const sx of [-1, 1]) { mb.box(sx * 0.038, 0.1, hz + 0.02, 0.022, 0.01, 0.012, [0.05, 0.04, 0.04], 0); sphere(mb, sx * 0.105, 0, hz, 0.025, skin, 0, -Math.PI / 2, Math.PI / 2, 6); }
-        mb.box(0, 0.108, hz - 0.035, 0.03, 0.01, 0.006, V3.sc(skin, 0.7), 0);
+        // V249 — visage : yeux (blanc + iris), sourcils, nez, lèvres, oreilles, mâchoire
+        const hcC0 = look.hairC || [0.08, 0.05, 0.04], dk = V3.sc(skin, 0.8);
+        for (const sx of [-1, 1]) {
+          sphere(mb, sx * 0.038, 0.094, hz + 0.018, 0.017, [0.95, 0.94, 0.92], 0, -Math.PI / 2, Math.PI / 2, 8, 0.6, 0.75);
+          sphere(mb, sx * 0.038, 0.104, hz + 0.018, 0.009, look.eyeC || [0.16, 0.1, 0.06], 0, -Math.PI / 2, Math.PI / 2, 6, 0.5, 1);
+          mb.box(sx * 0.039, 0.1, hz + 0.043, 0.036, 0.012, 0.009, V3.sc(hcC0, 1.1), 0);
+          sphere(mb, sx * 0.108, -0.005, hz, 0.026, dk, 0, -Math.PI / 2, Math.PI / 2, 6, 0.55, 1.3);
+        }
+        sphere(mb, 0, 0.112, hz - 0.012, 0.018, dk, 0, -Math.PI / 2, Math.PI / 2, 6, 1.1, 1.35);
+        mb.box(0, 0.1, hz - 0.055, 0.04, 0.012, 0.008, [0.55, 0.26, 0.24], 0); mb.box(0, 0.098, hz - 0.064, 0.034, 0.01, 0.008, [0.5, 0.22, 0.2], 0);
+        sphere(mb, 0, 0.03, hz - 0.07, 0.085, skin, 0, -Math.PI / 2, Math.PI / 2, 10, 0.95, 0.55);
         const hcC = look.hairC || [0.08, 0.05, 0.04];
-        if (look.cap) { sphere(mb, 0, -0.005, hz + 0.045, 0.118, look.cap, 0, 0, Math.PI / 2, 12, 1, 0.8); mb.box(0, 0.12, hz + 0.06, 0.15, 0.09, 0.015, look.cap, 0); }
+        if (look.hijab) {   // V249 — foulard (hijab) : couvre la tête, la nuque et les épaules, visage dégagé
+          sphere(mb, 0, -0.012, hz + 0.005, 0.124, look.hijab, 0, 0, Math.PI / 2, 12, 1, 1.02);
+          taper(mb, [0, -0.04, hz + 0.02], [0, -0.04, hz - 0.24], 0.118, 0.165, look.hijab, 0, 12, 0.9); }
+        else if (look.cap) { sphere(mb, 0, -0.005, hz + 0.045, 0.118, look.cap, 0, 0, Math.PI / 2, 12, 1, 0.8); mb.box(0, 0.12, hz + 0.06, 0.15, 0.09, 0.015, look.cap, 0); }
         else { sphere(mb, 0, -0.012, hz + 0.03, 0.118, hcC, 0, -0.15, Math.PI / 2, 12, 1, 1.05); if (look.long) taper(mb, [0, -0.06, hz], [0, -0.09, hz - 0.2], 0.09, 0.07, hcC, 0, 10, 0.6); }
         if (look.beard) sphere(mb, 0, 0.06, hz - 0.06, 0.07, V3.sc(hcC, 1.2), 0, -Math.PI / 2, 0, 8, 1, 0.7);
       }
@@ -8661,7 +8701,10 @@ function mxPeople(T) {
     const x = a.x + nx * d, z = a.z + nz * d, y = T.groundY ? T.groundY(x, z) : a.y; const fy = h + (d > 0 ? -Math.PI / 2 : Math.PI / 2) + yawOff; ppl.push({ x, y, z, yaw: fy, look, kind, ph }); };
   const W = T.W || 7;
   for (let k = 0; k < 4; k++) place(9 + k * 1.6, (W + 2.4), (k - 1.5) * 0.12, Object.assign({}, crew, { skin: skins[k % 4] }), 'crew', k * 0.37);
-  for (let k = 0; k < 8; k++) place(12 + k * 1.4, -(W + 3.2), 0, { suit: shirts[k % 5], pants: [0.15, 0.17, 0.3], skin: skins[(k + 1) % 4], hairC: [0.06, 0.04, 0.03], short: true, long: k % 3 === 2 }, 'fan', k * 0.53);
+  const pantsL = [[0.15, 0.17, 0.3], [0.1, 0.1, 0.12], [0.36, 0.3, 0.22], [0.2, 0.24, 0.36]], hijabs = [[0.12, 0.2, 0.4], [0.55, 0.12, 0.2], [0.9, 0.88, 0.84], [0.2, 0.36, 0.3], [0.08, 0.08, 0.09]];
+  const fanLook = k => { const hj = k % 4 === 1; return { suit: jit(shirts[k % 5], Math.random, 0.06), pants: pantsL[k % 4], skin: skins[(k + 1) % 4], hairC: [0.06, 0.04, 0.03], short: k % 3 !== 0, long: k % 3 === 2 && !hj, hijab: hj ? hijabs[k % 5] : null, cap: !hj && k % 5 === 3 ? [0.86, 0.06, 0.08] : null, beard: !hj && k % 4 === 2, shoes: k % 2 ? [0.9, 0.9, 0.88] : [0.08, 0.08, 0.1], sole: [0.9, 0.9, 0.88] }; };
+  for (let k = 0; k < 10; k++) place(12 + k * 1.3, -(W + 3.2), 0, fanLook(k), 'fan', k * 0.53);
+  if (R.detail) for (let g = 1; g <= 4; g++) { const s0 = T.L * g / 5; for (let k = 0; k < 7; k++) place(s0 + k * 1.5, (g % 2 ? -1 : 1) * (W + 3.6 + (k % 2) * 0.9), 0, fanLook(k + g * 3), 'fan', k * 0.41 + g); }
   return (T.people = ppl);
 }
 const MXW = new Float32Array(16);
@@ -8671,9 +8714,13 @@ function drawPeople(T, eye) {
   R.setDirt(0, 0); R.setPaint([1, 1, 1]);
   for (const q of ppl) {
     if ((q.x - eye[0]) ** 2 + (q.z - eye[2]) ** 2 > 130 * 130) continue;
-    const anim = q.kind === 'crew' ? (fin ? (good ? 'cheer' : 'sad') : (G.state === 'countdown' ? 'idle' : 'clap')) : ((Math.floor(tm / 6 + q.ph * 3) % 2) ? 'cheer' : 'clap');
-    M4.basisTo(MXW, q.x, q.y, q.z, Math.sin(q.yaw), 0, Math.cos(q.yaw), 0, 1, 0);
-    drawPerson(q.look, anim, tm + q.ph * 2.1, MXW, q);
+    // V249 — les spectateurs suivent la voiture du joueur du regard et s'enflamment à son passage
+    let near = false; if (p && q.kind === 'fan') { const dx = p.x - q.x, dz = p.z - q.z, d2 = dx * dx + dz * dz; if (d2 < 55 * 55) { near = d2 < 22 * 22; let dy = Math.atan2(dx, dz) - (q.yc === undefined ? q.yaw : q.yc); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); dy = Math.max(-1.3, Math.min(1.3, dy));
+      q.yc = (q.yc === undefined ? q.yaw : q.yc) + dy * 0.08; } else if (q.yc !== undefined) q.yc += Math.atan2(Math.sin(q.yaw - q.yc), Math.cos(q.yaw - q.yc)) * 0.03; }
+    const anim = q.kind === 'crew' ? (fin ? (good ? 'cheer' : 'sad') : (G.state === 'countdown' ? 'idle' : 'clap')) : (near ? 'cheer' : (Math.floor(tm / 6 + q.ph * 3) % 2) ? 'cheer' : 'clap');
+    const yy = q.yc === undefined ? q.yaw : q.yc;
+    M4.basisTo(MXW, q.x, q.y, q.z, Math.sin(yy), 0, Math.cos(yy), 0, 1, 0);
+    drawPerson(q.look, anim, (tm + q.ph * 2.1) * (0.9 + (q.ph * 7 % 1) * 0.2), MXW, q);
   }
 }
 
@@ -9046,7 +9093,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V248';
+const GAME_VERSION = 'V249';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

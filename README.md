@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.60 — Avion, ravitaillement et parachute en 3D
+- **Avion de transport** (three.js) : fuselage arrondi, aile haute avec volets et ailerons, 4 moteurs, empennage, vitres, livrée blanche à bande orange. Hélices, feux de navigation et traînées toujours animés.
+- **Caisse de ravitaillement** : conteneur militaire avec montants, sangles, bande rouge, anneaux de levage et étiquette. Flamme rouge et signal pulsé conservés.
+- **Parachute** : dôme 3D à fuseaux rouges et blancs, qui tourne doucement pendant la descente. Image : `assets/props/air3d.webp` (18 Ko).
+
 ## Nouveautés 2.59 — Véhicules conduisibles en 3D
 - **Tout-terrain** (galerie de toit, roue de secours), **buggy** (arceau tubulaire, grosses roues), **moto**, **pick-up tactique** (benne avec mitrailleuse et caisses), **4×4 blindé** (coque à plaques inclinées, trappe de tourelle) — générés avec three.js.
 - Conservés : ombre, assombrissement quand le véhicule est très abîmé, tête du conducteur, éclair d’explosion, cercle « monter », barre de vie. Image : `assets/props/veh3d.webp` (8 Ko).

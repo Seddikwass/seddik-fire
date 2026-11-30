@@ -1060,7 +1060,7 @@ body.sf3d-battle #sf3dBattle{display:block}body.sf3d-battle #game{visibility:hid
       <p>Taille, opacité et hauteur s'appliquent aux boutons Tirer, Pistolet et actions. La sensibilité règle la course du pouce de visée.</p>
       <div class="row"><button id="qBtn" class="ghost">Qualité : Haute</button><button id="diffBtn" class="ghost">Difficulté : Normale</button><button id="vibBtn" class="ghost">Vibration : activée</button><button id="leftyBtn" class="ghost">Gaucher : non</button><button id="aimBtn" class="ghost">Ligne de visée : courte</button><button id="miniBtn" class="ghost">Mini-carte : normale</button><button id="camBtn" class="ghost">Caméra : cinématique</button><button id="afBtn" class="ghost">Tir auto : non</button><button id="numBtn" class="ghost">Chiffres de dégâts : oui</button><button id="bloodBtn" class="ghost">Sang : oui</button><button id="mxBtn" class="ghost">Soldats 3D Mixamo : oui</button><button id="fpsBtn" class="ghost">Compteur i/s : non</button><button id="oReset" class="ghost">Réinitialiser</button><button id="oTuto" class="ghost">Revoir le tutoriel</button></div>
     </div>
-    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.59</p>
+    <p id="sfVer" style="margin:0;text-align:center;font-size:11px;letter-spacing:.14em;opacity:.55">SEDDIK FIRE · 2.60</p>
     <button id="oClose" class="cta">Terminé</button>
   </div>
 </section>
@@ -7152,6 +7152,27 @@ const VH3={img:null,ok:false,m:{"tout":[0,0,308,185],"buggy":[310,0,258,174],"mo
   ctx.restore();
   if(v===GP.nearVeh){ctx.strokeStyle='rgba(255,192,97,.85)';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(v.x,v.y,v.L*.62*VDS,0,TAU);ctx.stroke();ctx.setLineDash([])}
   if(v.hp<V.hp&&dd2(v.x,v.y,cam.x,cam.y)<500*500&&(v.drv===player||v===GP.nearVeh)){const bw=40;ctx.fillStyle='rgba(28,23,18,.7)';ctx.fillRect(v.x-bw/2-1,v.y-v.L*.6*VDS-8,bw+2,6);ctx.fillStyle=v.hp<V.hp*.3?'#e5482b':'#ffc061';ctx.fillRect(v.x-bw/2,v.y-v.L*.6*VDS-7,bw*v.hp/V.hp,4)}}}
+
+/* ===== v2.60 — avion de transport, caisse de ravitaillement et parachute en 3D (three.js) ===== */
+const AIR3={img:null,ok:false,m:{"plane":[0,0,564,600],"crate":[567,0,240,240],"chute":[810,0,336,336]}};
+{const im=new Image();im.onload=()=>{AIR3.img=im;AIR3.ok=true};im.src='assets/props/air3d.webp'}
+function air3(k,x,y,w,h){const r=AIR3.m[k];const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;ctx.drawImage(AIR3.img,r[0],r[1],r[2],r[3],x,y,w,h);ctx.imageSmoothingEnabled=sm}
+{const _dp=drawPlane;drawPlane=function(x,y,a,sc){if(!AIR3.ok||stats.noT3)return _dp(x,y,a,sc);
+  ctx.save();ctx.translate(x+90,y+110);ctx.rotate(a);ctx.scale(sc,sc);ctx.fillStyle='rgba(30,20,10,.16)';planeShape(ctx);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sc,sc);
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();for(const s of[-1,1]){ctx.moveTo(-8,s*92);ctx.lineTo(-260,s*96)}ctx.stroke();
+  air3('plane',-96,-100,188,200);
+  for(const s of[-1,1])for(const o of[34,70]){ctx.save();ctx.translate(34,s*o);ctx.rotate(TIME*40+o);ctx.fillStyle='rgba(40,40,40,.25)';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();ctx.fillStyle='rgba(30,30,30,.55)';for(let i=0;i<4;i++){ctx.rotate(Math.PI/2);ctx.fillRect(-1,-14,2,14)}ctx.restore()}
+  if(Math.sin(TIME*6)>.6){ctx.fillStyle='#ff4030';ctx.beginPath();ctx.arc(4,-95,2.6,0,TAU);ctx.fill();ctx.fillStyle='#4fe070';ctx.beginPath();ctx.arc(4,95,2.6,0,TAU);ctx.fill()}
+  ctx.restore()}}
+{const _dc2=drawDropCrate;drawDropCrate=function(d){if(!AIR3.ok||stats.noT3)return _dc2(d);ctx.save();ctx.translate(d.x,d.y);ctx.fillStyle='rgba(28,16,4,.25)';ctx.fillRect(-21,-19,52,50);
+  const fl=Math.sin(TIME*2+d.x)*3;ctx.fillStyle='rgba(214,72,52,.9)';ctx.beginPath();ctx.moveTo(26,-10);ctx.quadraticCurveTo(58,-28+fl,72,4);ctx.quadraticCurveTo(52,17-fl,26,10);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(243,233,212,.9)';ctx.beginPath();ctx.moveTo(40,-16);ctx.quadraticCurveTo(54,-12+fl,60,-1);ctx.lineTo(45,8);ctx.closePath();ctx.fill();
+  air3('crate',-30,-30,60,60);
+  const pu=(TIME*.8)%1;ctx.strokeStyle='rgba(229,72,43,'+(1-pu)*.6+')';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,30+pu*30,0,TAU);ctx.stroke();ctx.restore()}}
+{const _df=drawDropFall;drawDropFall=function(d){if(!AIR3.ok||stats.noT3)return _df(d);const s=1+d.air*1.2;ctx.fillStyle='rgba(28,16,4,.16)';ctx.beginPath();ctx.ellipse(d.x+d.air*70,d.y+d.air*90,26,22,0,0,TAU);ctx.fill();
+  ctx.save();ctx.translate(d.x,d.y);ctx.scale(s,s);air3('crate',-24,-24,48,48);
+  ctx.translate(-6,-16);ctx.strokeStyle='rgba(30,22,14,.45)';ctx.lineWidth=.8;ctx.beginPath();for(let i=0;i<8;i++){const a=i*TAU/8;ctx.moveTo(6,16);ctx.lineTo(Math.cos(a)*38,Math.sin(a)*38)}ctx.stroke();
+  ctx.rotate(TIME*.4);air3('chute',-42,-42,84,84);ctx.restore()}}
 setLang(detectLang(),false);
 
 

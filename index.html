@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V253</span>
+    <span id="build-tag" aria-label="Version">V254</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9197,7 +9197,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V253';
+const GAME_VERSION = 'V254';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10806,6 +10806,88 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   };
   addEventListener('load', () => setTimeout(() => { try { card(); } catch (e) { } }, 500));
   setInterval(() => { try { if (document.getElementById('dch') && !document.getElementById('scr-main').classList.contains('hidden')) card(); } catch (e) { } }, 60000);
+})();
+</script>
+<style>
+/* V254 — rival */
+.rvbox{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:10px;background:rgba(255,80,140,.08);border:1px solid rgba(255,100,160,.38)}
+.rvbox.won{background:linear-gradient(135deg,rgba(255,80,140,.14),rgba(255,196,61,.1));border-color:rgba(255,150,180,.65);box-shadow:0 0 16px rgba(255,80,140,.25)}
+.rvp{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#ff5c9a,#a0225a);font-size:18px;color:#fff}
+.rvbox>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rvbox b{font:800 13px var(--fb)}.rvbox b.rw{color:#ffd1e2}.rvbox b.rl{color:#ffb3c8}
+.rvbox small{font:700 11px var(--fb);color:#c9b3c0}
+.rvdots{display:flex;gap:4px;margin-top:2px}.rvdots u{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.14)}.rvdots u.on{background:linear-gradient(90deg,#ff5c9a,#ffd166)}
+</style>
+<script>
+/* =====================================================================
+   V254 — rival : un pilote nommé te défie à chaque course, score de rivalité,
+   bonus quand tu le bats, nouveau rival plus fort après 3 victoires
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { r_tag: 'RIVAL', r_start: '⚔ TON RIVAL : {0}', r_win: '⚔ Tu as battu {0} ! +{1}', r_lose: '⚔ {0} t’a battu… Revanche ?', r_score: 'Rivalité : Toi {0} – {1} {2}', r_next: '{0} est vaincu ! Nouveau rival : {1}', r_lvl: 'Rival n°{0}' },
+    en: { r_tag: 'RIVAL', r_start: '⚔ YOUR RIVAL: {0}', r_win: '⚔ You beat {0}! +{1}', r_lose: '⚔ {0} beat you… Rematch?', r_score: 'Rivalry: You {0} – {1} {2}', r_next: '{0} is defeated! New rival: {1}', r_lvl: 'Rival #{0}' },
+    ar: { r_tag: 'المنافس', r_start: '⚔ منافسك: {0}', r_win: '⚔ تغلبت على {0}! +{1}', r_lose: '⚔ {0} تغلب عليك… ثأر؟', r_score: 'المنافسة: أنت {0} – {1} {2}', r_next: 'هُزم {0}! منافس جديد: {1}', r_lvl: 'المنافس رقم {0}' },
+    tn: { r_tag: 'المنافس', r_start: '⚔ المنافس متاعك: {0}', r_win: '⚔ غلبت {0}! +{1}', r_lose: '⚔ {0} غلبك… نعاودو؟', r_score: 'المنافسة: إنت {0} – {1} {2}', r_next: '{0} طاح! منافس جديد: {1}', r_lvl: 'المنافس {0}' },
+    es: { r_tag: 'RIVAL', r_start: '⚔ TU RIVAL: {0}', r_win: '⚔ ¡Has vencido a {0}! +{1}', r_lose: '⚔ {0} te ganó… ¿Revancha?', r_score: 'Rivalidad: Tú {0} – {1} {2}', r_next: '¡{0} derrotado! Nuevo rival: {1}', r_lvl: 'Rival n.º {0}' },
+    pt: { r_tag: 'RIVAL', r_start: '⚔ O TEU RIVAL: {0}', r_win: '⚔ Venceste {0}! +{1}', r_lose: '⚔ {0} venceu-te… Desforra?', r_score: 'Rivalidade: Tu {0} – {1} {2}', r_next: '{0} derrotado! Novo rival: {1}', r_lvl: 'Rival n.º {0}' },
+    de: { r_tag: 'RIVALE', r_start: '⚔ DEIN RIVALE: {0}', r_win: '⚔ Du hast {0} besiegt! +{1}', r_lose: '⚔ {0} hat dich geschlagen… Revanche?', r_score: 'Rivalität: Du {0} – {1} {2}', r_next: '{0} besiegt! Neuer Rivale: {1}', r_lvl: 'Rivale Nr. {0}' },
+    it: { r_tag: 'RIVALE', r_start: '⚔ IL TUO RIVALE: {0}', r_win: '⚔ Hai battuto {0}! +{1}', r_lose: '⚔ {0} ti ha battuto… Rivincita?', r_score: 'Rivalità: Tu {0} – {1} {2}', r_next: '{0} sconfitto! Nuovo rivale: {1}', r_lvl: 'Rivale n. {0}' },
+    tr: { r_tag: 'RAKİP', r_start: '⚔ RAKİBİN: {0}', r_win: '⚔ {0} yenildi! +{1}', r_lose: '⚔ {0} seni geçti… Rövanş?', r_score: 'Rekabet: Sen {0} – {1} {2}', r_next: '{0} yenildi! Yeni rakip: {1}', r_lvl: 'Rakip #{0}' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+
+  const ORDER = ['fares', 'ines', 'salma', 'nader', 'maya', 'kais', 'lina', 'skander', 'yosra', 'omar', 'aziz', 'rania'];
+  function rv() {
+    if (!SAVE.rival || typeof SAVE.rival !== 'object') SAVE.rival = { i: 0, w: 0, l: 0, lvl: 1 };
+    const r = SAVE.rival, pool = ORDER.map(id => DRIVERS.findIndex(d => d.id === id)).filter(k => k >= 0 && DRIVERS[k].id !== SAVE.driver);
+    r.di = pool[r.i % pool.length]; return r;
+  }
+  const rName = () => (DRIVERS[rv().di] || DRIVERS[0]).name;
+  const PFX = '⚔ ';
+
+  // choix du rival au départ de chaque course
+  let setFor = null;
+  function pick() {
+    if (!G.cfg || G.cfg.mode !== 'race' || !G.cars) return;
+    if (setFor === G.cars) return; setFor = G.cars;
+    const ais = G.cars.filter(c => c.kind === 'ai'); if (!ais.length) return;
+    const r = rv(), c = ais.reduce((a, b) => ((b.vmax || 0) > (a.vmax || 0) ? b : a), ais[0]);
+    c.rival = true; c.name = PFX + rName(); c.drv = r.di;
+    const k = Math.min(1.06, 1.015 + 0.008 * (r.lvl - 1)); if (c.vmax) c.vmax *= k; if (c.acc) c.acc *= k;
+    G.rivalShown = false;
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    try { if (G.state === 'countdown') pick(); if (G.state === 'race' && !G.rivalShown && G.cfg && G.cfg.mode === 'race') { G.rivalShown = true; if (G.cars.some(c => c.rival)) popup(fmt(tl('r_start'), rName()), '#ff6b9a'); } } catch (e) { }
+    _ug(dt);
+  };
+
+  // résultat de la rivalité
+  const _res = UI.results; UI.results = function (res) {
+    let block = '';
+    try {
+      if (res.mode === 'race' && res.rows && res.pos > 0) {
+        const row = res.rows.find(x => !x.me && String(x.name || '').startsWith(PFX));
+        if (row) {
+          const r = rv(), name = rName(), won = res.pos < row.pos;
+          let extra = '';
+          if (won) {
+            const bonus = 1500 + 500 * (r.lvl - 1); r.w++; SAVE.money += bonus; try { addXP(150); } catch (e) { }
+            extra = `<b class="rw">${fmt(tl('r_win'), esc(name), money(bonus))}</b>`;
+            if (r.w >= 3) { r.i++; r.w = 0; r.l = 0; r.lvl++; rv(); const nn = rName(); setTimeout(() => toast(fmt(tl('r_next'), name, nn)), 1600); }
+          } else { r.l++; extra = `<b class="rl">${fmt(tl('r_lose'), esc(name))}</b>`; }
+          saveGame();
+          const sw = won && r.w === 0 ? 3 : r.w, sl = won && r.w === 0 ? 0 : r.l;
+          block = `<div class="rvbox ${won ? 'won' : ''}"><span class="rvp">⚔</span><div>${extra}<small>${fmt(tl('r_score'), sw, sl, esc(name))} · ${fmt(tl('r_lvl'), won && r.w === 0 ? r.lvl - 1 : r.lvl)}</small><i class="rvdots">${[0, 1, 2].map(k => `<u class="${k < sw ? 'on' : ''}"></u>`).join('')}</i></div></div>`;
+        }
+      }
+    } catch (e) { console.warn(e); }
+    _res.apply(this, arguments);
+    try { if (block) { const c = document.querySelector('#res-body .rcol1 .rtab'); if (c) c.insertAdjacentHTML('beforebegin', block); const rm = document.getElementById('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); } } catch (e) { }
+  };
 })();
 </script>
 </body>

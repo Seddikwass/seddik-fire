@@ -1,25 +1,34 @@
-# Applique Seddik Fire v2.66 (parcours illustré, étoiles, motivation) puis s'efface.
-import io, os
+# Applique les mises à jour Seddik Fire (2.66, 2.67) au moment du build Render.
+# Commande de build Render : python3 tools/v266/apply.py
+import io, os, re, hashlib
 D = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: io.open(p, encoding='utf-8').read()
 def wr(p, s):
     with io.open(p, 'w', encoding='utf-8', newline='') as f: f.write(s)
-import hashlib
-for n, hx in (('sf266.js', '09b4219846e255f3de7142bb18366c72a6daf103a4f8448958eaafd17279993c'), ('sf266.css', 'dca311cfd2c2c3396387d1f02a75be320c7265ef21469755b32db3efc30db5ac')):
+SUMS = {'sf266.js': '09b4219846e255f3de7142bb18366c72a6daf103a4f8448958eaafd17279993c', 'sf266.css': 'dca311cfd2c2c3396387d1f02a75be320c7265ef21469755b32db3efc30db5ac', 'sf267.js': 'aedd71e0e9b078fce0e866283e36d3784671fd484849703cc8b1d58b7c8cf213', 'sf267.css': '5bc241e45810d64d1e5aa2cec84419888cd9155281f4f749d22cfe5fbd78303f'}
+for n, hx in SUMS.items():
     assert hashlib.sha256(open(os.path.join(D, n), 'rb').read()).hexdigest() == hx, 'fichier abîmé : ' + n
+PATCHES = [('v2.66 — Parcours illustré', 'sf266'), ('v2.67 — Défi du jour', 'sf267')]
+VER = '2.67'
 s = rd('index.html')
-if 'v2.66 — Parcours illustré' not in s:
-    k = 'setLang(detectLang(),false);\n'
+k = 'setLang(detectLang(),false);\n'
+for mark, base in PATCHES:
+    if mark in s: continue
     assert s.count(k) == 1, 'ancre JS introuvable'
-    s = s.replace(k, rd(os.path.join(D, 'sf266.js')) + k)
+    s = s.replace(k, rd(os.path.join(D, base + '.js')) + k)
     i = s.rindex('</style>\n</body>')
-    s = s[:i] + rd(os.path.join(D, 'sf266.css')) + s[i:]
-    s = s.replace('SEDDIK FIRE · 2.65', 'SEDDIK FIRE · 2.66')
-    wr('index.html', s)
-w = rd('sw.js').replace("'seddik-fire-v266'", "'seddik-fire-v267'"); wr('sw.js', w)
-p = rd('package.json').replace('"version": "2.65.0"', '"version": "2.66.0"'); wr('package.json', p)
+    s = s[:i] + rd(os.path.join(D, base + '.css')) + s[i:]
+# 2.67 : la fin de partie affiche déjà « Plus que N places », on retire le doublon de la 2.66
+s = re.sub(r"\n  if\(!win&&rank>1&&!team\)\{h\+='<p class=\"emot\">'[^\n]*", '', s)
+s = re.sub(r'SEDDIK FIRE · 2\.\d+', 'SEDDIK FIRE · ' + VER, s)
+wr('index.html', s)
+wr('sw.js', re.sub(r"const VERSION = 'seddik-fire-v\d+'", "const VERSION = 'seddik-fire-v268'", rd('sw.js')))
+wr('package.json', re.sub(r'"version": "[^"]+"', '"version": "' + VER + '.0"', rd('package.json'), count=1))
 r = rd('README.md')
-if 'Nouveautés 2.66' not in r:
-    assert r.startswith('# Seddik Fire\n')
-    wr('README.md', rd(os.path.join(D, 'readme.md')) + r[len('# Seddik Fire\n'):])
-print('v2.66 appliquée')
+if 'Nouveautés ' + VER not in r:
+    head = '# Seddik Fire\n'
+    assert r.startswith(head)
+    add = rd(os.path.join(D, 'readme.md'))
+    if 'Nouveautés 2.66' in r: add = add.split('\n## Nouveautés 2.66')[0] + '\n'
+    wr('README.md', add + r[len(head):])
+print('Seddik Fire ' + VER + ' appliquée')

@@ -1,0 +1,27 @@
+/* ===== v2.67 — Défi du jour, insignes, prime de courage ===== */
+#sfDay{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;width:100%}
+#sfDay .dc,#sfDay .gr{position:relative;overflow:hidden;border-radius:16px;padding:10px 12px;color:#fff;border:1px solid rgba(255,255,255,.14);background:rgba(10,13,18,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#sfDay .dc{display:flex;flex-direction:column;gap:4px;border-color:rgba(255,200,90,.5);background:linear-gradient(150deg,rgba(255,180,40,.24),rgba(10,13,18,.85) 70%)}
+#sfDay .dc::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);background-size:250% 100%;animation:sfpShine 3.5s linear infinite;pointer-events:none}
+#sfDay .dc.ok{border-color:rgba(120,220,140,.6);background:linear-gradient(150deg,rgba(80,190,110,.28),rgba(10,13,18,.85) 70%)}
+#sfDay .dc.ok::before{display:none}
+#sfDay .dh{display:flex;justify-content:space-between;gap:6px;font:800 9.5px/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#ffd36b}
+#sfDay .dc.ok .dh{color:#9be8ad}
+#sfDay .dh em{font-style:normal;letter-spacing:.04em;color:#fff;opacity:.75;white-space:nowrap}
+#sfDay .dc b{font:800 italic 16px/1.15 var(--f-head,system-ui)}
+#sfDay .dc small{font:600 11.5px/1.2 system-ui;opacity:.85}#sfDay .dc small i{font-style:normal;color:#ffd36b;font-weight:800}
+#sfDay .gr{display:flex;gap:8px;align-items:center}
+#sfDay .gi{font-size:30px;line-height:1;filter:drop-shadow(0 2px 6px rgba(255,200,80,.5))}
+#sfDay .gr>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#sfDay .gr small{font:700 9.5px/1.2 system-ui;letter-spacing:.06em;opacity:.75}
+#sfDay .gr b{font:800 italic 15px/1.05 var(--f-head,system-ui)}
+#sfDay .gb{height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}#sfDay .gb i{display:block;height:100%;background:linear-gradient(90deg,#ffd36b,#ff8a2a)}
+#sfHype.rec b{background:linear-gradient(180deg,#f4fff0,#7cf29a 45%,#1f9d4c);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 rgba(0,40,10,.9)) drop-shadow(0 0 18px rgba(80,230,120,.7))}
+#hKills.sfPop{display:inline-block;animation:sfPop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes sfPop{0%{transform:scale(1)}40%{transform:scale(1.7);color:#ffd36b;text-shadow:0 0 12px rgba(255,180,60,.9)}100%{transform:scale(1)}}
+#sfEndPlus .eb.blue{background:rgba(60,140,255,.16);border-color:rgba(120,180,255,.55);color:#cfe3ff}
+#sfEndPlus .eb.dch{font-size:14px;box-shadow:0 0 18px rgba(255,200,60,.35)}
+#sfEndPlus .tip{margin:2px 0 0;max-width:34em;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.2);font:600 12.5px/1.4 system-ui;color:#e8e2d6}
+#sfEndPlus .tip b{color:#ffd36b}
+@media (max-width:380px){#sfDay{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#sfDay .dc::before{display:none}#hKills.sfPop{animation:none}}

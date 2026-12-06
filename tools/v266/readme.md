@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.67 — Défi du jour et insignes
+- **Défi du jour** : un objectif par jour (élim., Top 5, survie, dégâts, Parcours…) qui rapporte +400 XP, avec compte à rebours jusqu'à minuit.
+- **Insignes d'étoiles** : Recrue de l'île, Bronze, Argent, Or, Diamant, Légende de Seddik, avec la progression vers l'insigne suivant.
+- **Prime de courage** : +250 XP après 3 défaites d'affilée. Les séries de victoires sont annoncées.
+- **Record en direct** : « Nouveau record » dès que tu dépasses ton meilleur nombre d'éliminations, et compteur d'éliminations animé.
+- **Conseil du sergent** après une défaite, adapté à la façon dont tu es tombé.
+
 ## Nouveautés 2.66 — Parcours illustré et motivation
 - **Carte du Parcours** : les 50 étapes deviennent un chemin en zigzag, en 5 chapitres (Recrue, Soldat, Vétéran, Élite, Légende). Boss 👑 toutes les 10 étapes, 🎁 sur les étapes à récompense, nœud « ICI » pulsant, fiche détaillée de l'étape et bouton « Jouer cette étape ».
 - **Étoiles** : 1 ★ pour la victoire, 2 ★ avec 3 éliminations, 3 ★ avec 6. Total sur 150, barre de progression du Parcours.

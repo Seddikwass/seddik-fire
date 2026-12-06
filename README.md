@@ -1,6 +1,6 @@
 # SUPER SEDDIK@JOUD
 
-Jeu de course 3D (WebGL) : 7 circuits, 19 véhicules originaux (voitures, motos, 4x4 et pick-up, camion et bus, rétro), 8 pilotes à choisir, météo (pluie), course, contre-la-montre, poursuite police, garage (peinture, jantes, néons, tuning) et carrière de 12 épreuves.
+Jeu de course 3D (WebGL) : 33 circuits, 19 véhicules originaux (voitures, motos, 4x4 et pick-up, camion et bus, rétro), 8 pilotes à choisir, météo (pluie), course, contre-la-montre, poursuite police, garage (peinture, jantes, néons, tuning) et carrière de 60 étapes.
 
 - Interface en 9 langues : français, anglais, espagnol, portugais, allemand, italien, turc, arabe et tunisien (droite à gauche pour l'arabe) ; la langue du téléphone est détectée au premier lancement.
 - Téléphone : boutons, joystick flottant ou inclinaison ; opacité, sensibilité et vibration réglables.
@@ -8,3 +8,9 @@ Jeu de course 3D (WebGL) : 7 circuits, 19 véhicules originaux (voitures, motos,
 - Musique et sons générés en temps réel ; jouable hors ligne après la première ouverture.
 
 Site statique (index.html, manifest, service worker). Hébergé sur Render (branche super-joud). Crédits : voir CREDITS.md.
+
+## V251
+- 4 nouveaux circuits : El Jem (amphithéâtre), Sbeïtla (Capitole et arc), Chebika (canyon et cascade), Gammarth (coucher de soleil).
+- Chapitre « Tour de Tunisie » : étapes 51 à 60, finale « Couronne de Carthage ».
+- 3 étoiles par circuit (bonus d'argent et d'XP), compteur d'étoiles dans la barre du haut.
+- Combo en course (jusqu'à ×3), dépassements récompensés, écran de résultats avec prochain objectif et encouragements.

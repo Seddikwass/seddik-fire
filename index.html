@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
 <title>SUPER SEDDIK &amp; JOUD — 3D street racing</title>
-<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 26 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
+<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 33 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SUPER SEDDIK &amp; JOUD — 3D street racing">
-<meta property="og:description" content="Race, drift and escape the police on 26 Tunisian tracks. Free, in 9 languages, on phone and computer.">
+<meta property="og:description" content="Race, drift and escape the police on 33 Tunisian tracks. Free, in 9 languages, on phone and computer.">
 <meta property="og:image" content="https://super-joud.onrender.com/icons/icon-512.png">
 <meta property="og:url" content="https://super-joud.onrender.com/">
 <meta name="twitter:card" content="summary">
@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V250</span>
+    <span id="build-tag" aria-label="Version">V251</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -4783,7 +4783,16 @@ TRACKS.push(
     road: [0.46, 0.38, 0.29], cols: [[0.3, 0.38, 0.17], [0.27, 0.34, 0.15], [0.24, 0.31, 0.14], [0.44, 0.38, 0.3], [0.48, 0.44, 0.38], [0.55, 0.52, 0.47]],
   },
 );
+/* V251 — quatre nouveaux circuits tunisiens : El Jem, Sbeïtla, Chebika, Gammarth */
+TRACKS.push(
+ Object.assign({}, TRACKS.find(x => x.id === 'kairouan'), {id:'el_jem',name:'El Jem — Amphithéâtre',sub:'El Jem • Colisée romain et oliveraies du Sahel',theme:'city',seed:347,pts:[[0,-400,1],[0,-100,1],[80,150,2],[220,330,2],[420,370,1],[560,240,1],[520,50,0],[640,-120,1],[560,-340,2],[360,-470,1],[150,-470,0]],env:{sky:[0.2,0.34,0.62],hor:[0.92,0.7,0.46],gnd:[0.42,0.33,0.22],fog:[0.84,0.66,0.46],fogDen:0.0017,sunDir:nrm([-0.62,0.32,0.36]),sunCol:[1.45,1.06,0.7],wet:0,clouds:0.2,sunSize:0.0026,haze:1,dust:[0.86,0.68,0.46],sat:1.06,grade:GR([0.03,0.014,0.004],[1.07,0.98,0.86],0.32)},road:[0.17,0.16,0.15],cols:[[0.7,0.58,0.4],[0.64,0.53,0.37],[0.55,0.45,0.32],[0.74,0.62,0.44],[0.6,0.5,0.37],[0.67,0.55,0.4]]}),
+ Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'sbeitla',name:'Sbeïtla — Capitole de Sufetula',sub:'Sbeïtla • Trois temples, arc de triomphe et steppe',theme:'mountain',seed:353,pts:[[0,-420,6],[0,-130,8],[-110,100,11],[-50,320,14],[130,440,16],[350,410,13],[480,240,10],[410,60,8],[550,-120,10],[470,-350,9],[260,-480,7],[80,-470,6]],env:{sky:[0.2,0.38,0.74],hor:[0.86,0.76,0.6],gnd:[0.46,0.38,0.24],fog:[0.8,0.72,0.58],fogDen:0.0016,sunDir:nrm([0.5,0.5,0.32]),sunCol:[1.38,1.16,0.86],wet:0,clouds:0.35,sunSize:0.0016,sat:1.04,grade:GR([0.02,0.012,0.006],[1.05,1.0,0.9],0.3)},road:[0.18,0.17,0.16],cols:[[0.56,0.48,0.3],[0.52,0.44,0.27],[0.46,0.39,0.24],[0.64,0.54,0.4],[0.6,0.5,0.38],[0.68,0.58,0.45]]}),
+ Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'chebika',name:'Chebika — Canyon de l\'oasis',sub:'Chebika • Oasis de montagne, cascade et village ruiné',theme:'mountain',seed:359,pts:[[0,-380,14],[20,-90,22],[-90,130,34],[-30,330,46],[150,430,54],[360,380,44],[470,210,32],[400,40,24],[540,-140,30],[450,-360,22],[250,-460,16],[80,-450,14]],env:{sky:[0.18,0.32,0.62],hor:[0.96,0.7,0.44],gnd:[0.56,0.38,0.22],fog:[0.9,0.66,0.44],fogDen:0.0018,sunDir:nrm([-0.6,0.28,0.45]),sunCol:[1.5,1.0,0.62],wet:0,clouds:0.15,sunSize:0.0028,haze:1,dust:[0.88,0.62,0.4],sat:1.0,grade:GR([0.03,0.012,0.0],[1.05,0.98,0.88],0.3)},road:[0.24,0.2,0.17],cols:[[0.62,0.48,0.32],[0.57,0.44,0.29],[0.5,0.39,0.26],[0.68,0.48,0.32],[0.6,0.42,0.28],[0.72,0.52,0.35]]}),
+ Object.assign({}, TRACKS[3], {id:'gammarth',name:'Gammarth — Coucher de soleil',sub:'Gammarth • Corniche, marina et soleil couchant',theme:'coast',seed:367,pts:[[0,-400,4],[10,-110,6],[100,150,9],[250,350,12],[450,370,8],[580,220,5],[520,40,3],[640,-140,5],[540,-350,6],[340,-480,4],[140,-470,3]],env:{sky:[0.14,0.18,0.42],hor:[1.0,0.5,0.3],gnd:[0.32,0.26,0.24],fog:[0.86,0.5,0.4],fogDen:0.0019,sunDir:nrm([-0.75,0.12,0.42]),sunCol:[1.42,0.96,0.68],wet:0.2,clouds:0.5,sunSize:0.0036,sat:1.02,grade:GR([0.03,0.008,0.028],[1.04,0.97,0.92],0.3)},road:[0.14,0.13,0.14],cols:[[0.44,0.46,0.32],[0.4,0.42,0.29],[0.36,0.38,0.27],[0.6,0.54,0.44],[0.5,0.45,0.38],[0.56,0.5,0.42]]}),
+);
 const TRACK_PAL = {
+  el_jem: { walls: [[0.84, 0.72, 0.52], [0.78, 0.66, 0.46], [0.9, 0.82, 0.66], [0.94, 0.9, 0.82]], shut: [[0.1, 0.38, 0.28], [0.08, 0.32, 0.6]], dome: 0.08, mouch: 0.1, mouchC: [0.36, 0.24, 0.14], maxH: 12 },
+  gammarth: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.3, 0.7], [0.1, 0.42, 0.76]], dome: 0.2 },
   tunis_jour: { walls: [[0.88, 0.85, 0.78], [0.92, 0.9, 0.84], [0.82, 0.78, 0.7], [0.86, 0.8, 0.68], [0.78, 0.74, 0.68]], shut: [[0.1, 0.3, 0.6], [0.12, 0.4, 0.26], [0.2, 0.22, 0.24]], dome: 0.03, mouch: 0.12, mouchC: [0.12, 0.34, 0.62], maxH: 30 },
   sousse: { walls: [[0.92, 0.91, 0.87], [0.88, 0.86, 0.8], [0.94, 0.92, 0.88]], shut: [[0.08, 0.32, 0.72], [0.1, 0.45, 0.62]], dome: 0.14, mouch: 0.08, mouchC: [0.08, 0.32, 0.72], maxH: 20 },
   sfax: { walls: [[0.8, 0.72, 0.58], [0.74, 0.66, 0.52], [0.86, 0.8, 0.68], [0.9, 0.88, 0.82]], shut: [[0.12, 0.4, 0.25], [0.4, 0.25, 0.14], [0.1, 0.3, 0.55]], dome: 0.06, mouch: 0.1, mouchC: [0.36, 0.22, 0.12], maxH: 24 },
@@ -5697,6 +5706,52 @@ function buildTrack(def, quality) {
     if (id === 'gafsa_phosphate') { put(train, 0.2, 0, W + 24, 44); put(mine, 0.45, 0, W + 40, 34); }
     if (id === 'dougga' || id === 'zaghouan' || id === 'kef') olives(80, W + 10, 70);
     if (id === 'nabeul' || id === 'monastir' || id === 'kairouan') olives(60, W + 14, 60);
+    // ---- V251 : amphithéâtre d'El Jem, Capitole de Sbeïtla, oasis de Chebika, corniche de Gammarth ----
+    function amphitheatre(o) {
+      // trois étages d'arcades sur une ellipse, attique plein, gradins intérieurs et la brèche célèbre du côté ouest
+      const mb = ch(rk(o.i)), C = [0.82, 0.68, 0.46], cx = o.p[0], cz = o.p[2], RX = 34, RZ = 27, S = 36, lo = R.detail ? 1 : 0;
+      const at = (a, k) => [cx + Math.sin(a) * RX * k, cz + Math.cos(a) * RZ * k];
+      for (let s = 0; s < S; s++) {
+        const a = o.yaw + (s + 0.5) / S * Math.PI * 2, q = at(a, 1), seg = 2 * Math.PI * Math.sqrt((RX * RX + RZ * RZ) / 2) / S, br = s >= 20 && s <= 23;
+        for (let tr = 0; tr < 3; tr++) {
+          if (br && tr >= (s === 20 || s === 23 ? 2 : 1)) continue;   // brèche : les étages supérieurs manquent
+          const y = o.y + tr * 6.4, cc = jit(V3.sc(C, 1 - tr * 0.03), r, 0.04);
+          mb.box(q[0], y, q[1], seg * 0.3, 4.8, 2.4, cc, 17, a);
+          const bk = at(a, 0.93); mb.box(bk[0], y, bk[1], seg * 0.98, 4.8, 0.8, V3.sc(cc, 0.42), 17, a);   // galerie sombre derrière les arcades
+          const q2 = at(a + Math.PI / S, 1); mb.box(q2[0], y, q2[1], seg * 0.26, 4.8, 2.4, cc, 17, a + Math.PI / S);
+          mb.box(q[0], y + 4.8, q[1], seg * 1.04, 1.6, 2.6, V3.sc(cc, 0.96), 17, a);
+        }
+        if (!br) { mb.box(q[0], o.y + 19.2, q[1], seg * 1.04, 3, 2.4, jit(V3.sc(C, 0.94), r, 0.04), 17, a); }
+        else for (let k = 0; k < 3; k++) { const rb = at(a + (r() - 0.5) * 0.1, 1.08 + r() * 0.12); mb.box(rb[0], o.y, rb[1], 1.4 + r() * 2, 0.6 + r() * 1.2, 1.4 + r() * 2, jit(C, r, 0.06), 17, r() * 3); }
+        if (lo) for (let row = 0; row < 5; row++) { const k = 0.9 - row * 0.08, g = at(a, k); mb.box(g[0], o.y + 15 - row * 3, g[1], seg * k * 1.05, 3, 2.6, jit(V3.sc(C, 0.9), r, 0.03), 17, a); }
+      }
+      mb.box(cx, o.y - 0.2, cz, RX * 1.1, 0.5, RZ * 1.1, [0.8, 0.66, 0.46], 18, o.yaw);   // arène
+    }
+    function triumphArch(o) {
+      // arc de Dioclétien à Sbeïtla : deux piles, voûte et attique
+      const mb = ch(rk(o.i)), P = LF(o), C = [0.8, 0.68, 0.5];
+      for (const sx of [-1, 1]) { const q = P(sx * 4.6, 0, 0); mb.box(q[0], q[1], q[2], 3.2, 9, 3.4, jit(C, r, 0.03), 17, o.yaw); }
+      const tp = P(0, 9, 0); mb.box(tp[0], tp[1], tp[2], 12.6, 2.4, 3.6, C, 17, o.yaw); const at2 = P(0, 11.4, 0); mb.box(at2[0], at2[1], at2[2], 10, 1.6, 3.2, V3.sc(C, 0.95), 17, o.yaw);
+    }
+    function capitol(o) {
+      // Capitole de Sufetula : trois temples côte à côte sur un même forum
+      const o2 = Object.assign({}, o, { yaw: o.yaw - Math.PI / 2 * (o.s || 1) }), P = LF(o2);   // façades tournées vers la route
+      for (const dx of [-15, 0, 15]) { const q = P(dx, 0, dx === 0 ? -2 : 0); temple(Object.assign({}, o2, { p: q, y: o.y }), dx === 0 ? 6 : 4); }
+      const mb = ch(rk(o.i)), f = P(0, -0.1, -16); mb.box(f[0], f[1], f[2], 46, 0.3, 12, [0.74, 0.66, 0.52], 18, o2.yaw);
+    }
+    function oasisCanyon(o) {
+      // Chebika : falaise ocre, cascade, palmeraie et maisons de pierre abandonnées
+      const mb = ch(rk(o.i)), P = LF(o), RK = [0.66, 0.44, 0.26];
+      for (let k = 0; k < 6; k++) { const q = P(-14 + k * 5.6, 0, 10 + (k % 2) * 2); mb.box(q[0], q[1], q[2], 6.2, 14 + r() * 8, 6, jit(RK, r, 0.07), 17, o.yaw + (r() - 0.5) * 0.2); }
+      const w = P(0, 0, 6.6); mb.box(w[0], w[1], w[2], 2.4, 16, 0.4, [0.78, 0.9, 0.96], 4, o.yaw); const pool = P(0, 0.05, 2); mb.box(pool[0], pool[1], pool[2], 9, 0.12, 6, [0.2, 0.52, 0.62], 4, o.yaw);
+      for (let k = 0; k < 9; k++) { const q = P((r() - 0.5) * 30, 0, -4 + (r() - 0.5) * 12); if (T.roadDist(q[0], q[2], 20) < W + 3) continue; addPalm(mb, q[0], T.groundY(q[0], q[2]), q[2], 7 + r() * 5, r); }
+      for (let k = 0; k < 5; k++) { const q = P(10 + k * 3.4, 0, -10 - (k % 2) * 4); const h = 2 + r() * 2.6; mb.box(q[0], q[1], q[2], 3, h, 3, jit([0.62, 0.48, 0.34], r, 0.06), 17, o.yaw); }
+    }
+    function palmGrove(o) { const mb = ch(rk(o.i)), P = LF(o); for (let k = 0; k < 14; k++) { const q = P((r() - 0.5) * 34, 0, (r() - 0.5) * 26); if (T.roadDist(q[0], q[2], 20) < W + 3) continue; addPalm(mb, q[0], T.groundY(q[0], q[2]), q[2], 6 + r() * 6, r); } }
+    if (id === 'el_jem') { put(amphitheatre, 0.34, 0, W + 52, 42); olives(110, W + 12, 70); }
+    if (id === 'sbeitla') { put(capitol, 0.22, 0, W + 42, 30); put(triumphArch, 0.62, 0, W + 16, 9); olives(70, W + 12, 70); }
+    if (id === 'chebika') { put(oasisCanyon, 0.3, 0, W + 30, 24); put(palmGrove, 0.58, 0, W + 22, 20); put(palmGrove, 0.82, 0, W + 22, 20); put(o => minaret(o, 14, [0.7, 0.5, 0.32]), 0.1, 0, W + 26, 6); }
+    if (id === 'gammarth') { for (const f of [0.14, 0.5, 0.78]) put(village, f, land, W + 24, 18); put(terraces, 0.32, land, W + 14, 9); for (const f of [0.6, 0.64, 0.69, 0.74]) put(boat, f, sea, W + 13, 5); put(o => minaret(o, 24, [0.94, 0.93, 0.9]), 0.9, land, W + 28, 6); }
   }
 
   // V226 — « kit tunisien » sur tous les circuits : bornes kilométriques à tête rouge, hanouts, cafés,
@@ -6781,7 +6836,7 @@ const LANGS = {
     perk_speed: '+3 % de vitesse maximale.', perk_nitro: 'La nitro se recharge 25 % plus vite.', perk_accel: '+5 % d’accélération.', perk_grip: '+4 % d’adhérence en virage.', perk_tough: 'Plus lourd au contact (+25 %) : pousse les adversaires.', perk_drift: 'Points de style ×1,5 en dérapage.', perk_ghost: 'Sème la police 30 % plus vite.', perk_money: '+15 % d’argent gagné à chaque course.',
     loading: 'Démarrage du moteur…', preparing: 'Préparation du circuit : {0}', webgl: 'Le moteur 3D n’a pas pu démarrer : le navigateur a désactivé WebGL, souvent après un plantage graphique.', webglHelp: 'Ferme complètement Chrome (ou redémarre le téléphone), puis rouvre le jeu. Si tu l’as ouvert depuis Facebook, Messenger ou WhatsApp, ouvre le lien dans Chrome. Le jeu redémarrera en qualité basse.', retry: 'Réessayer', glLost: 'Le moteur graphique s’est réinitialisé. Redémarrage en qualité basse…', safeMode: 'Mode sans échec : qualité basse (le dernier lancement ne s’est pas terminé).',
     tagline: 'Courses de rue à travers la Tunisie, de la médina au Sahara.', play: 'JOUER', career: 'CARRIÈRE', quick: 'COURSE RAPIDE', garage: 'GARAGE', options: 'OPTIONS', help: 'COMMENT JOUER',
-    careerSub: '50 étapes pour remporter le tournoi', quickSub: 'Course, contre-la-montre ou poursuite', garageSub: 'Voitures, peinture, jantes, néons, tuning', optionsSub: 'Langue, son, graphismes, commandes', helpSub: 'Clavier, tactile, manette',
+    careerSub: '60 étapes pour remporter le tournoi', quickSub: 'Course, contre-la-montre ou poursuite', garageSub: 'Voitures, peinture, jantes, néons, tuning', optionsSub: 'Langue, son, graphismes, commandes', helpSub: 'Clavier, tactile, manette',
     playNext: 'Épreuve {0} : {1}', playQuick: 'Course rapide : {0}', careerDone: 'Carrière terminée — tu es le roi !', careerStep: 'Épreuve {0} / {1}',
     yourCar: 'Ta voiture, classe {0}', back: '‹ RETOUR', paint: 'Peinture', rims: 'Jantes', neons: 'Néons', tuning: 'Tuning',
     selected: 'Sélectionnée', inGarage: 'Dans ton garage', select: 'CHOISIR', isSelected: 'SÉLECTIONNÉE', buy: 'ACHETER {0}', buyConfirm: 'Acheter {0} pour {1} ?',
@@ -6816,7 +6871,7 @@ const LANGS = {
     perk_speed: '+3% top speed.', perk_nitro: 'Nitro recharges 25% faster.', perk_accel: '+5% acceleration.', perk_grip: '+4% cornering grip.', perk_tough: 'Heavier on contact (+25%): pushes rivals around.', perk_drift: 'Style points ×1.5 when drifting.', perk_ghost: 'Loses the police 30% faster.', perk_money: '+15% money from every race.',
     loading: 'Starting the engine…', preparing: 'Preparing track: {0}', webgl: 'The 3D engine could not start: the browser has disabled WebGL, often after a graphics crash.', webglHelp: 'Fully close Chrome (or restart the phone), then open the game again. If you opened it from Facebook, Messenger or WhatsApp, open the link in Chrome. The game will restart in low quality.', retry: 'Try again', glLost: 'The graphics engine was reset. Restarting in low quality…', safeMode: 'Safe mode: low quality (the last launch did not finish).',
     tagline: 'Street racing across Tunisia, from the medina to the Sahara.', play: 'PLAY', career: 'CAREER', quick: 'QUICK RACE', garage: 'GARAGE', options: 'OPTIONS', help: 'HOW TO PLAY',
-    careerSub: '50 stages to win the tournament', quickSub: 'Race, time trial or police chase', garageSub: 'Cars, paint, rims, neons, tuning', optionsSub: 'Language, sound, graphics, controls', helpSub: 'Keyboard, touch, gamepad',
+    careerSub: '60 stages to win the tournament', quickSub: 'Race, time trial or police chase', garageSub: 'Cars, paint, rims, neons, tuning', optionsSub: 'Language, sound, graphics, controls', helpSub: 'Keyboard, touch, gamepad',
     playNext: 'Event {0}: {1}', playQuick: 'Quick race: {0}', careerDone: 'Career complete — you are the king!', careerStep: 'Event {0} / {1}',
     yourCar: 'Your car, class {0}', back: '‹ BACK', paint: 'Paint', rims: 'Rims', neons: 'Neons', tuning: 'Tuning',
     selected: 'Selected', inGarage: 'In your garage', select: 'SELECT', isSelected: 'SELECTED', buy: 'BUY {0}', buyConfirm: 'Buy the {0} for {1}?',
@@ -6851,7 +6906,7 @@ const LANGS = {
     perk_speed: '+3٪ في السرعة القصوى.', perk_nitro: 'يُعاد شحن النيترو أسرع بـ25٪.', perk_accel: '+5٪ في التسارع.', perk_grip: '+4٪ في التماسك عند المنعطفات.', perk_tough: 'أثقل عند الاحتكاك (+25٪): يدفع المنافسين.', perk_drift: 'نقاط الأسلوب ×1.5 عند الانزلاق.', perk_ghost: 'يفلت من الشرطة أسرع بـ30٪.', perk_money: '+15٪ من المال في كل سباق.',
     loading: 'تشغيل المحرّك…', preparing: 'تجهيز الحلبة: {0}', webgl: 'تعذّر تشغيل محرّك الرسوم: المتصفح عطّل WebGL، غالبًا بعد عطل في الرسوميات.', webglHelp: 'أغلق Chrome تمامًا (أو أعد تشغيل الهاتف) ثم افتح اللعبة من جديد. إذا فتحتها من فيسبوك أو ماسنجر أو واتساب، افتح الرابط في Chrome. ستعمل اللعبة بجودة منخفضة.', retry: 'إعادة المحاولة', glLost: 'أُعيد تشغيل محرّك الرسوم. إعادة التشغيل بجودة منخفضة…', safeMode: 'الوضع الآمن: جودة منخفضة (لم يكتمل التشغيل السابق).',
     tagline: 'سباقات الشوارع عبر تونس، من المدينة العتيقة إلى الصحراء.', play: 'العب', career: 'المسيرة', quick: 'سباق سريع', garage: 'المرآب', options: 'الإعدادات', help: 'طريقة اللعب',
-    careerSub: '50 مرحلة للفوز بالبطولة', quickSub: 'سباق، ضد الساعة أو مطاردة', garageSub: 'سيارات، طلاء، جنوط، نيون، تعديل', optionsSub: 'اللغة، الصوت، الرسوم، التحكم', helpSub: 'لوحة المفاتيح، اللمس، الذراع',
+    careerSub: '60 مرحلة للفوز بالبطولة', quickSub: 'سباق، ضد الساعة أو مطاردة', garageSub: 'سيارات، طلاء، جنوط، نيون، تعديل', optionsSub: 'اللغة، الصوت، الرسوم، التحكم', helpSub: 'لوحة المفاتيح، اللمس، الذراع',
     playNext: 'التحدي {0}: {1}', playQuick: 'سباق سريع: {0}', careerDone: 'انتهت المسيرة — أنت ملك الطريق!', careerStep: 'التحدي {0} / {1}',
     yourCar: 'سيارتك، الفئة {0}', back: 'رجوع ›', paint: 'الطلاء', rims: 'الجنوط', neons: 'النيون', tuning: 'التعديل',
     selected: 'مختارة', inGarage: 'في مرآبك', select: 'اختيار', isSelected: 'مختارة', buy: 'شراء {0}', buyConfirm: 'شراء {0} بسعر {1}؟',
@@ -6927,7 +6982,7 @@ const TXT = {
 LANGS.tn = Object.assign({}, LANGS.fr, {
   tagline: 'سباقات في تونس، من المدينة للصحراء ومن البحر للجبال.',
   play: 'إلعب', career: 'المسيرة', quick: 'سباق سريع', garage: 'الكراج', options: 'الإعدادات', help: 'كيفاش تلعب',
-  careerSub: '50 مرحلة باش تربح البطولة', quickSub: 'سباق، ضدّ الوقت ولا مطاردة', garageSub: 'كراهب، ألوان، جنوط وتطوير', optionsSub: 'اللغة، الصوت، الغرافيك والتحكّم', helpSub: 'كلافيي، لمس ولا مانيت',
+  careerSub: '60 مرحلة باش تربح البطولة', quickSub: 'سباق، ضدّ الوقت ولا مطاردة', garageSub: 'كراهب، ألوان، جنوط وتطوير', optionsSub: 'اللغة، الصوت، الغرافيك والتحكّم', helpSub: 'كلافيي، لمس ولا مانيت',
   gameMode: 'نوع السباق', circuit: 'الحلبة', settings: 'الإعدادات', laps: 'الدورات', opponents: 'المنافسين', difficulty: 'الصعوبة', traffic: 'الترافيك', weather: 'الطقس',
   start: 'إنطلق ›', record: 'الرقم القياسي: {0}', m_race: 'سباق', m_tt: 'ضدّ الوقت', m_chase: 'مطاردة البوليس',
   easy: 'ساهل', normal: 'عادي', hard: 'صعيب', sunny: 'صحو', rain: 'شتاء', no: 'لا', yes: 'إي',
@@ -6943,7 +6998,7 @@ LANGS.tn = Object.assign({}, LANGS.fr, {
   r_reward: 'الجائزة', r_gain: 'الربح الكل', r_money: 'فلوسك', r_menu: 'القائمة', r_garage: 'الكراج', r_again: 'عاود السباق', r_next: 'المرحلة الجاية ›',
   tagline: 'سباقات في تونس، من المدينة للصحراء ومن البحر للجبال.',
   play: 'إلعب', career: 'المسيرة', quick: 'سباق سريع', garage: 'الكراج', options: 'الإعدادات', help: 'كيفاش تلعب',
-  careerSub: '20 مرحلة باش تربح البطولة', quickSub: 'سباق، ضدّ الوقت ولا مطاردة', garageSub: 'كراهب، ألوان، جنوط وتطوير', optionsSub: 'اللغة، الصوت، الغرافيك والتحكّم', helpSub: 'كلافيي، لمس ولا مانيت',
+  careerSub: '60 مرحلة باش تربح البطولة', quickSub: 'سباق، ضدّ الوقت ولا مطاردة', garageSub: 'كراهب، ألوان، جنوط وتطوير', optionsSub: 'اللغة، الصوت، الغرافيك والتحكّم', helpSub: 'كلافيي، لمس ولا مانيت',
   back: '‹ رجوع', start: 'إنطلق ›', settings: 'الإعدادات', gameMode: 'نوع السباق', circuit: 'الحلبة', laps: 'الدورات', opponents: 'المنافسين', difficulty: 'الصعوبة', traffic: 'الترافيك', weather: 'الطقس',
   no: 'لا', yes: 'إي', easy: 'ساهل', normal: 'عادي', hard: 'صعيب', sunny: 'صحو', rain: 'شتاء',
   drivers: 'السواق', driver: 'السائق', driverNote: 'السائق يظهر ورا الفولان ويعطيك شوية امتيازات.',
@@ -7018,7 +7073,7 @@ LANGS.es = {
   perk_speed: '+3 % de velocidad máxima.', perk_nitro: 'El nitro se recarga un 25 % más rápido.', perk_accel: '+5 % de aceleración.', perk_grip: '+4 % de agarre en curva.', perk_tough: 'Más peso en los choques (+25 %): empuja a los rivales.', perk_drift: 'Puntos de estilo ×1,5 al derrapar.', perk_ghost: 'Pierde a la policía un 30 % más rápido.', perk_money: '+15 % de dinero en cada carrera.',
   loading: 'Arrancando el motor…', preparing: 'Preparando el circuito: {0}', webgl: 'El motor 3D no pudo arrancar: el navegador ha desactivado WebGL, a menudo tras un fallo gráfico.', webglHelp: 'Cierra Chrome por completo (o reinicia el teléfono) y vuelve a abrir el juego. Si lo abriste desde Facebook, Messenger o WhatsApp, abre el enlace en Chrome. El juego se reiniciará en calidad baja.', retry: 'Reintentar', glLost: 'El motor gráfico se ha reiniciado. Reinicio en calidad baja…', safeMode: 'Modo seguro: calidad baja (el último inicio no terminó).',
   tagline: 'Carreras callejeras por Túnez, de la medina al Sahara.', play: 'JUGAR', career: 'CARRERA', quick: 'CARRERA RÁPIDA', garage: 'GARAJE', options: 'OPCIONES', help: 'CÓMO JUGAR',
-  careerSub: '50 pruebas para ganar el torneo', quickSub: 'Carrera, contrarreloj o persecución', garageSub: 'Coches, pintura, llantas, neones, tuning', optionsSub: 'Idioma, sonido, gráficos, controles', helpSub: 'Teclado, táctil, mando',
+  careerSub: '60 pruebas para ganar el torneo', quickSub: 'Carrera, contrarreloj o persecución', garageSub: 'Coches, pintura, llantas, neones, tuning', optionsSub: 'Idioma, sonido, gráficos, controles', helpSub: 'Teclado, táctil, mando',
   playNext: 'Prueba {0}: {1}', playQuick: 'Carrera rápida: {0}', careerDone: 'Carrera completada: ¡eres el rey!', careerStep: 'Prueba {0} / {1}',
   yourCar: 'Tu coche, clase {0}', back: '‹ ATRÁS', paint: 'Pintura', rims: 'Llantas', neons: 'Neones', tuning: 'Tuning',
   selected: 'Seleccionado', inGarage: 'En tu garaje', select: 'ELEGIR', isSelected: 'ELEGIDO', buy: 'COMPRAR {0}', buyConfirm: '¿Comprar el {0} por {1}?',
@@ -7054,7 +7109,7 @@ LANGS.pt = {
   perk_speed: '+3% de velocidade máxima.', perk_nitro: 'O nitro recarrega 25% mais rápido.', perk_accel: '+5% de aceleração.', perk_grip: '+4% de aderência em curva.', perk_tough: 'Mais peso nas batidas (+25%): empurra os rivais.', perk_drift: 'Pontos de estilo ×1,5 no drift.', perk_ghost: 'Despista a polícia 30% mais rápido.', perk_money: '+15% de dinheiro em cada corrida.',
   loading: 'Ligando o motor…', preparing: 'Preparando a pista: {0}', webgl: 'O motor 3D não iniciou: o navegador desativou o WebGL, geralmente após uma falha gráfica.', webglHelp: 'Feche o Chrome por completo (ou reinicie o telefone) e abra o jogo de novo. Se abriu pelo Facebook, Messenger ou WhatsApp, abra o link no Chrome. O jogo reiniciará em qualidade baixa.', retry: 'Tentar de novo', glLost: 'O motor gráfico foi reiniciado. Reiniciando em qualidade baixa…', safeMode: 'Modo seguro: qualidade baixa (a última abertura não terminou).',
   tagline: 'Corridas de rua pela Tunísia, da medina ao Saara.', play: 'JOGAR', career: 'CARREIRA', quick: 'CORRIDA RÁPIDA', garage: 'GARAGEM', options: 'OPÇÕES', help: 'COMO JOGAR',
-  careerSub: '50 etapas para vencer o torneio', quickSub: 'Corrida, contrarrelógio ou perseguição', garageSub: 'Carros, pintura, rodas, neons, tuning', optionsSub: 'Idioma, som, gráficos, controles', helpSub: 'Teclado, toque, controle',
+  careerSub: '60 etapas para vencer o torneio', quickSub: 'Corrida, contrarrelógio ou perseguição', garageSub: 'Carros, pintura, rodas, neons, tuning', optionsSub: 'Idioma, som, gráficos, controles', helpSub: 'Teclado, toque, controle',
   playNext: 'Etapa {0}: {1}', playQuick: 'Corrida rápida: {0}', careerDone: 'Carreira concluída: você é o rei!', careerStep: 'Etapa {0} / {1}',
   yourCar: 'Seu carro, classe {0}', back: '‹ VOLTAR', paint: 'Pintura', rims: 'Rodas', neons: 'Neons', tuning: 'Tuning',
   selected: 'Selecionado', inGarage: 'Na sua garagem', select: 'ESCOLHER', isSelected: 'ESCOLHIDO', buy: 'COMPRAR {0}', buyConfirm: 'Comprar o {0} por {1}?',
@@ -7090,7 +7145,7 @@ LANGS.de = {
   perk_speed: '+3 % Höchstgeschwindigkeit.', perk_nitro: 'Nitro lädt 25 % schneller.', perk_accel: '+5 % Beschleunigung.', perk_grip: '+4 % Kurvengrip.', perk_tough: 'Schwerer bei Kontakt (+25 %): schiebt Gegner weg.', perk_drift: 'Stilpunkte ×1,5 beim Driften.', perk_ghost: 'Hängt die Polizei 30 % schneller ab.', perk_money: '+15 % Geld aus jedem Rennen.',
   loading: 'Motor wird gestartet…', preparing: 'Strecke wird vorbereitet: {0}', webgl: 'Die 3D-Engine konnte nicht starten: Der Browser hat WebGL deaktiviert, oft nach einem Grafikabsturz.', webglHelp: 'Chrome vollständig schließen (oder Handy neu starten) und das Spiel erneut öffnen. Wenn du es aus Facebook, Messenger oder WhatsApp geöffnet hast, öffne den Link in Chrome. Das Spiel startet dann in niedriger Qualität.', retry: 'Erneut versuchen', glLost: 'Die Grafik-Engine wurde zurückgesetzt. Neustart in niedriger Qualität…', safeMode: 'Sicherer Modus: niedrige Qualität (der letzte Start wurde nicht beendet).',
   tagline: 'Straßenrennen durch Tunesien, von der Medina bis zur Sahara.', play: 'SPIELEN', career: 'KARRIERE', quick: 'SCHNELLES RENNEN', garage: 'GARAGE', options: 'OPTIONEN', help: 'ANLEITUNG',
-  careerSub: '50 Etappen bis zum Turniersieg', quickSub: 'Rennen, Zeitfahren oder Polizeijagd', garageSub: 'Autos, Lack, Felgen, Neon, Tuning', optionsSub: 'Sprache, Ton, Grafik, Steuerung', helpSub: 'Tastatur, Touch, Gamepad',
+  careerSub: '60 Etappen bis zum Turniersieg', quickSub: 'Rennen, Zeitfahren oder Polizeijagd', garageSub: 'Autos, Lack, Felgen, Neon, Tuning', optionsSub: 'Sprache, Ton, Grafik, Steuerung', helpSub: 'Tastatur, Touch, Gamepad',
   playNext: 'Etappe {0}: {1}', playQuick: 'Schnelles Rennen: {0}', careerDone: 'Karriere geschafft – du bist der König!', careerStep: 'Etappe {0} / {1}',
   yourCar: 'Dein Auto, Klasse {0}', back: '‹ ZURÜCK', paint: 'Lack', rims: 'Felgen', neons: 'Neon', tuning: 'Tuning',
   selected: 'Ausgewählt', inGarage: 'In deiner Garage', select: 'WÄHLEN', isSelected: 'GEWÄHLT', buy: 'KAUFEN {0}', buyConfirm: '{0} für {1} kaufen?',
@@ -7126,7 +7181,7 @@ LANGS.it = {
   perk_speed: '+3% di velocità massima.', perk_nitro: 'Il nitro si ricarica il 25% più in fretta.', perk_accel: '+5% di accelerazione.', perk_grip: '+4% di tenuta in curva.', perk_tough: 'Più peso nei contatti (+25%): spinge via i rivali.', perk_drift: 'Punti stile ×1,5 in derapata.', perk_ghost: 'Semina la polizia il 30% più in fretta.', perk_money: '+15% di denaro da ogni gara.',
   loading: 'Avvio del motore…', preparing: 'Preparazione del circuito: {0}', webgl: 'Il motore 3D non è partito: il browser ha disattivato WebGL, spesso dopo un crash grafico.', webglHelp: 'Chiudi del tutto Chrome (o riavvia il telefono) e riapri il gioco. Se l’hai aperto da Facebook, Messenger o WhatsApp, apri il link in Chrome. Il gioco ripartirà in qualità bassa.', retry: 'Riprova', glLost: 'Il motore grafico è stato reimpostato. Riavvio in qualità bassa…', safeMode: 'Modalità sicura: qualità bassa (l’ultimo avvio non è terminato).',
   tagline: 'Corse su strada in Tunisia, dalla medina al Sahara.', play: 'GIOCA', career: 'CARRIERA', quick: 'GARA RAPIDA', garage: 'GARAGE', options: 'OPZIONI', help: 'COME SI GIOCA',
-  careerSub: '50 tappe per vincere il torneo', quickSub: 'Gara, prova a tempo o inseguimento', garageSub: 'Auto, vernice, cerchi, neon, tuning', optionsSub: 'Lingua, audio, grafica, comandi', helpSub: 'Tastiera, touch, gamepad',
+  careerSub: '60 tappe per vincere il torneo', quickSub: 'Gara, prova a tempo o inseguimento', garageSub: 'Auto, vernice, cerchi, neon, tuning', optionsSub: 'Lingua, audio, grafica, comandi', helpSub: 'Tastiera, touch, gamepad',
   playNext: 'Tappa {0}: {1}', playQuick: 'Gara rapida: {0}', careerDone: 'Carriera completata: sei il re!', careerStep: 'Tappa {0} / {1}',
   yourCar: 'La tua auto, classe {0}', back: '‹ INDIETRO', paint: 'Vernice', rims: 'Cerchi', neons: 'Neon', tuning: 'Tuning',
   selected: 'Selezionata', inGarage: 'Nel tuo garage', select: 'SCEGLI', isSelected: 'SCELTA', buy: 'COMPRA {0}', buyConfirm: 'Comprare {0} per {1}?',
@@ -7162,7 +7217,7 @@ LANGS.tr = {
   perk_speed: '+%3 son hız.', perk_nitro: 'Nitro %25 daha hızlı dolar.', perk_accel: '+%5 hızlanma.', perk_grip: '+%4 viraj tutuşu.', perk_tough: 'Temasta daha ağır (+%25): rakipleri iter.', perk_drift: 'Driftte stil puanı ×1,5.', perk_ghost: 'Polisi %30 daha hızlı atlatır.', perk_money: 'Her yarıştan +%15 para.',
   loading: 'Motor çalıştırılıyor…', preparing: 'Pist hazırlanıyor: {0}', webgl: '3D motoru başlatılamadı: tarayıcı WebGL’i devre dışı bıraktı (genellikle bir grafik çökmesinden sonra).', webglHelp: 'Chrome’u tamamen kapat (ya da telefonu yeniden başlat), sonra oyunu tekrar aç. Facebook, Messenger veya WhatsApp’tan açtıysan bağlantıyı Chrome’da aç. Oyun düşük kalitede yeniden başlar.', retry: 'Tekrar dene', glLost: 'Grafik motoru sıfırlandı. Düşük kalitede yeniden başlatılıyor…', safeMode: 'Güvenli mod: düşük kalite (son açılış tamamlanmadı).',
   tagline: 'Tunus’ta sokak yarışları: medinadan Sahra’ya.', play: 'OYNA', career: 'KARİYER', quick: 'HIZLI YARIŞ', garage: 'GARAJ', options: 'AYARLAR', help: 'NASIL OYNANIR',
-  careerSub: 'Turnuvayı kazanmak için 50 etap', quickSub: 'Yarış, zamana karşı veya polis kovalamacası', garageSub: 'Araçlar, boya, jant, neon, tuning', optionsSub: 'Dil, ses, grafik, kontroller', helpSub: 'Klavye, dokunmatik, oyun kolu',
+  careerSub: 'Turnuvayı kazanmak için 60 etap', quickSub: 'Yarış, zamana karşı veya polis kovalamacası', garageSub: 'Araçlar, boya, jant, neon, tuning', optionsSub: 'Dil, ses, grafik, kontroller', helpSub: 'Klavye, dokunmatik, oyun kolu',
   playNext: 'Etap {0}: {1}', playQuick: 'Hızlı yarış: {0}', careerDone: 'Kariyer tamamlandı: kral sensin!', careerStep: 'Etap {0} / {1}',
   yourCar: 'Araban, {0} sınıfı', back: '‹ GERİ', paint: 'Boya', rims: 'Jant', neons: 'Neon', tuning: 'Tuning',
   selected: 'Seçili', inGarage: 'Garajında', select: 'SEÇ', isSelected: 'SEÇİLDİ', buy: 'SATIN AL {0}', buyConfirm: '{0} aracı {1} karşılığında alınsın mı?',
@@ -7364,7 +7419,7 @@ function dailyCheck(res) {
 }
 // V214 — profils de joueurs (une sauvegarde par joueur sur l'appareil) et niveau des étapes
 const V214_TXT = {"fr": ["Joueur", "Nouveau joueur", "Renommer", "Sauvegarde automatique · {0}", "Joueur : {0} · progression chargée", "Joueur {0}", "Nom du joueur", "Changer de joueur"], "en": ["Player", "New player", "Rename", "Autosave · {0}", "Player: {0} · progress loaded", "Player {0}", "Player name", "Switch player"], "es": ["Jugador", "Nuevo jugador", "Renombrar", "Guardado automático · {0}", "Jugador: {0} · progreso cargado", "Jugador {0}", "Nombre del jugador", "Cambiar de jugador"], "pt": ["Jogador", "Novo jogador", "Renomear", "Salvamento automático · {0}", "Jogador: {0} · progresso carregado", "Jogador {0}", "Nome do jogador", "Trocar de jogador"], "de": ["Spieler", "Neuer Spieler", "Umbenennen", "Automatisch gespeichert · {0}", "Spieler: {0} · Fortschritt geladen", "Spieler {0}", "Spielername", "Spieler wechseln"], "it": ["Giocatore", "Nuovo giocatore", "Rinomina", "Salvataggio automatico · {0}", "Giocatore: {0} · progressi caricati", "Giocatore {0}", "Nome del giocatore", "Cambia giocatore"], "tr": ["Oyuncu", "Yeni oyuncu", "Yeniden adlandır", "Otomatik kayıt · {0}", "Oyuncu: {0} · ilerleme yüklendi", "Oyuncu {0}", "Oyuncu adı", "Oyuncu değiştir"], "ar": ["اللاعب", "لاعب جديد", "إعادة التسمية", "حفظ تلقائي · {0}", "اللاعب: {0} · تم تحميل التقدّم", "اللاعب {0}", "اسم اللاعب", "تغيير اللاعب"], "tn": ["اللاعب", "لاعب جديد", "بدّل الاسم", "تسجيل أوتوماتيك · {0}", "اللاعب: {0} · التقدّم تحمّل", "اللاعب {0}", "اسم اللاعب", "بدّل اللاعب"]};
-const V214_LV = {"fr": "Niveau {0}/50", "en": "Level {0}/50", "es": "Nivel {0}/50", "pt": "Nível {0}/50", "de": "Stufe {0}/50", "it": "Livello {0}/50", "tr": "Seviye {0}/50", "ar": "المستوى {0}/50", "tn": "المستوى {0}/50"};
+const V214_LV = {"fr": "Niveau {0}/60", "en": "Level {0}/60", "es": "Nivel {0}/60", "pt": "Nível {0}/60", "de": "Stufe {0}/60", "it": "Livello {0}/60", "tr": "Seviye {0}/60", "ar": "المستوى {0}/60", "tn": "المستوى {0}/60"};
 for (const l in V214_TXT) { const v = V214_TXT[l]; Object.assign(LANGS[l], { o_player: v[0], o_pnew: v[1], o_prename: v[2], o_autosave: v[3], prof_loaded: v[4], prof_default: v[5], o_pname: v[6], o_pswitch: v[7], ev_level: V214_LV[l] }); }
 // V215 — fête des vainqueurs : feux d'artifice, confettis, trophée, podium et fanfare
 const V215_TXT = {"fr": ["FÊTE DES VAINQUEURS", "Continuer", "CHAMPION DU TOURNOI !"], "en": ["WINNERS' CELEBRATION", "Continue", "TOURNAMENT CHAMPION!"], "es": ["FIESTA DE LOS GANADORES", "Continuar", "¡CAMPEÓN DEL TORNEO!"], "pt": ["FESTA DOS VENCEDORES", "Continuar", "CAMPEÃO DO TORNEIO!"], "de": ["SIEGERFEIER", "Weiter", "TURNIERSIEGER!"], "it": ["FESTA DEI VINCITORI", "Continua", "CAMPIONE DEL TORNEO!"], "tr": ["KAZANANLARIN ŞENLİĞİ", "Devam", "TURNUVA ŞAMPİYONU!"], "ar": ["احتفال الفائزين", "متابعة", "بطل البطولة!"], "tn": ["فيستة الربّاحة", "كمّل", "بطل البطولة!"]};
@@ -7784,6 +7839,25 @@ for (let i = 0; i < CAREER.length; i++) {
   if (e.mode === 'race') e.opp = Math.max(e.opp || 0, Math.min(7, 3 + Math.floor(i / 2)));
   if (e.mode === 'chase') e.heat = Math.min(5, 1 + Math.floor(i / 10));
 }
+// V251 — chapitre « Tour de Tunisie » : dix étapes sur les circuits qui n'avaient jamais accueilli la carrière
+{
+  const TI = id => Math.max(0, TRACKS.findIndex(x => x.id === id));
+  [
+    ['El Jem — Les jeux du Colisée', 'race', 'el_jem', 4, 'Course autour du plus grand amphithéâtre d’Afrique, sous le soleil du Sahel.'],
+    ['Matmata — Chrono troglodyte', 'tt', 'matmata', 2, 'Chrono entre les cratères et les maisons creusées dans la roche.'],
+    ['Tataouine — Évasion dans les ksour', 'chase', 'tataouine', 1, 'La police du Sud te traque entre les greniers fortifiés.'],
+    ['Sbeïtla — Duel au Capitole', 'race', 'sbeitla', 4, 'Les trois temples de Sufetula regardent : prouve que tu es le plus rapide.'],
+    ['Chebika — Canyon de feu', 'race', 'chebika', 4, 'Virages en montée au-dessus de l’oasis et de sa cascade.'],
+    ['Tabarka — Chrono des Aiguilles', 'tt', 'tabarka_forest', 3, 'Trois tours chronométrés entre la forêt et la mer.'],
+    ['Gammarth — Course au coucher du soleil', 'race', 'gammarth', 5, 'Le soleil plonge dans la mer : reste devant jusqu’à la dernière lumière.'],
+    ['Mahdia — Poursuite du Cap Africa', 'chase', 'mahdia', 1, 'Barrages et sirènes autour du phare : sème toute la brigade.'],
+    ['Dougga — Duel sous l’orage', 'race', 'dougga', 5, 'Pluie sur les ruines romaines : les meilleurs pilotes du pays t’attendent.'],
+    ['COURONNE DE CARTHAGE — Grande finale', 'race', 'circuit', 6, 'La finale absolue : six tours, sept légendes. Le vainqueur porte la couronne.'],
+  ].forEach(([name, mode, tid, laps, desc], k) => CAREER.push({
+    name, mode, track: TI(tid), laps: mode === 'chase' ? 1 : laps, opp: mode === 'race' ? 7 : 0, tier: 4, diff: 50 + k, heat: mode === 'chase' ? 5 : undefined,
+    reward: 760000 + k * 50000 + (k === 9 ? 250000 : 0), desc, weather: tid === 'dougga' ? 'rain' : undefined, v251: true
+  }));
+}
 const DIFFS = [
   { name: 'Facile', v: 0.86, lat: 0.86, rb: 0.6 },
   { name: 'Normal', v: 0.94, lat: 0.95, rb: 1 },
@@ -7797,7 +7871,7 @@ const DIFFS = [
   { name: 'Légende I', v: 1.245, lat: 1.195, rb: 1.55 },
   { name: 'Légende II', v: 1.28, lat: 1.22, rb: 1.6 }
 ];
-while (DIFFS.length < 50) {
+while (DIFFS.length < 60) {
   const level = DIFFS.length, extra = level - 10;
   DIFFS.push({ name: 'Légende +' + extra, v: 1.28 + extra * 0.012, lat: 1.22 + extra * 0.006, rb: 1.6 + extra * 0.018 });
 }
@@ -9105,7 +9179,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V250';
+const GAME_VERSION = 'V251';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -9306,12 +9380,12 @@ const UI = {
     { const ch = dailyChallenges(); $('c-daily').innerHTML = `<h3>${t('ch_title')} · ${ch.done.filter(Boolean).length}/3</h3><div>` + ch.ids.map((id, i) => `<p class="${ch.done[i] ? 'ok' : ''}"><i>${ch.done[i] ? '✓' : ''}</i><span>${t('ch_' + id)}${CH_GOAL[id] && !ch.done[i] ? ` <em class="chp">${(ch.prog || [])[i] || 0}/${CH_GOAL[id]}</em>` : ''}</span><b>${money(CH_REWARD)}</b></p>`).join('') + '</div>'; }
     const done = SAVE.careerDone.length;
     $('c-prog').innerHTML = `<span>${t('progress')}</span><div class="pb"><i style="transform:scaleX(${done / CAREER.length})"></i></div><span>${done} / ${CAREER.length}</span>`;
-    const phaseNames = ['Qualifications','Éliminatoires','Play-offs','Finales','Tournée continentale','Série Élite','Maîtres','Ligue Pro','Légendes','Championnat ultime'];
-    const phases = phaseNames.map((n, k) => LEN() ? ['QUALIFIERS','ELIMINATION','PLAYOFFS','FINALS','CONTINENTAL TOUR','ELITE SERIES','MASTERS','PRO LEAGUE','LEGENDS','ULTIMATE CHAMPIONSHIP'][k] + ' · STAGES ' + String(k * 5 + 1).padStart(2,'0') + '–' + String(k * 5 + 5).padStart(2,'0') : LANG === 'ar' || LANG === 'tn' ? 'المرحلة ' + (k + 1) + ' · ' + String(k * 5 + 1).padStart(2,'0') + '–' + String(k * 5 + 5).padStart(2,'0') : n.toUpperCase() + ' · ÉTAPES ' + String(k * 5 + 1).padStart(2,'0') + '–' + String(k * 5 + 5).padStart(2,'0'));
+    const phaseNames = ['Qualifications','Éliminatoires','Play-offs','Finales','Tournée continentale','Série Élite','Maîtres','Ligue Pro','Légendes','Championnat ultime','Tour de Tunisie','Couronne de Carthage'];
+    const phases = phaseNames.map((n, k) => LEN() ? ['QUALIFIERS','ELIMINATION','PLAYOFFS','FINALS','CONTINENTAL TOUR','ELITE SERIES','MASTERS','PRO LEAGUE','LEGENDS','ULTIMATE CHAMPIONSHIP','TOUR OF TUNISIA','CROWN OF CARTHAGE'][k] + ' · STAGES ' + String(k * 5 + 1).padStart(2,'0') + '–' + String(k * 5 + 5).padStart(2,'0') : LANG === 'ar' || LANG === 'tn' ? 'المرحلة ' + (k + 1) + ' · ' + String(k * 5 + 1).padStart(2,'0') + '–' + String(k * 5 + 5).padStart(2,'0') : n.toUpperCase() + ' · ÉTAPES ' + String(k * 5 + 1).padStart(2,'0') + '–' + String(k * 5 + 5).padStart(2,'0'));
     $('c-list').innerHTML = CAREER.map((e, i) => {
       const isDone = SAVE.careerDone.includes(i), lock = i > SAVE.career, next = i === SAVE.career, tc = tierCars(e.tier)[0].cls;
       const SEP = LANG === 'ar' || LANG === 'tn' ? '، ' : ', ', meta = modeName(e.mode) + SEP + TRACKS[e.track].name + (e.laps ? SEP + e.laps + ' ' + (e.laps > 1 ? t('lapN') : t('lap1')) : '') + (e.weather === 'rain' ? SEP + t('rainTag') : '');
-      const gi = Math.floor(i / 5), cn = t('champ'), ci = [0, 0, 1, 1, 2, 2, 3, 3, 4, 5][gi] || 0;
+      const gi = Math.floor(i / 5), cn = t('champ'), ci = [0, 0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 5][gi] || 0;
       const phase = i % 5 === 0 ? `<h3 class="evphase"><span class="champ c${ci}">${Array.isArray(cn) ? cn[ci] : ''}</span>${phases[gi]}</h3>` : '';
       return `${phase}<button class="ev ${isDone ? 'done' : ''} ${lock ? 'lock' : ''} ${next ? 'next' : ''}" data-i="${i}" data-track="${e.track}" ${lock ? 'aria-disabled="true"' : ''}><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="st">${isDone ? t('done') : lock ? t('locked') : t('available')}</span><canvas width="240" height="120" aria-hidden="true"></canvas><b>${tEvName(i)}</b><span class="meta">${meta}</span><small>${tEvDesc(i)}</small><div class="rw"><span>${t('advised')} <b class="cls ${tc} mini">${tc}</b></span><em>${money(isDone ? e.reward * 0.3 : e.reward)}</em></div><span class="lvl" title="${t('ev_level', i + 1)}"><em>${t('ev_level', i + 1)}</em>${[1, 2, 3, 4, 5].map(n => `<i class="${n <= Math.ceil(((e.diff || 0) + 1) / 10) ? 'on' : ''}"></i>`).join('')}</span></button>`;
     }).join('');
@@ -10241,6 +10315,288 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+</script>
+<style>
+/* V251 — étoiles, combo, écran de résultats */
+.starchip{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;background:var(--pan);border:1px solid rgba(255,209,102,.35);border-radius:10px;color:#fff;min-height:36px;font:800 14px var(--fb);box-shadow:inset 0 0 14px rgba(255,190,60,.12)}
+.starchip b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffc23d 45%,#e07a10);color:#5a2a00;font-size:16px;text-shadow:0 1px 0 rgba(255,255,255,.5);animation:v5twinkle 3.2s ease-in-out infinite}
+.starchip small{color:#a7afbd;font-weight:700;margin-inline-start:1px}
+@keyframes v5twinkle{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25) drop-shadow(0 0 6px #ffcf5a)}}
+@media (max-width:760px),(max-height:540px){.starchip{padding:2px 8px 2px 4px;min-height:32px;font-size:12px}.starchip b{width:22px;height:22px;font-size:13px}}
+/* étoiles sur les cartes de circuits */
+.trk{position:relative}
+.trk .tstars{position:absolute;top:7px;left:50%;transform:translateX(-50%);display:flex;gap:1px;padding:2px 6px;border-radius:999px;background:rgba(5,9,16,.72);border:1px solid rgba(255,255,255,.12);pointer-events:none}
+.trk .tstars.full{border-color:rgba(255,209,102,.7);box-shadow:0 0 12px rgba(255,190,60,.45)}
+.trk .tstars .v5s{font-size:12px;animation:none}
+.v5s{font-style:normal;color:rgba(255,255,255,.18);line-height:1;display:inline-block}
+.v5s.on{color:#ffc93d;text-shadow:0 0 8px rgba(255,170,40,.7)}
+/* carte résultats */
+.v5card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(255,196,61,.10),rgba(25,211,255,.06));border:1px solid rgba(255,209,102,.28)}
+.v5stars{display:flex;align-items:center;gap:12px}
+.v5row{display:flex;gap:2px;flex:none}
+.v5row .v5s{font-size:34px;transform:scale(0);animation:v5star .55s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:var(--d)}
+.v5row .v5s.new{animation:v5star .6s cubic-bezier(.2,1.6,.4,1) forwards,v5glow 1.4s ease-in-out 1s infinite alternate;animation-delay:calc(var(--d) + .5s),calc(var(--d) + 1.1s)}
+@keyframes v5star{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes v5glow{from{text-shadow:0 0 8px rgba(255,170,40,.7)}to{text-shadow:0 0 22px #ffd35a,0 0 40px rgba(255,140,30,.6)}}
+.v5txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.v5txt b{font:800 12px var(--fh);letter-spacing:.08em;text-transform:uppercase;color:#ffd166}
+.v5txt small{color:var(--mut);font-size:11px;line-height:1.25}
+.v5gain{color:#7dffa8;font-weight:800;font-size:13px}
+.v5max{color:#ffd166;font-weight:800;font-size:13px}
+.v5cheer{margin:0;font-weight:700;font-size:13.5px;color:#e9eef5}
+.v5cheer.win{color:#ffe29a}
+.v5combo{margin:0;font-weight:800;font-size:12px;color:#7cf7ff;letter-spacing:.03em}
+.v5goal{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:10px;background:rgba(25,211,255,.07);border:1px solid rgba(25,211,255,.25)}
+.v5goal .gi{font-size:22px;flex:none}
+.v5goal>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.v5goal b{font-size:13px;color:#e9f6ff}
+.v5goal small{font-size:11px;color:#9fb2c5}
+.v5goal.can{background:rgba(57,224,122,.1);border-color:rgba(57,224,122,.45);animation:v5pulse 1.6s ease-in-out infinite alternate}
+.v5goal.can b{color:#9dffc0}
+@keyframes v5pulse{from{box-shadow:0 0 0 rgba(57,224,122,0)}to{box-shadow:0 0 18px rgba(57,224,122,.35)}}
+.res-title.v5pop{animation:v5title .7s cubic-bezier(.2,1.5,.4,1) both}
+.res-title.win.v5pop{background:linear-gradient(90deg,#ffd166,#ff7a18 45%,#ffd166 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:v5title .7s cubic-bezier(.2,1.5,.4,1) both,v5shine 2.6s linear .7s infinite;filter:drop-shadow(0 0 14px rgba(255,140,30,.45))}
+@keyframes v5title{0%{transform:scale(.6);opacity:0;letter-spacing:.4em}100%{transform:scale(1);opacity:1}}
+@keyframes v5shine{to{background-position:-200% 0}}
+@media (max-height:540px){.v5card{padding:6px 10px;gap:3px}.v5row .v5s{font-size:24px}.v5stars{gap:9px}.v5txt small{display:none}.v5cheer{font-size:12px}.v5goal{padding:5px 9px;gap:8px}.v5goal .gi{font-size:17px}.v5goal b{font-size:12px}}
+/* combo en course */
+#hud .hcb{position:absolute;left:max(12px,env(safe-area-inset-left));top:46%;z-index:3;display:flex;align-items:center;gap:8px;padding:5px 11px 5px 7px;border-radius:12px;background:rgba(6,10,18,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;opacity:0;transform:translateX(-14px) scale(.9);transition:opacity .2s,transform .2s;--c1:#7cf7ff;--c2:#19d3ff}
+#hud .hcb.on{opacity:1;transform:none}
+#hud .hcb[data-tier="2"]{--c1:#ffe08a;--c2:#ffb020}
+#hud .hcb[data-tier="3"]{--c1:#ffb36b;--c2:#ff6a1a}
+#hud .hcb[data-tier="4"]{--c1:#ff9be0;--c2:#ff2f7a;border-color:rgba(255,80,150,.6);box-shadow:0 0 18px rgba(255,47,122,.45)}
+.hcb-m{display:flex;flex-direction:column;align-items:center;line-height:1}
+.hcb-m small{font:800 9px var(--fb);letter-spacing:.16em;color:#c9d3e0}
+.hcb-m b{font:400 26px var(--fh);font-style:italic;background:linear-gradient(180deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px var(--c2))}
+.hcb-r{display:flex;flex-direction:column;gap:4px;min-width:62px}
+.hcb-r em{font:800 13px var(--fb);font-style:normal;color:#fff}
+.hcb-r i{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.hcb-r u{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c1));transform-origin:left;transition:transform .1s linear}
+#hud .hcb.bump .hcb-m b{animation:v5bump .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes v5bump{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+html[dir=rtl] .hcb-r u{transform-origin:right}
+/* carrière : chapitre Tour de Tunisie */
+.ev.v5ev{border-color:rgba(255,196,61,.45)!important;background:linear-gradient(160deg,rgba(255,170,40,.14),rgba(10,16,26,.85) 55%)!important}
+.ev.v5ev .num{background:linear-gradient(135deg,#ffd166,#ff7a18)!important;color:#1a0f00!important}
+</style>
+<script>
+/* =====================================================================
+   V251 — motivation : étoiles par circuit, combo en course, dépassements récompensés,
+   écran de résultats enrichi (prochain objectif, encouragements), chapitre « Tour de Tunisie »
+   ===================================================================== */
+(() => {
+  // ---------- textes (9 langues) ----------
+  const L = {
+    fr: { s_title: 'Étoiles du circuit', s_new: 'NOUVEAU', s_gain: '{0} ★ gagnée(s) : +{1}', s_max: 'Circuit maîtrisé : 3 étoiles !', s_chip: 'Étoiles',
+      s_hr: '★ arrivée · ★★ podium · ★★★ victoire', s_ht: '★ arrivée · ★★ objectif battu · ★★★ 3 % sous l’objectif', s_hc: '★ tenir 45 s · ★★ évasion · ★★★ évasion niveau 3+',
+      g_buy: 'Tu peux t’offrir : {0} !', g_next: 'Prochain objectif : {0}', g_left: 'encore {0}',
+      e_gap: 'Plus que {0} s pour gagner une place !', e_tt: 'Plus que {0} s pour battre l’objectif !',
+      e_win: ['Imbattable ! Seddik & Joud sont fiers de toi.', 'Quelle course ! Le public de Tunisie scande ton nom.', 'Champion ! Garde ce rythme.'],
+      e_lose: ['Si près ! Encore un essai et c’est la victoire.', 'Chaque course te rend plus fort. On y retourne ?', 'Les légendes aussi ont perdu avant de gagner.'],
+      c_combo: 'COMBO', c_lost: 'COMBO PERDU', c_best: 'Meilleur combo ×{0}', c_pass: 'DÉPASSEMENT +{0}', s_sum: '{0} / {1} étoiles' },
+    en: { s_title: 'Track stars', s_new: 'NEW', s_gain: '{0} ★ earned: +{1}', s_max: 'Track mastered: 3 stars!', s_chip: 'Stars',
+      s_hr: '★ finish · ★★ podium · ★★★ win', s_ht: '★ finish · ★★ beat target · ★★★ 3% under target', s_hc: '★ survive 45 s · ★★ escape · ★★★ escape at heat 3+',
+      g_buy: 'You can afford: {0}!', g_next: 'Next goal: {0}', g_left: '{0} to go',
+      e_gap: 'Only {0} s to gain a place!', e_tt: 'Only {0} s to beat the target!',
+      e_win: ['Unstoppable! Seddik & Joud are proud of you.', 'What a race! Tunisia is chanting your name.', 'Champion! Keep this pace.'],
+      e_lose: ['So close! One more try and the win is yours.', 'Every race makes you stronger. Go again?', 'Legends lost too before they won.'],
+      c_combo: 'COMBO', c_lost: 'COMBO LOST', c_best: 'Best combo ×{0}', c_pass: 'OVERTAKE +{0}', s_sum: '{0} / {1} stars' },
+    ar: { s_title: 'نجوم الحلبة', s_new: 'جديد', s_gain: '{0} ★ مكتسبة: +{1}', s_max: 'أتقنت الحلبة: 3 نجوم!', s_chip: 'النجوم',
+      s_hr: '★ الوصول · ★★ منصة التتويج · ★★★ الفوز', s_ht: '★ الوصول · ★★ تجاوز الهدف · ★★★ أقل من الهدف بـ 3٪', s_hc: '★ الصمود 45 ث · ★★ الإفلات · ★★★ الإفلات في المستوى 3+',
+      g_buy: 'يمكنك شراء: {0}!', g_next: 'الهدف التالي: {0}', g_left: 'بقي {0}',
+      e_gap: 'بقيت {0} ث فقط لتتقدم مركزًا!', e_tt: 'بقيت {0} ث فقط لتتجاوز الهدف!',
+      e_win: ['لا يُقهر! صديق وجود فخوران بك.', 'يا له من سباق! تونس تهتف باسمك.', 'بطل! حافظ على هذا الإيقاع.'],
+      e_lose: ['قريب جدًا! محاولة أخرى والفوز لك.', 'كل سباق يجعلك أقوى. نعيد؟', 'الأساطير أيضًا خسروا قبل أن يفوزوا.'],
+      c_combo: 'كومبو', c_lost: 'ضاع الكومبو', c_best: 'أفضل كومبو ×{0}', c_pass: 'تجاوز +{0}', s_sum: '{0} / {1} نجمة' },
+    tn: { s_title: 'نجوم الحلبة', s_new: 'جديد', s_gain: '{0} ★ ربحتهم: +{1}', s_max: 'الحلبة في جيبك: 3 نجوم!', s_chip: 'النجوم',
+      s_hr: '★ توصل · ★★ البوديوم · ★★★ تربح', s_ht: '★ توصل · ★★ تفوت الهدف · ★★★ 3٪ تحت الهدف', s_hc: '★ تصمد 45 ث · ★★ تهرب · ★★★ تهرب في المستوى 3+',
+      g_buy: 'تنجم تشري: {0}!', g_next: 'الهدف الجاي: {0}', g_left: 'باقي {0}',
+      e_gap: 'باقي {0} ث برك باش تطلع بلاصة!', e_tt: 'باقي {0} ث برك باش تفوت الهدف!',
+      e_win: ['ما ثماش كيفك! صديق وجود فرحانين بيك.', 'يا سلام على كورسة! تونس الكل تعيط باسمك.', 'بطل! كمل هكا.'],
+      e_lose: ['قريب برشة! عاود مرة أخرى وتربح.', 'كل كورسة تقويك. نعاودو؟', 'حتى الأساطير خسروا قبل ما يربحو.'],
+      c_combo: 'كومبو', c_lost: 'الكومبو طاح', c_best: 'أحسن كومبو ×{0}', c_pass: 'فوت +{0}', s_sum: '{0} / {1} نجمة' },
+    es: { s_title: 'Estrellas del circuito', s_new: 'NUEVO', s_gain: '{0} ★ ganadas: +{1}', s_max: '¡Circuito dominado: 3 estrellas!', s_chip: 'Estrellas',
+      s_hr: '★ llegada · ★★ podio · ★★★ victoria', s_ht: '★ llegada · ★★ objetivo batido · ★★★ 3 % bajo el objetivo', s_hc: '★ aguantar 45 s · ★★ escapar · ★★★ escapar con nivel 3+',
+      g_buy: '¡Ya puedes comprar: {0}!', g_next: 'Próximo objetivo: {0}', g_left: 'faltan {0}',
+      e_gap: '¡Solo {0} s para ganar un puesto!', e_tt: '¡Solo {0} s para batir el objetivo!',
+      e_win: ['¡Imparable! Seddik y Joud están orgullosos.', '¡Qué carrera! Túnez grita tu nombre.'], e_lose: ['¡Casi! Un intento más y es tuya.', 'Cada carrera te hace más fuerte. ¿Otra?'],
+      c_combo: 'COMBO', c_lost: 'COMBO PERDIDO', c_best: 'Mejor combo ×{0}', c_pass: 'ADELANTAMIENTO +{0}', s_sum: '{0} / {1} estrellas' },
+    pt: { s_title: 'Estrelas do circuito', s_new: 'NOVO', s_gain: '{0} ★ ganhas: +{1}', s_max: 'Circuito dominado: 3 estrelas!', s_chip: 'Estrelas',
+      s_hr: '★ chegada · ★★ pódio · ★★★ vitória', s_ht: '★ chegada · ★★ meta batida · ★★★ 3 % abaixo da meta', s_hc: '★ aguentar 45 s · ★★ fugir · ★★★ fugir no nível 3+',
+      g_buy: 'Já podes comprar: {0}!', g_next: 'Próximo objetivo: {0}', g_left: 'faltam {0}',
+      e_gap: 'Só {0} s para ganhar uma posição!', e_tt: 'Só {0} s para bater a meta!',
+      e_win: ['Imparável! Seddik e Joud estão orgulhosos.', 'Que corrida! A Tunísia grita o teu nome.'], e_lose: ['Quase! Mais uma tentativa e é tua.', 'Cada corrida torna-te mais forte. Outra?'],
+      c_combo: 'COMBO', c_lost: 'COMBO PERDIDO', c_best: 'Melhor combo ×{0}', c_pass: 'ULTRAPASSAGEM +{0}', s_sum: '{0} / {1} estrelas' },
+    de: { s_title: 'Streckensterne', s_new: 'NEU', s_gain: '{0} ★ verdient: +{1}', s_max: 'Strecke gemeistert: 3 Sterne!', s_chip: 'Sterne',
+      s_hr: '★ Ziel · ★★ Podium · ★★★ Sieg', s_ht: '★ Ziel · ★★ Zielzeit geschlagen · ★★★ 3 % unter Zielzeit', s_hc: '★ 45 s durchhalten · ★★ entkommen · ★★★ entkommen ab Stufe 3',
+      g_buy: 'Du kannst dir leisten: {0}!', g_next: 'Nächstes Ziel: {0}', g_left: 'noch {0}',
+      e_gap: 'Nur {0} s bis zum nächsten Platz!', e_tt: 'Nur {0} s bis zur Zielzeit!',
+      e_win: ['Unaufhaltsam! Seddik & Joud sind stolz.', 'Was für ein Rennen! Tunesien ruft deinen Namen.'], e_lose: ['So knapp! Noch ein Versuch.', 'Jedes Rennen macht dich stärker. Nochmal?'],
+      c_combo: 'COMBO', c_lost: 'COMBO VERLOREN', c_best: 'Bester Combo ×{0}', c_pass: 'ÜBERHOLT +{0}', s_sum: '{0} / {1} Sterne' },
+    it: { s_title: 'Stelle del circuito', s_new: 'NUOVO', s_gain: '{0} ★ ottenute: +{1}', s_max: 'Circuito dominato: 3 stelle!', s_chip: 'Stelle',
+      s_hr: '★ arrivo · ★★ podio · ★★★ vittoria', s_ht: '★ arrivo · ★★ obiettivo battuto · ★★★ 3 % sotto l’obiettivo', s_hc: '★ resistere 45 s · ★★ fuga · ★★★ fuga al livello 3+',
+      g_buy: 'Puoi permetterti: {0}!', g_next: 'Prossimo obiettivo: {0}', g_left: 'mancano {0}',
+      e_gap: 'Solo {0} s per guadagnare una posizione!', e_tt: 'Solo {0} s per battere l’obiettivo!',
+      e_win: ['Inarrestabile! Seddik e Joud sono fieri.', 'Che gara! La Tunisia grida il tuo nome.'], e_lose: ['Così vicino! Ancora un tentativo.', 'Ogni gara ti rende più forte. Di nuovo?'],
+      c_combo: 'COMBO', c_lost: 'COMBO PERSA', c_best: 'Combo migliore ×{0}', c_pass: 'SORPASSO +{0}', s_sum: '{0} / {1} stelle' },
+    tr: { s_title: 'Pist yıldızları', s_new: 'YENİ', s_gain: '{0} ★ kazanıldı: +{1}', s_max: 'Pist ustalığı: 3 yıldız!', s_chip: 'Yıldızlar',
+      s_hr: '★ bitiş · ★★ podyum · ★★★ zafer', s_ht: '★ bitiş · ★★ hedef geçildi · ★★★ hedefin %3 altı', s_hc: '★ 45 sn dayan · ★★ kaç · ★★★ seviye 3+ kaç',
+      g_buy: 'Artık alabilirsin: {0}!', g_next: 'Sıradaki hedef: {0}', g_left: '{0} kaldı',
+      e_gap: 'Bir sıra yükselmek için sadece {0} sn!', e_tt: 'Hedefi geçmek için sadece {0} sn!',
+      e_win: ['Durdurulamaz! Seddik ve Joud seninle gurur duyuyor.', 'Ne yarış! Tunus adını haykırıyor.'], e_lose: ['Çok yakındı! Bir deneme daha.', 'Her yarış seni güçlendirir. Tekrar?'],
+      c_combo: 'KOMBO', c_lost: 'KOMBO BİTTİ', c_best: 'En iyi kombo ×{0}', c_pass: 'SOLLAMA +{0}', s_sum: '{0} / {1} yıldız' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => { const v = (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k]; return v; };
+  const dec = v => { const x = v.toFixed(2); return LEN() || LANG === 'ar' || LANG === 'tn' ? x : x.replace('.', ','); };
+  const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
+
+  // ---------- nouveaux circuits : sous-titres traduits ----------
+  const TRK = {
+    el_jem: ['El Jem • Colisée romain et oliveraies du Sahel', 'El Jem • Roman colosseum and Sahel olive groves', 'الجم • المسرح الروماني وزياتين الساحل', 'الجم • الكوليزي والزيتون متاع الساحل'],
+    sbeitla: ['Sbeïtla • Trois temples, arc de triomphe et steppe', 'Sbeitla • Three temples, triumphal arch and steppe', 'سبيطلة • ثلاثة معابد وقوس نصر وسهوب', 'سبيطلة • ثلاثة معابد، قوس وسهول'],
+    chebika: ['Chebika • Oasis de montagne, cascade et village ruiné', 'Chebika • Mountain oasis, waterfall and ruined village', 'الشبيكة • واحة جبلية وشلال وقرية مهجورة', 'الشبيكة • واحة في الجبل، شلال وقرية قديمة'],
+    gammarth: ['Gammarth • Corniche, marina et soleil couchant', 'Gammarth • Seafront, marina and sunset', 'قمرت • الكورنيش والمرسى وغروب الشمس', 'قمرت • الكورنيش، المرسى والغروب'],
+  };
+  for (const k in TRK) { TXT.trk[k] = TRK[k].slice(0, 3); TN_CONTENT.trk[k] = TRK[k][3]; }
+
+  // ---------- chapitre « Tour de Tunisie » : noms traduits ----------
+  const EV = [
+    ['El Jem — The Colosseum games', 'الجم — ألعاب الكوليزيوم', 'Race around Africa’s largest amphitheatre, under the Sahel sun.', 'سباق حول أكبر مسرح روماني في إفريقيا تحت شمس الساحل.'],
+    ['Matmata — Troglodyte time trial', 'مطماطة — سباق الكهوف ضد الساعة', 'Time trial between craters and houses carved into the rock.', 'سباق ضد الساعة بين الحفر والبيوت المنحوتة في الصخر.'],
+    ['Tataouine — Escape through the ksour', 'تطاوين — الهروب بين القصور', 'The southern police hunt you between the fortified granaries.', 'شرطة الجنوب تطاردك بين المخازن المحصنة.'],
+    ['Sbeitla — Duel at the Capitol', 'سبيطلة — مبارزة الكابيتول', 'The three temples of Sufetula are watching: prove you are the fastest.', 'معابد سفيطلة الثلاثة تراقبك: أثبت أنك الأسرع.'],
+    ['Chebika — Canyon of fire', 'الشبيكة — وادي النار', 'Uphill bends above the oasis and its waterfall.', 'منعطفات صاعدة فوق الواحة وشلالها.'],
+    ['Tabarka — Needles time trial', 'طبرقة — سباق الإبر ضد الساعة', 'Three timed laps between forest and sea.', 'ثلاث لفات ضد الساعة بين الغابة والبحر.'],
+    ['Gammarth — Sunset race', 'قمرت — سباق الغروب', 'The sun sinks into the sea: stay in front until the last light.', 'الشمس تغرب في البحر: ابقَ في المقدمة حتى آخر ضوء.'],
+    ['Mahdia — Cap Africa pursuit', 'المهدية — مطاردة رأس إفريقيا', 'Roadblocks and sirens around the lighthouse: lose the whole squad.', 'حواجز وصفارات حول المنارة: تخلّص من الفرقة كلها.'],
+    ['Dougga — Duel in the storm', 'دقة — مبارزة تحت العاصفة', 'Rain on the Roman ruins: the country’s best drivers are waiting.', 'مطر على الآثار الرومانية: أفضل سائقي البلاد في انتظارك.'],
+    ['CROWN OF CARTHAGE — Grand final', 'تاج قرطاج — النهائي الكبير', 'The ultimate final: six laps, seven legends. The winner wears the crown.', 'النهائي الأعظم: ست لفات وسبعة أساطير. الفائز يلبس التاج.'],
+  ];
+  CAREER.forEach((e, i) => { if (!e.v251) return; const k = EV[i - 50] || EV[0]; TXT.ev[i] = [e.name, k[0], k[1], e.desc, k[2], k[3]]; });
+
+  // ---------- étoiles ----------
+  const STAR_M = [400, 800, 1600], STAR_XP = 80;
+  const starsMap = () => (SAVE.stars && typeof SAVE.stars === 'object') ? SAVE.stars : (SAVE.stars = {});
+  const totalStars = () => { const m = starsMap(); let n = 0; for (const d of TRACKS) n += Math.min(3, m[d.id] || 0); return n; };
+  function starsFor(res) {
+    if (res.mode === 'race') return res.pos > 0 ? (res.pos === 1 ? 3 : res.pos <= 3 ? 2 : 1) : 0;
+    if (res.mode === 'tt') { if (!isFinite(res.time)) return 0; if (res.target) return res.time <= res.target * 0.97 ? 3 : res.time <= res.target ? 2 : 1; return res.record ? 3 : 2; }
+    const c = res.chase || {}; if (c.result === 'escaped') return (c.heat >= 3 || c.wrecked >= 2) ? 3 : 2; return c.t >= 45 ? 1 : 0;
+  }
+  const starRow = (n, fresh) => [1, 2, 3].map(k => `<i class="v5s ${k <= n ? 'on' : ''} ${fresh && k > fresh[0] && k <= fresh[1] ? 'new' : ''}" style="--d:${k * 0.18}s">★</i>`).join('');
+
+  // ---------- puce « étoiles » dans la barre du haut ----------
+  function updStarChip() {
+    let c = document.getElementById('star-chip');
+    if (!c) { const lv = document.getElementById('lvl-chip'); if (!lv) return; c = document.createElement('div'); c.id = 'star-chip'; c.className = 'starchip'; lv.after(c); }
+    c.innerHTML = `<b>★</b><span>${totalStars()}<small>/${TRACKS.length * 3}</small></span>`; c.title = tl('s_sum').replace('{0}', totalStars()).replace('{1}', TRACKS.length * 3);
+  }
+  const _upd = UI.updMoney; UI.updMoney = function () { _upd.apply(this, arguments); try { updStarChip(); } catch (e) { } };
+
+  // ---------- étoiles sur les cartes de circuits (course rapide) ----------
+  const _rq = UI.renderQuick; UI.renderQuick = function () {
+    _rq.apply(this, arguments);
+    try { const m = starsMap(); document.querySelectorAll('#q-tracks button.trk').forEach(b => { const d = TRACKS[+b.dataset.i]; if (!d || b.querySelector('.tstars')) return; const n = Math.min(3, m[d.id] || 0); const s = document.createElement('span'); s.className = 'tstars' + (n === 3 ? ' full' : ''); s.innerHTML = starRow(n); b.appendChild(s); }); } catch (e) { }
+  };
+
+  // ---------- combo en course ----------
+  const CB = { n: 0, t: 0, m: 1, gain: 0, max: 1, hits: 0, pass: 0, el: null, shown: false, lastTxt: '', bump: 0 };
+  const CB_T = 5;
+  function cbReset() { CB.n = 0; CB.t = 0; CB.m = 1; CB.gain = 0; CB.max = 1; CB.hits = G.hitsN || 0; CB.pass = G.passN || 0; }
+  function cbEl() {
+    if (CB.el) return CB.el; const hud = document.getElementById('hud'); if (!hud) return null;
+    const e = document.createElement('div'); e.id = 'h-combo'; e.className = 'hcb'; e.setAttribute('aria-hidden', 'true');
+    e.innerHTML = '<div class="hcb-m"><small></small><b></b></div><div class="hcb-r"><em></em><i><u></u></i></div>'; hud.appendChild(e); CB.el = e; return e;
+  }
+  function cbPlace(e) {
+    try { const mm = document.getElementById('minimap'), r = mm && mm.getBoundingClientRect(); if (r && r.width > 10 && r.bottom < innerHeight * 0.7) { e.style.top = Math.round(r.bottom + 8) + 'px'; e.style.left = Math.round(Math.max(8, r.left)) + 'px'; } } catch (er) { }
+  }
+  function cbHud(dt) {
+    const e = cbEl(); if (!e) return;
+    const on = G.state === 'race' && CB.n >= 2;
+    if (on !== CB.shown) { CB.shown = on; if (on) cbPlace(e); e.classList.toggle('on', on); }
+    if (!on) return;
+    const txt = CB.m.toFixed(1).replace('.0', '') + '|' + Math.round(CB.gain);
+    if (txt !== CB.lastTxt) {
+      CB.lastTxt = txt; e.querySelector('small').textContent = tl('c_combo'); e.querySelector('b').textContent = '×' + CB.m.toFixed(1).replace('.0', '');
+      e.querySelector('em').textContent = '+' + Math.round(CB.gain).toLocaleString(LEN() ? 'en-US' : 'fr-FR');
+      e.dataset.tier = CB.m >= 3 ? 4 : CB.m >= 2.5 ? 3 : CB.m >= 2 ? 2 : 1;
+      e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump');
+    }
+    e.querySelector('u').style.transform = 'scaleX(' + Math.max(0, Math.min(1, CB.t / CB_T)).toFixed(3) + ')';
+  }
+  function comboTick(dt, st0) {
+    if (G.state === 'countdown' || G.state === 'menu') { cbReset(); cbHud(dt); return; }
+    if (G.state !== 'race') { cbHud(dt); return; }
+    const pn = G.passN || 0;
+    if (pn > CB.pass) { const k = pn - CB.pass, pts = 150 * k; CB.pass = pn; G.style = (G.style || 0) + pts; popup(tl('c_pass').replace('{0}', pts), '#ffd166'); }
+    else if (pn < CB.pass) CB.pass = pn;
+    if ((G.hitsN || 0) > CB.hits) { CB.hits = G.hitsN; if (CB.n >= 2) popup(tl('c_lost'), '#ff6b6b'); CB.n = 0; CB.t = 0; CB.m = 1; CB.gain = 0; }
+    const d = (G.style || 0) - st0;
+    if (d >= 40) {
+      CB.n++; CB.t = CB_T; CB.m = Math.min(3, 1 + 0.5 * (CB.n - 1));
+      const bonus = Math.round(d * (CB.m - 1)); if (bonus > 0) G.style += bonus;
+      CB.gain += d + bonus; if (CB.m > CB.max) CB.max = CB.m;
+      if (CB.n >= 2) { try { AU.shot(520 + CB.n * 70, 0.09, 'triangle', 0.06); } catch (e) { } }
+    } else if (CB.n > 0) {
+      const p = G.player, busy = p && ((p.sliding && p.v > 14) || p.draftT > 0 || p.whT > 0);
+      if (!busy) CB.t -= dt;
+      if (CB.t <= 0) { CB.n = 0; CB.m = 1; CB.gain = 0; }
+    }
+    cbHud(dt);
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) { const st0 = G.style || 0; _ug(dt); try { comboTick(dt, st0); } catch (e) { } };
+
+  // ---------- écran de résultats enrichi ----------
+  function nextGoal() {
+    const cars = CARS.filter(c => c.price > 0 && !SAVE.owned.includes(c.id)).sort((a, b) => a.price - b.price);
+    if (!cars.length) return '';
+    const can = cars.filter(c => c.price <= SAVE.money).pop();
+    if (can) return `<div class="v5goal can"><span class="gi">🔓</span><div><b>${tl('g_buy').replace('{0}', esc(can.name))}</b><small>${money(can.price)}</small></div></div>`;
+    const c = cars[0], pct = Math.max(2, Math.min(100, Math.round(SAVE.money / c.price * 100)));
+    return `<div class="v5goal"><span class="gi">🎯</span><div><b>${tl('g_next').replace('{0}', esc(c.name))}</b><i class="xpbar"><u style="--w:${pct}%"></u></i><small>${pct} % · ${tl('g_left').replace('{0}', money(c.price - SAVE.money))}</small></div></div>`;
+  }
+  function cheer(res) {
+    if (res.success) return pick(tl('e_win'));
+    if (res.mode === 'race' && res.pos > 1 && res.rows) { const me = res.rows.find(r => r.me), up = res.rows[res.pos - 2]; if (me && up && isFinite(me.time) && isFinite(up.time)) { const g = Math.max(0.01, me.time - up.time); if (g < 15) return tl('e_gap').replace('{0}', dec(g)); } }
+    if (res.mode === 'tt' && res.target && isFinite(res.time) && res.time > res.target) return tl('e_tt').replace('{0}', dec(res.time - res.target));
+    return pick(tl('e_lose'));
+  }
+  const _res = UI.results; UI.results = function (res) {
+    let block = '';
+    try {
+      const T = TRACKS[res.track], id = T && T.id, m = starsMap(), old = Math.min(3, m[id] || 0), got = Math.min(3, starsFor(res));
+      let gain = 0, gainXP = 0;
+      if (id && got > old) { for (let k = old; k < got; k++) { gain += STAR_M[k]; gainXP += STAR_XP; } m[id] = got; SAVE.money += gain; try { res.lvUp2 = addXP(gainXP); } catch (e) { } saveGame(); }
+      const now = Math.max(old, got), hint = tl(res.mode === 'race' ? 's_hr' : res.mode === 'tt' ? 's_ht' : 's_hc');
+      SAVE.stats = SAVE.stats || {}; if (CB.max > (SAVE.stats.bestCombo || 1)) { SAVE.stats.bestCombo = CB.max; saveGame(); }
+      block = `<div class="v5card"><div class="v5stars"><div class="v5row">${starRow(now, got > old ? [old, got] : null)}</div><div class="v5txt"><b>${tl('s_title')}</b>${got > old ? `<span class="v5gain">${tl('s_gain').replace('{0}', got - old).replace('{1}', money(gain))} · +${gainXP} XP</span>` : now === 3 ? `<span class="v5max">${tl('s_max')}</span>` : ''}<small>${hint}</small></div></div>`
+        + `<p class="v5cheer ${res.success ? 'win' : ''}">${esc(cheer(res))}</p>`
+        + (CB.max > 1 ? `<p class="v5combo">⚡ ${tl('c_best').replace('{0}', CB.max.toFixed(1).replace('.0', ''))}</p>` : '')
+        + `</div>`;
+    } catch (e) { console.warn(e); }
+    _res.call(this, res);
+    try {
+      const body = document.getElementById('res-body'); if (!body || !block) return;
+      const col = body.querySelector('.rcol1'); if (col) col.insertAdjacentHTML('afterbegin', block);
+      const c2 = body.querySelector('.rcol2 .xpbox') || body.querySelector('.rcol2 .rbtns'); if (c2) c2.insertAdjacentHTML('beforebegin', nextGoal());
+      const rm = document.getElementById('r-money'); if (rm) rm.textContent = money(SAVE.money);
+      const tot = body.querySelector('.rgrid .tot'); if (tot) { const goal = res.total || 0, t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / 900); tot.textContent = money(Math.round(goal * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+      body.querySelector('.res-title') && body.querySelector('.res-title').classList.add('v5pop');
+      UI.updMoney();
+    } catch (e) { console.warn(e); }
+  };
+
+  // ---------- chapitre carrière : bandeau spécial ----------
+  const _rc = UI.renderCareer; UI.renderCareer = function () {
+    _rc.apply(this, arguments);
+    try { document.querySelectorAll('#c-list button.ev').forEach(b => { const e = CAREER[+b.dataset.i]; if (e && e.v251) b.classList.add('v5ev'); }); } catch (e) { }
+  };
+
+  addEventListener('load', () => setTimeout(() => { try { updStarChip(); } catch (e) { } }, 400));
+})();
 </script>
 </body>
 </html>

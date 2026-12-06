@@ -18,3 +18,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V252
 - 2 nouveaux circuits : Carthage de nuit (port circulaire punique, thermes, cathédrale) et Kélibia (forteresse, port de pêche).
 - Coffres d'étoiles : 5 paliers (10, 25, 45, 70, 105 étoiles) avec argent et XP ; panneau « Étoiles » (touche la puce ★) avec tous les circuits.
+
+## V253
+- Défi du jour sur le menu principal : circuit, mode et météo changent chaque jour, récompense 5 000 $ + 400 XP, bonus de série 🔥 (jusqu'à +6 000 $).

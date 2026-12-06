@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V252</span>
+    <span id="build-tag" aria-label="Version">V253</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9197,7 +9197,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V252';
+const GAME_VERSION = 'V253';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10717,6 +10717,95 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
     try { if (ready()) { const card = document.querySelector('#res-body .v5card'); if (card) { card.insertAdjacentHTML('beforeend', `<button class="kready">🎁 ${tl('k_ready')}</button>`); card.querySelector('.kready').onclick = () => openStars(); } } chip(); } catch (e) { }
   };
   addEventListener('load', () => setTimeout(() => { try { chip(); } catch (e) { } }, 600));
+})();
+</script>
+<style>
+/* V253 — défi du jour */
+#scr-main .hero{position:relative}
+.dch{position:absolute;top:50%;inset-inline-end:14px;transform:translateY(-50%);width:min(250px,40%);display:flex;flex-direction:column;gap:3px;padding:9px 11px;border-radius:12px;background:linear-gradient(150deg,rgba(255,122,24,.2),rgba(8,12,20,.92) 60%);border:1px solid rgba(255,160,60,.55);box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(255,122,24,.18);animation:dchIn .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes dchIn{from{opacity:0;transform:translateY(-50%) translateX(20px)}to{opacity:1;transform:translateY(-50%)}}
+.dch-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dch-h b{font:800 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:#ffb36b}
+.dch-s{font:800 12px var(--fb);color:#fff;padding:1px 7px;border-radius:999px;background:rgba(255,80,40,.3);border:1px solid rgba(255,120,60,.6)}
+.dch-t{font:400 15px/1.15 var(--fh);color:#fff}
+.dch-g{font:700 12px var(--fb);color:#cfe9ff}
+.dch-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}
+.dch-f em{font:800 12px var(--fb);font-style:normal;color:#ffd166}
+.dch-go{padding:6px 14px!important;min-height:0!important;border-radius:8px!important;background:linear-gradient(135deg,#ffb020,#ff6a1a)!important;color:#1a0f00!important;font:900 13px var(--fb)!important;letter-spacing:.06em;box-shadow:0 0 14px rgba(255,122,24,.55);animation:v5pulse 1.3s ease-in-out infinite alternate}
+.dch small{font:600 10px var(--fb);color:#8d93a3}
+.dch.done{border-color:rgba(57,224,122,.55);background:linear-gradient(150deg,rgba(57,224,122,.16),rgba(8,12,20,.92) 60%)}
+.dch-ok{font:800 12px var(--fb);color:#7dffa8}
+.dres{display:flex;flex-direction:column;gap:2px;padding:8px 11px;border-radius:10px;background:rgba(255,90,90,.08);border:1px solid rgba(255,120,120,.35)}
+.dres b{font:800 13px var(--fb);color:#ffb3b3}
+.dres.ok{background:linear-gradient(135deg,rgba(255,176,32,.16),rgba(57,224,122,.1));border-color:rgba(255,190,60,.6);animation:v5pulse 1.4s ease-in-out infinite alternate}
+.dres.ok b{color:#ffe29a}.dres span{font:800 12px var(--fb);color:#ffb36b}
+@media (max-height:540px),(max-width:760px){.dch{padding:6px 9px;gap:2px;width:min(230px,42%)}.dch-t{font-size:13px}.dch-g,.dch-f em{font-size:11px}.dch small{display:none}}
+@media (min-height:421px) and (min-width:761px){.dch{top:auto;bottom:12px;transform:none;width:min(240px,36%);animation:none}}
+@media (max-width:560px) and (orientation:portrait){.dch{position:static;transform:none;width:100%;margin-top:10px;animation:none}}
+</style>
+<script>
+/* =====================================================================
+   V253 — défi du jour : un circuit et un objectif nouveaux chaque jour, série de jours 🔥
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { d_title: 'Défi du jour', d_go: 'GO', d_win: 'Termine 1er', d_tt: 'Bats le temps cible', d_chase: 'Sème la police', d_done: 'Réussi ! Reviens demain', d_left: 'encore {0}', d_ok: 'DÉFI DU JOUR RÉUSSI ! +{0} · +{1} XP', d_streak: 'Série : {0} jour(s)', d_fail: 'Défi du jour raté : réessaie, tu as jusqu’à minuit !', d_night: 'de nuit', d_rain: 'sous la pluie' },
+    en: { d_title: 'Daily challenge', d_go: 'GO', d_win: 'Finish 1st', d_tt: 'Beat the target time', d_chase: 'Lose the police', d_done: 'Done! Come back tomorrow', d_left: '{0} left', d_ok: 'DAILY CHALLENGE COMPLETE! +{0} · +{1} XP', d_streak: 'Streak: {0} day(s)', d_fail: 'Daily challenge missed: try again before midnight!', d_night: 'at night', d_rain: 'in the rain' },
+    ar: { d_title: 'تحدي اليوم', d_go: 'انطلق', d_win: 'احتل المركز الأول', d_tt: 'تجاوز الوقت المستهدف', d_chase: 'تخلّص من الشرطة', d_done: 'نجحت! عد غدًا', d_left: 'بقي {0}', d_ok: 'نجحت في تحدي اليوم! +{0} · +{1} XP', d_streak: 'السلسلة: {0} يوم', d_fail: 'لم تنجح في تحدي اليوم: أعد المحاولة قبل منتصف الليل!', d_night: 'ليلًا', d_rain: 'تحت المطر' },
+    tn: { d_title: 'تحدي النهار', d_go: 'يلا', d_win: 'أوصل الأول', d_tt: 'فوت الوقت المطلوب', d_chase: 'اهرب من البوليس', d_done: 'نجحت! ارجع غدوة', d_left: 'باقي {0}', d_ok: 'تحدي النهار نجح! +{0} · +{1} XP', d_streak: 'السلسلة: {0} نهار', d_fail: 'ما نجحتش في تحدي النهار: عاود قبل نص الليل!', d_night: 'في الليل', d_rain: 'تحت المطر' },
+    es: { d_title: 'Reto del día', d_go: 'GO', d_win: 'Termina 1.º', d_tt: 'Bate el tiempo objetivo', d_chase: 'Despista a la policía', d_done: '¡Hecho! Vuelve mañana', d_left: 'faltan {0}', d_ok: '¡RETO DEL DÍA CUMPLIDO! +{0} · +{1} XP', d_streak: 'Racha: {0} día(s)', d_fail: 'Reto fallado: ¡inténtalo antes de medianoche!', d_night: 'de noche', d_rain: 'con lluvia' },
+    pt: { d_title: 'Desafio do dia', d_go: 'GO', d_win: 'Termina em 1.º', d_tt: 'Bate o tempo alvo', d_chase: 'Despista a polícia', d_done: 'Feito! Volta amanhã', d_left: 'faltam {0}', d_ok: 'DESAFIO DO DIA CONCLUÍDO! +{0} · +{1} XP', d_streak: 'Sequência: {0} dia(s)', d_fail: 'Desafio falhado: tenta antes da meia-noite!', d_night: 'à noite', d_rain: 'à chuva' },
+    de: { d_title: 'Tagesherausforderung', d_go: 'LOS', d_win: 'Werde Erster', d_tt: 'Schlag die Zielzeit', d_chase: 'Häng die Polizei ab', d_done: 'Geschafft! Komm morgen wieder', d_left: 'noch {0}', d_ok: 'TAGESHERAUSFORDERUNG GESCHAFFT! +{0} · +{1} XP', d_streak: 'Serie: {0} Tag(e)', d_fail: 'Nicht geschafft: versuch es vor Mitternacht!', d_night: 'bei Nacht', d_rain: 'im Regen' },
+    it: { d_title: 'Sfida del giorno', d_go: 'VIA', d_win: 'Arriva 1º', d_tt: 'Batti il tempo obiettivo', d_chase: 'Semina la polizia', d_done: 'Fatto! Torna domani', d_left: 'mancano {0}', d_ok: 'SFIDA DEL GIORNO COMPLETATA! +{0} · +{1} XP', d_streak: 'Serie: {0} giorno/i', d_fail: 'Sfida mancata: riprova prima di mezzanotte!', d_night: 'di notte', d_rain: 'sotto la pioggia' },
+    tr: { d_title: 'Günün görevi', d_go: 'BAŞLA', d_win: '1. bitir', d_tt: 'Hedef süreyi geç', d_chase: 'Polisten kaç', d_done: 'Tamam! Yarın gel', d_left: '{0} kaldı', d_ok: 'GÜNÜN GÖREVİ TAMAM! +{0} · +{1} XP', d_streak: 'Seri: {0} gün', d_fail: 'Görev olmadı: gece yarısından önce tekrar dene!', d_night: 'gece', d_rain: 'yağmurda' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+
+  const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  const hash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
+  const dc = () => (SAVE.dc && typeof SAVE.dc === 'object') ? SAVE.dc : (SAVE.dc = { done: -1, n: 0 });
+  function def(d) {
+    const pool = TRACKS.map((x, i) => i).filter(i => !TRACKS[i].piste), ti = pool[hash(d) % pool.length], T = TRACKS[ti];
+    const mode = ['race', 'race', 'chase', 'race', 'tt', 'race', 'chase'][hash(d + 7) % 7];
+    const w = T.weather === 'rain' || T.env.night ? undefined : ['', '', 'night', '', 'rain'][hash(d + 3) % 5] || undefined;
+    const lvl = Math.max(0, Math.min(CAREER.length - 1, SAVE.career || 0)), ev = CAREER[lvl];
+    const streak = dc().done === d - 1 ? dc().n + 1 : 1, money = 5000 + Math.min(6, streak - 1) * 1000;
+    return { d, ti, mode, w, cfg: { mode, track: ti, laps: mode === 'chase' ? 1 : 2, opp: mode === 'race' ? 5 : 0, diff: ev.diff || 0, tier: ev.tier || 0, heat: Math.min(4, 1 + Math.floor(lvl / 12)), traffic: mode === 'chase' ? 1 : 0, weather: w, daily: d }, money, xp: 400 };
+  }
+  const goal = x => tl(x.mode === 'race' ? 'd_win' : x.mode === 'tt' ? 'd_tt' : 'd_chase') + (x.w === 'night' ? ' · ' + tl('d_night') : x.w === 'rain' ? ' · ' + tl('d_rain') : '');
+  const left = () => { const d = new Date(), m = (24 - d.getHours()) * 60 - d.getMinutes(); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); };
+
+  function card() {
+    const hero = document.querySelector('#scr-main .hero'); if (!hero) return;
+    let c = document.getElementById('dch'); if (!c) { c = document.createElement('div'); c.id = 'dch'; c.className = 'dch'; hero.appendChild(c); }
+    const x = def(today()), done = dc().done === x.d, s = dc().done >= x.d - 1 ? dc().n : 0;
+    c.classList.toggle('done', done);
+    c.innerHTML = `<div class="dch-h"><b>⚡ ${tl('d_title')}</b>${s > 0 ? `<span class="dch-s">🔥 ${s}</span>` : ''}</div>
+<div class="dch-t">${esc(TRACKS[x.ti].name)}</div><div class="dch-g">${goal(x)}</div>
+<div class="dch-f">${done ? `<span class="dch-ok">✓ ${tl('d_done')}</span>` : `<em>${money(x.money)} · ${x.xp} XP</em><button class="dch-go">${tl('d_go')} ›</button>`}</div>
+<small>${tl('d_left').replace('{0}', left())}</small>`;
+    const b = c.querySelector('.dch-go'); if (b) b.onclick = e => { e.stopPropagation(); try { AU.shot(900, 0.06, 'sine', 0.07); } catch (er) { } UI.startRace(Object.assign({}, x.cfg)); };
+  }
+  const _show = UI.show; UI.show = function (n) { const r = _show.apply(this, arguments); if (n === 'main') try { card(); } catch (e) { } return r; };
+
+  const _res = UI.results; UI.results = function (res) {
+    let line = '';
+    try {
+      const cfg = G.cfg || {}, d = today();
+      if (cfg.daily === d) {
+        const x = def(d);
+        if (res.success && dc().done !== d) {
+          const st = dc(); st.n = st.done === d - 1 ? st.n + 1 : 1; st.done = d; SAVE.money += x.money; try { addXP(x.xp); } catch (e) { } saveGame();
+          line = `<div class="dres ok"><b>⚡ ${tl('d_ok').replace('{0}', money(x.money)).replace('{1}', x.xp)}</b><span>🔥 ${tl('d_streak').replace('{0}', st.n)}</span></div>`;
+        } else if (!res.success && dc().done !== d) line = `<div class="dres"><b>⚡ ${tl('d_fail')}</b></div>`;
+      }
+    } catch (e) { console.warn(e); }
+    _res.apply(this, arguments);
+    try { if (line) { const t1 = document.querySelector('#res-body .rcol1'); if (t1) t1.insertAdjacentHTML('afterbegin', line); const rm = document.getElementById('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); } } catch (e) { }
+  };
+  addEventListener('load', () => setTimeout(() => { try { card(); } catch (e) { } }, 500));
+  setInterval(() => { try { if (document.getElementById('dch') && !document.getElementById('scr-main').classList.contains('hidden')) card(); } catch (e) { } }, 60000);
 })();
 </script>
 </body>

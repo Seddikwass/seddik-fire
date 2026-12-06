@@ -14,3 +14,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Chapitre « Tour de Tunisie » : étapes 51 à 60, finale « Couronne de Carthage ».
 - 3 étoiles par circuit (bonus d'argent et d'XP), compteur d'étoiles dans la barre du haut.
 - Combo en course (jusqu'à ×3), dépassements récompensés, écran de résultats avec prochain objectif et encouragements.
+
+## V252
+- 2 nouveaux circuits : Carthage de nuit (port circulaire punique, thermes, cathédrale) et Kélibia (forteresse, port de pêche).
+- Coffres d'étoiles : 5 paliers (10, 25, 45, 70, 105 étoiles) avec argent et XP ; panneau « Étoiles » (touche la puce ★) avec tous les circuits.

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
 <title>SUPER SEDDIK &amp; JOUD — 3D street racing</title>
-<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 33 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
+<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 35 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SUPER SEDDIK &amp; JOUD — 3D street racing">
-<meta property="og:description" content="Race, drift and escape the police on 33 Tunisian tracks. Free, in 9 languages, on phone and computer.">
+<meta property="og:description" content="Race, drift and escape the police on 35 Tunisian tracks. Free, in 9 languages, on phone and computer.">
 <meta property="og:image" content="https://super-joud.onrender.com/icons/icon-512.png">
 <meta property="og:url" content="https://super-joud.onrender.com/">
 <meta name="twitter:card" content="summary">
@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V251</span>
+    <span id="build-tag" aria-label="Version">V252</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -4790,7 +4790,13 @@ TRACKS.push(
  Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'chebika',name:'Chebika — Canyon de l\'oasis',sub:'Chebika • Oasis de montagne, cascade et village ruiné',theme:'mountain',seed:359,pts:[[0,-380,14],[20,-90,22],[-90,130,34],[-30,330,46],[150,430,54],[360,380,44],[470,210,32],[400,40,24],[540,-140,30],[450,-360,22],[250,-460,16],[80,-450,14]],env:{sky:[0.18,0.32,0.62],hor:[0.96,0.7,0.44],gnd:[0.56,0.38,0.22],fog:[0.9,0.66,0.44],fogDen:0.0018,sunDir:nrm([-0.6,0.28,0.45]),sunCol:[1.5,1.0,0.62],wet:0,clouds:0.15,sunSize:0.0028,haze:1,dust:[0.88,0.62,0.4],sat:1.0,grade:GR([0.03,0.012,0.0],[1.05,0.98,0.88],0.3)},road:[0.24,0.2,0.17],cols:[[0.62,0.48,0.32],[0.57,0.44,0.29],[0.5,0.39,0.26],[0.68,0.48,0.32],[0.6,0.42,0.28],[0.72,0.52,0.35]]}),
  Object.assign({}, TRACKS[3], {id:'gammarth',name:'Gammarth — Coucher de soleil',sub:'Gammarth • Corniche, marina et soleil couchant',theme:'coast',seed:367,pts:[[0,-400,4],[10,-110,6],[100,150,9],[250,350,12],[450,370,8],[580,220,5],[520,40,3],[640,-140,5],[540,-350,6],[340,-480,4],[140,-470,3]],env:{sky:[0.14,0.18,0.42],hor:[1.0,0.5,0.3],gnd:[0.32,0.26,0.24],fog:[0.86,0.5,0.4],fogDen:0.0019,sunDir:nrm([-0.75,0.12,0.42]),sunCol:[1.42,0.96,0.68],wet:0.2,clouds:0.5,sunSize:0.0036,sat:1.02,grade:GR([0.03,0.008,0.028],[1.04,0.97,0.92],0.3)},road:[0.14,0.13,0.14],cols:[[0.44,0.46,0.32],[0.4,0.42,0.29],[0.36,0.38,0.27],[0.6,0.54,0.44],[0.5,0.45,0.38],[0.56,0.5,0.42]]}),
 );
+/* V252 — Carthage de nuit et Kélibia */
+TRACKS.push(
+ Object.assign({}, TRACKS[0], {id:'carthage_nuit',name:'Carthage — Ports puniques de nuit',sub:'Carthage • Port circulaire, thermes et colline de Byrsa',theme:'city',seed:373,pts:[[0,-380,3],[0,-90,4],[90,150,6],[230,340,8],[430,370,6],[560,230,4],[510,50,3],[630,-130,4],[540,-350,5],[340,-470,4],[140,-460,3]],env:{sky:[0.014,0.02,0.06],hor:[0.12,0.1,0.22],gnd:[0.03,0.03,0.045],fog:[0.08,0.07,0.15],fogDen:0.0034,sunDir:nrm([0.3,0.55,-0.45]),sunCol:[0.15,0.17,0.3],wet:0.6,clouds:0,night:true,bake:[2.3,1.45,0.8],sunSize:0.0006,grade:GR([0.0,0.02,0.07],[1.06,0.98,0.92],0.32)}}),
+ Object.assign({}, TRACKS[3], {id:'kelibia',name:'Kélibia — Fort & Mansourah',sub:'Kélibia • Forteresse, port de pêche et eaux turquoise',theme:'coast',seed:379,pts:[[0,-400,3],[0,-110,5],[-90,120,8],[-30,330,11],[160,440,12],[370,400,9],[500,240,6],[430,60,4],[560,-120,5],[480,-350,6],[280,-480,4],[90,-470,3]],env:{sky:[0.14,0.42,0.9],hor:[0.7,0.86,0.96],gnd:[0.32,0.36,0.3],fog:[0.7,0.84,0.95],fogDen:0.0017,sunDir:nrm([0.45,0.62,0.3]),sunCol:[1.3,1.18,1.0],wet:0,clouds:0.35,sunSize:0.0013,sat:1.08,grade:GR([0.0,0.02,0.035],[1.03,1.02,0.98],0.27)}}),
+);
 const TRACK_PAL = {
+  kelibia: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.34, 0.74], [0.1, 0.5, 0.7]], dome: 0.12 },
   el_jem: { walls: [[0.84, 0.72, 0.52], [0.78, 0.66, 0.46], [0.9, 0.82, 0.66], [0.94, 0.9, 0.82]], shut: [[0.1, 0.38, 0.28], [0.08, 0.32, 0.6]], dome: 0.08, mouch: 0.1, mouchC: [0.36, 0.24, 0.14], maxH: 12 },
   gammarth: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.3, 0.7], [0.1, 0.42, 0.76]], dome: 0.2 },
   tunis_jour: { walls: [[0.88, 0.85, 0.78], [0.92, 0.9, 0.84], [0.82, 0.78, 0.7], [0.86, 0.8, 0.68], [0.78, 0.74, 0.68]], shut: [[0.1, 0.3, 0.6], [0.12, 0.4, 0.26], [0.2, 0.22, 0.24]], dome: 0.03, mouch: 0.12, mouchC: [0.12, 0.34, 0.62], maxH: 30 },
@@ -5751,6 +5757,18 @@ function buildTrack(def, quality) {
     if (id === 'el_jem') { put(amphitheatre, 0.34, 0, W + 52, 42); olives(110, W + 12, 70); }
     if (id === 'sbeitla') { put(capitol, 0.22, 0, W + 42, 30); put(triumphArch, 0.62, 0, W + 16, 9); olives(70, W + 12, 70); }
     if (id === 'chebika') { put(oasisCanyon, 0.3, 0, W + 30, 24); put(palmGrove, 0.58, 0, W + 22, 20); put(palmGrove, 0.82, 0, W + 22, 20); put(o => minaret(o, 14, [0.7, 0.5, 0.32]), 0.1, 0, W + 26, 6); }
+    function punicPorts(o) {
+      // port circulaire de Carthage : bassin rond, quai, îlot de l'amirauté et cales de navires
+      const mb = ch(rk(o.i)), cx = o.p[0], cz = o.p[2], y = o.y, ST = [0.72, 0.66, 0.56];
+      mb.cyl(cx, y + 0.1, cz, 24.2, 0.45, 32, [0.04, 0.14, 0.24], 4);
+      for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2; mb.box(cx + Math.sin(a) * 25, y - 0.2, cz + Math.cos(a) * 25, 5.8, 1.3, 2, jit(V3.sc(ST, 0.7), r, 0.04), 17, a); }
+      mb.cyl(cx, y - 0.2, cz, 8, 1.4, 20, V3.sc(ST, 0.75), 17);
+      for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2; mb.box(cx + Math.sin(a) * 7, y + 1, cz + Math.cos(a) * 7, 0.7, 2.6, 1.6, [0.86, 0.84, 0.78], 17, a); }
+      mb.box(cx, y + 1, cz, 4, 4, 4, [0.86, 0.82, 0.72], 17, o.yaw); mb.dome(cx, y + 5, cz, 2.2, 1.8, 2.2, 8, 3, [0.86, 0.82, 0.72], 17);
+      T.lamps.push({ p: [cx, y + 9, cz], c: [1, 0.72, 0.42], r: 34, k: 0.8 });
+    }
+    if (id === 'carthage_nuit') { put(punicPorts, 0.3, 0, W + 40, 30); put(baths, 0.62, 0, W + 36, 22); put(cathedral, 0.86, 0, W + 34, 18); }
+    if (id === 'kelibia') { put(kasbah, 0.28, land, W + 34, 24); put(lighthouse, 0.5, sea, W + 20, 5); for (const f of [0.58, 0.62, 0.66, 0.71, 0.76]) put(boat, f, sea, W + 13, 5); put(village, 0.12, land, W + 24, 18); put(village, 0.86, land, W + 24, 18); put(o => minaret(o, 18, [0.95, 0.94, 0.9]), 0.4, land, W + 28, 6); }
     if (id === 'gammarth') { for (const f of [0.14, 0.5, 0.78]) put(village, f, land, W + 24, 18); put(terraces, 0.32, land, W + 14, 9); for (const f of [0.6, 0.64, 0.69, 0.74]) put(boat, f, sea, W + 13, 5); put(o => minaret(o, 24, [0.94, 0.93, 0.9]), 0.9, land, W + 28, 6); }
   }
 
@@ -9179,7 +9197,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V251';
+const GAME_VERSION = 'V252';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10596,6 +10614,109 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   };
 
   addEventListener('load', () => setTimeout(() => { try { updStarChip(); } catch (e) { } }, 400));
+})();
+</script>
+<style>
+/* V252 — coffres d'étoiles */
+.starchip{cursor:pointer;position:relative}
+.starchip.ready::after{content:'';position:absolute;top:-4px;inset-inline-end:-4px;width:12px;height:12px;border-radius:50%;background:#ff3b5c;border:2px solid #0b0e17;animation:kdot 1s ease-in-out infinite alternate}
+@keyframes kdot{from{transform:scale(.8)}to{transform:scale(1.15);box-shadow:0 0 10px #ff3b5c}}
+.kbox h2{font:400 26px var(--fh);color:#ffd166}
+.khint{margin:2px 0 10px;color:var(--mut);font-size:13px}
+.ktrack{position:relative;height:118px;margin:0 46px 10px}
+.kbar{position:absolute;left:0;right:0;top:26px;height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}
+.kbar u{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff7a18);box-shadow:0 0 12px rgba(255,160,40,.6)}
+.kc{position:absolute;left:var(--x);top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;text-align:center}
+.kc .ki{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:14px;background:#141b28;border:2px solid rgba(255,255,255,.14);font-size:26px;filter:grayscale(.85) brightness(.75)}
+.kc b{font:800 12px var(--fb);color:#e9eef5}.kc small{font:700 10.5px var(--fb);color:var(--mut)}.kc em{font:800 11px var(--fb);font-style:normal;color:#ffd166}
+.kc.done .ki{filter:none;background:rgba(57,224,122,.16);border-color:rgba(57,224,122,.6);color:#7dffa8;font-size:24px;font-weight:900}
+.kc.can .ki{filter:none;border-color:#ffd166;box-shadow:0 0 18px rgba(255,190,60,.6);animation:kshake 1.2s ease-in-out infinite}
+@keyframes kshake{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-9deg) scale(1.06)}85%{transform:rotate(9deg) scale(1.06)}}
+.kc.boom .ki{animation:kboom .7s cubic-bezier(.2,1.8,.4,1)}
+@keyframes kboom{0%{transform:scale(1.8);box-shadow:0 0 40px #ffd166}100%{transform:scale(1)}}
+.kbtn{margin-top:3px;padding:5px 12px!important;font-size:12px!important;min-height:0!important}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px}
+.kt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);text-align:start}
+.kt b{font:700 12px var(--fb);color:#e9eef5;line-height:1.2}
+.kt .v5s{font-size:15px}
+.kt.full{border-color:rgba(255,209,102,.5);background:rgba(255,190,60,.08)}
+.kt:active{transform:scale(.97)}
+.kready{margin-top:4px;align-self:flex-start;padding:6px 12px!important;min-height:0!important;border-radius:9px!important;border:0!important;background:linear-gradient(135deg,#ffd166,#ff7a18)!important;color:#1a0f00!important;font:800 13px var(--fb)!important;animation:v5pulse 1.2s ease-in-out infinite alternate}
+@media (max-height:540px),(max-width:760px){.ktrack{height:108px;margin:0 38px 8px}.kc{width:70px}.kc .ki{width:44px;height:44px;font-size:21px}.kc em{display:none}.kgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+<script>
+/* =====================================================================
+   V252 — coffres d'étoiles (paliers), panneau « Étoiles » avec tous les circuits,
+   Carthage de nuit et Kélibia
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { k_title: 'Coffres d’étoiles', k_open: 'Ouvrir', k_ready: 'Coffre d’étoiles disponible !', k_got: 'Coffre ouvert : +{0} · +{1} XP', k_all: 'Tous les coffres sont ouverts. Légende des étoiles !', k_play: 'Jouer', k_hint: 'Gagne des étoiles sur chaque circuit pour ouvrir les coffres.', k_names: ['Bronze', 'Argent', 'Or', 'Platine', 'Légende'] },
+    en: { k_title: 'Star chests', k_open: 'Open', k_ready: 'Star chest ready!', k_got: 'Chest opened: +{0} · +{1} XP', k_all: 'Every chest is open. Star legend!', k_play: 'Race', k_hint: 'Earn stars on every track to open the chests.', k_names: ['Bronze', 'Silver', 'Gold', 'Platinum', 'Legend'] },
+    ar: { k_title: 'صناديق النجوم', k_open: 'افتح', k_ready: 'صندوق النجوم جاهز!', k_got: 'فُتح الصندوق: +{0} · +{1} XP', k_all: 'فُتحت كل الصناديق. أسطورة النجوم!', k_play: 'تسابق', k_hint: 'اجمع النجوم في كل حلبة لتفتح الصناديق.', k_names: ['برونزي', 'فضي', 'ذهبي', 'بلاتيني', 'أسطوري'] },
+    tn: { k_title: 'صناديق النجوم', k_open: 'حل', k_ready: 'صندوق النجوم حاضر!', k_got: 'الصندوق تحل: +{0} · +{1} XP', k_all: 'الصناديق الكل تحلو. أسطورة النجوم!', k_play: 'إلعب', k_hint: 'لم النجوم في كل حلبة باش تحل الصناديق.', k_names: ['برونز', 'فضة', 'ذهب', 'بلاتين', 'أسطورة'] },
+    es: { k_title: 'Cofres de estrellas', k_open: 'Abrir', k_ready: '¡Cofre de estrellas listo!', k_got: 'Cofre abierto: +{0} · +{1} XP', k_all: 'Todos los cofres abiertos. ¡Leyenda!', k_play: 'Correr', k_hint: 'Gana estrellas en cada circuito para abrir los cofres.', k_names: ['Bronce', 'Plata', 'Oro', 'Platino', 'Leyenda'] },
+    pt: { k_title: 'Baús de estrelas', k_open: 'Abrir', k_ready: 'Baú de estrelas pronto!', k_got: 'Baú aberto: +{0} · +{1} XP', k_all: 'Todos os baús abertos. Lenda!', k_play: 'Correr', k_hint: 'Ganha estrelas em cada circuito para abrir os baús.', k_names: ['Bronze', 'Prata', 'Ouro', 'Platina', 'Lenda'] },
+    de: { k_title: 'Sternentruhen', k_open: 'Öffnen', k_ready: 'Sternentruhe bereit!', k_got: 'Truhe geöffnet: +{0} · +{1} XP', k_all: 'Alle Truhen offen. Sternenlegende!', k_play: 'Fahren', k_hint: 'Sammle Sterne auf jeder Strecke, um die Truhen zu öffnen.', k_names: ['Bronze', 'Silber', 'Gold', 'Platin', 'Legende'] },
+    it: { k_title: 'Forzieri di stelle', k_open: 'Apri', k_ready: 'Forziere di stelle pronto!', k_got: 'Forziere aperto: +{0} · +{1} XP', k_all: 'Tutti i forzieri aperti. Leggenda!', k_play: 'Corri', k_hint: 'Guadagna stelle su ogni circuito per aprire i forzieri.', k_names: ['Bronzo', 'Argento', 'Oro', 'Platino', 'Leggenda'] },
+    tr: { k_title: 'Yıldız sandıkları', k_open: 'Aç', k_ready: 'Yıldız sandığı hazır!', k_got: 'Sandık açıldı: +{0} · +{1} XP', k_all: 'Tüm sandıklar açık. Yıldız efsanesi!', k_play: 'Yarış', k_hint: 'Sandıkları açmak için her pistte yıldız topla.', k_names: ['Bronz', 'Gümüş', 'Altın', 'Platin', 'Efsane'] },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+
+  const TRK = {
+    carthage_nuit: ['Carthage • Port circulaire, thermes et colline de Byrsa', 'Carthage • Circular harbour, baths and Byrsa hill', 'قرطاج • الميناء الدائري والحمامات وتلة بيرصا', 'قرطاج • المرسى الدايري، الحمامات وبيرصا'],
+    kelibia: ['Kélibia • Forteresse, port de pêche et eaux turquoise', 'Kelibia • Fortress, fishing port and turquoise water', 'قليبية • القلعة وميناء الصيد والمياه الفيروزية', 'قليبية • البرج، مرسى الصيد والبحر الصافي'],
+  };
+  for (const k in TRK) { TXT.trk[k] = TRK[k].slice(0, 3); TN_CONTENT.trk[k] = TRK[k][3]; }
+
+  // ---------- paliers ----------
+  const CH = [
+    { n: 10, m: 3000, xp: 300, ic: '🥉' }, { n: 25, m: 8000, xp: 600, ic: '🥈' }, { n: 45, m: 20000, xp: 1000, ic: '🥇' },
+    { n: 70, m: 45000, xp: 1500, ic: '💎' }, { n: 105, m: 120000, xp: 3000, ic: '👑' },
+  ];
+  const stars = () => (SAVE.stars && typeof SAVE.stars === 'object') ? SAVE.stars : (SAVE.stars = {});
+  const total = () => { const m = stars(); let n = 0; for (const d of TRACKS) n += Math.min(3, m[d.id] || 0); return n; };
+  const maxS = () => TRACKS.length * 3;
+  const claimed = () => Math.max(0, Math.min(CH.length, SAVE.starClaim | 0));
+  const ready = () => claimed() < CH.length && total() >= Math.min(CH[claimed()].n, maxS());
+  function chip() {
+    const c = document.getElementById('star-chip'); if (!c) return;
+    c.classList.toggle('ready', ready()); c.setAttribute('role', 'button'); c.tabIndex = 0;
+    if (!c.dataset.v252) { c.dataset.v252 = 1; c.onclick = () => openStars(); c.onkeydown = e => { if (e.key === 'Enter') openStars(); }; }
+  }
+  const _upd = UI.updMoney; UI.updMoney = function () { _upd.apply(this, arguments); try { chip(); } catch (e) { } };
+
+  function claim() {
+    if (!ready()) return; const c = CH[claimed()];
+    SAVE.starClaim = claimed() + 1; SAVE.money += c.m; try { addXP(c.xp); } catch (e) { }
+    saveGame(); UI.updMoney(); try { AU.chime(); } catch (e) { }
+    toast(tl('k_got').replace('{0}', money(c.m)).replace('{1}', c.xp)); openStars(true);
+  }
+  function openStars(opened) {
+    const el = $('prog'); if (!el) return;
+    const tot = total(), mx = maxS(), cl = claimed(), m = stars(), names = tl('k_names');
+    const nodes = CH.map((c, k) => { const need = Math.min(c.n, mx), done = k < cl, can = !done && k === cl && tot >= need, pos = Math.round(need / mx * 1000) / 10;
+      return `<div class="kc ${done ? 'done' : can ? 'can' : ''} ${opened && k === cl - 1 ? 'boom' : ''}" style="--x:${pos}%"><span class="ki">${done ? '✓' : c.ic}</span><b>${need} ★</b><small>${names[k]}</small><em>${money(c.m)}</em>${can ? `<button class="cta kbtn">${tl('k_open')}</button>` : ''}</div>`; }).join('');
+    const cards = TRACKS.map((d, i) => { const n = Math.min(3, m[d.id] || 0);
+      return `<button class="kt ${n === 3 ? 'full' : ''}" data-i="${i}"><b>${esc(d.name)}</b><span>${[1, 2, 3].map(k => `<i class="v5s ${k <= n ? 'on' : ''}">★</i>`).join('')}</span></button>`; }).join('');
+    el.innerHTML = `<div class="pg-box kbox"><div class="ts-head"><div><small>${tl('k_title')}</small><h2>★ ${tot} / ${mx}</h2></div><button class="ts-x" aria-label="${t('pg_close')}">✕</button></div>
+<p class="khint">${cl >= CH.length ? tl('k_all') : tl('k_hint')}</p>
+<div class="ktrack"><i class="kbar"><u style="width:${Math.min(100, tot / mx * 100)}%"></u></i>${nodes}</div>
+<div class="kgrid">${cards}</div></div>`;
+    el.classList.remove('hidden');
+    const close = () => { el.classList.add('hidden'); el.innerHTML = ''; };
+    el.querySelector('.ts-x').onclick = close; el.onclick = e => { if (e.target === el) close(); };
+    const b = el.querySelector('.kbtn'); if (b) b.onclick = e => { e.stopPropagation(); claim(); };
+    el.querySelectorAll('.kt').forEach(x => x.onclick = () => { close(); try { UI.q.track = +x.dataset.i; if (VMODE[UI.q.mode] && !TRACKS[UI.q.track].piste) UI.q.mode = 'race'; UI.q.trackFilter = 'all'; UI.show('quick'); } catch (er) { } });
+  }
+
+  // ---------- résultats : annonce du coffre ----------
+  const _res = UI.results; UI.results = function (res) {
+    _res.apply(this, arguments);
+    try { if (ready()) { const card = document.querySelector('#res-body .v5card'); if (card) { card.insertAdjacentHTML('beforeend', `<button class="kready">🎁 ${tl('k_ready')}</button>`); card.querySelector('.kready').onclick = () => openStars(); } } chip(); } catch (e) { }
+  };
+  addEventListener('load', () => setTimeout(() => { try { chip(); } catch (e) { } }, 600));
 })();
 </script>
 </body>

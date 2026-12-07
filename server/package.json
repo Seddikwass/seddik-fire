@@ -1,0 +1,9 @@
+{
+  "name": "super-joud-online",
+  "version": "1.0.0",
+  "description": "Serveur multijoueur en direct de SUPER SEDDIK & JOUD (salons, relais des positions)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED"
+}

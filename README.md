@@ -24,3 +24,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V254
 - Rival : un pilote nommé (⚔) te défie dans chaque course ; bats-le pour gagner un bonus, 3 victoires et un nouveau rival plus rapide arrive.
+
+## V255
+- Défi entre amis par lien : bouton « Défier un ami » sur l'écran de résultats ; le lien contient ton meilleur tour et ton fantôme. Ton ami court contre ton fantôme (contre-la-montre 3 tours), gagne 2 500 $ s'il te bat et peut te renvoyer le défi. Aucun serveur nécessaire.

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V254</span>
+    <span id="build-tag" aria-label="Version">V255</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9197,7 +9197,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V254';
+const GAME_VERSION = 'V255';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10888,6 +10888,123 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
     _res.apply(this, arguments);
     try { if (block) { const c = document.querySelector('#res-body .rcol1 .rtab'); if (c) c.insertAdjacentHTML('beforebegin', block); const rm = document.getElementById('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); } } catch (e) { }
   };
+})();
+</script>
+<style>
+/* V255 — défi entre amis */
+.fdbox{max-width:440px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fd-ic{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(135deg,#ff5c9a,#ff7a18);box-shadow:0 0 26px rgba(255,92,154,.5);animation:kshake 1.6s ease-in-out infinite}
+.fdbox h2{font:400 24px var(--fh);color:#fff;margin:0}
+.fd-trk{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);text-align:start}
+.fd-trk img{width:120px;height:68px;object-fit:cover;border-radius:8px;flex:none}
+.fd-trk div{display:flex;flex-direction:column;gap:2px}.fd-trk b{font:700 14px var(--fb);color:#fff}.fd-trk small{font:700 11px var(--fb);color:var(--mut)}
+.fd-trk strong{font:400 26px var(--fh);color:#ffd166}
+.fd-note{margin:0;color:#b9c3d0;font-size:12.5px}
+.fd-btns{display:flex;gap:10px;justify-content:center}
+.fdres{display:flex;flex-direction:column;gap:2px;padding:8px 11px;border-radius:10px;background:rgba(255,92,154,.08);border:1px solid rgba(255,100,160,.4)}
+.fdres.won{background:linear-gradient(135deg,rgba(255,92,154,.16),rgba(255,196,61,.12));border-color:rgba(255,196,61,.6)}
+.fdres b{font:800 13px var(--fb);color:#ffe0ec}.fdres small{font:800 12px var(--fb);color:#7dffa8}
+.fdshare{width:100%;margin:6px 0;padding:9px 12px!important;min-height:0!important;border-radius:10px!important;border:1px solid rgba(37,211,102,.6)!important;background:linear-gradient(135deg,rgba(37,211,102,.22),rgba(25,211,255,.12))!important;color:#d9ffe8!important;font:800 14px var(--fb)!important}
+</style>
+<script>
+/* =====================================================================
+   V255 — défi entre amis par lien : partage ton meilleur tour (temps + fantôme),
+   ton ami l'ouvre, court contre ton fantôme et peut te renvoyer le défi. Aucun serveur.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { f_share: '📤 Défier un ami', f_copied: 'Lien du défi copié : envoie-le à ton ami !', f_txt: '{0} te défie sur {1} : meilleur tour {2}. Tu peux faire mieux ?', f_in: '{0} te défie !', f_lap: 'Meilleur tour à battre', f_go: 'Accepter le défi', f_no: 'Plus tard', f_win: '⚔ Tu as battu {0} : {1} contre {2} !', f_lose: '⚔ {0} reste devant : {2} contre ton {1}', f_back: '📤 Renvoyer le défi', f_bonus: '+{0} pour ta victoire', f_ghost: 'Son fantôme roule avec toi (point blanc sur la carte).', f_bad: 'Ce lien de défi est incomplet.' },
+    en: { f_share: '📤 Challenge a friend', f_copied: 'Challenge link copied: send it to your friend!', f_txt: '{0} challenges you on {1}: best lap {2}. Can you beat it?', f_in: '{0} challenges you!', f_lap: 'Best lap to beat', f_go: 'Accept the challenge', f_no: 'Later', f_win: '⚔ You beat {0}: {1} vs {2}!', f_lose: '⚔ {0} stays ahead: {2} vs your {1}', f_back: '📤 Send it back', f_bonus: '+{0} for your win', f_ghost: 'Their ghost races with you (white dot on the map).', f_bad: 'This challenge link is incomplete.' },
+    ar: { f_share: '📤 تحدَّ صديقًا', f_copied: 'نُسخ رابط التحدي: أرسله إلى صديقك!', f_txt: '{0} يتحداك في {1}: أفضل لفة {2}. هل تستطيع التفوق؟', f_in: '{0} يتحداك!', f_lap: 'أفضل لفة يجب تجاوزها', f_go: 'اقبل التحدي', f_no: 'لاحقًا', f_win: '⚔ تغلبت على {0}: {1} مقابل {2}!', f_lose: '⚔ {0} ما زال متقدمًا: {2} مقابل {1}', f_back: '📤 أعد التحدي', f_bonus: '+{0} لفوزك', f_ghost: 'شبحه يسابق معك (نقطة بيضاء على الخريطة).', f_bad: 'رابط التحدي ناقص.' },
+    tn: { f_share: '📤 تحدى صاحبك', f_copied: 'رابط التحدي تنسخ: ابعثو لصاحبك!', f_txt: '{0} يتحداك في {1}: أحسن دورة {2}. تنجم تفوتو؟', f_in: '{0} يتحداك!', f_lap: 'أحسن دورة لازم تفوتها', f_go: 'نقبل التحدي', f_no: 'من بعد', f_win: '⚔ غلبت {0}: {1} ضد {2}!', f_lose: '⚔ {0} مازال قدامك: {2} ضد {1}', f_back: '📤 رجعلو التحدي', f_bonus: '+{0} على ربحتك', f_ghost: 'الشبح متاعو يجري معاك (نقطة بيضاء في الخريطة).', f_bad: 'رابط التحدي ناقص.' },
+    es: { f_share: '📤 Reta a un amigo', f_copied: 'Enlace copiado: ¡envíaselo a tu amigo!', f_txt: '{0} te reta en {1}: mejor vuelta {2}. ¿Puedes superarla?', f_in: '¡{0} te reta!', f_lap: 'Mejor vuelta a batir', f_go: 'Aceptar el reto', f_no: 'Luego', f_win: '⚔ ¡Has vencido a {0}: {1} contra {2}!', f_lose: '⚔ {0} sigue delante: {2} contra tu {1}', f_back: '📤 Devolver el reto', f_bonus: '+{0} por tu victoria', f_ghost: 'Su fantasma corre contigo (punto blanco en el mapa).', f_bad: 'Este enlace está incompleto.' },
+    pt: { f_share: '📤 Desafia um amigo', f_copied: 'Link copiado: envia-o ao teu amigo!', f_txt: '{0} desafia-te em {1}: melhor volta {2}. Consegues bater?', f_in: '{0} desafia-te!', f_lap: 'Melhor volta a bater', f_go: 'Aceitar o desafio', f_no: 'Mais tarde', f_win: '⚔ Venceste {0}: {1} contra {2}!', f_lose: '⚔ {0} continua à frente: {2} contra o teu {1}', f_back: '📤 Devolver o desafio', f_bonus: '+{0} pela vitória', f_ghost: 'O fantasma dele corre contigo (ponto branco no mapa).', f_bad: 'Este link está incompleto.' },
+    de: { f_share: '📤 Freund herausfordern', f_copied: 'Link kopiert: schick ihn deinem Freund!', f_txt: '{0} fordert dich auf {1} heraus: Bestrunde {2}. Schaffst du das?', f_in: '{0} fordert dich heraus!', f_lap: 'Zu schlagende Bestrunde', f_go: 'Herausforderung annehmen', f_no: 'Später', f_win: '⚔ Du hast {0} geschlagen: {1} gegen {2}!', f_lose: '⚔ {0} bleibt vorn: {2} gegen deine {1}', f_back: '📤 Zurückfordern', f_bonus: '+{0} für deinen Sieg', f_ghost: 'Sein Geist fährt mit dir (weißer Punkt auf der Karte).', f_bad: 'Dieser Link ist unvollständig.' },
+    it: { f_share: '📤 Sfida un amico', f_copied: 'Link copiato: mandalo al tuo amico!', f_txt: '{0} ti sfida su {1}: giro migliore {2}. Riesci a batterlo?', f_in: '{0} ti sfida!', f_lap: 'Giro migliore da battere', f_go: 'Accetta la sfida', f_no: 'Più tardi', f_win: '⚔ Hai battuto {0}: {1} contro {2}!', f_lose: '⚔ {0} resta davanti: {2} contro il tuo {1}', f_back: '📤 Rilancia la sfida', f_bonus: '+{0} per la vittoria', f_ghost: 'Il suo fantasma corre con te (punto bianco sulla mappa).', f_bad: 'Questo link è incompleto.' },
+    tr: { f_share: '📤 Arkadaşına meydan oku', f_copied: 'Bağlantı kopyalandı: arkadaşına gönder!', f_txt: '{0} sana {1} pistinde meydan okuyor: en iyi tur {2}. Geçebilir misin?', f_in: '{0} sana meydan okuyor!', f_lap: 'Geçilecek en iyi tur', f_go: 'Kabul et', f_no: 'Sonra', f_win: '⚔ {0} yenildi: {1} - {2}!', f_lose: '⚔ {0} önde: {2} - senin {1}', f_back: '📤 Geri gönder', f_bonus: 'Zafer için +{0}', f_ghost: 'Hayaleti seninle yarışıyor (haritada beyaz nokta).', f_bad: 'Bu bağlantı eksik.' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const lapStr = s => { if (!isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
+  const myName = () => { try { const p = PROF.list.find(x => x.id === PROF.active); if (p && p.name) return p.name; } catch (e) { } return (DRIVERS.find(d => d.id === SAVE.driver) || DRIVERS[0]).name; };
+
+  // ---------- encodage du fantôme dans le lien ----------
+  const dEnc = a => { let p = 0; return a.map(v => { const d = v - p; p = v; return d.toString(36); }).join('.'); };
+  const dDec = s => { let p = 0; return s.split('.').map(x => (p += parseInt(x, 36))); };
+  function encode(trackId, g) {
+    const t = g.t.map(v => Math.round(v * 100));
+    return ['1', encodeURIComponent(myName().slice(0, 18)), trackId, Math.round(g.lap * 1000).toString(36), dEnc(t), dEnc(g.x.map(Math.round)), dEnc(g.z.map(Math.round))].join('~');
+  }
+  function decode(h) {
+    const p = h.split('~'); if (p.length < 7 || p[0] !== '1') return null;
+    const ti = TRACKS.findIndex(x => x.id === p[2]); if (ti < 0) return null;
+    const t = dDec(p[4]).map(v => v / 100), x = dDec(p[5]), z = dDec(p[6]), lap = parseInt(p[3], 36) / 1000;
+    if (!(lap > 5) || t.length < 4 || t.length !== x.length || x.length !== z.length || t.some(v => !isFinite(v))) return null;
+    let name = 'Ami'; try { name = decodeURIComponent(p[1]).slice(0, 18) || name; } catch (e) { }
+    return { name, ti, id: p[2], g: { lap, t, x, z }, key: p[2] + '_' + p[3] + '_' + p[1] };
+  }
+  const myGhost = id => { try { const g = JSON.parse(localStorage.getItem(ghostKey(id)) || 'null'); return g && g.lap > 0 && g.t && g.t.length > 3 ? g : null; } catch (e) { return null; } };
+  async function share(ti) {
+    const d = TRACKS[ti], g = myGhost(d.id); if (!g) return;
+    const url = location.origin + location.pathname + '#defi=' + encode(d.id, g), text = fmt(tl('f_txt'), myName(), d.name, lapStr(g.lap));
+    try { if (navigator.share) { await navigator.share({ title: 'SUPER SEDDIK & JOUD', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast(tl('f_copied')); } catch (e) { prompt(tl('f_copied'), url); }
+  }
+
+  // ---------- réception d'un défi ----------
+  let FR = null;   // défi en cours
+  function incoming() {
+    const m = /#defi=([^&]+)/.exec(location.hash); if (!m) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
+    const c = decode(m[1]); if (!c) { toast(tl('f_bad')); return; }
+    const el = $('prog'); if (!el) return;
+    const d = TRACKS[c.ti];
+    el.innerHTML = `<div class="pg-box fdbox"><div class="fd-ic">⚔</div><h2>${esc(fmt(tl('f_in'), c.name))}</h2>
+<div class="fd-trk"><img src="img/tracks/${d.id}.jpg" alt="" onerror="this.remove()"><div><b>${esc(d.name)}</b><small>${tl('f_lap')}</small><strong>${lapStr(c.g.lap)}</strong></div></div>
+<p class="fd-note">${tl('f_ghost')}</p><div class="fd-btns"><button class="ghost fd-no">${tl('f_no')}</button><button class="cta fd-go">${tl('f_go')}</button></div></div>`;
+    el.classList.remove('hidden');
+    const close = () => { el.classList.add('hidden'); el.innerHTML = ''; };
+    el.querySelector('.fd-no').onclick = close;
+    el.querySelector('.fd-go').onclick = () => { close(); FR = c; UI.startRace({ mode: 'tt', track: c.ti, laps: 3, friend: c.key }); };
+  }
+
+  // le fantôme de l'ami remplace le tien pendant le défi
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    try { if (FR && G.cfg && G.cfg.friend === FR.key && G.state === 'countdown' && G._fg !== G.cars) { G._fg = G.cars; G.ghost = { lap: FR.g.lap, t: FR.g.t.slice(), x: FR.g.x.slice(), z: FR.g.z.slice() }; G.ghostI = 0; G._friendLap = FR.g.lap; } } catch (e) { }
+    const keep = FR && G.cfg && G.cfg.friend === FR.key ? G.ghost : null;
+    _ug(dt);
+    // un tour plus rapide enregistre ton fantôme, mais l'écart affiché reste celui de ton ami
+    try { if (keep && G.ghost !== keep && G.ghost && G.ghost.lap < keep.lap) { /* tu es devant ton ami : on garde ton record sauvegardé */ } else if (keep && G.ghost !== keep) G.ghost = keep; } catch (e) { }
+  };
+
+  // ---------- résultats : boutons de partage et verdict ----------
+  const _res = UI.results; UI.results = function (res) {
+    let verdict = '';
+    try {
+      const cfg = G.cfg || {};
+      if (FR && cfg.friend === FR.key) {
+        const mine = G.best, won = isFinite(mine) && mine < FR.g.lap;
+        SAVE.fc = SAVE.fc || {}; let bonus = 0;
+        if (won && !SAVE.fc[FR.key]) { SAVE.fc[FR.key] = 1; bonus = 2500; SAVE.money += bonus; try { addXP(200); } catch (e) { } saveGame(); }
+        verdict = `<div class="fdres ${won ? 'won' : ''}"><b>${esc(fmt(tl(won ? 'f_win' : 'f_lose'), FR.name, lapStr(mine), lapStr(FR.g.lap)))}</b>${bonus ? `<small>${fmt(tl('f_bonus'), money(bonus))} · +200 XP</small>` : ''}</div>`;
+      }
+    } catch (e) { console.warn(e); }
+    _res.apply(this, arguments);
+    try {
+      const body = $('res-body'); if (!body) return;
+      if (verdict) { const c = body.querySelector('.rcol1'); if (c) c.insertAdjacentHTML('afterbegin', verdict); const rm = $('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); }
+      const d = TRACKS[res.track];
+      if (d && res.mode !== 'chase' && myGhost(d.id) && !VMODE[(G.cfg || {}).mode]) {
+        const isF = FR && (G.cfg || {}).friend === FR.key;
+        const b = document.createElement('button'); b.className = 'fdshare'; b.textContent = tl(isF ? 'f_back' : 'f_share'); b.onclick = () => share(res.track);
+        const c2 = body.querySelector('.rcol2 .rbtns') || body.querySelector('.rcol2'); if (c2) c2.parentNode.insertBefore(b, c2);
+      }
+    } catch (e) { console.warn(e); }
+  };
+  addEventListener('load', () => setTimeout(() => { try { incoming(); } catch (e) { console.warn(e); } }, 900));
+  addEventListener('hashchange', () => { try { incoming(); } catch (e) { } });
 })();
 </script>
 </body>

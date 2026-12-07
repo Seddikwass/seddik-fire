@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V255</span>
+    <span id="build-tag" aria-label="Version">V256</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9197,7 +9197,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V255';
+const GAME_VERSION = 'V256';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10851,7 +10851,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   // choix du rival au départ de chaque course
   let setFor = null;
   function pick() {
-    if (!G.cfg || G.cfg.mode !== 'race' || !G.cars) return;
+    if (!G.cfg || G.cfg.mode !== 'race' || G.cfg.online || !G.cars) return;
     if (setFor === G.cars) return; setFor = G.cars;
     const ais = G.cars.filter(c => c.kind === 'ai'); if (!ais.length) return;
     const r = rv(), c = ais.reduce((a, b) => ((b.vmax || 0) > (a.vmax || 0) ? b : a), ais[0]);
@@ -11005,6 +11005,218 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   };
   addEventListener('load', () => setTimeout(() => { try { incoming(); } catch (e) { console.warn(e); } }, 900));
   addEventListener('hashchange', () => { try { incoming(); } catch (e) { } });
+})();
+</script>
+<style>
+/* V256 — en ligne */
+.olnav{border-color:rgba(37,211,102,.55)!important;background:linear-gradient(135deg,rgba(37,211,102,.18),rgba(10,16,26,.85) 60%)!important}
+.olnav .nico{color:#5effa0!important}
+.olbox{max-width:620px;width:min(620px,94vw)}
+.ol-wait{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;text-align:center;color:#cfd8e3}
+.ol-spin{width:36px;height:36px;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:#25d366;animation:olspin .9s linear infinite}
+@keyframes olspin{to{transform:rotate(360deg)}}
+.ol-f{display:flex;flex-direction:column;gap:4px;margin:6px 0}.ol-f span{font:700 11px var(--fb);color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.ol-f input,.ol-f select,.ol-join input{padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:#0d1320;color:#fff;font:700 15px var(--fb)}
+.ol-two{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:8px}.ol-two>*{flex:1 1 200px}
+.ol-join{display:flex;gap:6px}.ol-join input{width:90px;text-transform:uppercase;letter-spacing:.3em;text-align:center;flex:1}
+.ol-code{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:11px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.45);margin-bottom:8px}
+.ol-code span{font:700 11px var(--fb);color:var(--mut);text-transform:uppercase}.ol-code strong{font:400 30px var(--fh);letter-spacing:.25em;color:#8dffb8;flex:1}
+.ol-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ol-cols h4{margin:0 0 6px;font:800 12px var(--fb);color:#cfd8e3;text-transform:uppercase;letter-spacing:.08em}
+.ol-pl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ol-pl li{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.05)}
+.ol-pl b{font:700 13px var(--fb);color:#fff}.ol-pl small{grid-column:1;font-size:11px;color:var(--mut)}.ol-pl i{grid-row:1/3;grid-column:2;width:14px;height:14px;border-radius:50%;align-self:center;border:2px solid rgba(255,255,255,.4)}
+.ol-cfg img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px}
+.ol-info{margin:6px 0;color:#cfd8e3;font-size:13px}
+.ol-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.ol-go[disabled]{opacity:.5;filter:grayscale(.6)}
+.olback{width:100%;margin-bottom:8px;background:linear-gradient(135deg,#25d366,#0e9f6e)!important;color:#04170c!important}
+@media (max-height:540px),(max-width:760px){.ol-cols{grid-template-columns:1.1fr 1fr}.ol-cfg img{display:none}.ol-code strong{font-size:24px}}
+</style>
+<script>
+/* =====================================================================
+   V256 — EN LIGNE : courses en direct de 2 à 4 joueurs par code de salon
+   Serveur : super-joud-online (Render, offre gratuite, se réveille en ~1 min après une pause)
+   ===================================================================== */
+(() => {
+  const HOST = (() => { try { return localStorage.getItem('sj_host') || 'super-joud-online.onrender.com'; } catch (e) { return 'super-joud-online.onrender.com'; } })();
+  const SEC = !/^localhost|^127\./.test(HOST);
+  const L = {
+    fr: { o_btn: 'EN LIGNE', o_sub: 'Course entre amis en direct', o_title: 'Course en ligne', o_wake: 'Réveil du serveur… (jusqu’à 1 minute la première fois)', o_conn: 'Connexion…', o_fail: 'Serveur injoignable. Vérifie ta connexion puis réessaie.', o_retry: 'Réessayer', o_name: 'Ton nom', o_create: 'Créer un salon', o_join: 'Rejoindre', o_code: 'Code', o_room: 'Salon', o_share: '📤 Inviter', o_inv: 'Rejoins ma course sur SUPER SEDDIK & JOUD ! Code du salon : {0}', o_copied: 'Invitation copiée : envoie-la à tes amis !', o_players: 'Joueurs ({0}/4)', o_track: 'Circuit', o_laps: 'Tours', o_start: 'Lancer la course', o_need: 'Il faut au moins 2 joueurs', o_wait: 'En attente de l’hôte…', o_leave: 'Quitter', o_host: 'hôte', o_waitp: 'En attente des autres joueurs…', o_left: '{0} a quitté la course', o_back: '🌐 Retour au salon', o_e_nofound: 'Salon introuvable : vérifie le code.', o_e_full: 'Ce salon est complet (4 joueurs).', o_e_busy: 'Une course est en cours dans ce salon : réessaie dans un instant.', o_lost: 'Connexion perdue avec le serveur.' },
+    en: { o_btn: 'ONLINE', o_sub: 'Live race with friends', o_title: 'Online race', o_wake: 'Waking up the server… (up to 1 minute the first time)', o_conn: 'Connecting…', o_fail: 'Server unreachable. Check your connection and try again.', o_retry: 'Retry', o_name: 'Your name', o_create: 'Create a room', o_join: 'Join', o_code: 'Code', o_room: 'Room', o_share: '📤 Invite', o_inv: 'Join my race on SUPER SEDDIK & JOUD! Room code: {0}', o_copied: 'Invite copied: send it to your friends!', o_players: 'Players ({0}/4)', o_track: 'Track', o_laps: 'Laps', o_start: 'Start the race', o_need: 'At least 2 players needed', o_wait: 'Waiting for the host…', o_leave: 'Leave', o_host: 'host', o_waitp: 'Waiting for the other players…', o_left: '{0} left the race', o_back: '🌐 Back to the room', o_e_nofound: 'Room not found: check the code.', o_e_full: 'This room is full (4 players).', o_e_busy: 'A race is running in this room: try again in a moment.', o_lost: 'Connection to the server lost.' },
+    ar: { o_btn: 'عبر الإنترنت', o_sub: 'سباق مباشر مع الأصدقاء', o_title: 'سباق عبر الإنترنت', o_wake: 'جارٍ تشغيل الخادم… (حتى دقيقة في المرة الأولى)', o_conn: 'جارٍ الاتصال…', o_fail: 'تعذر الوصول إلى الخادم. تحقق من اتصالك وأعد المحاولة.', o_retry: 'أعد المحاولة', o_name: 'اسمك', o_create: 'أنشئ غرفة', o_join: 'انضم', o_code: 'الرمز', o_room: 'الغرفة', o_share: '📤 ادعُ', o_inv: 'انضم إلى سباقي في SUPER SEDDIK & JOUD! رمز الغرفة: {0}', o_copied: 'نُسخت الدعوة: أرسلها لأصدقائك!', o_players: 'اللاعبون ({0}/4)', o_track: 'الحلبة', o_laps: 'اللفات', o_start: 'ابدأ السباق', o_need: 'يلزم لاعبان على الأقل', o_wait: 'في انتظار المضيف…', o_leave: 'غادر', o_host: 'المضيف', o_waitp: 'في انتظار اللاعبين الآخرين…', o_left: 'غادر {0} السباق', o_back: '🌐 العودة إلى الغرفة', o_e_nofound: 'الغرفة غير موجودة: تحقق من الرمز.', o_e_full: 'الغرفة ممتلئة (4 لاعبين).', o_e_busy: 'سباق جارٍ في هذه الغرفة: أعد المحاولة بعد قليل.', o_lost: 'انقطع الاتصال بالخادم.' },
+    tn: { o_btn: 'أونلاين', o_sub: 'كورسة مباشرة مع صحابك', o_title: 'كورسة أونلاين', o_wake: 'السرفور يفيق… (حتى دقيقة أول مرة)', o_conn: 'نتصلو…', o_fail: 'السرفور ما يجاوبش. ثبت في الكونيكسيون وعاود.', o_retry: 'عاود', o_name: 'اسمك', o_create: 'اعمل صالون', o_join: 'ادخل', o_code: 'الكود', o_room: 'الصالون', o_share: '📤 استدعي', o_inv: 'تعال كورسي في SUPER SEDDIK & JOUD! كود الصالون: {0}', o_copied: 'الدعوة تنسخت: ابعثها لصحابك!', o_players: 'اللاعبين ({0}/4)', o_track: 'الحلبة', o_laps: 'الدورات', o_start: 'ابدا الكورسة', o_need: 'لازم زوز لاعبين على الأقل', o_wait: 'نستناو في صاحب الصالون…', o_leave: 'اخرج', o_host: 'المولى', o_waitp: 'نستناو في اللاعبين الأخرين…', o_left: '{0} خرج من الكورسة', o_back: '🌐 ارجع للصالون', o_e_nofound: 'الصالون موش موجود: ثبت في الكود.', o_e_full: 'الصالون كامل (4 لاعبين).', o_e_busy: 'فما كورسة تجري: عاود بعد شوية.', o_lost: 'الكونيكسيون مع السرفور تقطعت.' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+
+  const N = { ws: null, id: 0, room: null, cfg: null, order: [], go: false, snap: {}, names: {}, sendT: 0, phase: 'off', ping: null, pend: null, fin: false, readySent: false, gone: {} };
+  const myCar = () => CARS.find(c => c.id === SAVE.car) || CARS[0];
+  const myName = () => { const s = SAVE.netName; if (s) return s; try { const p = PROF.list.find(x => x.id === PROF.active); if (p && p.name) return p.name; } catch (e) { } return (DRIVERS.find(d => d.id === SAVE.driver) || DRIVERS[0]).name; };
+  const tx = o => { try { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify(o)); } catch (e) { } };
+  const online = () => !!(G.cfg && G.cfg.online && N.room);
+
+  // ---------- fenêtre du salon ----------
+  const box = () => $('prog');
+  function modal(html) {
+    const el = box(); el.innerHTML = `<div class="pg-box olbox"><div class="ts-head"><div><small>🌐 ${tl('o_title')}</small><h2>${N.room ? tl('o_room') + ' ' + N.room.code : 'SUPER SEDDIK & JOUD'}</h2></div><button class="ts-x" aria-label="${t('pg_close')}">✕</button></div>${html}</div>`;
+    el.classList.remove('hidden');
+    el.querySelector('.ts-x').onclick = () => close(true);
+    return el;
+  }
+  function close(leave) { const el = box(); el.classList.add('hidden'); el.innerHTML = ''; if (leave && N.room) { tx({ t: 'leave' }); N.room = null; } }
+
+  async function open(joinCode) {
+    N.pend = joinCode || null;
+    if (N.ws && N.ws.readyState === 1) { render(); if (N.pend) { tx({ t: 'join', code: N.pend }); N.pend = null; } return; }
+    modal(`<div class="ol-wait"><i class="ol-spin"></i><p>${tl('o_wake')}</p></div>`);
+    const t0 = Date.now(); let ok = false;
+    while (Date.now() - t0 < 100000 && !box().classList.contains('hidden')) {
+      try { const r = await fetch((SEC ? 'https://' : 'http://') + HOST + '/', { cache: 'no-store' }); if (r.ok) { ok = true; break; } } catch (e) { }
+      await new Promise(r => setTimeout(r, 3000));
+    }
+    if (box().classList.contains('hidden')) return;
+    if (!ok) return failed();
+    connect();
+  }
+  function failed() { const el = modal(`<div class="ol-wait"><p>${tl('o_fail')}</p><button class="cta ol-re">${tl('o_retry')}</button></div>`); el.querySelector('.ol-re').onclick = () => open(N.pend); }
+  function connect() {
+    modal(`<div class="ol-wait"><i class="ol-spin"></i><p>${tl('o_conn')}</p></div>`);
+    let ws; try { ws = new WebSocket((SEC ? 'wss://' : 'ws://') + HOST + '/'); } catch (e) { return failed(); }
+    N.ws = ws;
+    ws.onopen = () => { const c = myCar(); tx({ t: 'hello', name: myName(), car: { s: c.style, c: SAVE.paint[c.id] || '#d81e1e', n: c.name } }); clearInterval(N.ping); N.ping = setInterval(() => tx({ t: 'ping' }), 20000); };
+    ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (er) { return; } onMsg(m); };
+    ws.onclose = () => { clearInterval(N.ping); const was = N.room; N.ws = null; N.room = null; if (was || !box().classList.contains('hidden')) { if (online() || G.cfg && G.cfg.online) toast(tl('o_lost')); if (!box().classList.contains('hidden')) failed(); } };
+    ws.onerror = () => { };
+  }
+  function onMsg(m) {
+    switch (m.t) {
+      case 'hi': N.id = m.id; if (N.pend) { tx({ t: 'join', code: N.pend }); N.pend = null; } else render(); break;
+      case 'room': N.room = m; for (const p of m.players) N.names[p.id] = p.name; if (!box().classList.contains('hidden')) render(); break;
+      case 'err': toast(tl('o_e_' + m.e) || m.e); render(); break;
+      case 'out': N.room = null; render(); break;
+      case 'start': begin(m); break;
+      case 'go': N.go = true; break;
+      case 'st': N.snap[m.id] = { s: +m.s || 0, d: +m.d || 0, v: +m.v || 0, p: +m.p || 0, b: m.b ? 1 : 0, at: performance.now() }; break;
+      case 'fin': { const c = G.cars && G.cars.find(x => x.net === m.id); if (c) { c.netFin = m.time; c.finished = true; c.finishT = m.time; } break; }
+      case 'left': { N.gone[m.id] = 1; const c = G.cars && G.cars.find(x => x.net === m.id); if (c && G.state !== 'menu') popup(fmt(tl('o_left'), N.names[m.id] || '?'), '#ff9b9b'); break; }
+    }
+  }
+  function render() {
+    const r = N.room;
+    if (!r) {
+      const el = modal(`<label class="ol-f"><span>${tl('o_name')}</span><input id="ol-name" maxlength="18" value="${esc(myName())}"></label>
+<div class="ol-two"><button class="cta ol-create">${tl('o_create')}</button><div class="ol-join"><input id="ol-code" maxlength="4" placeholder="${tl('o_code')}" autocapitalize="characters"><button class="ghost ol-jbtn">${tl('o_join')}</button></div></div>`);
+      const nm = () => { const v = el.querySelector('#ol-name').value.trim().slice(0, 18); if (v) { SAVE.netName = v; saveGame(); const c = myCar(); tx({ t: 'hello', name: v, car: { s: c.style, c: SAVE.paint[c.id] || '#d81e1e', n: c.name } }); } };
+      el.querySelector('.ol-create').onclick = () => { nm(); tx({ t: 'create' }); };
+      el.querySelector('.ol-jbtn').onclick = () => { const c = el.querySelector('#ol-code').value.trim().toUpperCase(); if (c.length === 4) { nm(); tx({ t: 'join', code: c }); } };
+      return;
+    }
+    const host = r.host === N.id, cfg = r.cfg || { track: 0, laps: 2 };
+    const opts = TRACKS.map((d, i) => d.piste ? '' : `<option value="${i}" ${i === cfg.track ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
+    const pl = r.players.map(p => `<li><b>${p.host ? '👑 ' : ''}${esc(p.name)}${p.id === N.id ? ' ·' : ''}</b><small>${esc((p.car && p.car.n) || '')}</small><i style="background:${/^#[0-9a-f]{3,8}$/i.test((p.car && p.car.c) || '') ? p.car.c : '#888'}"></i></li>`).join('');
+    const el = modal(`<div class="ol-code"><span>${tl('o_code')}</span><strong>${r.code}</strong><button class="ghost ol-inv">${tl('o_share')}</button></div>
+<div class="ol-cols"><div><h4>${fmt(tl('o_players'), r.players.length)}</h4><ul class="ol-pl">${pl}</ul></div>
+<div class="ol-cfg"><img src="img/tracks/${(TRACKS[cfg.track] || TRACKS[0]).id}.jpg" alt="" onerror="this.remove()">
+${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">${opts}</select></label><label class="ol-f"><span>${tl('o_laps')}</span><select id="ol-laps">${[1, 2, 3, 4, 5].map(n => `<option ${n === cfg.laps ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
+        : `<p class="ol-info"><b>${esc((TRACKS[cfg.track] || TRACKS[0]).name)}</b> · ${cfg.laps} ${tl('o_laps').toLowerCase()}</p>`}</div></div>
+<div class="ol-foot"><button class="ghost ol-leave">${tl('o_leave')}</button>${host ? `<button class="cta ol-go" ${r.players.length < 2 ? 'disabled' : ''}>${r.players.length < 2 ? tl('o_need') : tl('o_start')}</button>` : `<p class="ol-info">${tl('o_wait')}</p>`}</div>`);
+    if (host && !r.cfg) tx({ t: 'cfg', cfg });
+    if (host) {
+      const up = () => tx({ t: 'cfg', cfg: { track: +el.querySelector('#ol-trk').value, laps: +el.querySelector('#ol-laps').value } });
+      el.querySelector('#ol-trk').onchange = up; el.querySelector('#ol-laps').onchange = up;
+      const g = el.querySelector('.ol-go'); if (g) g.onclick = () => { if (r.players.length >= 2) tx({ t: 'start' }); };
+    }
+    el.querySelector('.ol-leave').onclick = () => { tx({ t: 'leave' }); N.room = null; render(); };
+    el.querySelector('.ol-inv').onclick = async () => {
+      const url = location.origin + location.pathname + '#salon=' + r.code, text = fmt(tl('o_inv'), r.code);
+      try { if (navigator.share) { await navigator.share({ title: 'SUPER SEDDIK & JOUD', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(text + '\n' + url); toast(tl('o_copied')); } catch (e) { prompt(tl('o_copied'), url); }
+    };
+  }
+
+  // ---------- départ ----------
+  function begin(m) {
+    close(false);
+    N.phase = 'race'; N.go = false; N.snap = {}; N.fin = false; N.readySent = false; N.gone = {};
+    N.order = m.order.filter(id => id !== N.id); N.cars = {}; for (const p of m.players) { N.names[p.id] = p.name; N.cars[p.id] = p.car; }
+    const c = myCar(), cfg = m.cfg || {};
+    try { $('results').classList.remove('show'); } catch (e) { }
+    UI.startRace({ mode: 'race', track: Math.max(0, Math.min(TRACKS.length - 1, cfg.track | 0)), laps: Math.max(1, Math.min(5, cfg.laps | 0)), opp: N.order.length, diff: 0, tier: c.tier, online: N.room.code });
+  }
+  function hexRgb(h) { try { return hexToRgb(h); } catch (e) { return null; } }
+  function attach() {
+    const ais = G.cars.filter(c => c.kind === 'ai');
+    N.order.forEach((id, k) => {
+      const c = ais[k]; if (!c) return;
+      c.net = id; c.name = N.names[id] || 'Pilote'; c.vmax = 0; if (N.cars[id] && N.cars[id].n) c.carName = N.cars[id].n;
+      const car = N.cars[id]; if (car) { const pc = hexRgb(car.c); if (pc) c.paint = pc; const md = MODELS[car.s]; if (md && md.L && !md.rider && !md.bike && md !== c.model) { c.model = md; c.modelName = car.s; c.L = md.L; c.W = md.W; try { prepWheels(c); if (md.seatM) driverMesh(c.drv, 'car'); } catch (e) { } } }
+    });
+  }
+
+  // les voitures des autres joueurs suivent les positions reçues
+  const _ai = aiUpdate;
+  aiUpdate = function (c, dt) {
+    if (!c.net) return _ai(c, dt);
+    const k = N.snap[c.net], T = G.T;
+    if (!k || G.state === 'countdown') { c.v = 0; c.dv = 0; kin(c, dt); return; }
+    const age = Math.min(0.6, (performance.now() - k.at) / 1000), ts = k.s + k.v * age, err = T.dS(c.s, ts);
+    if (Math.abs(err) > 60) { placeOnTrack(c, ts, k.d); c.dv = 0; }
+    c.v = N.gone[c.net] ? Math.max(0, c.v - 10 * dt) : Math.max(0, k.v + clamp(err * 2, -15, 15));
+    c.dv = clamp((k.d - c.d) * 4, -8, 8); c.brake = k.b;
+    kin(c, dt);
+    if (!N.gone[c.net]) c.progress = Math.max(0, k.p + k.v * age);
+    if (c.netFin) { c.finished = true; c.finishT = c.netFin; }
+  };
+
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    if (online()) {
+      try {
+        if (G.state === 'countdown') {
+          if (N.att !== G.cars) { N.att = G.cars; attach(); }
+          if (!N.readySent) { N.readySent = true; tx({ t: 'ready' }); }
+          if (!N.go) { G.countdown = 3.99; if (!N.waitShown) { N.waitShown = true; popup(tl('o_waitp'), '#9fd8ff'); } }
+        } else N.waitShown = false;
+      } catch (e) { }
+    }
+    _ug(dt);
+    if (online()) {
+      try {
+        const p = G.player; N.sendT -= dt;
+        if ((G.state === 'race' || G.state === 'finish') && N.sendT <= 0) { N.sendT = 0.1; tx({ t: 'st', s: Math.round(p.s * 10) / 10, d: Math.round(p.d * 100) / 100, v: Math.round(p.v * 10) / 10, p: Math.round(p.progress * 10) / 10, b: p.brake > 0.5 ? 1 : 0 }); }
+        if (p.finished && !N.fin) { N.fin = true; tx({ t: 'fin', time: p.finishT || G.raceT, best: G.best }); }
+      } catch (e) { }
+    }
+  };
+
+  // ---------- résultats en ligne : retour au salon ----------
+  const _res = UI.results; UI.results = function (res) {
+    _res.apply(this, arguments);
+    try {
+      if (!(G.cfg && G.cfg.online)) return;
+      N.phase = 'lobbywait';
+      for (const id of ['r-again', 'r-next']) { const b = $(id); if (b) b.style.display = 'none'; }
+      const c2 = document.querySelector('#res-body .rcol2'); if (!c2) return;
+      const b = document.createElement('button'); b.className = 'cta olback'; b.textContent = tl('o_back');
+      b.onclick = () => { N.phase = 'off'; $('results').classList.remove('show'); UI.show('main'); if (N.room && N.room.host === N.id) tx({ t: 'lobby' }); if (N.room) render(); else open(); };
+      c2.insertBefore(b, c2.firstChild);
+    } catch (e) { console.warn(e); }
+  };
+
+  // ---------- bouton du menu principal ----------
+  function addBtn() {
+    const nav = document.querySelector('#scr-main .mainnav'); if (!nav || $('m-online')) return;
+    const b = document.createElement('button'); b.id = 'm-online'; b.className = 'nbtn olnav';
+    b.innerHTML = `<i class="nico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i><b><span class="ol-lbl"></span></b><small class="ol-sub"></small>`;
+    b.onclick = () => open();
+    const play = $('m-play'); play && play.after ? play.after(b) : nav.appendChild(b);
+    lbl();
+  }
+  function lbl() { const b = $('m-online'); if (!b) return; b.querySelector('.ol-lbl').textContent = tl('o_btn'); b.querySelector('.ol-sub').textContent = tl('o_sub'); }
+  const _rf = UI.refresh; if (_rf) UI.refresh = function () { const r = _rf.apply(this, arguments); try { lbl(); } catch (e) { } return r; };
+  addEventListener('load', () => setTimeout(() => { try { addBtn(); const m = /#salon=([A-Za-z0-9]{4})/.exec(location.hash); if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } open(m[1].toUpperCase()); } } catch (e) { console.warn(e); } }, 700));
 })();
 </script>
 </body>

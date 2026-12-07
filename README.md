@@ -27,3 +27,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V255
 - Défi entre amis par lien : bouton « Défier un ami » sur l'écran de résultats ; le lien contient ton meilleur tour et ton fantôme. Ton ami court contre ton fantôme (contre-la-montre 3 tours), gagne 2 500 $ s'il te bat et peut te renvoyer le défi. Aucun serveur nécessaire.
+
+## V256
+- EN LIGNE : courses en direct de 2 à 4 joueurs par code de salon (bouton « En ligne » du menu, lien d'invitation #salon=CODE).
+- Serveur : dossier `server/` (Node, WebSocket écrit à la main, aucune dépendance), service Render gratuit `super-joud-online` (Francfort). Il se met en veille après 15 min sans joueur et se réveille en ~1 min.

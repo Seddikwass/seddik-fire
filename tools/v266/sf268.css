@@ -1,0 +1,45 @@
+/* ===== v2.68 — Coffres de victoire et titres ===== */
+#sfTitle{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin-top:4px;padding:3px 10px 3px 6px;border-radius:999px;border:1px solid rgba(255,200,90,.45);background:linear-gradient(90deg,rgba(255,170,50,.22),rgba(255,255,255,.04));color:#ffe7b0;font:800 italic 11.5px/1.2 var(--f-head,system-ui);letter-spacing:.03em;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sfTitle span{font-style:normal;font-size:13px}#sfTitle i{font-style:normal;opacity:.6;font-size:9px}
+#sfTPick{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:sfQ .25s ease}
+#sfTPick .sftp{width:min(520px,100%);max-height:82vh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:linear-gradient(180deg,#1d1712,#0e0b09);border:1px solid rgba(255,170,80,.35);border-bottom:0;color:#fff}
+#sfTPick .sftp.sftcp{display:flex;flex-direction:column;align-items:center;gap:8px}
+#sfTPick .sfth{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:10px}
+#sfTPick .sfth b{font:800 italic 20px/1 var(--f-head,system-ui);flex:1}
+#sfTPick .sfth small{opacity:.6;font-weight:700}
+#sfTPick .sftx{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:15px;cursor:pointer}
+#sfTPick .sftl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sfTPick .sfti{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;text-align:left;cursor:pointer}
+#sfTPick .sfti span{font-size:22px;line-height:1}
+#sfTPick .sfti b{font:800 italic 14px/1.1 var(--f-head,system-ui)}
+#sfTPick .sfti small{font:600 10.5px/1.2 system-ui;opacity:.7}
+#sfTPick .sfti.on{border-color:#ffd36b;background:linear-gradient(150deg,rgba(255,180,40,.28),rgba(255,255,255,.04));box-shadow:0 0 14px rgba(255,190,60,.3)}
+#sfTPick .sfti.on small{color:#ffd36b;opacity:1}
+#sfTPick .sfti.leg:not(.lk){border-color:#ff7a2a;box-shadow:0 0 16px rgba(255,100,30,.35)}
+#sfTPick .sfti.lk{opacity:.45;cursor:default}
+#sfChestL{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,200,90,.6);background:linear-gradient(100deg,rgba(255,150,30,.35),rgba(120,40,160,.3));color:#fff;cursor:pointer;animation:sfChB 2.2s ease-in-out infinite}
+#sfChestL span{font-size:26px;animation:sfpBob 1.4s ease-in-out infinite}
+#sfChestL b{flex:1;text-align:left;font:800 italic 16px/1.1 var(--f-head,system-ui)}
+#sfChestL i{font-style:normal;opacity:.7}
+@keyframes sfChB{0%,100%{box-shadow:0 0 0 0 rgba(255,180,60,.0)}50%{box-shadow:0 0 18px 2px rgba(255,180,60,.45)}}
+.sfChest{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0;padding:14px 26px;border-radius:20px;border:1px solid rgba(255,200,90,.55);background:radial-gradient(circle at 50% 30%,rgba(255,170,60,.3),rgba(20,12,6,.85) 70%);cursor:pointer;overflow:hidden;min-width:220px}
+.sfChest .sfcb{border:0;background:none;padding:0;cursor:pointer}
+.sfChest .sfcx{display:block;font-size:64px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));animation:sfpBob 1.5s ease-in-out infinite}
+.sfChest b{font:800 italic 18px/1.1 var(--f-head,system-ui);color:#ffe7b0}
+.sfChest small{font:700 11px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.sfChest.shake .sfcx{animation:sfShk .12s linear infinite}
+@keyframes sfShk{0%{transform:rotate(-9deg) scale(1.05)}50%{transform:rotate(9deg) scale(1.12)}100%{transform:rotate(-9deg) scale(1.05)}}
+.sfChest.open{cursor:default;animation:sfOpn .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sfOpn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.sfChest .sfcray{position:absolute;left:50%;top:42%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 10deg,transparent 10deg 20deg);animation:sfRay 8s linear infinite;pointer-events:none;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%)}
+@keyframes sfRay{to{transform:rotate(360deg)}}
+.sfChest .sfcrk{position:relative;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);font:900 10px/1.2 system-ui;letter-spacing:.2em}
+.sfChest .sfcri{position:relative;font-size:52px;line-height:1.1}
+.sfChest em{position:relative;font:800 10px/1 system-ui;letter-spacing:.18em;text-transform:uppercase;font-style:normal;color:#ffd36b}
+.sfChest.open b{position:relative;font-size:22px;color:#fff}
+.sfChest .sfceq{position:relative;margin-top:4px;padding:7px 18px;border:0;border-radius:10px;background:linear-gradient(180deg,#ff8a2a,#e0450f);color:#fff;font:800 italic 14px/1 var(--f-head,system-ui);text-transform:uppercase;cursor:pointer;box-shadow:0 3px 0 #8a2a06}
+.sfChest.rr{border-color:#4aa3ff;background:radial-gradient(circle at 50% 30%,rgba(60,150,255,.4),rgba(8,14,26,.9) 70%)}
+.sfChest.re{border-color:#b26bff;background:radial-gradient(circle at 50% 30%,rgba(170,90,255,.45),rgba(16,8,26,.9) 70%);box-shadow:0 0 24px rgba(170,90,255,.4)}
+.sfChest.rl{border-color:#ffd36b;background:radial-gradient(circle at 50% 30%,rgba(255,200,60,.55),rgba(30,14,4,.92) 70%);box-shadow:0 0 34px rgba(255,190,60,.6)}
+.sfChest.rl .sfcrk{background:linear-gradient(90deg,#ffd36b,#ff7a2a);color:#2a1200}
+@media (prefers-reduced-motion:reduce){.sfChest .sfcx,.sfChest .sfcray,#sfChestL,#sfChestL span{animation:none}}

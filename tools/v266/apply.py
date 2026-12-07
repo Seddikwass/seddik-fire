@@ -1,15 +1,15 @@
-# Applique les mises à jour Seddik Fire (2.66, 2.67) au moment du build Render.
+# Applique les mises à jour Seddik Fire (2.66 à 2.68) au moment du build Render.
 # Commande de build Render : python3 tools/v266/apply.py
 import io, os, re, hashlib
 D = os.path.dirname(os.path.abspath(__file__))
 rd = lambda p: io.open(p, encoding='utf-8').read()
 def wr(p, s):
     with io.open(p, 'w', encoding='utf-8', newline='') as f: f.write(s)
-SUMS = {'sf266.js': '09b4219846e255f3de7142bb18366c72a6daf103a4f8448958eaafd17279993c', 'sf266.css': 'dca311cfd2c2c3396387d1f02a75be320c7265ef21469755b32db3efc30db5ac', 'sf267.js': 'aedd71e0e9b078fce0e866283e36d3784671fd484849703cc8b1d58b7c8cf213', 'sf267.css': '5bc241e45810d64d1e5aa2cec84419888cd9155281f4f749d22cfe5fbd78303f'}
+SUMS = {'sf266.js': '09b4219846e255f3de7142bb18366c72a6daf103a4f8448958eaafd17279993c', 'sf266.css': 'dca311cfd2c2c3396387d1f02a75be320c7265ef21469755b32db3efc30db5ac', 'sf267.js': 'aedd71e0e9b078fce0e866283e36d3784671fd484849703cc8b1d58b7c8cf213', 'sf267.css': '5bc241e45810d64d1e5aa2cec84419888cd9155281f4f749d22cfe5fbd78303f', 'sf268.js': '71fe0ad8d484f3bc94a573c81d0762a4324339c60abfe952c880de86d2d2c5a2', 'sf268.css': '2e5a3022bfe781669388783581949c8ff77a3e9c3bf68acd44d7999696293f6f'}
 for n, hx in SUMS.items():
     assert hashlib.sha256(open(os.path.join(D, n), 'rb').read()).hexdigest() == hx, 'fichier abîmé : ' + n
-PATCHES = [('v2.66 — Parcours illustré', 'sf266'), ('v2.67 — Défi du jour', 'sf267')]
-VER = '2.67'
+PATCHES = [('v2.66 — Parcours illustré', 'sf266'), ('v2.67 — Défi du jour', 'sf267'), ('v2.68 — Coffres de victoire', 'sf268')]
+VER = '2.68'
 s = rd('index.html')
 k = 'setLang(detectLang(),false);\n'
 for mark, base in PATCHES:
@@ -22,13 +22,14 @@ for mark, base in PATCHES:
 s = re.sub(r"\n  if\(!win&&rank>1&&!team\)\{h\+='<p class=\"emot\">'[^\n]*", '', s)
 s = re.sub(r'SEDDIK FIRE · 2\.\d+', 'SEDDIK FIRE · ' + VER, s)
 wr('index.html', s)
-wr('sw.js', re.sub(r"const VERSION = 'seddik-fire-v\d+'", "const VERSION = 'seddik-fire-v268'", rd('sw.js')))
+wr('sw.js', re.sub(r"const VERSION = 'seddik-fire-v\d+'", "const VERSION = 'seddik-fire-v269'", rd('sw.js')))
 wr('package.json', re.sub(r'"version": "[^"]+"', '"version": "' + VER + '.0"', rd('package.json'), count=1))
 r = rd('README.md')
 if 'Nouveautés ' + VER not in r:
     head = '# Seddik Fire\n'
     assert r.startswith(head)
     add = rd(os.path.join(D, 'readme.md'))
-    if 'Nouveautés 2.66' in r: add = add.split('\n## Nouveautés 2.66')[0] + '\n'
+    for old in ('2.67', '2.66'):
+        if 'Nouveautés ' + old in r: add = add.split('\n## Nouveautés ' + old)[0] + '\n'; break
     wr('README.md', add + r[len(head):])
 print('Seddik Fire ' + VER + ' appliquée')

@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.68 — Coffres et titres
+- **Coffres** : un Top 1, un Top 5 ou 5 éliminations rapportent un coffre (Commun, Rare, Épique, Légendaire) à ouvrir en fin de partie, avec animation. Il contient de l'XP ou un titre rare. Les coffres non ouverts attendent au lobby.
+- **Titres** : 14 titres à afficher sous le pseudo (Lion de Carthage, Faucon de Djerba, Roi de la tempête, Cœur de feu…). Certains se gagnent par les exploits, d'autres seulement dans les coffres.
+
 ## Nouveautés 2.67 — Défi du jour et insignes
 - **Défi du jour** : un objectif par jour (élim., Top 5, survie, dégâts, Parcours…) qui rapporte +400 XP, avec compte à rebours jusqu'à minuit.
 - **Insignes d'étoiles** : Recrue de l'île, Bronze, Argent, Or, Diamant, Légende de Seddik, avec la progression vers l'insigne suivant.

@@ -8,6 +8,7 @@ const PORT = process.env.PORT || 10000;
 const MAX = 4;
 const rooms = new Map();   // code -> { code, host, players: Map(id -> client), cfg, state, ready:Set, goTimer }
 let nextId = 1;
+const EMO = ['👋', '😂', '🔥', '😎', '💨', '👑'];
 
 const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
@@ -107,9 +108,10 @@ function onMsg(c, raw) {
       }
       break;
     case 'ready': if (r && r.state === 'loading') { r.ready.add(c.id); checkGo(r); } break;
-    case 'st': if (r && r.state === 'race') { m.id = c.id; bcast(r, m, c); } break;
+    case 'st': if (r && (r.state === 'race' || r.state === 'loading')) { m.id = c.id; bcast(r, m, c); } break;
     case 'fin': if (r) bcast(r, { t: 'fin', id: c.id, time: +m.time || 0, best: +m.best || 0 }, c); break;
     case 'lobby': if (r && r.host === c.id) { r.state = 'lobby'; r.ready = new Set(); clearTimeout(r.goTimer); bcast(r, roomMsg(r)); } break;
+    case 'emo': if (r && EMO.includes(m.e)) { const now = Date.now(); if (now - (c.emoT || 0) > 1200) { c.emoT = now; bcast(r, { t: 'emo', id: c.id, e: m.e }, c); } } break;
     case 'ping': send(c, { t: 'pong', k: m.k }); break;
   }
 }

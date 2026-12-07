@@ -31,3 +31,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V256
 - EN LIGNE : courses en direct de 2 à 4 joueurs par code de salon (bouton « En ligne » du menu, lien d'invitation #salon=CODE).
 - Serveur : dossier `server/` (Node, WebSocket écrit à la main, aucune dépendance), service Render gratuit `super-joud-online` (Francfort). Il se met en veille après 15 min sans joueur et se réveille en ~1 min.
+
+## V257
+- 2 nouveaux circuits : Nefta (coupoles des zaouïas, palmeraie) et Ichkeul (lac aux flamants, roselières) — 37 circuits.
+- En ligne : réactions rapides (bouton 💬 : 👋 😂 🔥 😎 💨 👑), cases de départ distinctes, voitures des autres joueurs bien alignées, positions partagées dès le compte à rebours.

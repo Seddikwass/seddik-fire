@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
 <title>SUPER SEDDIK &amp; JOUD — 3D street racing</title>
-<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 35 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
+<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 37 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SUPER SEDDIK &amp; JOUD — 3D street racing">
-<meta property="og:description" content="Race, drift and escape the police on 35 Tunisian tracks. Free, in 9 languages, on phone and computer.">
+<meta property="og:description" content="Race, drift and escape the police on 37 Tunisian tracks. Free, in 9 languages, on phone and computer.">
 <meta property="og:image" content="https://super-joud.onrender.com/icons/icon-512.png">
 <meta property="og:url" content="https://super-joud.onrender.com/">
 <meta name="twitter:card" content="summary">
@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V256</span>
+    <span id="build-tag" aria-label="Version">V257</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -4795,6 +4795,11 @@ TRACKS.push(
  Object.assign({}, TRACKS[0], {id:'carthage_nuit',name:'Carthage — Ports puniques de nuit',sub:'Carthage • Port circulaire, thermes et colline de Byrsa',theme:'city',seed:373,pts:[[0,-380,3],[0,-90,4],[90,150,6],[230,340,8],[430,370,6],[560,230,4],[510,50,3],[630,-130,4],[540,-350,5],[340,-470,4],[140,-460,3]],env:{sky:[0.014,0.02,0.06],hor:[0.12,0.1,0.22],gnd:[0.03,0.03,0.045],fog:[0.08,0.07,0.15],fogDen:0.0034,sunDir:nrm([0.3,0.55,-0.45]),sunCol:[0.15,0.17,0.3],wet:0.6,clouds:0,night:true,bake:[2.3,1.45,0.8],sunSize:0.0006,grade:GR([0.0,0.02,0.07],[1.06,0.98,0.92],0.32)}}),
  Object.assign({}, TRACKS[3], {id:'kelibia',name:'Kélibia — Fort & Mansourah',sub:'Kélibia • Forteresse, port de pêche et eaux turquoise',theme:'coast',seed:379,pts:[[0,-400,3],[0,-110,5],[-90,120,8],[-30,330,11],[160,440,12],[370,400,9],[500,240,6],[430,60,4],[560,-120,5],[480,-350,6],[280,-480,4],[90,-470,3]],env:{sky:[0.14,0.42,0.9],hor:[0.7,0.86,0.96],gnd:[0.32,0.36,0.3],fog:[0.7,0.84,0.95],fogDen:0.0017,sunDir:nrm([0.45,0.62,0.3]),sunCol:[1.3,1.18,1.0],wet:0,clouds:0.35,sunSize:0.0013,sat:1.08,grade:GR([0.0,0.02,0.035],[1.03,1.02,0.98],0.27)}}),
 );
+/* V257 — Nefta et Ichkeul */
+TRACKS.push(
+ Object.assign({}, TRACKS.find(x => x.id === 'tozeur_oasis'), {id:'nefta',name:'Nefta — La Corbeille',sub:'Nefta • Coupoles des zaouïas et palmeraie encaissée',theme:'desert',seed:383,pts:[[0,-400,2],[10,-120,3],[-80,110,6],[-20,320,8],[170,430,9],[380,390,7],[500,220,4],[440,40,2],[570,-140,3],[480,-360,4],[280,-480,3],[90,-460,2]],env:{sky:[0.18,0.3,0.56],hor:[0.98,0.72,0.46],gnd:[0.42,0.32,0.2],fog:[0.9,0.68,0.46],fogDen:0.0018,sunDir:nrm([0.62,0.24,-0.4]),sunCol:[1.55,1.02,0.64],wet:0,clouds:0.1,sunSize:0.0032,haze:1,dust:[0.88,0.66,0.42],sat:1.05,grade:GR([0.035,0.012,0.0],[1.08,0.97,0.84],0.32)},road:[0.21,0.19,0.16]}),
+ Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'ichkeul',name:'Ichkeul — Lac & Djebel',sub:'Ichkeul • Lac aux flamants, roselières et montagne verte',theme:'mountain',seed:389,pts:[[0,-410,5],[0,-120,7],[100,120,10],[260,320,13],[460,360,10],[580,200,7],[520,20,5],[640,-160,7],[540,-370,8],[340,-490,6],[140,-470,5]],env:{sky:[0.2,0.42,0.82],hor:[0.76,0.86,0.9],gnd:[0.24,0.34,0.2],fog:[0.72,0.82,0.86],fogDen:0.0018,sunDir:nrm([0.4,0.55,0.4]),sunCol:[1.3,1.2,1.02],wet:0.1,clouds:0.45,sunSize:0.0014,sat:1.08,grade:GR([0.0,0.015,0.02],[1.02,1.03,0.98],0.27)},road:[0.17,0.17,0.17],cols:[[0.3,0.44,0.22],[0.27,0.4,0.2],[0.24,0.35,0.18],[0.5,0.48,0.42],[0.44,0.42,0.36],[0.56,0.54,0.46]]}),
+);
 const TRACK_PAL = {
   kelibia: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.34, 0.74], [0.1, 0.5, 0.7]], dome: 0.12 },
   el_jem: { walls: [[0.84, 0.72, 0.52], [0.78, 0.66, 0.46], [0.9, 0.82, 0.66], [0.94, 0.9, 0.82]], shut: [[0.1, 0.38, 0.28], [0.08, 0.32, 0.6]], dome: 0.08, mouch: 0.1, mouchC: [0.36, 0.24, 0.14], maxH: 12 },
@@ -5767,6 +5772,23 @@ function buildTrack(def, quality) {
       mb.box(cx, y + 1, cz, 4, 4, 4, [0.86, 0.82, 0.72], 17, o.yaw); mb.dome(cx, y + 5, cz, 2.2, 1.8, 2.2, 8, 3, [0.86, 0.82, 0.72], 17);
       T.lamps.push({ p: [cx, y + 9, cz], c: [1, 0.72, 0.42], r: 34, k: 0.8 });
     }
+    function zaouias(o) {
+      // Nefta : coupoles blanches des zaouïas autour d'une petite cour
+      const mb = ch(rk(o.i)), P = LF(o);
+      for (let k = 0; k < 6; k++) { const q = P(-15 + (k % 3) * 15, 0, (k < 3 ? 0 : 13)), s2 = 5 + r() * 2.5, h = 4 + r() * 2.5, wc = jit([0.84, 0.8, 0.72], r, 0.03);
+        mb.box(q[0], q[1], q[2], s2, h, s2, wc, 0, o.yaw); mb.dome(q[0], q[1] + h, q[2], s2 * 0.48, s2 * 0.5, s2 * 0.48, 12, 5, V3.sc(wc, 1.04), 0); }
+      const m = P(18, 0, 6); mb.box(m[0], m[1], m[2], 3, 16, 3, [0.72, 0.52, 0.34], 17, o.yaw); mb.box(m[0], m[1] + 16, m[2], 3.6, 1, 3.6, [0.66, 0.48, 0.3], 17, o.yaw);
+    }
+    function lake(o) {
+      // Ichkeul : grand lac, roselières et petits îlots
+      const mb = ch(rk(o.i)), cx = o.p[0], cz = o.p[2], y = o.y;
+      mb.cyl(cx, y + 0.1, cz, 38, 0.45, 40, [0.1, 0.27, 0.34], 4);
+      for (let k = 0; k < 70; k++) { const a = r() * Math.PI * 2, rr = 36 + r() * 5, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; if (T.roadDist(x, z, 20) < W + 3) continue; mb.box(x, y, z, 0.4, 1.4 + r() * 1.6, 0.4, jit([0.42, 0.52, 0.22], r, 0.08), 0, r() * 3); }
+      for (let k = 0; k < 3; k++) { const a = r() * Math.PI * 2, rr = r() * 20; mb.cyl(cx + Math.sin(a) * rr, y + 0.2, cz + Math.cos(a) * rr, 3 + r() * 3, 0.6, 12, [0.4, 0.46, 0.26], 0); }
+      for (let k = 0; k < 14; k++) { const a = r() * Math.PI * 2, rr = 8 + r() * 24, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; mb.box(x, y + 0.45, z, 0.5, 0.9, 0.35, [0.98, 0.62, 0.66], 0, r() * 3); mb.box(x, y + 1.35, z, 0.12, 0.6, 0.12, [0.98, 0.66, 0.7], 0, 0); }
+    }
+    if (id === 'nefta') { put(zaouias, 0.3, 0, W + 30, 22); put(palmGrove, 0.5, 0, W + 22, 20); put(palmGrove, 0.7, 0, W + 22, 20); put(palmGrove, 0.9, 0, W + 22, 20); }
+    if (id === 'ichkeul') { put(lake, 0.4, 0, W + 70, 54); }
     if (id === 'carthage_nuit') { put(punicPorts, 0.3, 0, W + 40, 30); put(baths, 0.62, 0, W + 36, 22); put(cathedral, 0.86, 0, W + 34, 18); }
     if (id === 'kelibia') { put(kasbah, 0.28, land, W + 34, 24); put(lighthouse, 0.5, sea, W + 20, 5); for (const f of [0.58, 0.62, 0.66, 0.71, 0.76]) put(boat, f, sea, W + 13, 5); put(village, 0.12, land, W + 24, 18); put(village, 0.86, land, W + 24, 18); put(o => minaret(o, 18, [0.95, 0.94, 0.9]), 0.4, land, W + 28, 6); }
     if (id === 'gammarth') { for (const f of [0.14, 0.5, 0.78]) put(village, f, land, W + 24, 18); put(terraces, 0.32, land, W + 14, 9); for (const f of [0.6, 0.64, 0.69, 0.74]) put(boat, f, sea, W + 13, 5); put(o => minaret(o, 24, [0.94, 0.93, 0.9]), 0.9, land, W + 28, 6); }
@@ -9197,7 +9219,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V256';
+const GAME_VERSION = 'V257';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11056,6 +11078,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   const myName = () => { const s = SAVE.netName; if (s) return s; try { const p = PROF.list.find(x => x.id === PROF.active); if (p && p.name) return p.name; } catch (e) { } return (DRIVERS.find(d => d.id === SAVE.driver) || DRIVERS[0]).name; };
   const tx = o => { try { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify(o)); } catch (e) { } };
   const online = () => !!(G.cfg && G.cfg.online && N.room);
+  addEventListener('load', () => { if (window.NETEMO) NETEMO.send = e => tx({ t: 'emo', e }); });
 
   // ---------- fenêtre du salon ----------
   const box = () => $('prog');
@@ -11100,6 +11123,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
       case 'go': N.go = true; break;
       case 'st': N.snap[m.id] = { s: +m.s || 0, d: +m.d || 0, v: +m.v || 0, p: +m.p || 0, b: m.b ? 1 : 0, at: performance.now() }; break;
       case 'fin': { const c = G.cars && G.cars.find(x => x.net === m.id); if (c) { c.netFin = m.time; c.finished = true; c.finishT = m.time; } break; }
+      case 'emo': try { if (window.NETEMO && G.cfg && G.cfg.online) NETEMO.show(N.names[m.id] || '?', m.e); } catch (er) { } break;
       case 'left': { N.gone[m.id] = 1; const c = G.cars && G.cars.find(x => x.net === m.id); if (c && G.state !== 'menu') popup(fmt(tl('o_left'), N.names[m.id] || '?'), '#ff9b9b'); break; }
     }
   }
@@ -11140,13 +11164,15 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   function begin(m) {
     close(false);
     N.phase = 'race'; N.go = false; N.snap = {}; N.fin = false; N.readySent = false; N.gone = {};
-    N.order = m.order.filter(id => id !== N.id); N.cars = {}; for (const p of m.players) { N.names[p.id] = p.name; N.cars[p.id] = p.car; }
+    N.full = m.order.slice(); N.order = m.order.filter(id => id !== N.id); N.cars = {}; for (const p of m.players) { N.names[p.id] = p.name; N.cars[p.id] = p.car; }
     const c = myCar(), cfg = m.cfg || {};
     try { $('results').classList.remove('show'); } catch (e) { }
     UI.startRace({ mode: 'race', track: Math.max(0, Math.min(TRACKS.length - 1, cfg.track | 0)), laps: Math.max(1, Math.min(5, cfg.laps | 0)), opp: N.order.length, diff: 0, tier: c.tier, online: N.room.code });
   }
   function hexRgb(h) { try { return hexToRgb(h); } catch (e) { return null; } }
   function attach() {
+    // chaque joueur prend sa propre case sur la grille (selon l'ordre d'arrivée dans le salon)
+    try { const k = Math.max(0, N.full.indexOf(N.id)), p = G.player; placeOnTrack(p, p.s - Math.floor(k / 2) * 9, (k % 2 ? 3.2 : -3.2)); p.v = 0; p.vx = 0; p.vz = 0; p.vfw = 0; } catch (e) { }
     const ais = G.cars.filter(c => c.kind === 'ai');
     N.order.forEach((id, k) => {
       const c = ais[k]; if (!c) return;
@@ -11160,11 +11186,12 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   aiUpdate = function (c, dt) {
     if (!c.net) return _ai(c, dt);
     const k = N.snap[c.net], T = G.T;
-    if (!k || G.state === 'countdown') { c.v = 0; c.dv = 0; kin(c, dt); return; }
+    c.spinVis = 0;   // la pose vient du joueur distant : pas de tête-à-queue local
+    if (!k || G.state === 'countdown') { c.v = 0; c.dv = 0; if (k) placeOnTrack(c, k.s, k.d); kin(c, dt); return; }
     const age = Math.min(0.6, (performance.now() - k.at) / 1000), ts = k.s + k.v * age, err = T.dS(c.s, ts);
-    if (Math.abs(err) > 60) { placeOnTrack(c, ts, k.d); c.dv = 0; }
+    if (Math.abs(err) > 60 || (k.v < 3 && (Math.abs(err) > 1.5 || Math.abs(k.d - c.d) > 0.8))) { placeOnTrack(c, ts, k.d); c.dv = 0; }
     c.v = N.gone[c.net] ? Math.max(0, c.v - 10 * dt) : Math.max(0, k.v + clamp(err * 2, -15, 15));
-    c.dv = clamp((k.d - c.d) * 4, -8, 8); c.brake = k.b;
+    c.dv = clamp((k.d - c.d) * 4, -8, 8) * Math.min(1, c.v / 10); c.brake = k.b;   // à l'arrêt : pas de braquage (sinon la voiture se met de travers)
     kin(c, dt);
     if (!N.gone[c.net]) c.progress = Math.max(0, k.p + k.v * age);
     if (c.netFin) { c.finished = true; c.finishT = c.netFin; }
@@ -11185,7 +11212,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
     if (online()) {
       try {
         const p = G.player; N.sendT -= dt;
-        if ((G.state === 'race' || G.state === 'finish') && N.sendT <= 0) { N.sendT = 0.1; tx({ t: 'st', s: Math.round(p.s * 10) / 10, d: Math.round(p.d * 100) / 100, v: Math.round(p.v * 10) / 10, p: Math.round(p.progress * 10) / 10, b: p.brake > 0.5 ? 1 : 0 }); }
+        if ((G.state === 'race' || G.state === 'finish' || G.state === 'countdown') && N.sendT <= 0) { N.sendT = G.state === 'countdown' ? 0.4 : 0.1; tx({ t: 'st', s: Math.round(p.s * 10) / 10, d: Math.round(p.d * 100) / 100, v: Math.round(p.v * 10) / 10, p: Math.round(p.progress * 10) / 10, b: p.brake > 0.5 ? 1 : 0 }); }
         if (p.finished && !N.fin) { N.fin = true; tx({ t: 'fin', time: p.finishT || G.raceT, best: G.best }); }
       } catch (e) { }
     }
@@ -11217,6 +11244,39 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   function lbl() { const b = $('m-online'); if (!b) return; b.querySelector('.ol-lbl').textContent = tl('o_btn'); b.querySelector('.ol-sub').textContent = tl('o_sub'); }
   const _rf = UI.refresh; if (_rf) UI.refresh = function () { const r = _rf.apply(this, arguments); try { lbl(); } catch (e) { } return r; };
   addEventListener('load', () => setTimeout(() => { try { addBtn(); const m = /#salon=([A-Za-z0-9]{4})/.exec(location.hash); if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } open(m[1].toUpperCase()); } } catch (e) { console.warn(e); } }, 700));
+})();
+</script>
+<style>
+/* V257 — réactions en ligne */
+.emo-w{position:relative;display:inline-flex;align-items:center;pointer-events:auto}
+.emo-b{width:44px;height:44px;border-radius:12px;background:rgba(8,12,20,.72);border:1px solid rgba(255,255,255,.18);font-size:20px}
+.emo-row{position:absolute;top:52px;left:50%;transform:translateX(-50%) scale(.8);opacity:0;pointer-events:none;display:flex;gap:6px;padding:6px;border-radius:14px;background:rgba(8,12,20,.85);border:1px solid rgba(255,255,255,.18);transition:.15s}
+.emo-w.open .emo-row{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto}
+.emo-e{width:42px;height:42px;border-radius:10px;font-size:22px;background:rgba(255,255,255,.06)}
+.emo-e:active{transform:scale(.88)}
+</style>
+<script>
+/* =====================================================================
+   V257 — réactions rapides en course en ligne + textes de Nefta et Ichkeul
+   ===================================================================== */
+(() => {
+  const TRK = {
+    nefta: ['Nefta • Coupoles des zaouïas et palmeraie encaissée', 'Nefta • Zaouia domes and sunken palm grove', 'نفطة • قباب الزوايا والواحة المنخفضة', 'نفطة • قباب الزوايا والقربة'],
+    ichkeul: ['Ichkeul • Lac aux flamants, roselières et montagne verte', 'Ichkeul • Flamingo lake, reed beds and green mountain', 'إشكل • بحيرة النحام والقصب والجبل الأخضر', 'إشكل • البحيرة، النحام والجبل الأخضر'],
+  };
+  for (const k in TRK) { TXT.trk[k] = TRK[k].slice(0, 3); TN_CONTENT.trk[k] = TRK[k][3]; }
+  const EMO = ['👋', '😂', '🔥', '😎', '💨', '👑'];
+  function bar() {
+    const tc = document.querySelector('#hud .hud-tc'); if (!tc || document.getElementById('emo-b')) return;
+    const w = document.createElement('div'); w.id = 'emo-w'; w.className = 'emo-w';
+    w.innerHTML = `<button id="emo-b" class="emo-b" aria-label="Emoji">💬</button><div class="emo-row">${EMO.map(e => `<button class="emo-e">${e}</button>`).join('')}</div>`;
+    tc.appendChild(w);
+    w.querySelector('#emo-b').onclick = ev => { ev.stopPropagation(); w.classList.toggle('open'); };
+    w.querySelectorAll('.emo-e').forEach(b => b.onclick = ev => { ev.stopPropagation(); w.classList.remove('open'); NETEMO.send(b.textContent); popup(b.textContent, '#ffffff'); });
+  }
+  const NETEMO = window.NETEMO = { send: () => { }, show: (name, e) => popup(name + ' ' + e, '#ffe08a') };
+  const _ug = updateGame;
+  updateGame = function (dt) { _ug(dt); try { const on = !!(G.cfg && G.cfg.online) && (G.state === 'race' || G.state === 'countdown' || G.state === 'finish'); const w = document.getElementById('emo-w'); if (on && !w) bar(); else if (w) w.style.display = on ? '' : 'none'; } catch (e) { } };
 })();
 </script>
 </body>

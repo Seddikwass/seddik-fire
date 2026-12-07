@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.69 — Némésis et ralenti
+- **Némésis** : le soldat qui t'a éliminé devient ta Némésis. Il revient à la partie suivante, annoncé à l'atterrissage et marqué d'un badge rouge « ☠ NÉMÉSIS ». L'éliminer rapporte +300 XP de vengeance.
+- **Ralenti du Top 1** : la dernière élimination passe au ralenti avec des bandes de cinéma.
+- **Ton titre au-dessus de ton soldat** pendant les premières secondes de chaque partie.
+
 ## Nouveautés 2.68 — Coffres et titres
 - **Coffres** : un Top 1, un Top 5 ou 5 éliminations rapportent un coffre (Commun, Rare, Épique, Légendaire) à ouvrir en fin de partie, avec animation. Il contient de l'XP ou un titre rare. Les coffres non ouverts attendent au lobby.
 - **Titres** : 14 titres à afficher sous le pseudo (Lion de Carthage, Faucon de Djerba, Roi de la tempête, Cœur de feu…). Certains se gagnent par les exploits, d'autres seulement dans les coffres.

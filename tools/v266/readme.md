@@ -1,5 +1,8 @@
 # Seddik Fire
 
+## Nouveautés 2.72 — Niveau supérieur
+- **Célébration du niveau** : quand tu passes un niveau (fin de partie, coffre, défi, mission), un grand médaillon animé « NIV. 7 » s'affiche avec rayons, fanfare et vibration. Tous les 5 niveaux, un message spécial de palier.
+
 ## Nouveautés 2.71 — Missions de boss et sons de victoire
 - **Missions de boss** : chaque étape de boss du Parcours (10, 20, 30, 40, 50) a une mission spéciale (gagner sans se soigner, avec 5 éliminations, en moins de 6 minutes…). Réussie, elle rapporte +600 XP et une couronne 👑 sur la carte.
 - **Sons de victoire** : un accord puissant avec cymbale pour le Top 1, et un plus court pour un Top 5.

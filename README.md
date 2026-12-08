@@ -38,3 +38,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V258
 - Présentation « télé » : rideau animé pendant le chargement, carte d'intro du circuit pendant le compte à rebours (photo, mode, tours, pilotes, météo, étoiles et prochaine étoile à gagner), flash vert/rouge quand tu gagnes ou perds une place.
+
+## V259
+- Carte de pilote : image avec niveau, étoiles, victoires, carrière, meilleur combo, série et voiture, à partager ou télécharger (bouton dans le panneau de progression et le panneau Étoiles).

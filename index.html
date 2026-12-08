@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V258</span>
+    <span id="build-tag" aria-label="Version">V259</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9219,7 +9219,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V258';
+const GAME_VERSION = 'V259';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11396,6 +11396,91 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   };
   // filet de sécurité : le rideau ne reste jamais bloqué
   setInterval(() => { try { const w = $('wipe'); if (w && w.className === 'in' && (G.state === 'race' || G.state === 'menu' || G.state === 'countdown')) wipe(false); } catch (e) { } }, 4000);
+})();
+</script>
+<style>
+/* V259 — carte de pilote */
+.crd-open{align-self:flex-start;margin:2px 0 8px;padding:7px 13px!important;min-height:0!important;border-radius:10px!important;border:1px solid rgba(255,176,32,.6)!important;background:linear-gradient(135deg,rgba(255,176,32,.2),rgba(255,47,122,.12))!important;color:#ffe2b0!important;font:800 13px var(--fb)!important}
+.crdbox{max-width:760px;width:min(760px,94vw)}
+.crd-img{width:100%;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);display:block}
+.crd-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+@media (max-height:540px){.crd-img{max-height:62vh;width:auto;max-width:100%;margin:0 auto}}
+</style>
+<script>
+/* =====================================================================
+   V259 — carte de pilote : une image avec tes stats, à partager sur WhatsApp, Instagram…
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { c_btn: '🪪 Ma carte de pilote', c_title: 'Ma carte de pilote', c_share: 'Partager', c_dl: 'Télécharger', c_lv: 'NIVEAU', c_stars: 'ÉTOILES', c_wins: 'VICTOIRES', c_career: 'CARRIÈRE', c_combo: 'MEILLEUR COMBO', c_streak: 'SÉRIE DÉFIS', c_car: 'VOITURE', c_txt: 'Ma carte de pilote SUPER SEDDIK & JOUD. Viens me battre !', c_ok: 'Image enregistrée' },
+    en: { c_btn: '🪪 My driver card', c_title: 'My driver card', c_share: 'Share', c_dl: 'Download', c_lv: 'LEVEL', c_stars: 'STARS', c_wins: 'WINS', c_career: 'CAREER', c_combo: 'BEST COMBO', c_streak: 'DAILY STREAK', c_car: 'CAR', c_txt: 'My SUPER SEDDIK & JOUD driver card. Come and beat me!', c_ok: 'Image saved' },
+    ar: { c_btn: '🪪 بطاقة السائق', c_title: 'بطاقة السائق', c_share: 'شارك', c_dl: 'تنزيل', c_lv: 'المستوى', c_stars: 'النجوم', c_wins: 'الانتصارات', c_career: 'المسيرة', c_combo: 'أفضل كومبو', c_streak: 'سلسلة التحديات', c_car: 'السيارة', c_txt: 'بطاقتي في SUPER SEDDIK & JOUD. تعال وتغلّب عليّ!', c_ok: 'حُفظت الصورة' },
+    tn: { c_btn: '🪪 الكارطة متاعي', c_title: 'كارطة السواق', c_share: 'شارك', c_dl: 'نزّل', c_lv: 'المستوى', c_stars: 'النجوم', c_wins: 'الربحات', c_career: 'المسيرة', c_combo: 'أحسن كومبو', c_streak: 'سلسلة التحديات', c_car: 'الكرهبة', c_txt: 'الكارطة متاعي في SUPER SEDDIK & JOUD. تعال اغلبني!', c_ok: 'التصويرة تسجلت' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const name = () => { if (SAVE.netName) return SAVE.netName; try { const p = PROF.list.find(x => x.id === PROF.active); if (p && p.name) return p.name; } catch (e) { } return (DRIVERS.find(d => d.id === SAVE.driver) || DRIVERS[0]).name; };
+
+  function stats() {
+    const m = SAVE.stars || {}; let st = 0; for (const d of TRACKS) st += Math.min(3, m[d.id] || 0);
+    const car = CARS.find(c => c.id === SAVE.car) || CARS[0], dc = SAVE.dc || {}, rv = SAVE.rival || {};
+    return { lv: SAVE.lv || 1, rank: rankName(SAVE.lv || 1), stars: st, max: TRACKS.length * 3, wins: (SAVE.stats && SAVE.stats.wins) || 0, career: Math.min(CAREER.length, SAVE.career || 0), cmax: CAREER.length, combo: (SAVE.stats && SAVE.stats.bestCombo) || 1, streak: dc.n || 0, car: car.name, paint: SAVE.paint && SAVE.paint[car.id] || '#d81e1e', rivals: Math.max(0, (rv.lvl || 1) - 1) };
+  }
+  const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  function rr(x, c, y, w, h, r) { x.beginPath(); x.moveTo(c + r, y); x.arcTo(c + w, y, c + w, y + h, r); x.arcTo(c + w, y + h, c, y + h, r); x.arcTo(c, y + h, c, y, r); x.arcTo(c, y, c + w, y, r); x.closePath(); }
+  async function draw() {
+    try { await document.fonts.load('400 40px "Russo One"'); await document.fonts.load('700 20px "Chakra Petch"'); await document.fonts.ready; } catch (e) { }
+    const W = 1200, H = 675, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), s = stats();
+    // fond : photo d'un circuit favori + dégradé
+    const fav = TRACKS.find(d => ((SAVE.stars || {})[d.id] || 0) >= 3) || TRACKS[(SAVE.career || 0) % TRACKS.length] || TRACKS[0];
+    const img = await loadImg('img/tracks/' + fav.id + '.jpg');
+    x.fillStyle = '#0b0f18'; x.fillRect(0, 0, W, H);
+    if (img) { x.globalAlpha = 0.55; x.drawImage(img, 0, 0, W, H); x.globalAlpha = 1; }
+    let g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(8,11,18,0.97)'); g.addColorStop(0.55, 'rgba(8,11,18,0.82)'); g.addColorStop(1, 'rgba(8,11,18,0.35)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#ffb020'); g.addColorStop(0.5, '#ff6a1a'); g.addColorStop(1, '#ff2f7a'); x.fillStyle = g; x.fillRect(0, 0, 14, H);
+    x.save(); x.translate(W - 250, -60); x.rotate(0.28); x.fillStyle = 'rgba(255,122,24,0.18)'; x.fillRect(0, 0, 120, 900); x.fillStyle = 'rgba(255,176,32,0.12)'; x.fillRect(140, 0, 40, 900); x.restore();
+    const F = (w, sz, fam) => w + ' ' + sz + 'px ' + (fam || '"Russo One", "Arial Black", sans-serif');
+    x.textBaseline = 'alphabetic';
+    x.fillStyle = '#ffb36b'; x.font = F('800', 22, '"Chakra Petch", Arial, sans-serif'); x.fillText('SUPER SEDDIK & JOUD · ' + tl('c_title').toUpperCase(), 54, 70);
+    x.fillStyle = '#fff'; x.font = F('400', 78); x.fillText(name().toUpperCase().slice(0, 16), 50, 158);
+    x.fillStyle = '#cfd8e3'; x.font = F('700', 28, '"Chakra Petch", Arial, sans-serif'); x.fillText(s.rank, 54, 200);
+    // pastille de niveau
+    x.save(); rr(x, W - 210, 40, 160, 160, 34); g = x.createLinearGradient(W - 210, 40, W - 50, 200); g.addColorStop(0, '#ffb020'); g.addColorStop(1, '#ff5a1a'); x.fillStyle = g; x.fill(); x.restore();
+    x.fillStyle = '#1a0f00'; x.textAlign = 'center'; x.font = F('800', 20, '"Chakra Petch", Arial, sans-serif'); x.fillText(tl('c_lv'), W - 130, 82); x.font = F('400', 72); x.fillText(String(s.lv), W - 130, 168); x.textAlign = 'left';
+    // tuiles de stats
+    const tiles = [[tl('c_stars'), '★ ' + s.stars, '/ ' + s.max], [tl('c_wins'), String(s.wins), '🏆'], [tl('c_career'), s.career + '', '/ ' + s.cmax], [tl('c_combo'), '×' + String(s.combo).replace('.0', ''), '⚡'], [tl('c_streak'), String(s.streak), '🔥'], [tl('c_car'), s.car, '']];
+    tiles.forEach((t, k) => {
+      const cx = 50 + (k % 3) * 370, cy = 250 + Math.floor(k / 3) * 170, w = 350, h = 150;
+      rr(x, cx, cy, w, h, 22); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,0.14)'; x.lineWidth = 2; x.stroke();
+      x.fillStyle = '#9fb0c4'; x.font = F('800', 19, '"Chakra Petch", Arial, sans-serif'); x.fillText(t[0], cx + 24, cy + 42);
+      const big = t[1]; x.fillStyle = k === 0 ? '#ffc93d' : '#ffffff'; x.font = F('400', big.length > 10 ? 34 : 58); x.fillText(big.slice(0, 18), cx + 22, cy + 112);
+      if (t[2]) { const bw = x.measureText(big.slice(0, 18)).width; x.fillStyle = '#8d93a3'; x.font = F('700', 26, '"Chakra Petch", Arial, sans-serif'); x.fillText(t[2], cx + 34 + bw, cy + 110); }
+      if (k === 5) { x.fillStyle = s.paint; x.beginPath(); x.arc(cx + w - 40, cy + 40, 16, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.stroke(); }
+    });
+    x.fillStyle = '#ffb36b'; x.font = F('800', 22, '"Chakra Petch", Arial, sans-serif'); x.fillText('super-joud.onrender.com', 54, H - 34);
+    x.fillStyle = '#8d93a3'; x.textAlign = 'right'; x.fillText(fav.name, W - 40, H - 34); x.textAlign = 'left';
+    return cv;
+  }
+  async function open() {
+    const el = $('prog'); if (!el) return;
+    const cv = await draw(), url = cv.toDataURL('image/png');
+    el.innerHTML = `<div class="pg-box crdbox"><div class="ts-head"><div><small>🪪</small><h2>${tl('c_title')}</h2></div><button class="ts-x" aria-label="${t('pg_close')}">✕</button></div>
+<img class="crd-img" src="${url}" alt=""><div class="crd-btns"><button class="ghost crd-dl">${tl('c_dl')}</button><button class="cta crd-sh">${tl('c_share')}</button></div></div>`;
+    el.classList.remove('hidden');
+    const close = () => { el.classList.add('hidden'); el.innerHTML = ''; };
+    el.querySelector('.ts-x').onclick = close; el.onclick = e => { if (e.target === el) close(); };
+    const dl = () => { const a = document.createElement('a'); a.href = url; a.download = 'carte-pilote-super-joud.png'; document.body.appendChild(a); a.click(); a.remove(); toast(tl('c_ok')); };
+    el.querySelector('.crd-dl').onclick = dl;
+    el.querySelector('.crd-sh').onclick = async () => {
+      try { const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const file = new File([blob], 'carte-pilote-super-joud.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: tl('c_txt') + ' ' + location.origin + location.pathname }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      dl();
+    };
+  }
+  window.openDriverCard = open;
+  // accès : depuis le panneau de progression (puce de niveau) et depuis le panneau Étoiles
+  const addBtn = () => { const box = document.querySelector('#prog .pg-box'); if (!box || box.querySelector('.crd-open') || box.classList.contains('crdbox') || box.classList.contains('olbox') || box.classList.contains('fdbox')) return; const h = box.querySelector('.ts-head'); if (!h) return; const b = document.createElement('button'); b.className = 'crd-open'; b.textContent = tl('c_btn'); b.onclick = e => { e.stopPropagation(); open(); }; h.after(b); };
+  addEventListener('load', () => { const pg = $('prog'); if (pg) new MutationObserver(() => { try { addBtn(); } catch (e) { } }).observe(pg, { childList: true }); });
 })();
 </script>
 </body>

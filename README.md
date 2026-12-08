@@ -59,3 +59,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V264
 - Coupes à points (écran Carrière) : Coupe du Sahel, du Sud, du Nord et de Carthage, 4 courses chacune, 7 adversaires nommés, barème 10-8-6-5-4-3-2-1, classement général animé après chaque manche, primes jusqu'à 100 000 $. Chaque coupe se débloque en finissant la précédente sur le podium.
+
+## V265
+- Missions de la semaine (écran Carrière) : 5 objectifs qui changent chaque lundi, récompense par mission et coffre de 25 000 $ + 1 500 XP quand les 5 sont faites.

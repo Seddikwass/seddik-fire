@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.76 — Classement de la semaine
+- **Classement hebdomadaire** face à 29 soldats de l'île : chaque partie ajoute son XP en points. Le classement affiche ta place, le temps restant et l'écart avec le joueur juste devant.
+- **Récompenses du dimanche** : 1er = 3 coffres, Top 3 = 2 coffres, Top 10 = 1 coffre, à récupérer au lobby la semaine suivante.
+
 ## Nouveautés 2.75 — Événements de la semaine
 - **Un événement chaque jour de semaine** (le week-end garde son XP ×2) : lundi et jeudi « Tempête de sable » (zone 25 % plus rapide, +25 % d'XP), mardi et vendredi « Nuit de chasse » (+50 XP par élimination), mercredi « Jour des survivants » (+50 % d'XP pour un Top 10).
 - **Titres d'événement** : Roi de la tempête, Faucon de Djerba et Fennec du désert se gagnent aussi pendant leur événement.

@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.75 — Événements de la semaine
+- **Un événement chaque jour de semaine** (le week-end garde son XP ×2) : lundi et jeudi « Tempête de sable » (zone 25 % plus rapide, +25 % d'XP), mardi et vendredi « Nuit de chasse » (+50 XP par élimination), mercredi « Jour des survivants » (+50 % d'XP pour un Top 10).
+- **Titres d'événement** : Roi de la tempête, Faucon de Djerba et Fennec du désert se gagnent aussi pendant leur événement.
+
 ## Nouveautés 2.74 — Collection et défi entre amis
 - **Ma collection** : une page avec ton pourcentage de complétion, tes titres, couronnes de boss, étoiles, insignes, étapes réussies et tes records (Top 1, meilleur score, meilleur rang, parties, coffres, vengeances).
 - **Défier un ami** : en fin de partie, un lien à envoyer. L'ami voit « X te défie » au lobby, peut relever le défi sur la même étape, et le jeu lui dit s'il t'a battu.

@@ -1,0 +1,11 @@
+/* ===== v2.70 — Carte de résultat à partager, braises du lobby ===== */
+#sfEndPlus .sfShare{margin-top:6px;padding:12px 22px;border:0;border-radius:14px;background:linear-gradient(100deg,#7b2cbf,#c2410c 55%,#ff8a2a);color:#fff;font:800 italic 17px/1 var(--f-head,system-ui);letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 0 rgba(60,10,40,.8),0 0 22px rgba(255,110,40,.35)}
+#sfEndPlus .sfShare:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(60,10,40,.8)}
+#sfEndPlus .sfShare:disabled{opacity:.7}
+#sfEmb{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#sfEmb i{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#fff3c4 0%,#ffb347 40%,rgba(255,90,20,0) 72%);box-shadow:0 0 8px 2px rgba(255,130,40,.55);opacity:0;animation:sfEmb linear infinite}
+@keyframes sfEmb{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:.9}70%{opacity:.6}100%{transform:translate(var(--dx),-105vh) scale(.3);opacity:0}}
+#lobby #play{position:relative;overflow:hidden}
+#lobby #play::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:sfPlay 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes sfPlay{0%,55%{left:-60%}85%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){#lobby #play::after{animation:none;display:none}}

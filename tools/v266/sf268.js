@@ -1,4 +1,4 @@
-/* ===== v2.68 — Coffres de victoire et titres ===== */
+/* ===== v2.68 — Coffres de victoire et titres (corrigé en 2.70) ===== */
 {
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 const stars=()=>{let s=0;const c=stats.cupStars||{};for(const k in c)s+=c[k]|0;return s};
@@ -19,10 +19,14 @@ const TT=[
  {id:'jas',i:'🌸',n:['Jasmin d’acier','Steel Jasmine','ياسمين من حديد'],h:['Coffre','Chest','صندوق']},
  {id:'fir',i:'🔥',n:['Cœur de feu','Heart of Fire','قلب النار'],h:['Coffre légendaire','Legendary chest','صندوق أسطوري'],leg:1}];
 const TN=t=>SL(t.n[0],t.n[1],t.n[2]);
-const owned=()=>{stats.titles=stats.titles||['rec'];return stats.titles};
+const TIDS=TT.map(t=>t.id);
+/* 2.70 : le Pass Seddik utilise déjà stats.title(s) pour ses titres de saison. On range nos titres à part, et on répare les données mélangées par la 2.68. */
+try{if(Array.isArray(stats.titles)){const mine=stats.titles.filter(x=>TIDS.includes(x));if(mine.length){stats.sfTitles=[...new Set([...(stats.sfTitles||[]),...mine])];stats.titles=stats.titles.filter(x=>!TIDS.includes(x))}}
+  if(TIDS.includes(stats.title)){stats.sfTitle=stats.sfTitle||stats.title;const ss=(stats.titles||[]).filter(x=>!TIDS.includes(x));if(ss.length)stats.title=ss[ss.length-1];else delete stats.title}saveStats()}catch(e){}
+const owned=()=>{stats.sfTitles=stats.sfTitles||['rec'];return stats.sfTitles};
 const has=id=>owned().indexOf(id)>=0;
 function checkTitles(){const nw=[];for(const t of TT)if(t.c&&!has(t.id)&&t.c()){owned().push(t.id);nw.push(t)}if(nw.length)saveStats();return nw}
-const cur=()=>TT.find(t=>t.id===stats.title&&has(t.id))||TT[0];
+const cur=()=>TT.find(t=>t.id===stats.sfTitle&&has(t.id))||TT[0];
 /* ---------- puce titre sous le pseudo + sélecteur ---------- */
 function titleChip(){const pm=document.querySelector('#lobby .prof-m');if(!pm)return;let b=$('#sfTitle');
   if(!b){b=document.createElement('button');b.id='sfTitle';b.type='button';pm.appendChild(b);b.addEventListener('click',openPicker)}
@@ -32,7 +36,7 @@ function openPicker(){let m=$('#sfTPick');if(m)m.remove();m=document.createEleme
   for(const t of TT){const ok=has(t.id),on=ok&&cur().id===t.id;h+='<button class="sfti'+(ok?'':' lk')+(on?' on':'')+(t.leg?' leg':'')+'" data-id="'+t.id+'"'+(ok?'':' disabled')+'><span>'+(ok?t.i:'🔒')+'</span><b>'+esc(TN(t))+'</b><small>'+(on?'✓ '+SL('Équipé','Equipped','مستعمل'):ok?SL('Débloqué','Unlocked','مفتوح'):esc(SL(t.h[0],t.h[1],t.h[2])))+'</small></button>'}
   h+='</div></div>';m.innerHTML=h;document.body.appendChild(m);
   const close=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)close()});m.querySelector('.sftx').addEventListener('click',close);
-  m.querySelectorAll('.sfti:not(.lk)').forEach(x=>x.addEventListener('click',()=>{stats.title=x.dataset.id;saveStats();try{blip(700,.05,.15)}catch(e){}titleChip();close()}))}
+  m.querySelectorAll('.sfti:not(.lk)').forEach(x=>x.addEventListener('click',()=>{stats.sfTitle=x.dataset.id;saveStats();try{blip(700,.05,.15)}catch(e){}titleChip();close()}))}
 {const _sm=setMode;setMode=function(id){_sm(id);try{titleChip()}catch(e){}}}
 {const _sl=setLang;setLang=function(l,sv){_sl(l,sv);try{titleChip()}catch(e){}}}
 setTimeout(()=>{try{titleChip()}catch(e){}},450);
@@ -50,7 +54,7 @@ function openChest(box){if(box.dataset.open)return;box.dataset.open=1;stats.pend
   setTimeout(()=>{box.classList.remove('shake');box.classList.add('open','r'+r.k);
     rw=ttl?'<span class="sfcri">'+ttl.i+'</span><em>'+SL('Nouveau titre','New title','لقب جديد')+'</em><b>'+esc(TN(ttl))+'</b>':'<span class="sfcri">⭐</span><b>+'+r.xp+' XP</b>';
     box.innerHTML='<div class="sfcray"></div><small class="sfcrk">'+SL(r.n[0],r.n[1],r.n[2])+'</small>'+rw+(ttl?'<button class="sfceq" type="button">'+SL('Équiper','Equip','استعمل')+'</button>':'');
-    const e=box.querySelector('.sfceq');if(e)e.addEventListener('click',()=>{stats.title=ttl.id;saveStats();e.textContent='✓';e.disabled=true;try{titleChip()}catch(_){}});
+    const e=box.querySelector('.sfceq');if(e)e.addEventListener('click',()=>{stats.sfTitle=ttl.id;saveStats();e.textContent='✓';e.disabled=true;try{titleChip()}catch(_){}});
     try{initAudio();const N=r.k==='l'?[523,659,784,1047,1319,1568]:r.k==='e'?[523,659,784,1047]:[523,784];N.forEach((f,i)=>setTimeout(()=>blip(f,.12,.2,'triangle'),i*90))}catch(e){}},950)}
 /* coffres gardés pour plus tard : bouton au lobby */
 function chestBtn(){const side=document.querySelector('#lobby .side');if(!side)return;let b=$('#sfChestL');const n=stats.pendCh|0;

@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.70 — Partage et lobby vivant
+- **Carte de résultat à partager** : en fin de partie, le bouton « Partager mon résultat » crée une image (rang, pseudo, titre, éliminations, dégâts, survie, étoiles) prête à envoyer sur WhatsApp, Instagram ou Facebook.
+- **Lobby vivant** : des braises montent dans l'écran d'accueil et un reflet lumineux passe sur le bouton JOUER.
+
 ## Nouveautés 2.69 — Némésis et ralenti
 - **Némésis** : le soldat qui t'a éliminé devient ta Némésis. Il revient à la partie suivante, annoncé à l'atterrissage et marqué d'un badge rouge « ☠ NÉMÉSIS ». L'éliminer rapporte +300 XP de vengeance.
 - **Ralenti du Top 1** : la dernière élimination passe au ralenti avec des bandes de cinéma.

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V260</span>
+    <span id="build-tag" aria-label="Version">V261</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9219,7 +9219,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V260';
+const GAME_VERSION = 'V261';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11552,6 +11552,104 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
       if (slow > 0) { slow -= dt; k = slow > 0.55 ? 0.3 : 0.3 + (0.55 - Math.max(0, slow)) / 0.55 * 0.7; if (slow <= 0) bars(false); }
     } catch (e) { k = 1; }
     _ug(dt * k);
+  };
+})();
+</script>
+<style>
+/* V261 — mode drift */
+.mode.drmode{border-color:rgba(170,90,255,.5)!important;background:linear-gradient(135deg,rgba(170,90,255,.16),rgba(10,16,26,.85) 60%)!important}
+#drift-hud{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 60px);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 18px 8px;border-radius:14px;background:rgba(8,10,20,.66);border:1px solid rgba(190,120,255,.4);pointer-events:none;min-width:190px}
+#drift-hud small{font:800 10px var(--fb);letter-spacing:.2em;color:#d7b8ff}
+#drift-hud b{font:400 34px/1 var(--fh);color:#fff;font-variant-numeric:tabular-nums;transition:transform .1s}
+#drift-hud.live b{color:#ffd166;transform:scale(1.08);text-shadow:0 0 14px rgba(255,170,40,.7)}
+#drift-hud i{display:block;width:160px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#drift-hud u{display:block;height:100%;background:linear-gradient(90deg,#a05aff,#ff5ab4);transition:width .2s}
+#drift-hud[data-m="1"] u{background:linear-gradient(90deg,#c8843c,#e8a860)}#drift-hud[data-m="2"] u{background:linear-gradient(90deg,#9aa6b4,#e6edf5)}#drift-hud[data-m="3"] u{background:linear-gradient(90deg,#ffb020,#ffe08a)}
+#drift-hud em{font:700 11px var(--fb);font-style:normal;color:#cfd8e3}
+.drres{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(170,90,255,.14),rgba(10,16,26,.6));border:1px solid rgba(190,120,255,.45)}
+.drres.m3{border-color:rgba(255,196,61,.7);box-shadow:0 0 20px rgba(255,170,40,.3)}
+.drm{font-size:42px;line-height:1;animation:v5star .6s cubic-bezier(.2,1.6,.4,1) both}
+.drres>div:last-child{display:flex;flex-direction:column;gap:1px}
+.drres small{font:800 10px var(--fb);letter-spacing:.16em;color:#d7b8ff}.drres b{font:400 30px/1 var(--fh);color:#fff}
+.drres span{font:800 13px var(--fb);color:#ffe29a}.drres em{font:700 11.5px var(--fb);font-style:normal;color:#9dffc0}.drres i{font:600 11px var(--fb);font-style:normal;color:var(--mut)}
+@media (max-height:540px){#drift-hud{top:calc(max(8px,env(safe-area-inset-top)) + 54px);padding:4px 14px 6px}#drift-hud b{font-size:26px}}
+</style>
+<script>
+/* =====================================================================
+   V261 — mode DRIFT : 2 tours seul sur la piste, score de style, médailles bronze/argent/or
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { m_drift: 'Drift', m_driftD: 'Enchaîne les dérapages et vise la médaille d’or.', dr_score: 'SCORE DRIFT', dr_best: 'Record : {0}', dr_med: ['Bronze', 'Argent', 'Or'], dr_new: 'Nouvelle médaille {0} ! +{1}', dr_none: 'Pas de médaille : glisse plus longtemps et enchaîne les combos !', dr_goal: 'Bronze {0} · Argent {1} · Or {2}', dr_rec: 'NOUVEAU RECORD DRIFT !' },
+    en: { m_drift: 'Drift', m_driftD: 'Chain slides together and go for gold.', dr_score: 'DRIFT SCORE', dr_best: 'Best: {0}', dr_med: ['Bronze', 'Silver', 'Gold'], dr_new: 'New {0} medal! +{1}', dr_none: 'No medal: slide longer and chain combos!', dr_goal: 'Bronze {0} · Silver {1} · Gold {2}', dr_rec: 'NEW DRIFT RECORD!' },
+    ar: { m_drift: 'دريفت', m_driftD: 'اربط الانزلاقات واستهدف الذهب.', dr_score: 'نقاط الدريفت', dr_best: 'الرقم القياسي: {0}', dr_med: ['برونزية', 'فضية', 'ذهبية'], dr_new: 'ميدالية {0} جديدة! +{1}', dr_none: 'لا ميدالية: انزلق أطول واربط الكومبو!', dr_goal: 'برونز {0} · فضة {1} · ذهب {2}', dr_rec: 'رقم دريفت جديد!' },
+    tn: { m_drift: 'دريفت', m_driftD: 'زلق وكمل الكومبو وجيب الذهب.', dr_score: 'سكور الدريفت', dr_best: 'الريكور: {0}', dr_med: ['برونز', 'فضة', 'ذهب'], dr_new: 'ميدالية {0} جديدة! +{1}', dr_none: 'ما ثماش ميدالية: زلق أكثر وكمل الكومبو!', dr_goal: 'برونز {0} · فضة {1} · ذهب {2}', dr_rec: 'ريكور دريفت جديد!' },
+    es: { m_drift: 'Drift', m_driftD: 'Encadena derrapes y ve a por el oro.' }, pt: { m_drift: 'Drift', m_driftD: 'Encadeia derrapagens e vai ao ouro.' },
+    de: { m_drift: 'Drift', m_driftD: 'Verkette Drifts und hol Gold.' }, it: { m_drift: 'Drift', m_driftD: 'Concatena derapate e punta all’oro.' }, tr: { m_drift: 'Drift', m_driftD: 'Driftleri zincirle, altını hedefle.' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const num = n => Math.round(n).toLocaleString(LEN() ? 'en-US' : 'fr-FR');
+  const LAPS = 2, MED_M = [1000, 2500, 5000];
+  const goals = ti => { const T = TRACKS[ti]; let km = 2; try { km = Math.max(1, (G.T && G.cfg && G.cfg.track === ti ? G.T.L : 2000) / 1000); } catch (e) { } return [900, 2000, 3600].map(v => Math.round(v * km * LAPS / 100) * 100); };
+
+  // mode dans la liste « Course rapide »
+  const _rq = UI.renderQuick; UI.renderQuick = function () {
+    _rq.apply(this, arguments);
+    try {
+      const box = $('q-modes'), q = UI.q; if (!box || box.querySelector('[data-m="drift"]')) return;
+      const b = document.createElement('button'); b.className = 'mode drmode ' + (q.mode === 'drift' ? 'on' : ''); b.dataset.m = 'drift';
+      b.innerHTML = `<b>🌀 ${tl('m_drift')}</b><small>${tl('m_driftD')}</small>`;
+      b.onclick = () => { q.mode = 'drift'; if ((TRACKS[q.track] || {}).piste) q.track = 0; UI.renderQuick(); };
+      const tt = box.querySelector('[data-m="tt"]'); tt ? tt.after(b) : box.appendChild(b);
+      if (q.mode === 'drift') { box.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x === b)); const tr = $('q-traf'); if (tr) tr.classList.add('hidden'); }
+    } catch (e) { }
+  };
+  addEventListener('load', () => setTimeout(() => {
+    const go = $('q-go'); if (!go) return; const old = go.onclick;
+    go.onclick = function () { const q = UI.q; if (q.mode !== 'drift') return old.apply(this, arguments); UI.startRace({ mode: 'tt', drift: true, track: q.track, laps: LAPS, opp: 0, diff: 0, traffic: 0, heat: 1, weather: q.weather === 1 ? 'rain' : q.weather === 2 ? 'night' : undefined }); };
+  }, 50));
+
+  // compteur de score en course
+  let el = null, last = -1;
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const on = G.cfg && G.cfg.drift && (G.state === 'race' || G.state === 'countdown' || G.state === 'finish');
+      if (!on) { if (el && el.style.display !== 'none') el.style.display = 'none'; return; }
+      if (!el) { el = document.createElement('div'); el.id = 'drift-hud'; el.innerHTML = '<small></small><b></b><i><u></u></i><em></em>'; $('hud').appendChild(el); }
+      el.style.display = '';
+      const p = G.player, sc = (G.style || 0) + (p && p.driftPts > 60 ? p.driftPts : 0), gl = goals(G.cfg.track);
+      if (Math.round(sc / 10) !== last) {
+        last = Math.round(sc / 10); el.querySelector('small').textContent = tl('dr_score'); el.querySelector('b').textContent = num(sc);
+        const med = sc >= gl[2] ? 3 : sc >= gl[1] ? 2 : sc >= gl[0] ? 1 : 0, nx = gl[Math.min(2, med)], pv = med ? gl[med - 1] : 0;
+        el.dataset.m = med; el.querySelector('u').style.width = (med >= 3 ? 100 : Math.max(0, Math.min(100, (sc - pv) / (nx - pv) * 100))) + '%';
+        el.querySelector('em').textContent = med >= 3 ? '🥇 ' + tl('dr_med')[2] : (med ? ['🥉', '🥈'][med - 1] + ' → ' : '') + tl('dr_med')[Math.min(2, med)] + ' ' + num(nx);
+      }
+      el.classList.toggle('live', !!(p && p.sliding && p.v > 14));
+    } catch (e) { }
+  };
+
+  // résultats : médaille, record, récompense
+  const _res = UI.results; UI.results = function (res) {
+    const isD = !!(G.cfg && G.cfg.drift); let block = '';
+    if (isD) {
+      try {
+        const sc = Math.round(res.style || G.style || 0), d = TRACKS[res.track], gl = goals(res.track), med = sc >= gl[2] ? 3 : sc >= gl[1] ? 2 : sc >= gl[0] ? 1 : 0;
+        SAVE.drift = SAVE.drift || {}; const rec = SAVE.drift[d.id] || { best: 0, med: 0 }; let gain = 0;
+        const oldMed = rec.med; for (let k = rec.med; k < med; k++) gain += MED_M[k];
+        const newRec = sc > rec.best; rec.best = Math.max(rec.best, sc); rec.med = Math.max(rec.med, med); SAVE.drift[d.id] = rec;
+        if (gain) { SAVE.money += gain; try { addXP(150 * (med - oldMed)); } catch (e) { } } saveGame();
+        res.success = med > 0;
+        block = `<div class="drres m${med}"><div class="drm">${med ? ['🥉', '🥈', '🥇'][med - 1] : '🌀'}</div><div><small>${tl('dr_score')}</small><b>${num(sc)}</b>
+<span>${med ? (gain ? fmt(tl('dr_new'), tl('dr_med')[med - 1], money(gain)) : tl('dr_med')[med - 1]) : tl('dr_none')}</span>
+<em>${newRec ? '⭐ ' + tl('dr_rec') + ' · ' : ''}${fmt(tl('dr_best'), num(rec.best))}</em><i>${fmt(tl('dr_goal'), num(gl[0]), num(gl[1]), num(gl[2]))}</i></div></div>`;
+      } catch (e) { console.warn(e); }
+    }
+    _res.apply(this, arguments);
+    try { if (block) { const c = document.querySelector('#res-body .rcol1'); if (c) c.insertAdjacentHTML('afterbegin', block); const rm = $('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); const ti = document.querySelector('#res-body .res-title'); if (ti) ti.textContent = 'DRIFT'; } } catch (e) { }
   };
 })();
 </script>

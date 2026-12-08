@@ -45,3 +45,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V260
 - Arrivée au ralenti façon cinéma (bandes noires, flash) quand tu franchis la ligne.
 - Classement entre amis par circuit (meilleurs tours reçus via les défis par lien + le tien), dans la fiche du circuit et sur l'écran de résultats.
+
+## V261
+- Mode DRIFT (Course rapide) : 2 tours seul sur la piste, compteur de score en direct, médailles bronze / argent / or selon la longueur du circuit, record par circuit et récompenses.

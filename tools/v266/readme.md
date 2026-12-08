@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.73 — Chapitres illustrés et présentation
+- **Chapitres illustrés du Parcours** : chaque chapitre a son paysage dessiné et ses couleurs (oasis, dunes, montagnes de Matmata, médina de nuit, forteresse de feu), avec la progression du chapitre, ses étoiles et la couronne du boss. Le chemin vers la prochaine étape clignote.
+- **Présentation d'avant-partie** : ton pseudo et ton titre face à ta Némésis (ou au nombre d'adversaires), avec le nom de l'étape.
+
 ## Nouveautés 2.72 — Niveau supérieur
 - **Célébration du niveau** : quand tu passes un niveau (fin de partie, coffre, défi, mission), un grand médaillon animé « NIV. 7 » s'affiche avec rayons, fanfare et vibration. Tous les 5 niveaux, un message spécial de palier.
 

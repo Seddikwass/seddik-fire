@@ -56,3 +56,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V263
 - Météo changeante (Course rapide → Météo → ⛅ Changeante) : vers 40 % de la course le ciel se couvre, la pluie tombe et la route devient glissante et brillante. Bonus de 1 200 $ si tu gagnes sous la pluie.
+
+## V264
+- Coupes à points (écran Carrière) : Coupe du Sahel, du Sud, du Nord et de Carthage, 4 courses chacune, 7 adversaires nommés, barème 10-8-6-5-4-3-2-1, classement général animé après chaque manche, primes jusqu'à 100 000 $. Chaque coupe se débloque en finissant la précédente sur le podium.

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V263</span>
+    <span id="build-tag" aria-label="Version">V264</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9230,7 +9230,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V263';
+const GAME_VERSION = 'V264';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10884,7 +10884,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   // choix du rival au départ de chaque course
   let setFor = null;
   function pick() {
-    if (!G.cfg || G.cfg.mode !== 'race' || G.cfg.online || !G.cars) return;
+    if (!G.cfg || G.cfg.mode !== 'race' || G.cfg.online || G.cfg.cup || !G.cars) return;
     if (setFor === G.cars) return; setFor = G.cars;
     const ais = G.cars.filter(c => c.kind === 'ai'); if (!ais.length) return;
     const r = rv(), c = ais.reduce((a, b) => ((b.vmax || 0) > (a.vmax || 0) ? b : a), ais[0]);
@@ -11824,6 +11824,130 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
     let bonus = 0; try { if (G.cfg && G.cfg.dynwx && W.k > 0.5 && res.success) { bonus = 1200; SAVE.money += bonus; saveGame(); } } catch (e) { }
     _res.apply(this, arguments);
     try { if (bonus) { const c = document.querySelector('#res-body .rcol1'); if (c) c.insertAdjacentHTML('afterbegin', `<div class="wxres">${tl('wx_bonus').replace('{0}', money(bonus))}</div>`); const rm = $('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); } } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V264 — coupes à points */
+#c-cups{margin:10px 0 14px}
+#c-cups h3{margin:0 0 2px}.cu-sub{margin:0 0 8px;color:var(--mut);font-size:12px}
+.cu-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
+.cu{display:flex;flex-direction:column;gap:6px;padding:10px 11px;border-radius:12px;background:linear-gradient(160deg,rgba(255,176,32,.12),rgba(10,16,26,.85) 55%);border:1px solid rgba(255,176,32,.35)}
+.cu.won{border-color:#ffd166;box-shadow:0 0 18px rgba(255,190,60,.3)}
+.cu.lock{filter:grayscale(.8);opacity:.6}
+.cu-h{display:flex;align-items:center;gap:7px}.cu-h span{font-size:20px}.cu-h b{font:400 15px var(--fh);color:#fff;flex:1}.cu-h em{font:800 11px var(--fb);font-style:normal;color:#ffd166}
+.cu ol{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:2px}
+.cu li{font:600 12px var(--fb);color:#b9c3d0}.cu li.ok{color:#7dffa8}.cu li.ok::marker{content:'✓ '}.cu li.now{color:#ffd166;font-weight:800}
+.cu-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.cu-f small{font:700 11px var(--fb);color:var(--mut)}
+.cu-go{padding:6px 12px!important;min-height:0!important;font-size:12.5px!important}
+.cures{padding:9px 11px;border-radius:11px;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.4);display:flex;flex-direction:column;gap:5px}
+.cures>b{font:800 13px var(--fb);color:#ffe29a}.cures strong{font:800 14px var(--fb);color:#9dffc0}.cures strong.gold{color:#ffd166;text-shadow:0 0 10px rgba(255,170,40,.6)}
+.cures h5{margin:2px 0 0;font:800 11px var(--fb);color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.cures ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+.cures li{display:grid;grid-template-columns:18px 1fr auto 28px;align-items:center;gap:5px;font:700 12px var(--fb);color:#dfe6ee;padding:2px 5px;border-radius:6px}
+.cures li i{font-style:normal;color:var(--mut)}.cures li em{font-style:normal;text-align:end;color:#ffd166;font-variant-numeric:tabular-nums}
+.cures li.me{background:rgba(57,224,122,.14);color:#9dffc0}
+.mv{font-size:10px}.mv.up{color:#39e07a}.mv.dn{color:#ff6b6b}
+.cunext{width:100%;margin-bottom:8px}
+@media (max-width:760px),(max-height:540px){.cures ol{grid-template-columns:1fr}}
+</style>
+<script>
+/* =====================================================================
+   V264 — Coupes à points : 4 championnats de 4 courses, classement général, trophées
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { cu_title: 'Coupes à points', cu_sub: '4 courses · 10-8-6-5-4-3-2-1 points · le meilleur total remporte la coupe', cu_go: 'Démarrer', cu_cont: 'Course {0}/4 ›', cu_lock: 'Termine la coupe précédente sur le podium', cu_round: 'Manche {0}/4', cu_stand: 'Classement général', cu_next: 'Course suivante ›', cu_end: 'Voir les coupes', cu_win: '🏆 {0} REMPORTÉE ! +{1}', cu_pod: '🏅 {0} : {1}ᵉ place · +{2}', cu_lose: '{0} : {1}ᵉ place. Retente pour le podium !', cu_best: 'Meilleur : {0}ᵉ', cu_pts: 'pts', cu_you: 'Toi', cu_reset: 'Abandonner',
+      cups: ['Coupe du Sahel', 'Coupe du Sud', 'Coupe du Nord', 'Coupe de Carthage'] },
+    en: { cu_title: 'Points cups', cu_sub: '4 races · 10-8-6-5-4-3-2-1 points · highest total wins the cup', cu_go: 'Start', cu_cont: 'Race {0}/4 ›', cu_lock: 'Finish the previous cup on the podium', cu_round: 'Round {0}/4', cu_stand: 'Overall standings', cu_next: 'Next race ›', cu_end: 'See the cups', cu_win: '🏆 {0} WON! +{1}', cu_pod: '🏅 {0}: {1} place · +{2}', cu_lose: '{0}: place {1}. Try again for the podium!', cu_best: 'Best: P{0}', cu_pts: 'pts', cu_you: 'You', cu_reset: 'Abandon',
+      cups: ['Sahel Cup', 'South Cup', 'North Cup', 'Carthage Cup'] },
+    ar: { cu_title: 'كؤوس النقاط', cu_sub: '4 سباقات · 10-8-6-5-4-3-2-1 نقاط · صاحب أعلى مجموع يفوز بالكأس', cu_go: 'ابدأ', cu_cont: 'السباق {0}/4 ›', cu_lock: 'أنهِ الكأس السابقة على المنصة', cu_round: 'الجولة {0}/4', cu_stand: 'الترتيب العام', cu_next: 'السباق التالي ›', cu_end: 'عرض الكؤوس', cu_win: '🏆 فزت بـ {0}! +{1}', cu_pod: '🏅 {0}: المركز {1} · +{2}', cu_lose: '{0}: المركز {1}. أعد المحاولة للمنصة!', cu_best: 'الأفضل: {0}', cu_pts: 'ن', cu_you: 'أنت', cu_reset: 'انسحب',
+      cups: ['كأس الساحل', 'كأس الجنوب', 'كأس الشمال', 'كأس قرطاج'] },
+    tn: { cu_title: 'كؤوس بالنقاط', cu_sub: '4 كورسات · 10-8-6-5-4-3-2-1 نقاط · اللي عندو أكثر نقاط يربح الكاس', cu_go: 'ابدا', cu_cont: 'الكورسة {0}/4 ›', cu_lock: 'كمل الكاس اللي قبلها في البوديوم', cu_round: 'الجولة {0}/4', cu_stand: 'الترتيب العام', cu_next: 'الكورسة الجاية ›', cu_end: 'شوف الكؤوس', cu_win: '🏆 ربحت {0}! +{1}', cu_pod: '🏅 {0}: البلاصة {1} · +{2}', cu_lose: '{0}: البلاصة {1}. عاود باش تطلع للبوديوم!', cu_best: 'الأحسن: {0}', cu_pts: 'ن', cu_you: 'إنت', cu_reset: 'اخرج',
+      cups: ['كاس الساحل', 'كاس الجنوب', 'كاس الشمال', 'كاس قرطاج'] },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const PTS = [10, 8, 6, 5, 4, 3, 2, 1], PRIZE = [[30000, 15000, 8000], [45000, 22000, 12000], [65000, 32000, 16000], [100000, 50000, 25000]];
+  const CUPS = [['sousse', 'monastir', 'mahdia', 'el_jem'], ['djerba', 'matmata', 'tataouine', 'tozeur_oasis'], ['tabarka_forest', 'bizerte', 'ichkeul', 'kef'], ['tunis', 'corniche', 'gammarth', 'carthage_nuit']];
+  const ICON = ['🌊', '🏜️', '🌲', '🏛️'];
+  const TI = id => Math.max(0, TRACKS.findIndex(x => x.id === id));
+  const roster = () => DRIVERS.filter(d => d.id !== SAVE.driver).slice(0, 7).map(d => d.name);
+  const st = () => (SAVE.cup && typeof SAVE.cup === 'object') ? SAVE.cup : (SAVE.cup = { cur: null, best: {} });
+  const unlocked = k => k === 0 || (st().best[k - 1] && st().best[k - 1] <= 3);
+  const ME = '__me';
+  function standings(pts) { return Object.entries(pts).sort((a, b) => b[1] - a[1]); }
+  function lvl() { const i = Math.max(0, Math.min(CAREER.length - 1, SAVE.career || 0)); return CAREER[i]; }
+  function startRound() {
+    const c = st().cur; if (!c) return; const ev = lvl();
+    UI.startRace({ mode: 'race', track: TI(CUPS[c.k][c.r]), laps: 2, opp: 7, diff: Math.max(0, (ev.diff || 0) + c.k * 2), tier: ev.tier || 0, traffic: 0, cup: c.k + 1, cupR: c.r });
+  }
+  function begin(k) { const s = st(), pts = {}; pts[ME] = 0; for (const n of roster()) pts[n] = 0; s.cur = { k, r: 0, pts }; saveGame(); startRound(); }
+
+  // bloc dans l'écran Carrière
+  function block() {
+    const s = st(); let h = `<h3>🏆 ${tl('cu_title')}</h3><p class="cu-sub">${tl('cu_sub')}</p><div class="cu-row">`;
+    CUPS.forEach((ids, k) => {
+      const lock = !unlocked(k), cur = s.cur && s.cur.k === k ? s.cur : null, best = s.best[k];
+      const my = cur ? standings(cur.pts).findIndex(x => x[0] === ME) + 1 : 0;
+      h += `<div class="cu ${lock ? 'lock' : ''} ${best === 1 ? 'won' : ''}"><div class="cu-h"><span>${ICON[k]}</span><b>${tl('cups')[k]}</b>${best ? `<em>${best === 1 ? '🏆' : best <= 3 ? '🏅' : ''} ${fmt(tl('cu_best'), best)}</em>` : ''}</div>
+<ol>${ids.map((id, r) => `<li class="${cur && r < cur.r ? 'ok' : ''} ${cur && r === cur.r ? 'now' : ''}">${esc((TRACKS[TI(id)] || {}).name || id)}</li>`).join('')}</ol>
+<div class="cu-f">${lock ? `<small>🔒 ${tl('cu_lock')}</small>` : cur ? `<small>${fmt(tl('cu_round'), cur.r + 1)} · P${my} · ${cur.pts[ME]} ${tl('cu_pts')}</small><button class="cta cu-go" data-k="${k}">${fmt(tl('cu_cont'), cur.r + 1)}</button>` : `<small>${money(PRIZE[k][0])} · ${money(PRIZE[k][1])} · ${money(PRIZE[k][2])}</small><button class="cta cu-go" data-k="${k}">${tl('cu_go')}</button>`}</div></div>`;
+    });
+    return h + '</div>';
+  }
+  const _rc = UI.renderCareer; UI.renderCareer = function () {
+    _rc.apply(this, arguments);
+    try {
+      let el = $('c-cups'); if (!el) { el = document.createElement('div'); el.id = 'c-cups'; const d = $('c-daily'); d ? d.after(el) : $('c-list').before(el); }
+      el.innerHTML = block();
+      el.querySelectorAll('.cu-go').forEach(b => b.onclick = () => { const k = +b.dataset.k, s = st(); if (s.cur && s.cur.k === k) startRound(); else begin(k); });
+    } catch (e) { console.warn(e); }
+  };
+
+  // noms fixes des 7 adversaires pendant la coupe
+  let named = null;
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    try { if (G.cfg && G.cfg.cup && G.state === 'countdown' && named !== G.cars) { named = G.cars; const r = roster(); G.cars.filter(c => c.kind === 'ai').forEach((c, k) => { if (r[k]) { c.name = r[k]; c.drv = DRIVERS.findIndex(d => d.name === r[k]); } }); } } catch (e) { }
+    _ug(dt);
+  };
+
+  // résultats : points, classement général, suite de la coupe
+  const _res = UI.results; UI.results = function (res) {
+    let html = '', next = null;
+    try {
+      const cfg = G.cfg || {}, s = st(), c = s.cur;
+      if (cfg.cup && c && c.k === cfg.cup - 1 && c.r === cfg.cupR && res.rows) {
+        const prev = standings(c.pts).map(x => x[0]);
+        res.rows.forEach((row, i) => { const key = row.me ? ME : row.name; if (!(key in c.pts)) c.pts[key] = 0; c.pts[key] += PTS[i] || 0; });
+        c.r++;
+        const tab = standings(c.pts), my = tab.findIndex(x => x[0] === ME) + 1;
+        const rows = tab.map((x, i) => { const was = prev.indexOf(x[0]), mv = was < 0 ? 0 : was - i; return `<li class="${x[0] === ME ? 'me' : ''}"><i>${i + 1}</i><b>${esc(x[0] === ME ? tl('cu_you') : x[0])}</b><span class="mv ${mv > 0 ? 'up' : mv < 0 ? 'dn' : ''}">${mv > 0 ? '▲' + mv : mv < 0 ? '▼' + (-mv) : ''}</span><em>${x[1]}</em></li>`; }).join('');
+        let head = `<b>${ICON[c.k]} ${tl('cups')[c.k]} · ${fmt(tl('cu_round'), Math.min(4, c.r))}</b>`;
+        if (c.r >= 4) {
+          const prize = my <= 3 ? PRIZE[c.k][my - 1] : 0; if (prize) { SAVE.money += prize; try { addXP(300 + (3 - my) * 200); } catch (e) { } }
+          s.best[c.k] = Math.min(s.best[c.k] || 99, my); s.cur = null;
+          head += `<strong class="${my === 1 ? 'gold' : ''}">${my === 1 ? fmt(tl('cu_win'), tl('cups')[c.k], money(prize)) : my <= 3 ? fmt(tl('cu_pod'), tl('cups')[c.k], my, money(prize)) : fmt(tl('cu_lose'), tl('cups')[c.k], my)}</strong>`;
+          next = 'end'; if (my <= 3) res.success = true;
+        } else next = 'next';
+        saveGame();
+        html = `<div class="cures">${head}<h5>${tl('cu_stand')}</h5><ol>${rows}</ol></div>`;
+      }
+    } catch (e) { console.warn(e); }
+    _res.apply(this, arguments);
+    try {
+      if (!html) return;
+      const c1 = document.querySelector('#res-body .rcol1'); if (c1) c1.insertAdjacentHTML('afterbegin', html);
+      const rm = $('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney();
+      for (const id of ['r-again', 'r-next']) { const b = $(id); if (b) b.style.display = 'none'; }
+      const c2 = document.querySelector('#res-body .rcol2'); if (!c2) return;
+      const b = document.createElement('button'); b.className = 'cta cunext'; b.textContent = next === 'end' ? tl('cu_end') : tl('cu_next');
+      b.onclick = () => { $('results').classList.remove('show'); if (next === 'end') UI.show('career'); else startRound(); };
+      c2.insertBefore(b, c2.firstChild);
+    } catch (e) { console.warn(e); }
   };
 })();
 </script>

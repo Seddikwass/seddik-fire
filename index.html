@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V262</span>
+    <span id="build-tag" aria-label="Version">V263</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9230,7 +9230,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V262';
+const GAME_VERSION = 'V263';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11376,7 +11376,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
     const sub = (typeof tTrk === 'function' ? tTrk(d) : '') || d.sub || '';
     c.innerHTML = `<div class="ic-bar"></div><img src="img/tracks/${d.id}.jpg" alt="" onerror="this.remove()">
 <div class="ic-tx"><small>${mode} · ${ti + 1}/${TRACKS.length}</small><h3>${esc(d.name)}</h3><p>${esc(sub)}</p>
-<ul>${cfg.mode !== 'chase' ? `<li>🏁 ${fmt(tl('i_laps'), cfg.laps || 1)}</li>` : ''}${cfg.mode === 'race' ? `<li>👥 ${fmt(tl('i_drv'), drivers)}</li>` : ''}<li>${rain ? '🌧 ' + tl('i_rain') : night ? '🌙 ' + tl('i_night') : '☀️ ' + tl('i_day')}</li></ul>
+<ul>${cfg.mode !== 'chase' ? `<li>🏁 ${fmt(tl('i_laps'), cfg.laps || 1)}</li>` : ''}${cfg.mode === 'race' ? `<li>👥 ${fmt(tl('i_drv'), drivers)}</li>` : ''}<li>${cfg.dynwx ? '⛅→🌧 ' + ((LANGS[LANG] && LANGS[LANG].wx_dynI) || LANGS.fr.wx_dynI || '') : rain ? '🌧 ' + tl('i_rain') : night ? '🌙 ' + tl('i_night') : '☀️ ' + tl('i_day')}</li></ul>
 <div class="ic-st"><span>${[1, 2, 3].map(k => `<i class="${k <= m ? 'on' : ''}">★</i>`).join('')}</span>${m >= 3 ? tl('i_full') : fmt(tl('i_next'), (hints || [])[Math.min(2, m)] || '')}</div></div>`;
     c.className = 'show';
   }
@@ -11756,6 +11756,75 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
   // pastille « % » sur la puce de niveau
   function chip() { const lv = $('lvl-chip'); if (!lv) return; let b = lv.querySelector('.gp-pct'); if (!b) { b = document.createElement('em'); b.className = 'gp-pct'; lv.appendChild(b); } b.textContent = pct() + '%'; }
   const _upd = UI.updMoney; UI.updMoney = function () { _upd.apply(this, arguments); try { chip(); } catch (e) { } };
+})();
+</script>
+<style>
+/* V263 — météo changeante */
+#q-wx .seg .wxdyn.on{background:linear-gradient(135deg,#5aa9ff,#8a7dff)!important;color:#fff!important}
+.wxres{padding:7px 11px;border-radius:10px;background:rgba(90,169,255,.12);border:1px solid rgba(90,169,255,.5);font:800 13px var(--fb);color:#cfe6ff}
+</style>
+<script>
+/* =====================================================================
+   V263 — météo changeante : le ciel se couvre et la pluie arrive pendant la course
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { wx_dyn: '⛅ Changeante', wx_come: '🌧 LA PLUIE ARRIVE ! Freine plus tôt', wx_dynI: 'Changeante', wx_bonus: '🌧 Maître de la pluie : +{0}' },
+    en: { wx_dyn: '⛅ Changing', wx_come: '🌧 RAIN IS COMING! Brake earlier', wx_dynI: 'Changing', wx_bonus: '🌧 Rain master: +{0}' },
+    ar: { wx_dyn: '⛅ متقلب', wx_come: '🌧 المطر قادم! اكبح مبكرًا', wx_dynI: 'متقلب', wx_bonus: '🌧 سيد المطر: +{0}' },
+    tn: { wx_dyn: '⛅ متقلب', wx_come: '🌧 المطر جاي! فرّن بكري', wx_dynI: 'متقلب', wx_bonus: '🌧 معلّم المطر: +{0}' },
+    es: { wx_dyn: '⛅ Variable', wx_come: '🌧 ¡LLEGA LA LLUVIA! Frena antes' }, pt: { wx_dyn: '⛅ Variável', wx_come: '🌧 VEM AÍ CHUVA! Trava mais cedo' },
+    de: { wx_dyn: '⛅ Wechselhaft', wx_come: '🌧 REGEN KOMMT! Früher bremsen' }, it: { wx_dyn: '⛅ Variabile', wx_come: '🌧 ARRIVA LA PIOGGIA! Frena prima' }, tr: { wx_dyn: '⛅ Değişken', wx_come: '🌧 YAĞMUR GELİYOR! Erken fren yap' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+
+  // bouton « Changeante » dans Course rapide
+  let fromQuick = false;
+  addEventListener('load', () => setTimeout(() => {
+    const seg = document.querySelector('#q-wx .seg'); if (!seg || seg.querySelector('[data-v="3"]')) return;
+    const b = document.createElement('button'); b.dataset.v = '3'; b.className = 'wxdyn'; b.textContent = tl('wx_dyn');
+    b.onclick = () => { UI.q.weather = 3; UI.renderQuick(); }; seg.appendChild(b);
+    const go = $('q-go'); if (go) go.addEventListener('click', () => { fromQuick = UI.q.weather === 3; }, true);
+  }, 60));
+  const _rq = UI.renderQuick; UI.renderQuick = function () { _rq.apply(this, arguments); try { const b = document.querySelector('#q-wx [data-v="3"]'); if (b) { b.textContent = tl('wx_dyn'); const d = TRACKS[UI.q.track] || {}; b.disabled = d.weather === 'rain' || !!(d.env && d.env.night); if (b.disabled && UI.q.weather === 3) UI.q.weather = 0; b.classList.toggle('on', UI.q.weather === 3); } } catch (e) { } };
+  const _sr = UI.startRace; UI.startRace = function (cfg) { try { if (fromQuick && cfg && !cfg.weather && !cfg.online) cfg.dynwx = true; } catch (e) { } fromQuick = false; return _sr.apply(this, arguments); };
+
+  // transition de l'environnement (couleurs, brouillard, route mouillée, pluie)
+  function lerpInto(dst, a, b, k) {
+    for (const key in b) {
+      const va = a[key], vb = b[key];
+      if (typeof vb === 'number' && typeof va === 'number') dst[key] = va + (vb - va) * k;
+      else if ((Array.isArray(vb) || vb instanceof Float32Array) && va && va.length === vb.length) { const o = dst[key] && dst[key] !== va ? dst[key] : (dst[key] = vb instanceof Float32Array ? new Float32Array(vb.length) : vb.slice()); for (let i = 0; i < vb.length; i++) o[i] = va[i] + (vb[i] - va[i]) * k; }
+      else if (vb && typeof vb === 'object' && va && typeof va === 'object' && !Array.isArray(vb)) { if (!dst[key] || dst[key] === va) dst[key] = Object.assign({}, va); lerpInto(dst[key], va, vb, k); }
+    }
+  }
+  const W = { E0: null, E1: null, k: 0, on: false, said: false, cars: null };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (!G.cfg || !G.cfg.dynwx || !G.T) return;
+      if (W.cars !== G.cars) { W.cars = G.cars; W.E0 = G.env; W.E1 = makeEnv(G.T.def.env, 'rain'); W.k = 0; W.said = false; G.env = Object.assign({}, W.E0); }
+      if (G.state !== 'race' && G.state !== 'finish') return;
+      const p = G.player, total = (G.cfg.laps || 1) * G.T.L, start = G.cfg.mode === 'chase' ? 40 : 0;
+      const trig = G.cfg.mode === 'chase' ? (G.raceT || 0) > start : p.progress > total * 0.38;
+      if (!trig || W.k >= 1) return;
+      if (!W.said) { W.said = true; popup(tl('wx_come'), '#9fd8ff'); try { coachSay('rain', 2); } catch (e) { } }
+      W.k = Math.min(1, W.k + dt / 22);
+      const k = W.k * W.k * (3 - 2 * W.k);
+      lerpInto(G.env, W.E0, W.E1, k);
+      G.env.wet = Math.max(0, (k - 0.2) / 0.8) * (W.E1.wet || 1);
+      if (k > 0.35 && !G.env.rain) { G.env.rain = true; G.env.shadows = false; if (!G.rainSys) G.rainSys = new Rain(R.detail ? 1400 : 600); G.rainSys.init = false; }
+    } catch (e) { }
+  };
+
+  // bonus si tu gagnes sous la pluie changeante
+  const _res = UI.results; UI.results = function (res) {
+    let bonus = 0; try { if (G.cfg && G.cfg.dynwx && W.k > 0.5 && res.success) { bonus = 1200; SAVE.money += bonus; saveGame(); } } catch (e) { }
+    _res.apply(this, arguments);
+    try { if (bonus) { const c = document.querySelector('#res-body .rcol1'); if (c) c.insertAdjacentHTML('afterbegin', `<div class="wxres">${tl('wx_bonus').replace('{0}', money(bonus))}</div>`); const rm = $('r-money'); if (rm) rm.textContent = money(SAVE.money); UI.updMoney(); } } catch (e) { }
+  };
 })();
 </script>
 </body>

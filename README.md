@@ -53,3 +53,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Chapitre de carrière « Légende de Tunisie » (étapes 61 à 65) sur Kélibia, Nefta, Ichkeul et Carthage de nuit, finale à 1,8 M$.
 - Menu principal : diaporama animé des circuits derrière le logo.
 - Progression globale du jeu en % (carrière, étoiles, garage, trophées, médailles drift, niveau 50), pastille sur la puce de niveau.
+
+## V263
+- Météo changeante (Course rapide → Météo → ⛅ Changeante) : vers 40 % de la course le ciel se couvre, la pluie tombe et la route devient glissante et brillante. Bonus de 1 200 $ si tu gagnes sous la pluie.

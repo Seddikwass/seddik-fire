@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V257</span>
+    <span id="build-tag" aria-label="Version">V258</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9219,7 +9219,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V257';
+const GAME_VERSION = 'V258';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11277,6 +11277,125 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   const NETEMO = window.NETEMO = { send: () => { }, show: (name, e) => popup(name + ' ' + e, '#ffe08a') };
   const _ug = updateGame;
   updateGame = function (dt) { _ug(dt); try { const on = !!(G.cfg && G.cfg.online) && (G.state === 'race' || G.state === 'countdown' || G.state === 'finish'); const w = document.getElementById('emo-w'); if (on && !w) bar(); else if (w) w.style.display = on ? '' : 'none'; } catch (e) { } };
+})();
+</script>
+<style>
+/* V258 — rideau, carte d'intro, flash de position */
+#wipe{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden;display:none}
+#wipe.in,#wipe.out{display:block}
+#wipe i{position:absolute;top:-20%;bottom:-20%;width:62%;transform:skewX(-16deg) translateX(-160%);}
+#wipe i:nth-child(1){left:-10%;background:linear-gradient(90deg,#ff7a18,#ffb020)}
+#wipe i:nth-child(2){left:30%;background:#0b0f18}
+#wipe i:nth-child(3){left:70%;background:linear-gradient(90deg,#0b0f18,#141c2c)}
+#wipe.in i{animation:wpIn .45s cubic-bezier(.7,0,.3,1) forwards}
+#wipe.in i:nth-child(2){animation-delay:.06s}#wipe.in i:nth-child(3){animation-delay:.12s}
+#wipe.out i{transform:skewX(-16deg) translateX(0);animation:wpOut .55s cubic-bezier(.7,0,.3,1) forwards}
+#wipe.out i:nth-child(2){animation-delay:.05s}#wipe.out i:nth-child(1){animation-delay:.1s}
+@keyframes wpIn{to{transform:skewX(-16deg) translateX(0)}}
+@keyframes wpOut{to{transform:skewX(-16deg) translateX(190%)}}
+#wipe b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:400 clamp(18px,3.4vw,30px) var(--fh);color:#fff;letter-spacing:.08em;opacity:0;white-space:nowrap}
+#wipe.in b{animation:wpTx .3s .35s forwards}
+@keyframes wpTx{to{opacity:1}}
+#intro-card{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:clamp(96px,26vh,150px);z-index:4;display:none;align-items:stretch;gap:0;max-width:min(560px,70vw);border-radius:14px;overflow:hidden;background:rgba(6,10,18,.82);border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
+#intro-card.show{display:flex;animation:icIn .7s cubic-bezier(.2,1.2,.3,1) both}
+#intro-card.hide{display:flex;animation:icOut .5s cubic-bezier(.7,0,.3,1) both}
+@keyframes icIn{0%{opacity:0;transform:translateX(-60px) skewX(-8deg)}100%{opacity:1;transform:none}}
+@keyframes icOut{to{opacity:0;transform:translateX(-80px) skewX(-8deg)}}
+.ic-bar{width:6px;flex:none;background:linear-gradient(180deg,#ffb020,#ff6a1a 50%,#ff2f7a)}
+#intro-card img{width:clamp(120px,19vw,190px);object-fit:cover;flex:none}
+.ic-tx{display:flex;flex-direction:column;gap:3px;padding:10px 14px;min-width:0}
+.ic-tx small{font:800 10.5px var(--fb);letter-spacing:.16em;color:#ffb36b}
+.ic-tx h3{margin:0;font:400 clamp(17px,2.6vw,26px)/1.05 var(--fh);color:#fff;animation:icT .6s .2s both}
+@keyframes icT{from{opacity:0;letter-spacing:.2em}to{opacity:1}}
+.ic-tx p{margin:0;font:600 12px var(--fb);color:#b9c3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic-tx ul{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 0;padding:0;list-style:none}
+.ic-tx li{font:700 11.5px var(--fb);color:#e9eef5;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.ic-st{display:flex;align-items:center;gap:8px;margin-top:3px;font:700 12px var(--fb);color:#ffe29a}
+.ic-st i{font-style:normal;color:rgba(255,255,255,.2)}.ic-st i.on{color:#ffc93d;text-shadow:0 0 8px rgba(255,170,40,.7)}
+@media (max-height:540px){#intro-card{bottom:auto;top:calc(max(8px,env(safe-area-inset-top)) + 64px);left:50%;transform:translateX(-50%);max-width:min(520px,62vw)}#intro-card.show{animation:icIn2 .7s cubic-bezier(.2,1.2,.3,1) both}#intro-card.hide{animation:icOut2 .5s both}#intro-card img{width:110px}.ic-tx{padding:7px 11px}.ic-tx p{display:none}}
+@keyframes icIn2{0%{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.92)}100%{opacity:1;transform:translateX(-50%)}}
+@keyframes icOut2{to{opacity:0;transform:translateX(-50%) translateY(-20px) scale(.92)}}
+#h-posbox.pup{animation:pUp .9s ease-out}
+#h-posbox.pdown{animation:pDown .9s ease-out}
+@keyframes pUp{0%{box-shadow:0 0 0 2px #39e07a,0 0 26px rgba(57,224,122,.8);transform:scale(1.12)}100%{box-shadow:none;transform:none}}
+@keyframes pDown{0%{box-shadow:0 0 0 2px #ff4d5e,0 0 22px rgba(255,77,94,.7);transform:scale(.94)}100%{box-shadow:none;transform:none}}
+</style>
+<script>
+/* =====================================================================
+   V258 — présentation « télé » moderne : rideau animé au chargement,
+   carte d'intro du circuit pendant le compte à rebours, flash de position gagnée/perdue
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { i_race: 'COURSE', i_tt: 'CONTRE-LA-MONTRE', i_chase: 'POURSUITE', i_online: 'EN LIGNE', i_daily: 'DÉFI DU JOUR', i_friend: 'DÉFI D’UN AMI', i_laps: '{0} tour(s)', i_drv: '{0} pilotes', i_day: 'Jour', i_night: 'Nuit', i_rain: 'Pluie', i_next: 'Prochaine étoile : {0}', i_n_race: ['termine la course', 'monte sur le podium', 'gagne la course'], i_n_tt: ['termine le chrono', 'bats le temps cible', 'fais 3 % de mieux que la cible'], i_n_chase: ['tiens 45 secondes', 'sème la police', 'évade-toi au niveau 3+'], i_full: 'Circuit maîtrisé ★★★', i_load: 'Chargement du circuit…' },
+    en: { i_race: 'RACE', i_tt: 'TIME TRIAL', i_chase: 'PURSUIT', i_online: 'ONLINE', i_daily: 'DAILY CHALLENGE', i_friend: 'FRIEND CHALLENGE', i_laps: '{0} lap(s)', i_drv: '{0} drivers', i_day: 'Day', i_night: 'Night', i_rain: 'Rain', i_next: 'Next star: {0}', i_n_race: ['finish the race', 'reach the podium', 'win the race'], i_n_tt: ['finish the run', 'beat the target time', 'go 3% under the target'], i_n_chase: ['survive 45 seconds', 'lose the police', 'escape at heat 3+'], i_full: 'Track mastered ★★★', i_load: 'Loading the track…' },
+    ar: { i_race: 'سباق', i_tt: 'ضد الساعة', i_chase: 'مطاردة', i_online: 'عبر الإنترنت', i_daily: 'تحدي اليوم', i_friend: 'تحدي صديق', i_laps: '{0} لفة', i_drv: '{0} سائقين', i_day: 'نهار', i_night: 'ليل', i_rain: 'مطر', i_next: 'النجمة التالية: {0}', i_n_race: ['أكمل السباق', 'اصعد إلى المنصة', 'افز بالسباق'], i_n_tt: ['أكمل الجولة', 'تجاوز الوقت المستهدف', 'أقل من الهدف بـ 3٪'], i_n_chase: ['اصمد 45 ثانية', 'تخلّص من الشرطة', 'اهرب في المستوى 3+'], i_full: 'أتقنت الحلبة ★★★', i_load: 'جارٍ تحميل الحلبة…' },
+    tn: { i_race: 'كورسة', i_tt: 'ضد الساعة', i_chase: 'مطاردة', i_online: 'أونلاين', i_daily: 'تحدي النهار', i_friend: 'تحدي صاحبك', i_laps: '{0} دورة', i_drv: '{0} سواقة', i_day: 'نهار', i_night: 'ليل', i_rain: 'مطر', i_next: 'النجمة الجاية: {0}', i_n_race: ['كمل الكورسة', 'اطلع للبوديوم', 'اربح الكورسة'], i_n_tt: ['كمل الدورة', 'فوت الوقت المطلوب', '3٪ تحت الهدف'], i_n_chase: ['اصمد 45 ثانية', 'اهرب من البوليس', 'اهرب في المستوى 3+'], i_full: 'الحلبة في جيبك ★★★', i_load: 'الحلبة قاعدة تتحمل…' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+
+  // ---------- rideau animé pendant le chargement ----------
+  function wipe(on) {
+    let w = $('wipe');
+    if (!w) { w = document.createElement('div'); w.id = 'wipe'; w.innerHTML = '<i></i><i></i><i></i><b></b>'; document.body.appendChild(w); }
+    if (on) { w.querySelector('b').textContent = tl('i_load'); w.className = 'in'; }
+    else if (w.className === 'in') { w.className = 'out'; setTimeout(() => { if (w.className === 'out') w.className = ''; }, 700); }
+  }
+  // le rideau se ferme d'abord (0,4 s), puis le circuit se construit derrière lui
+  const _sr = UI.startRace; let pend = false;
+  UI.startRace = function () {
+    const self = this, args = arguments;
+    if (pend) return; pend = true;
+    try { wipe(true); } catch (e) { }
+    setTimeout(() => { pend = false; try { _sr.apply(self, args); } catch (e) { console.error(e); wipe(false); } }, 420);
+  };
+
+  // ---------- carte d'intro « télé » ----------
+  function card() {
+    const hud = $('hud'); if (!hud || !G.cfg || !G.T) return;
+    let c = $('intro-card'); if (!c) { c = document.createElement('div'); c.id = 'intro-card'; hud.appendChild(c); }
+    const cfg = G.cfg, ti = cfg.track | 0, d = TRACKS[ti] || TRACKS[0], m = (SAVE.stars || {})[d.id] || 0;
+    const mode = cfg.online ? tl('i_online') : cfg.daily ? tl('i_daily') : cfg.friend ? tl('i_friend') : tl(cfg.mode === 'tt' ? 'i_tt' : cfg.mode === 'chase' ? 'i_chase' : 'i_race');
+    const night = d.env && d.env.night || cfg.weather === 'night', rain = d.weather === 'rain' || cfg.weather === 'rain';
+    const drivers = (G.cars || []).filter(x => x.kind === 'ai' || x.kind === 'player').length;
+    const hints = tl(cfg.mode === 'tt' ? 'i_n_tt' : cfg.mode === 'chase' ? 'i_n_chase' : 'i_n_race');
+    const sub = (typeof tTrk === 'function' ? tTrk(d) : '') || d.sub || '';
+    c.innerHTML = `<div class="ic-bar"></div><img src="img/tracks/${d.id}.jpg" alt="" onerror="this.remove()">
+<div class="ic-tx"><small>${mode} · ${ti + 1}/${TRACKS.length}</small><h3>${esc(d.name)}</h3><p>${esc(sub)}</p>
+<ul>${cfg.mode !== 'chase' ? `<li>🏁 ${fmt(tl('i_laps'), cfg.laps || 1)}</li>` : ''}${cfg.mode === 'race' ? `<li>👥 ${fmt(tl('i_drv'), drivers)}</li>` : ''}<li>${rain ? '🌧 ' + tl('i_rain') : night ? '🌙 ' + tl('i_night') : '☀️ ' + tl('i_day')}</li></ul>
+<div class="ic-st"><span>${[1, 2, 3].map(k => `<i class="${k <= m ? 'on' : ''}">★</i>`).join('')}</span>${m >= 3 ? tl('i_full') : fmt(tl('i_next'), (hints || [])[Math.min(2, m)] || '')}</div></div>`;
+    c.className = 'show';
+  }
+  const hideCard = () => { const c = $('intro-card'); if (c && c.className === 'show') { c.className = 'hide'; setTimeout(() => { if (c.className === 'hide') c.className = ''; }, 600); } };
+
+  // ---------- flash de position ----------
+  let lastPos = 0, prevState = '';
+  function posFlash() {
+    const el = $('h-pos'), box = $('h-posbox'); if (!el || !box) return;
+    const p = parseInt(el.textContent, 10); if (!p) return;
+    if (G.state !== 'race') { lastPos = p; return; }
+    if (lastPos && p !== lastPos) { box.classList.remove('pup', 'pdown'); void box.offsetWidth; box.classList.add(p < lastPos ? 'pup' : 'pdown'); }
+    lastPos = p;
+  }
+
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const st = G.state;
+      if (st !== prevState) {
+        if (st === 'countdown') { wipe(false); card(); lastPos = 0; }
+        if (prevState === 'countdown' && st !== 'countdown') setTimeout(hideCard, 400);
+        if (st === 'menu') { hideCard(); wipe(false); }
+        prevState = st;
+      }
+      posFlash();
+    } catch (e) { }
+  };
+  // filet de sécurité : le rideau ne reste jamais bloqué
+  setInterval(() => { try { const w = $('wipe'); if (w && w.className === 'in' && (G.state === 'race' || G.state === 'menu' || G.state === 'countdown')) wipe(false); } catch (e) { } }, 4000);
 })();
 </script>
 </body>

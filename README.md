@@ -35,3 +35,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V257
 - 2 nouveaux circuits : Nefta (coupoles des zaouïas, palmeraie) et Ichkeul (lac aux flamants, roselières) — 37 circuits.
 - En ligne : réactions rapides (bouton 💬 : 👋 😂 🔥 😎 💨 👑), cases de départ distinctes, voitures des autres joueurs bien alignées, positions partagées dès le compte à rebours.
+
+## V258
+- Présentation « télé » : rideau animé pendant le chargement, carte d'intro du circuit pendant le compte à rebours (photo, mode, tours, pilotes, météo, étoiles et prochaine étoile à gagner), flash vert/rouge quand tu gagnes ou perds une place.

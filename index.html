@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V259</span>
+    <span id="build-tag" aria-label="Version">V260</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9219,7 +9219,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V259';
+const GAME_VERSION = 'V260';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10980,6 +10980,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
     const m = /#defi=([^&]+)/.exec(location.hash); if (!m) return;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { }
     const c = decode(m[1]); if (!c) { toast(tl('f_bad')); return; }
+    try { SAVE.fb = SAVE.fb || {}; const fb = SAVE.fb[c.id] = SAVE.fb[c.id] || {}; fb[c.name] = Math.min(fb[c.name] || Infinity, c.g.lap); saveGame(); } catch (e) { }   // V260 : classement entre amis
     const el = $('prog'); if (!el) return;
     const d = TRACKS[c.ti];
     el.innerHTML = `<div class="pg-box fdbox"><div class="fd-ic">⚔</div><h2>${esc(fmt(tl('f_in'), c.name))}</h2>
@@ -11481,6 +11482,77 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   // accès : depuis le panneau de progression (puce de niveau) et depuis le panneau Étoiles
   const addBtn = () => { const box = document.querySelector('#prog .pg-box'); if (!box || box.querySelector('.crd-open') || box.classList.contains('crdbox') || box.classList.contains('olbox') || box.classList.contains('fdbox')) return; const h = box.querySelector('.ts-head'); if (!h) return; const b = document.createElement('button'); b.className = 'crd-open'; b.textContent = tl('c_btn'); b.onclick = e => { e.stopPropagation(); open(); }; h.after(b); };
   addEventListener('load', () => { const pg = $('prog'); if (pg) new MutationObserver(() => { try { addBtn(); } catch (e) { } }).observe(pg, { childList: true }); });
+})();
+</script>
+<style>
+/* V260 — bandes cinéma et classement entre amis */
+#cine{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}
+#cine.on,#cine.off{display:block}
+#cine i{position:absolute;left:0;right:0;height:11vh;background:#000;transform:scaleY(0)}
+#cine i:first-child{top:0;transform-origin:top}#cine i:nth-child(2){bottom:0;transform-origin:bottom}
+#cine.on i{animation:cnIn .35s cubic-bezier(.2,.8,.3,1) forwards}#cine.off i{transform:scaleY(1);animation:cnOut .5s ease-in forwards}
+#cine u{position:absolute;inset:0;background:#fff;opacity:0}#cine.on u{animation:cnFl .5s ease-out}
+@keyframes cnIn{to{transform:scaleY(1)}}@keyframes cnOut{to{transform:scaleY(0)}}@keyframes cnFl{0%{opacity:.55}100%{opacity:0}}
+.fbx{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.fbx h4{margin:0 0 6px;font:800 12px var(--fb);color:#e9eef5;text-transform:uppercase;letter-spacing:.06em}.fbx h4 small{color:var(--mut);text-transform:none;letter-spacing:0}
+.fbx p{margin:0;font-size:12px;color:var(--mut)}
+.fbx ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.fbx li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;padding:3px 6px;border-radius:7px;font:700 12.5px var(--fb);color:#dfe6ee}
+.fbx li i{font-style:normal;text-align:center}.fbx li span{font-variant-numeric:tabular-nums;color:#ffd166}
+.fbx li.me{background:rgba(57,224,122,.12);color:#9dffc0}
+</style>
+<script>
+/* =====================================================================
+   V260 — arrivée au ralenti façon cinéma + classement entre amis par circuit
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { fb_title: 'Classement entre amis', fb_you: 'Toi', fb_empty: 'Envoie un défi à tes amis pour remplir ce classement.', fb_lap: 'meilleur tour' },
+    en: { fb_title: 'Friends leaderboard', fb_you: 'You', fb_empty: 'Send a challenge to your friends to fill this board.', fb_lap: 'best lap' },
+    ar: { fb_title: 'ترتيب الأصدقاء', fb_you: 'أنت', fb_empty: 'أرسل تحديًا لأصدقائك لملء هذا الترتيب.', fb_lap: 'أفضل لفة' },
+    tn: { fb_title: 'ترتيب الصحاب', fb_you: 'إنت', fb_empty: 'ابعث تحدي لصحابك باش يتعمر الترتيب.', fb_lap: 'أحسن دورة' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const lapStr = s => { if (!isFinite(s)) return '—'; const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(2); };
+
+  // ---------- classement entre amis ----------
+  function myLap(id) { try { const g = JSON.parse(localStorage.getItem(ghostKey(id)) || 'null'); return g && g.lap > 0 ? g.lap : Infinity; } catch (e) { return Infinity; } }
+  function board(id) {
+    const rows = Object.entries((SAVE.fb || {})[id] || {}).map(([n, l]) => ({ n, l, me: false }));
+    const m = myLap(id); if (isFinite(m)) rows.push({ n: tl('fb_you'), l: m, me: true });
+    rows.sort((a, b) => a.l - b.l);
+    if (rows.length < 2 && !rows.some(r => !r.me)) return `<div class="fbx"><h4>👥 ${tl('fb_title')}</h4><p>${tl('fb_empty')}</p></div>`;
+    return `<div class="fbx"><h4>👥 ${tl('fb_title')} <small>· ${tl('fb_lap')}</small></h4><ol>${rows.slice(0, 8).map((r, k) => `<li class="${r.me ? 'me' : ''}"><i>${k === 0 ? '🥇' : k === 1 ? '🥈' : k === 2 ? '🥉' : k + 1}</i><b>${esc(r.n)}</b><span>${lapStr(r.l)}</span></li>`).join('')}</ol></div>`;
+  }
+  const _ots = openTrackSheet;
+  openTrackSheet = function (i, onRace) {
+    _ots(i, onRace);
+    try { const d = TRACKS[i], side = document.querySelector('#trk-sheet .ts-side'); if (!d || !side) return; const go = side.querySelector('.ts-go'); const h = board(d.id); go ? go.insertAdjacentHTML('beforebegin', h) : side.insertAdjacentHTML('beforeend', h); } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    try { slow = 0; bars(false); } catch (e) { }
+    _res.apply(this, arguments);
+    try { const d = TRACKS[res.track]; if (!d || !(SAVE.fb && SAVE.fb[d.id]) || res.mode === 'chase') return; const c2 = document.querySelector('#res-body .rcol2 .rbtns'); if (c2) c2.insertAdjacentHTML('beforebegin', board(d.id)); } catch (e) { }
+  };
+
+  // ---------- arrivée au ralenti ----------
+  let slow = 0, wasFin = false;
+  function bars(on) {
+    let b = $('cine'); if (!b) { b = document.createElement('div'); b.id = 'cine'; b.innerHTML = '<i></i><i></i><u></u>'; document.body.appendChild(b); }
+    b.className = on ? 'on' : (b.className === 'on' ? 'off' : '');
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    let k = 1;
+    try {
+      const p = G.player, fin = !!(p && p.finished);
+      if (G.state === 'countdown' || G.state === 'menu') { wasFin = false; if (slow > 0) { slow = 0; bars(false); } }
+      else if (fin && !wasFin) { wasFin = true; if (G.cfg && !G.cfg.online && G.cfg.mode !== 'chase' && !(SAVE.settings && SAVE.settings.reduceMotion)) { slow = 1.5; bars(true); } }
+      if (slow > 0) { slow -= dt; k = slow > 0.55 ? 0.3 : 0.3 + (0.55 - Math.max(0, slow)) / 0.55 * 0.7; if (slow <= 0) bars(false); }
+    } catch (e) { k = 1; }
+    _ug(dt * k);
+  };
 })();
 </script>
 </body>

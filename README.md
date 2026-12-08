@@ -41,3 +41,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V259
 - Carte de pilote : image avec niveau, étoiles, victoires, carrière, meilleur combo, série et voiture, à partager ou télécharger (bouton dans le panneau de progression et le panneau Étoiles).
+
+## V260
+- Arrivée au ralenti façon cinéma (bandes noires, flash) quand tu franchis la ligne.
+- Classement entre amis par circuit (meilleurs tours reçus via les défis par lien + le tien), dans la fiche du circuit et sur l'écran de résultats.

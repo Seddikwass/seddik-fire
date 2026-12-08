@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.71 — Missions de boss et sons de victoire
+- **Missions de boss** : chaque étape de boss du Parcours (10, 20, 30, 40, 50) a une mission spéciale (gagner sans se soigner, avec 5 éliminations, en moins de 6 minutes…). Réussie, elle rapporte +600 XP et une couronne 👑 sur la carte.
+- **Sons de victoire** : un accord puissant avec cymbale pour le Top 1, et un plus court pour un Top 5.
+
 ## Nouveautés 2.70 — Partage et lobby vivant
 - **Carte de résultat à partager** : en fin de partie, le bouton « Partager mon résultat » crée une image (rang, pseudo, titre, éliminations, dégâts, survie, étoiles) prête à envoyer sur WhatsApp, Instagram ou Facebook.
 - **Lobby vivant** : des braises montent dans l'écran d'accueil et un reflet lumineux passe sur le bouton JOUER.

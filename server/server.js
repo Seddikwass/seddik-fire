@@ -111,6 +111,7 @@ function onMsg(c, raw) {
     case 'st': if (r && (r.state === 'race' || r.state === 'loading')) { m.id = c.id; bcast(r, m, c); } break;
     case 'fin': if (r) bcast(r, { t: 'fin', id: c.id, time: +m.time || 0, best: +m.best || 0 }, c); break;
     case 'lobby': if (r && r.host === c.id) { r.state = 'lobby'; r.ready = new Set(); clearTimeout(r.goTimer); bcast(r, roomMsg(r)); } break;
+    case 'bots': if (r && r.host === c.id && (r.state === 'race' || r.state === 'loading') && Array.isArray(m.b) && m.b.length <= 6) bcast(r, { t: 'bots', b: m.b }, c); break;
     case 'emo': if (r && EMO.includes(m.e)) { const now = Date.now(); if (now - (c.emoT || 0) > 1200) { c.emoT = now; bcast(r, { t: 'emo', id: c.id, e: m.e }, c); } } break;
     case 'ping': send(c, { t: 'pong', k: m.k }); break;
   }

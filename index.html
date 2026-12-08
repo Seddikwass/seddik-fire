@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V265</span>
+    <span id="build-tag" aria-label="Version">V266</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9230,7 +9230,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V265';
+const GAME_VERSION = 'V266';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11133,6 +11133,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
       case 'out': N.room = null; render(); break;
       case 'start': begin(m); break;
       case 'go': N.go = true; break;
+      case 'bots': { const now = performance.now(); (m.b || []).forEach((q, k) => { N.snap['b' + k] = { s: +q[0] || 0, d: +q[1] || 0, v: +q[2] || 0, p: +q[3] || 0, b: 0, at: now }; }); break; }
       case 'st': N.snap[m.id] = { s: +m.s || 0, d: +m.d || 0, v: +m.v || 0, p: +m.p || 0, b: m.b ? 1 : 0, at: performance.now() }; break;
       case 'fin': { const c = G.cars && G.cars.find(x => x.net === m.id); if (c) { c.netFin = m.time; c.finished = true; c.finishT = m.time; } break; }
       case 'emo': try { if (window.NETEMO && G.cfg && G.cfg.online) NETEMO.show(N.names[m.id] || '?', m.e); } catch (er) { } break;
@@ -11155,13 +11156,13 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
     const el = modal(`<div class="ol-code"><span>${tl('o_code')}</span><strong>${r.code}</strong><button class="ghost ol-inv">${tl('o_share')}</button></div>
 <div class="ol-cols"><div><h4>${fmt(tl('o_players'), r.players.length)}</h4><ul class="ol-pl">${pl}</ul></div>
 <div class="ol-cfg"><img src="img/tracks/${(TRACKS[cfg.track] || TRACKS[0]).id}.jpg" alt="" onerror="this.remove()">
-${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">${opts}</select></label><label class="ol-f"><span>${tl('o_laps')}</span><select id="ol-laps">${[1, 2, 3, 4, 5].map(n => `<option ${n === cfg.laps ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
-        : `<p class="ol-info"><b>${esc((TRACKS[cfg.track] || TRACKS[0]).name)}</b> · ${cfg.laps} ${tl('o_laps').toLowerCase()}</p>`}</div></div>
+${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">${opts}</select></label><label class="ol-f"><span>${tl('o_laps')}</span><select id="ol-laps">${[1, 2, 3, 4, 5].map(n => `<option ${n === cfg.laps ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="ol-f"><span>🤖 Bots</span><select id="ol-bots">${[0, 2, 4, 6].filter(n => n + r.players.length <= 8).map(n => `<option value="${n}" ${n === (cfg.bots | 0) ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`
+        : `<p class="ol-info"><b>${esc((TRACKS[cfg.track] || TRACKS[0]).name)}</b> · ${cfg.laps} ${tl('o_laps').toLowerCase()}${cfg.bots ? ' · 🤖 ' + cfg.bots : ''}</p>`}</div></div>
 <div class="ol-foot"><button class="ghost ol-leave">${tl('o_leave')}</button>${host ? `<button class="cta ol-go" ${r.players.length < 2 ? 'disabled' : ''}>${r.players.length < 2 ? tl('o_need') : tl('o_start')}</button>` : `<p class="ol-info">${tl('o_wait')}</p>`}</div>`);
     if (host && !r.cfg) tx({ t: 'cfg', cfg });
     if (host) {
-      const up = () => tx({ t: 'cfg', cfg: { track: +el.querySelector('#ol-trk').value, laps: +el.querySelector('#ol-laps').value } });
-      el.querySelector('#ol-trk').onchange = up; el.querySelector('#ol-laps').onchange = up;
+      const up = () => tx({ t: 'cfg', cfg: { track: +el.querySelector('#ol-trk').value, laps: +el.querySelector('#ol-laps').value, bots: +el.querySelector('#ol-bots').value } });
+      el.querySelector('#ol-trk').onchange = up; el.querySelector('#ol-laps').onchange = up; el.querySelector('#ol-bots').onchange = up;
       const g = el.querySelector('.ol-go'); if (g) g.onclick = () => { if (r.players.length >= 2) tx({ t: 'start' }); };
     }
     el.querySelector('.ol-leave').onclick = () => { tx({ t: 'leave' }); N.room = null; render(); };
@@ -11179,13 +11180,16 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
     N.full = m.order.slice(); N.order = m.order.filter(id => id !== N.id); N.cars = {}; for (const p of m.players) { N.names[p.id] = p.name; N.cars[p.id] = p.car; }
     const c = myCar(), cfg = m.cfg || {};
     try { $('results').classList.remove('show'); } catch (e) { }
-    UI.startRace({ mode: 'race', track: Math.max(0, Math.min(TRACKS.length - 1, cfg.track | 0)), laps: Math.max(1, Math.min(5, cfg.laps | 0)), opp: N.order.length, diff: 0, tier: c.tier, online: N.room.code });
+    const hp = m.players.find(p => p.host); N.isHost = !!hp && hp.id === N.id;
+    N.bots = Math.max(0, Math.min(6, cfg.bots | 0, 8 - m.order.length)); N.botNames = DRIVERS.slice(2, 2 + N.bots).map(d => d.name + ' 🤖');
+    UI.startRace({ mode: 'race', track: Math.max(0, Math.min(TRACKS.length - 1, cfg.track | 0)), laps: Math.max(1, Math.min(5, cfg.laps | 0)), opp: N.order.length + N.bots, diff: 12, tier: c.tier, online: N.room.code });
   }
   function hexRgb(h) { try { return hexToRgb(h); } catch (e) { return null; } }
   function attach() {
     // chaque joueur prend sa propre case sur la grille (selon l'ordre d'arrivée dans le salon)
     try { const k = Math.max(0, N.full.indexOf(N.id)), p = G.player; placeOnTrack(p, p.s - Math.floor(k / 2) * 9, (k % 2 ? 3.2 : -3.2)); p.v = 0; p.vx = 0; p.vz = 0; p.vfw = 0; } catch (e) { }
     const ais = G.cars.filter(c => c.kind === 'ai');
+    for (let k = 0; k < (N.bots || 0); k++) { const c = ais[N.order.length + k]; if (!c) continue; c.name = N.botNames[k]; c.bot = k; if (!N.isHost) { c.net = 'b' + k; c.vmax = 0; } }
     N.order.forEach((id, k) => {
       const c = ais[k]; if (!c) return;
       c.net = id; c.name = N.names[id] || 'Pilote'; c.vmax = 0; if (N.cars[id] && N.cars[id].n) c.carName = N.cars[id].n;
@@ -11226,6 +11230,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
         const p = G.player; N.sendT -= dt;
         if ((G.state === 'race' || G.state === 'finish' || G.state === 'countdown') && N.sendT <= 0) { N.sendT = G.state === 'countdown' ? 0.4 : 0.1; tx({ t: 'st', s: Math.round(p.s * 10) / 10, d: Math.round(p.d * 100) / 100, v: Math.round(p.v * 10) / 10, p: Math.round(p.progress * 10) / 10, b: p.brake > 0.5 ? 1 : 0 }); }
         if (p.finished && !N.fin) { N.fin = true; tx({ t: 'fin', time: p.finishT || G.raceT, best: G.best }); }
+        if (N.isHost && N.bots) { N.botT = (N.botT || 0) - dt; if (N.botT <= 0 && (G.state === 'race' || G.state === 'finish' || G.state === 'countdown')) { N.botT = G.state === 'countdown' ? 0.4 : 0.1; tx({ t: 'bots', b: G.cars.filter(c => c.bot !== undefined && !c.net).sort((a, b) => a.bot - b.bot).map(c => [Math.round(c.s * 10) / 10, Math.round(c.d * 100) / 100, Math.round(c.v * 10) / 10, Math.round(c.progress * 10) / 10]) }); } }
       } catch (e) { }
     }
   };

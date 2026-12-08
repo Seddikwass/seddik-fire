@@ -62,3 +62,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V265
 - Missions de la semaine (écran Carrière) : 5 objectifs qui changent chaque lundi, récompense par mission et coffre de 25 000 $ + 1 500 XP quand les 5 sont faites.
+
+## V266
+- En ligne : l’hôte peut ajouter 2, 4 ou 6 bots dans le salon (jusqu’à 8 voitures). Les bots roulent chez l’hôte et leurs positions sont envoyées aux autres joueurs.

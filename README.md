@@ -48,3 +48,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V261
 - Mode DRIFT (Course rapide) : 2 tours seul sur la piste, compteur de score en direct, médailles bronze / argent / or selon la longueur du circuit, record par circuit et récompenses.
+
+## V262
+- Chapitre de carrière « Légende de Tunisie » (étapes 61 à 65) sur Kélibia, Nefta, Ichkeul et Carthage de nuit, finale à 1,8 M$.
+- Menu principal : diaporama animé des circuits derrière le logo.
+- Progression globale du jeu en % (carrière, étoiles, garage, trophées, médailles drift, niveau 50), pastille sur la puce de niveau.

@@ -1,0 +1,26 @@
+/* ===== v2.74 — Collection, défi entre amis ===== */
+#sfColl{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(10,13,18,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;cursor:pointer}
+#sfColl span{font-size:22px}#sfColl b{flex:1;text-align:left;font:800 italic 16px/1 var(--f-head,system-ui)}
+#sfColl em{font-style:normal;font:900 15px/1 system-ui;color:#ffd36b}
+#sfColl i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#7b2cbf,#ff8a2a,#ffd36b)}
+#sfCollM{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.65);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);animation:sfQ .25s ease}
+#sfCollM .cp{width:min(520px,100%);max-height:86vh;overflow:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:linear-gradient(180deg,#1d1712,#0e0b09);border:1px solid rgba(255,170,80,.35);border-bottom:0;color:#fff}
+#sfCollM .ch{display:flex;align-items:center;gap:8px}#sfCollM .ch b{flex:1;font:800 italic 21px/1 var(--f-head,system-ui)}
+#sfCollM .cx{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+#sfCollM .cg{display:flex;justify-content:center;margin:12px 0 4px}
+#sfCollM .cring{--p:0;width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(closest-side,#16110c 78%,transparent 79% 100%),conic-gradient(#ffd36b calc(var(--p)*1%),#ff7a2a calc(var(--p)*1%),rgba(255,255,255,.1) 0);box-shadow:0 0 30px rgba(255,150,50,.3)}
+#sfCollM .cring b{font:900 italic 34px/1 var(--f-head,system-ui)}#sfCollM .cring small{font:700 10px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+#sfCollM h4{margin:14px 0 6px;font:800 11px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;color:#ffb08a}
+#sfCollM .cr{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;margin-bottom:6px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#sfCollM .cr span{width:24px;text-align:center;font-size:18px;color:#ffd36b}#sfCollM .cr b{flex:1;font:700 14px/1.2 system-ui}
+#sfCollM .cr em{font-style:normal;font:900 16px/1 system-ui}#sfCollM .cr em small{font-size:11px;opacity:.55}
+#sfCollM .cr i{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#ff8a2a,#ffd36b)}
+#sfCollM .rg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#sfCollM .rg div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#sfCollM .rg span{font-size:18px}#sfCollM .rg b{font:900 italic 22px/1 var(--f-head,system-ui)}#sfCollM .rg small{font:700 10px/1.1 system-ui;opacity:.7;text-align:center}
+#sfDefi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:16px;border:1px solid rgba(255,90,60,.6);background:linear-gradient(100deg,rgba(200,30,30,.35),rgba(10,13,18,.85));color:#fff;animation:sfChB 2.2s ease-in-out infinite}
+#sfDefi>span{font-size:26px}#sfDefi div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+#sfDefi small{font:800 9.5px/1 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#ffb0a0}
+#sfDefi b{font:800 italic 15px/1.1 var(--f-head,system-ui)}#sfDefi i{font-style:normal;font:600 11.5px/1.2 system-ui;opacity:.85}
+#sfDefi button{padding:9px 14px;border:0;border-radius:10px;background:linear-gradient(180deg,#ff8a2a,#e0450f);color:#fff;font:800 italic 13px/1 var(--f-head,system-ui);text-transform:uppercase;cursor:pointer;box-shadow:0 3px 0 #8a2a06}
+#sfEndPlus .sfDefiB{margin-top:4px;padding:11px 20px;border:1px solid rgba(255,120,80,.7);border-radius:14px;background:rgba(160,20,20,.3);color:#ffe2d6;font:800 italic 15px/1 var(--f-head,system-ui);text-transform:uppercase;cursor:pointer}

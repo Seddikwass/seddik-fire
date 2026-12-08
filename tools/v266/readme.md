@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.74 — Collection et défi entre amis
+- **Ma collection** : une page avec ton pourcentage de complétion, tes titres, couronnes de boss, étoiles, insignes, étapes réussies et tes records (Top 1, meilleur score, meilleur rang, parties, coffres, vengeances).
+- **Défier un ami** : en fin de partie, un lien à envoyer. L'ami voit « X te défie » au lobby, peut relever le défi sur la même étape, et le jeu lui dit s'il t'a battu.
+
 ## Nouveautés 2.73 — Chapitres illustrés et présentation
 - **Chapitres illustrés du Parcours** : chaque chapitre a son paysage dessiné et ses couleurs (oasis, dunes, montagnes de Matmata, médina de nuit, forteresse de feu), avec la progression du chapitre, ses étoiles et la couronne du boss. Le chemin vers la prochaine étape clignote.
 - **Présentation d'avant-partie** : ton pseudo et ton titre face à ta Némésis (ou au nombre d'adversaires), avec le nom de l'étape.

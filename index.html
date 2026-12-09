@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
 <title>SUPER SEDDIK &amp; JOUD — 3D street racing</title>
-<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 37 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
+<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 39 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SUPER SEDDIK &amp; JOUD — 3D street racing">
-<meta property="og:description" content="Race, drift and escape the police on 37 Tunisian tracks. Free, in 9 languages, on phone and computer.">
+<meta property="og:description" content="Race, drift and escape the police on 39 Tunisian tracks. Free, in 9 languages, on phone and computer.">
 <meta property="og:image" content="https://super-joud.onrender.com/icons/icon-512.png">
 <meta property="og:url" content="https://super-joud.onrender.com/">
 <meta name="twitter:card" content="summary">
@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V267</span>
+    <span id="build-tag" aria-label="Version">V268</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -4800,7 +4800,13 @@ TRACKS.push(
  Object.assign({}, TRACKS.find(x => x.id === 'tozeur_oasis'), {id:'nefta',name:'Nefta — La Corbeille',sub:'Nefta • Coupoles des zaouïas et palmeraie encaissée',theme:'desert',seed:383,pts:[[0,-400,2],[10,-120,3],[-80,110,6],[-20,320,8],[170,430,9],[380,390,7],[500,220,4],[440,40,2],[570,-140,3],[480,-360,4],[280,-480,3],[90,-460,2]],env:{sky:[0.18,0.3,0.56],hor:[0.98,0.72,0.46],gnd:[0.42,0.32,0.2],fog:[0.9,0.68,0.46],fogDen:0.0018,sunDir:nrm([0.62,0.24,-0.4]),sunCol:[1.55,1.02,0.64],wet:0,clouds:0.1,sunSize:0.0032,haze:1,dust:[0.88,0.66,0.42],sat:1.05,grade:GR([0.035,0.012,0.0],[1.08,0.97,0.84],0.32)},road:[0.21,0.19,0.16]}),
  Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'ichkeul',name:'Ichkeul — Lac & Djebel',sub:'Ichkeul • Lac aux flamants, roselières et montagne verte',theme:'mountain',seed:389,pts:[[0,-410,5],[0,-120,7],[100,120,10],[260,320,13],[460,360,10],[580,200,7],[520,20,5],[640,-160,7],[540,-370,8],[340,-490,6],[140,-470,5]],env:{sky:[0.2,0.42,0.82],hor:[0.76,0.86,0.9],gnd:[0.24,0.34,0.2],fog:[0.72,0.82,0.86],fogDen:0.0018,sunDir:nrm([0.4,0.55,0.4]),sunCol:[1.3,1.2,1.02],wet:0.1,clouds:0.45,sunSize:0.0014,sat:1.08,grade:GR([0.0,0.015,0.02],[1.02,1.03,0.98],0.27)},road:[0.17,0.17,0.17],cols:[[0.3,0.44,0.22],[0.27,0.4,0.2],[0.24,0.35,0.18],[0.5,0.48,0.42],[0.44,0.42,0.36],[0.56,0.54,0.46]]}),
 );
+/* V268 — Bulla Regia et Gabès */
+TRACKS.push(
+ Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'bulla_regia',name:'Bulla Regia — Villas souterraines',sub:'Bulla Regia • Ruines romaines, colonnades et plaine du Kef',theme:'mountain',seed:397,pts:[[0,-400,6],[10,-110,8],[110,130,11],[260,330,13],[470,360,11],[590,200,8],[520,20,6],[640,-150,8],[550,-360,9],[350,-490,7],[150,-470,6]],env:{sky:[0.22,0.42,0.8],hor:[0.82,0.84,0.78],gnd:[0.34,0.36,0.22],fog:[0.78,0.8,0.74],fogDen:0.0016,sunDir:nrm([0.55,0.5,0.25]),sunCol:[1.36,1.18,0.92],wet:0,clouds:0.3,sunSize:0.0015,sat:1.05,grade:GR([0.015,0.012,0.0],[1.04,1.01,0.94],0.28)},road:[0.19,0.18,0.17],cols:[[0.42,0.46,0.26],[0.38,0.42,0.24],[0.34,0.37,0.22],[0.6,0.54,0.44],[0.54,0.48,0.4],[0.64,0.58,0.48]]}),
+ Object.assign({}, TRACKS[3], {id:'gabes',name:'Gabès — Oasis maritime',sub:'Gabès • Palmeraie au bord de la mer et port de pêche',theme:'coast',seed:401,pts:[[0,-400,2],[0,-110,3],[-90,120,5],[-30,330,7],[160,440,8],[370,400,6],[500,240,4],[430,60,2],[560,-120,3],[480,-350,4],[280,-480,3],[90,-470,2]],env:{sky:[0.16,0.4,0.86],hor:[0.82,0.86,0.86],gnd:[0.38,0.34,0.24],fog:[0.82,0.84,0.84],fogDen:0.0017,sunDir:nrm([-0.5,0.55,0.35]),sunCol:[1.4,1.16,0.9],wet:0,clouds:0.2,sunSize:0.0016,sat:1.06,grade:GR([0.02,0.012,0.0],[1.05,1.0,0.92],0.28)}}),
+);
 const TRACK_PAL = {
+  gabes: { walls: [[0.9, 0.84, 0.72], [0.86, 0.78, 0.64], [0.95, 0.93, 0.88]], shut: [[0.08, 0.4, 0.3], [0.1, 0.36, 0.62]], dome: 0.1 },
   kelibia: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.34, 0.74], [0.1, 0.5, 0.7]], dome: 0.12 },
   el_jem: { walls: [[0.84, 0.72, 0.52], [0.78, 0.66, 0.46], [0.9, 0.82, 0.66], [0.94, 0.9, 0.82]], shut: [[0.1, 0.38, 0.28], [0.08, 0.32, 0.6]], dome: 0.08, mouch: 0.1, mouchC: [0.36, 0.24, 0.14], maxH: 12 },
   gammarth: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.3, 0.7], [0.1, 0.42, 0.76]], dome: 0.2 },
@@ -5787,6 +5793,16 @@ function buildTrack(def, quality) {
       for (let k = 0; k < 3; k++) { const a = r() * Math.PI * 2, rr = r() * 20; mb.cyl(cx + Math.sin(a) * rr, y + 0.2, cz + Math.cos(a) * rr, 3 + r() * 3, 0.6, 12, [0.4, 0.46, 0.26], 0); }
       for (let k = 0; k < 14; k++) { const a = r() * Math.PI * 2, rr = 8 + r() * 24, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; mb.box(x, y + 0.45, z, 0.5, 0.9, 0.35, [0.98, 0.62, 0.66], 0, r() * 3); mb.box(x, y + 1.35, z, 0.12, 0.6, 0.12, [0.98, 0.66, 0.7], 0, 0); }
     }
+    function ruins(o) {
+      // Bulla Regia : colonnades brisées, podiums et cours pavées
+      const mb = ch(rk(o.i)), P = LF(o), C = [0.82, 0.74, 0.6];
+      const f = P(0, -0.1, 0); mb.box(f[0], f[1], f[2], 30, 0.4, 22, [0.7, 0.64, 0.52], 18, o.yaw);
+      for (let row = 0; row < 2; row++) for (let k = 0; k < 8; k++) { const q = P(-12 + k * 3.4, 0, -6 + row * 12), h = r() < 0.35 ? 1 + r() * 2 : 5 + r() * 2.5; mb.cyl(q[0], q[1], q[2], 0.45, h, 8, jit(C, r, 0.04), 17); if (h > 5 && r() < 0.6) mb.box(q[0], q[1] + h, q[2], 1.3, 0.5, 1.3, C, 17, o.yaw); }
+      for (let k = 0; k < 4; k++) { const q = P(-10 + k * 7, 0, 0); mb.box(q[0], q[1], q[2], 4.5, 1.2 + r() * 1.4, 4.5, jit([0.74, 0.66, 0.52], r, 0.05), 17, o.yaw); }
+      for (let k = 0; k < 6; k++) { const q = P((r() - 0.5) * 30, 0, (r() - 0.5) * 22); mb.box(q[0], q[1], q[2], 0.8 + r(), 0.4 + r() * 0.5, 0.8 + r(), jit(C, r, 0.08), 17, r() * 3); }
+    }
+    if (id === 'bulla_regia') { put(ruins, 0.3, 0, W + 30, 22); put(o => temple(o, 4), 0.62, 0, W + 28, 14); put(ruins, 0.84, 0, W + 30, 22); olives(80, W + 12, 70); }
+    if (id === 'gabes') { put(palmGrove, 0.2, land, W + 22, 20); put(palmGrove, 0.36, land, W + 22, 20); put(palmGrove, 0.82, land, W + 22, 20); for (const f of [0.55, 0.59, 0.63, 0.68]) put(boat, f, sea, W + 13, 5); put(village, 0.46, land, W + 24, 18); put(o => minaret(o, 18, [0.9, 0.84, 0.72]), 0.72, land, W + 28, 6); }
     if (id === 'nefta') { put(zaouias, 0.3, 0, W + 30, 22); put(palmGrove, 0.5, 0, W + 22, 20); put(palmGrove, 0.7, 0, W + 22, 20); put(palmGrove, 0.9, 0, W + 22, 20); }
     if (id === 'ichkeul') { put(lake, 0.4, 0, W + 70, 54); }
     if (id === 'carthage_nuit') { put(punicPorts, 0.3, 0, W + 40, 30); put(baths, 0.62, 0, W + 36, 22); put(cathedral, 0.86, 0, W + 34, 18); }
@@ -9230,7 +9246,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V267';
+const GAME_VERSION = 'V268';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12235,6 +12251,78 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
   }
   const _show = UI.show; UI.show = function (n) { const r = _show.apply(this, arguments); if (n === 'main') try { ticker(); seasonChip(); } catch (e) { } return r; };
   addEventListener('load', () => setTimeout(() => { try { seasonChip(); ticker(); } catch (e) { console.warn(e); } }, 700));
+})();
+</script>
+<style>
+/* V268 — effets d'écran, fond des résultats, boutons animés */
+#scrfx{position:fixed;inset:0;pointer-events:none;z-index:45}
+#scrfx i{position:absolute;inset:0;opacity:0}
+#scrfx .hit{background:radial-gradient(ellipse at center,rgba(255,40,40,0) 55%,rgba(255,30,30,.55) 100%)}
+#scrfx .hit.go{animation:fxHit .32s ease-out}
+@keyframes fxHit{0%{opacity:1}100%{opacity:0}}
+#scrfx .nos{background:radial-gradient(ellipse at center,rgba(25,211,255,0) 58%,rgba(25,211,255,.35) 100%);transition:opacity .25s}
+#scrfx .nos.on{opacity:1;animation:fxNos .5s ease-in-out infinite alternate}
+@keyframes fxNos{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+#results .res-bg{position:fixed;inset:-30px;z-index:0;pointer-events:none;background-size:cover;background-position:center;filter:blur(10px) saturate(1.2) brightness(.45);opacity:0;transform:scale(1.08)}
+#results .res-bg.in{animation:rbgIn 1.2s ease-out forwards}
+@keyframes rbgIn{to{opacity:1;transform:scale(1)}}
+#results>.box{position:relative;z-index:1}
+.nbtn,.cta,.mode,.trk,.ev,.cu-go,.dch-go{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+.nbtn:active,.cta:active,.mode:active,.trk:active,.ev:active{transform:scale(.96)}
+@media (hover:hover){.nbtn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,160,60,.35)}.trk:hover,.ev:hover{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#scrfx .nos.on{animation:none}#results .res-bg.in{animation:none;opacity:1;transform:none}}
+</style>
+<script>
+/* =====================================================================
+   V268 — sensations : vibrations du téléphone, flash de choc, lueur nitro,
+   fond photo sur l'écran de résultats, boutons animés, textes Bulla Regia et Gabès
+   ===================================================================== */
+(() => {
+  const TRK = {
+    bulla_regia: ['Bulla Regia • Ruines romaines, colonnades et plaine du Kef', 'Bulla Regia • Roman ruins, colonnades and the Kef plain', 'بولا ريجيا • آثار رومانية وأعمدة وسهل الكاف', 'بولا ريجيا • آثار رومانية وأعمدة'],
+    gabes: ['Gabès • Palmeraie au bord de la mer et port de pêche', 'Gabès • Seaside palm grove and fishing port', 'قابس • واحة على البحر وميناء صيد', 'قابس • واحة على البحر ومرسى'],
+  };
+  for (const k in TRK) { TXT.trk[k] = TRK[k].slice(0, 3); TN_CONTENT.trk[k] = TRK[k][3]; }
+  const L = { fr: { o_vib: 'Vibrations' }, en: { o_vib: 'Vibration' }, ar: { o_vib: 'الاهتزاز' }, tn: { o_vib: 'الرعشة' } };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const vibOn = () => SAVE.settings.mVib === undefined ? 1 : SAVE.settings.mVib;
+  const vib = p => { try { if (vibOn() && navigator.vibrate) navigator.vibrate(p); } catch (e) { } };
+
+  // option « Vibrations » dans le bloc Motivation
+  const _ro = UI.renderOptions; UI.renderOptions = function () {
+    _ro.apply(this, arguments);
+    try { const m = document.querySelector('#o-panel .omotiv'); if (!m || m.querySelector('[data-mk="mVib"]') || !navigator.vibrate) return;
+      const v = vibOn(); m.insertAdjacentHTML('beforeend', `<div class="orow"><label>📳 ${tl('o_vib')}</label><div class="seg" data-mk="mVib"><button data-v="1" class="${v ? 'on' : ''}">${tl('o_yes') || 'Oui'}</button><button data-v="0" class="${v ? '' : 'on'}">${tl('o_no') || 'Non'}</button></div></div>`);
+      const g = m.querySelector('[data-mk="mVib"]'); g.querySelectorAll('button').forEach(b => b.onclick = () => { SAVE.settings.mVib = +b.dataset.v; saveGame(); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (+b.dataset.v) vib(30); });
+    } catch (e) { }
+  };
+
+  // effets d'écran
+  let fx = null; const fxEl = () => fx || (fx = (() => { const d = document.createElement('div'); d.id = 'scrfx'; d.innerHTML = '<i class="hit"></i><i class="nos"></i>'; document.body.appendChild(d); return d; })());
+  function hit() { const e = fxEl().querySelector('.hit'); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
+  let hits = 0, nos = false, pos = 0, st = '', fin = false;
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const p = G.player, s = G.state;
+      if (s !== st) { if (s === 'race' && st === 'countdown') vib(70); if (s === 'countdown') { hits = G.hitsN || 0; fin = false; pos = 0; } st = s; }
+      const inRace = s === 'race';
+      if ((G.hitsN || 0) > hits) { hits = G.hitsN; if (inRace) { hit(); vib(35); } }
+      const n = !!(inRace && p && p.nitroOn); if (n !== nos) { nos = n; fxEl().querySelector('.nos').classList.toggle('on', n); if (n) vib(18); }
+      const pp = parseInt(($('h-pos') || {}).textContent, 10) || 0; if (inRace && pos && pp && pp < pos) vib([12, 40, 12]); pos = pp;
+      if (p && p.finished && !fin) { fin = true; vib(G.cfg && G.cfg.mode === 'race' && pp === 1 ? [60, 60, 140] : 50); }
+      if (!inRace && nos) { nos = false; fxEl().querySelector('.nos').classList.remove('on'); }
+    } catch (e) { }
+  };
+
+  // fond photo floutée du circuit derrière l'écran de résultats
+  const _res = UI.results; UI.results = function (res) {
+    _res.apply(this, arguments);
+    try { const ov = $('results'), d = TRACKS[res.track]; if (!ov || !d) return; let bg = ov.querySelector('.res-bg'); if (!bg) { bg = document.createElement('div'); bg.className = 'res-bg'; ov.prepend(bg); }
+      bg.style.backgroundImage = `url(img/tracks/${d.id}.jpg)`; bg.classList.remove('in'); void bg.offsetWidth; bg.classList.add('in'); } catch (e) { }
+  };
 })();
 </script>
 </body>

@@ -69,3 +69,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V267
 - Pass de saison mensuel : 30 paliers (argent, XP, coffres aux paliers 5/10/15/20/25, 150 000 $ au palier 30), points gagnés à chaque course, pastille dans la barre du haut.
 - Options > Motivation : objectif en course (bandeau), encouragements (aucun / normal / maximum), rappels d’objectifs au menu.
+
+## V268
+- 2 nouveaux circuits : Bulla Regia (ruines romaines, colonnades) et Gabès (oasis maritime) — 39 circuits.
+- Sensations : vibrations du téléphone (départ, chocs, nitro, dépassements, arrivée) avec option, flash rouge aux chocs, lueur bleue en nitro, fond photo flouté du circuit sur l’écran de résultats, boutons animés.

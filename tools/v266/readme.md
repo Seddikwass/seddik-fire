@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.84 — Oiseaux et impacts
+- **Oiseaux posés au sol** : de petits groupes picorent ici et là, et s'envolent tous ensemble quand un soldat approche, qu'un véhicule passe ou qu'un coup de feu éclate. Un envol d'oiseaux peut trahir un ennemi caché.
+- **Balles perdues** : elles soulèvent un petit nuage de sable en retombant, ou une gerbe avec un rond dans l'eau.
+- **Fumée au vent** : la fumée des grenades dérive lentement avec le vent, plus vite les jours de tempête de sable.
+
 ## Nouveautés 2.83 — Traces de pneus
 - **Traces de pneus** : les véhicules laissent des sillons dans le sable et la terre, qui s'effacent en 30 secondes. Utile pour suivre un ennemi motorisé.
 - **Dérapages** : freinage brusque ou virage serré à grande vitesse laissent des marques plus sombres et soulèvent un nuage de poussière.

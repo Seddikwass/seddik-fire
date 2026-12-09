@@ -73,3 +73,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V268
 - 2 nouveaux circuits : Bulla Regia (ruines romaines, colonnades) et Gabès (oasis maritime) — 39 circuits.
 - Sensations : vibrations du téléphone (départ, chocs, nitro, dépassements, arrivée) avec option, flash rouge aux chocs, lueur bleue en nitro, fond photo flouté du circuit sur l’écran de résultats, boutons animés.
+
+## V269
+- 2 nouveaux circuits : El Haouaria (falaises du Cap Bon, phare) et Chenini (ksar perché, troglodytes, mosquée blanche) — 41 circuits.
+- Chapitre de carrière « Trésors cachés » (étapes 66 à 70) — 70 étapes.
+- Confettis aux victoires, feu d’artifice pour les coupes, finales, médailles d’or et paliers de saison ; célébration avec projecteurs à l’achat d’une voiture.

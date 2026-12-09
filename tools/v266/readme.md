@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.82 — Herbe vivante
+- **Herbe qui ondule au vent** : touffes vertes près des oasis et herbes sèches dorées sur la terre, qui bougent avec le vent.
+- **Herbe qui s'écarte** au passage des soldats, puis se redresse.
+- **Buissons qui bruissent** : traverser un buisson fait voler des feuilles, ce qui peut trahir ta position.
+
 ## Nouveautés 2.81 — Lumières dynamiques
 - **Lumière des tirs** : chaque tir illumine un instant le sol et les murs autour du canon, surtout la nuit.
 - **Explosions lumineuses** : grenades et barils lancent un flash blanc puis une grande lueur orangée qui s'éteint doucement.

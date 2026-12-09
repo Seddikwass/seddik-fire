@@ -82,3 +82,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V270
 - Nouveau mode **💥 Élimination** (Course rapide) : toutes les 25 s, le dernier en piste est éliminé — reste le dernier pour gagner. Compte à rebours, alerte « TU ES DERNIER ».
 - 2 nouveaux circuits : **Kerkouane** (cité punique au bord de la mer) et **Takrouna** (village perché sur son rocher) — 43 circuits.
+
+## V271 — Réalisme
+- **Effets cinéma** activés sur mobile (niveau « Léger » par défaut sur les téléphones capables) : étalonnage des couleurs, vignettage, anti-crénelage, flou de vitesse, reflets du soleil, gouttes de pluie sur l'objectif, teinte nitro et flash de choc.
+- Niveau **Complet** : halo lumineux doux (phares, soleil, néons) avec un seuil plus haut, sans voile blanc.
+- **Caméra vivante** (vue proche) : inertie en virage, recul à l'accélération, plongée au freinage, vibrations de route qui montent avec la vitesse, champ de vision qui s'élargit avec la vitesse et le nitro, secousses aux chocs.
+- Surveillance de fluidité : si le téléphone rame, les effets baissent d'un cran automatiquement.
+- Options → 🎬 Réalisme : Effets cinéma (Off / Léger / Complet), Caméra (Vivante / Fixe).

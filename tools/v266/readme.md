@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.79 — Médailles et cadres
+- **Médailles de partie** : Tireur d'élite, Tête brûlée, Œil de lynx, Démolisseur, Marathonien, Survivant, Blitz et Intouchable s'affichent en fin de partie avec une animation, « 1re fois ! » ou le nombre de fois obtenues.
+- **Cadres de niveau** : le badge de niveau du lobby change de cadre aux niveaux 10 (bronze), 20 (argent), 30 (or), 40 (diamant animé) et 60 (feu légendaire).
+
 ## Nouveautés 2.78 — Ligues et ambiances
 - **Ligues** : le classement de la semaine se joue en 6 ligues (Bronze, Argent, Or, Platine, Diamant, Maître). Top 5 = montée, 21e et plus = descente. Plus la ligue est haute, plus les rivaux sont forts.
 - **Ambiance du lobby** selon l'événement du jour : couleurs et braises dorées (Tempête de sable), nuit rouge et bleue (Nuit de chasse), vert (Jour des survivants), orange vif (week-end).

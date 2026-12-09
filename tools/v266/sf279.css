@@ -1,0 +1,18 @@
+/* ===== v2.79 — Médailles de partie, cadres de niveau ===== */
+#sfEndPlus .sfMed{width:min(380px,100%);display:flex;flex-direction:column;gap:6px}
+#sfEndPlus .sfMed>small{font:800 10px/1 system-ui;letter-spacing:.2em;text-transform:uppercase;color:#ffb08a}
+#sfEndPlus .sfMed .ml{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#sfEndPlus .sfMed .md{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:86px;padding:10px 4px 8px;border-radius:14px;background:radial-gradient(circle at 50% 20%,rgba(255,200,90,.3),rgba(20,14,8,.85) 70%);border:1px solid rgba(255,200,90,.55);animation:sfMd .55s cubic-bezier(.2,1.6,.4,1) both}
+#sfEndPlus .sfMed .md span{font-size:28px;line-height:1;filter:drop-shadow(0 2px 6px rgba(255,170,50,.6))}
+#sfEndPlus .sfMed .md b{font:800 italic 11.5px/1.1 var(--f-head,system-ui);color:#fff;text-align:center}
+#sfEndPlus .sfMed .md i{font-style:normal;font:600 9.5px/1.2 system-ui;color:rgba(255,226,198,.75);text-align:center}
+#sfEndPlus .sfMed .md em{position:absolute;top:-7px;right:-4px;padding:2px 6px;border-radius:999px;background:linear-gradient(90deg,#ffd36b,#ff7a2a);color:#2a1200;font:900 8.5px/1.2 system-ui;font-style:normal;letter-spacing:.04em;text-transform:uppercase}
+#sfEndPlus .sfMed .md em.x{background:rgba(0,0,0,.7);color:#ffd36b;border:1px solid rgba(255,211,107,.5)}
+@keyframes sfMd{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+#lobby .lvl.sfFb{background:linear-gradient(160deg,#e3a36a,#8a4a1e);box-shadow:0 0 0 2px #c98a52,0 6px 16px rgba(160,90,30,.5)}
+#lobby .lvl.sfFs{background:linear-gradient(160deg,#f2f5fa,#8d98a8);color:#1c222b;box-shadow:0 0 0 2px #dfe6ef,0 6px 16px rgba(170,190,220,.45)}
+#lobby .lvl.sfFg{background:linear-gradient(160deg,#ffe9a0,#c98a12);color:#2a1a00;box-shadow:0 0 0 2px #ffd36b,0 0 18px rgba(255,200,60,.6)}
+#lobby .lvl.sfFd{background:linear-gradient(160deg,#c8f4ff,#3a8bd6 55%,#7b2cbf);box-shadow:0 0 0 2px #9be7ff,0 0 20px rgba(90,170,255,.7);animation:sfFr 2.4s ease-in-out infinite}
+#lobby .lvl.sfFl{background:linear-gradient(160deg,#fff2c8,#ff7a2a 50%,#b3200a);box-shadow:0 0 0 2px #ffd36b,0 0 24px rgba(255,110,20,.85);animation:sfFr 1.6s ease-in-out infinite}
+@keyframes sfFr{50%{filter:brightness(1.18) saturate(1.2)}}
+@media (prefers-reduced-motion:reduce){#lobby .lvl.sfFd,#lobby .lvl.sfFl,#sfEndPlus .sfMed .md{animation:none}}

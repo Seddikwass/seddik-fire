@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V266</span>
+    <span id="build-tag" aria-label="Version">V267</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9230,7 +9230,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V266';
+const GAME_VERSION = 'V267';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11496,7 +11496,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   }
   window.openDriverCard = open;
   // accès : depuis le panneau de progression (puce de niveau) et depuis le panneau Étoiles
-  const addBtn = () => { const box = document.querySelector('#prog .pg-box'); if (!box || box.querySelector('.crd-open') || box.classList.contains('crdbox') || box.classList.contains('olbox') || box.classList.contains('fdbox')) return; const h = box.querySelector('.ts-head'); if (!h) return; const b = document.createElement('button'); b.className = 'crd-open'; b.textContent = tl('c_btn'); b.onclick = e => { e.stopPropagation(); open(); }; h.after(b); };
+  const addBtn = () => { const box = document.querySelector('#prog .pg-box'); if (!box || box.querySelector('.crd-open') || box.classList.contains('crdbox') || box.classList.contains('olbox') || box.classList.contains('fdbox') || box.classList.contains('spbox')) return; const h = box.querySelector('.ts-head'); if (!h) return; const b = document.createElement('button'); b.className = 'crd-open'; b.textContent = tl('c_btn'); b.onclick = e => { e.stopPropagation(); open(); }; h.after(b); };
   addEventListener('load', () => { const pg = $('prog'); if (pg) new MutationObserver(() => { try { addBtn(); } catch (e) { } }).observe(pg, { childList: true }); });
 })();
 </script>
@@ -11755,7 +11755,7 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
   }
   // dans le panneau de progression (puce de niveau)
   addEventListener('load', () => {
-    const pg = $('prog'); if (pg) new MutationObserver(() => { try { const box = pg.querySelector('.pg-box'); if (!box || box.querySelector('.gp') || box.classList.contains('crdbox') || box.classList.contains('olbox') || box.classList.contains('fdbox') || box.classList.contains('kbox')) return; const h = box.querySelector('.ts-head'); if (h) h.insertAdjacentHTML('afterend', panelHTML()); } catch (e) { } }).observe(pg, { childList: true });
+    const pg = $('prog'); if (pg) new MutationObserver(() => { try { const box = pg.querySelector('.pg-box'); if (!box || box.querySelector('.gp') || box.classList.contains('crdbox') || box.classList.contains('olbox') || box.classList.contains('fdbox') || box.classList.contains('kbox') || box.classList.contains('spbox')) return; const h = box.querySelector('.ts-head'); if (h) h.insertAdjacentHTML('afterend', panelHTML()); } catch (e) { } }).observe(pg, { childList: true });
     setTimeout(() => { try { slideshow(); chip(); } catch (e) { console.warn(e); } }, 300);
   });
   // pastille « % » sur la puce de niveau
@@ -12054,6 +12054,187 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
     } catch (e) { console.warn(e); }
   };
   addEventListener('load', () => setTimeout(() => { try { state(); } catch (e) { } }, 500));
+})();
+</script>
+<style>
+/* V267 — pass de saison, options de motivation, bandeau d'objectif, rappels */
+.seachip{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;border-radius:10px;background:var(--pan);border:1px solid rgba(160,120,255,.45);color:#fff;min-height:36px;cursor:pointer;position:relative;font:800 12px var(--fb)}
+.seachip i{--k:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#b07cff calc(var(--k)*100%),rgba(255,255,255,.12) 0)}
+.seachip i b{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#120d22;font:800 11px var(--fb);color:#e2d2ff}
+.seachip span{color:#d7c2ff}
+.seachip.ready::after{content:'';position:absolute;top:-4px;inset-inline-end:-4px;width:12px;height:12px;border-radius:50%;background:#ff3b5c;border:2px solid #0b0e17;animation:kdot 1s ease-in-out infinite alternate}
+@media (max-width:760px),(max-height:540px){.seachip span{display:none}.seachip{padding:2px 4px;min-height:32px}}
+.spbox{max-width:860px;width:min(860px,95vw)}
+.sp-top{margin:2px 0 10px}.sp-top p{margin:6px 0 2px;font:700 13px var(--fb);color:#dfe6ee}.sp-top p b{color:#d7c2ff}.sp-top small{color:var(--mut);font-size:12px}
+.sp-bar{height:9px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden}.sp-bar u{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#ff5ab4,#ffb020);box-shadow:0 0 12px rgba(176,124,255,.6)}
+.sp-g{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.sp-t{flex:none;width:92px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);filter:grayscale(.7);opacity:.7}
+.sp-t small{font:800 11px var(--fb);color:var(--mut)}.sp-t span{font-size:26px;line-height:1.1}.sp-t b{font:800 11px var(--fb);color:#ffd166}
+.sp-t.big{border-color:rgba(176,124,255,.5);background:rgba(176,124,255,.08)}
+.sp-t.next{filter:none;opacity:1;border-color:rgba(255,255,255,.3)}
+.sp-t.can{filter:none;opacity:1;border-color:#ffd166;box-shadow:0 0 16px rgba(255,190,60,.45);animation:v5pulse 1.2s ease-in-out infinite alternate}
+.sp-t.got{filter:none;opacity:1;background:rgba(57,224,122,.12);border-color:rgba(57,224,122,.5)}.sp-t.got span{color:#7dffa8;font-weight:900}
+.sp-c{padding:4px 10px!important;min-height:0!important;font-size:11.5px!important;border-radius:8px!important;background:linear-gradient(135deg,#ffd166,#ff7a18)!important;color:#1a0f00!important;border:0!important}
+.spres{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0;padding:8px 11px!important;min-height:0!important;border-radius:11px!important;border:1px solid rgba(176,124,255,.5)!important;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(10,16,26,.7))!important;text-align:start}
+.spres span{font-size:20px}.spres>div{flex:1;display:flex;flex-direction:column;gap:4px}.spres b{font:800 13px var(--fb);color:#e2d2ff}
+.spres i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.spres u{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#ff5ab4)}
+.spres em{font:800 12px var(--fb);font-style:normal;color:#d7c2ff}
+.spres.up{border-color:#ffd166!important;animation:v5pulse 1s ease-in-out infinite alternate}.spres.up b{color:#ffe29a}
+.omotiv{margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}.omotiv h4{margin:0 0 6px;font:800 13px var(--fb);color:#ffb36b;letter-spacing:.08em}
+#goal-rib{position:absolute;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 8px);transform:translateX(-50%) translateY(20px);opacity:0;z-index:3;padding:6px 14px;border-radius:999px;background:rgba(6,10,18,.72);border:1px solid rgba(255,255,255,.16);font:800 12.5px var(--fb);color:#fff;white-space:nowrap;pointer-events:none;transition:opacity .3s,transform .3s;max-width:58vw;overflow:hidden;text-overflow:ellipsis}
+#goal-rib.on{opacity:1;transform:translateX(-50%)}
+#goal-tick{display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:7px 12px;border-radius:10px;background:rgba(6,10,18,.62);border:1px solid rgba(255,176,32,.35);font:700 13px var(--fb);color:#fff}
+#goal-tick.in b{animation:tickIn .45s ease-out}
+@keyframes tickIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-height:540px){#goal-tick{display:none!important}}
+</style>
+<script>
+/* =====================================================================
+   V267 — pass de saison mensuel (30 paliers), options de motivation,
+   bandeau d'objectif en course, rappels d'objectifs au menu
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { s_name: 'Saison', s_title: 'Pass de saison', s_ends: 'Fin de saison dans {0} j', s_tier: 'Palier {0}', s_claim: 'Prendre', s_xp: '{0} / {1} pts de saison', s_gain: '+{0} pts de saison', s_up: 'PALIER {0} DÉBLOQUÉ !', s_how: 'Chaque course rapporte des points : place, style, étoiles, défis.', s_months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+      o_motiv: 'MOTIVATION', o_goal: 'Objectif en course', o_cheer: 'Encouragements', o_remind: 'Rappels au menu', o_on: 'Affiché', o_off: 'Masqué', o_no: 'Non', o_yes: 'Oui', o_norm: 'Normal', o_max: 'Maximum', o_nil: 'Aucun',
+      g_win: '👑 Tiens la tête !', g_p1: '🎯 Plus que {0} place pour gagner', g_pod: '🎯 Encore {0} place(s) pour le podium', g_rivA: '⚔ {0} devant toi', g_rivB: '⚔ {0} derrière toi', g_tt: '🎯 Bats {0}', g_chase: '🎯 Remplis la jauge d’évasion',
+      c_lap: ['Super tour ! Continue !', 'Tu es en feu 🔥', 'Garde ce rythme !', 'Magnifique trajectoire !'], c_pos: 'Bien joué ! P{0} 💪', c_best: 'Meilleur tour ! ⏱',
+      r_star: 'Plus que {0} ★ pour le coffre {1}', r_miss: 'Mission : {0} ({1}/{2})', r_seas: 'Saison : palier {0} dans {1} pts', r_daily: 'Le défi du jour t’attend : {0}' },
+    en: { s_name: 'Season', s_title: 'Season pass', s_ends: 'Season ends in {0} d', s_tier: 'Tier {0}', s_claim: 'Claim', s_xp: '{0} / {1} season pts', s_gain: '+{0} season pts', s_up: 'TIER {0} UNLOCKED!', s_how: 'Every race earns points: position, style, stars, challenges.', s_months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      o_motiv: 'MOTIVATION', o_goal: 'In-race goal', o_cheer: 'Encouragement', o_remind: 'Menu reminders', o_on: 'Shown', o_off: 'Hidden', o_no: 'No', o_yes: 'Yes', o_norm: 'Normal', o_max: 'Maximum', o_nil: 'None',
+      g_win: '👑 Hold the lead!', g_p1: '🎯 {0} place to win', g_pod: '🎯 {0} place(s) to the podium', g_rivA: '⚔ {0} ahead of you', g_rivB: '⚔ {0} behind you', g_tt: '🎯 Beat {0}', g_chase: '🎯 Fill the escape meter',
+      c_lap: ['Great lap! Keep going!', 'You’re on fire 🔥', 'Keep this pace!', 'Beautiful line!'], c_pos: 'Nice! P{0} 💪', c_best: 'Best lap! ⏱',
+      r_star: '{0} ★ to the {1} chest', r_miss: 'Mission: {0} ({1}/{2})', r_seas: 'Season: tier {0} in {1} pts', r_daily: 'Daily challenge waiting: {0}' },
+    ar: { s_name: 'الموسم', s_title: 'بطاقة الموسم', s_ends: 'ينتهي الموسم بعد {0} يوم', s_tier: 'المستوى {0}', s_claim: 'خذ', s_xp: '{0} / {1} نقطة موسم', s_gain: '+{0} نقطة موسم', s_up: 'فُتح المستوى {0}!', s_how: 'كل سباق يمنح نقاطًا: المركز والأسلوب والنجوم والتحديات.', s_months: ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+      o_motiv: 'التحفيز', o_goal: 'الهدف أثناء السباق', o_cheer: 'التشجيع', o_remind: 'تذكيرات القائمة', o_on: 'ظاهر', o_off: 'مخفي', o_no: 'لا', o_yes: 'نعم', o_norm: 'عادي', o_max: 'أقصى', o_nil: 'بدون',
+      g_win: '👑 حافظ على الصدارة!', g_p1: '🎯 بقي {0} مركز للفوز', g_pod: '🎯 بقي {0} مركز للمنصة', g_rivA: '⚔ {0} أمامك', g_rivB: '⚔ {0} خلفك', g_tt: '🎯 تجاوز {0}', g_chase: '🎯 املأ عداد الإفلات',
+      c_lap: ['لفة رائعة! واصل!', 'أنت مشتعل 🔥', 'حافظ على الإيقاع!', 'مسار رائع!'], c_pos: 'أحسنت! المركز {0} 💪', c_best: 'أفضل لفة! ⏱',
+      r_star: 'بقي {0} ★ لصندوق {1}', r_miss: 'مهمة: {0} ({1}/{2})', r_seas: 'الموسم: المستوى {0} بعد {1} نقطة', r_daily: 'تحدي اليوم ينتظرك: {0}' },
+    tn: { s_name: 'السيزون', s_title: 'باس السيزون', s_ends: 'السيزون يوفى بعد {0} نهار', s_tier: 'المستوى {0}', s_claim: 'خوذ', s_xp: '{0} / {1} نقطة', s_gain: '+{0} نقطة سيزون', s_up: 'المستوى {0} تحل!', s_how: 'كل كورسة تجيب نقاط: البلاصة، الستايل، النجوم والتحديات.', s_months: ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+      o_motiv: 'التحفيز', o_goal: 'الهدف في الكورسة', o_cheer: 'التشجيع', o_remind: 'تذكير في المينو', o_on: 'ظاهر', o_off: 'مخبي', o_no: 'لا', o_yes: 'إيه', o_norm: 'عادي', o_max: 'ماكسيموم', o_nil: 'بلاش',
+      g_win: '👑 خلي روحك الأول!', g_p1: '🎯 باقي {0} بلاصة وتربح', g_pod: '🎯 باقي {0} بلايص للبوديوم', g_rivA: '⚔ {0} قدامك', g_rivB: '⚔ {0} وراك', g_tt: '🎯 فوت {0}', g_chase: '🎯 عمّر عداد الهروب',
+      c_lap: ['دورة هايلة! كمل!', 'إنت نار 🔥', 'خليك هكا!', 'تراجكتوار تحفة!'], c_pos: 'برافو! البلاصة {0} 💪', c_best: 'أحسن دورة! ⏱',
+      r_star: 'باقي {0} ★ لصندوق {1}', r_miss: 'مهمة: {0} ({1}/{2})', r_seas: 'السيزون: المستوى {0} بعد {1} نقطة', r_daily: 'تحدي النهار يستنى فيك: {0}' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const pick = a => Array.isArray(a) ? a[Math.floor(Math.random() * a.length)] : a;
+  const S = () => SAVE.settings;
+  const opt = (k, d) => (S()[k] === undefined ? d : S()[k]);
+
+  // ===================== PASS DE SAISON =====================
+  const PER = 400, TIERS = 30;
+  const sid = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+  const ss = () => { let s = SAVE.ss; if (!s || s.id !== sid()) s = SAVE.ss = { id: sid(), xp: 0, got: [] }; return s; };
+  const reward = n => { // n = 1..30
+    if (n === TIERS) return { m: 150000, xp: 3000, ic: '👑', big: 1 };
+    if (n % 10 === 0) return { m: 40000 + n * 1000, xp: 1500, ic: '💎', big: 1 };
+    if (n % 5 === 0) return { m: 15000 + n * 500, xp: 800, ic: '🎁', big: 1 };
+    return { m: 2000 + n * 300, xp: 150 + n * 10, ic: n % 2 ? '💰' : '⚡' };
+  };
+  const tierOf = xp => Math.min(TIERS, Math.floor(xp / PER));
+  const ready = () => { const s = ss(), t = tierOf(s.xp); for (let n = 1; n <= t; n++) if (!s.got.includes(n)) return true; return false; };
+  function daysLeft() { const d = new Date(), e = new Date(d.getFullYear(), d.getMonth() + 1, 1); return Math.max(1, Math.ceil((e - d) / 864e5)); }
+  function seasonChip() {
+    let c = $('season-chip'); if (!c) { const st = $('star-chip') || $('lvl-chip'); if (!st) return; c = document.createElement('div'); c.id = 'season-chip'; c.className = 'seachip'; c.setAttribute('role', 'button'); c.tabIndex = 0; st.after(c); c.onclick = openSeason; }
+    const s = ss(), t = tierOf(s.xp), k = t >= TIERS ? 1 : (s.xp % PER) / PER;
+    c.innerHTML = `<i style="--k:${k}"><b>${t}</b></i><span>${tl('s_name')}</span>`; c.classList.toggle('ready', ready());
+  }
+  function claim(n) { const s = ss(); if (s.got.includes(n) || tierOf(s.xp) < n) return; s.got.push(n); const r = reward(n); SAVE.money += r.m; try { addXP(r.xp); } catch (e) { } saveGame(); UI.updMoney(); try { AU.chime(); } catch (e) { } toast(`${r.ic} ${fmt(tl('s_tier'), n)} : +${money(r.m)} · +${r.xp} XP`); openSeason(); }
+  function openSeason() {
+    const el = $('prog'); if (!el) return; const s = ss(), t = tierOf(s.xp), m = new Date().getMonth();
+    const tiles = Array.from({ length: TIERS }, (_, i) => { const n = i + 1, r = reward(n), got = s.got.includes(n), can = !got && n <= t;
+      return `<div class="sp-t ${got ? 'got' : can ? 'can' : n <= t + 1 ? 'next' : ''} ${r.big ? 'big' : ''}"><small>${n}</small><span>${got ? '✓' : r.ic}</span><b>${money(r.m)}</b>${can ? `<button class="sp-c" data-n="${n}">${tl('s_claim')}</button>` : ''}</div>`; }).join('');
+    el.innerHTML = `<div class="pg-box spbox"><div class="ts-head"><div><small>🌙 ${tl('s_name')} · ${tl('s_months')[m]}</small><h2>${tl('s_title')}</h2></div><button class="ts-x" aria-label="✕">✕</button></div>
+<div class="sp-top"><div class="sp-bar"><u style="width:${Math.min(100, s.xp / (PER * TIERS) * 100)}%"></u></div><p><b>${fmt(tl('s_tier'), t)}</b> · ${fmt(tl('s_xp'), s.xp % PER, PER)} · ${fmt(tl('s_ends'), daysLeft())}</p><small>${tl('s_how')}</small></div>
+<div class="sp-g">${tiles}</div></div>`;
+    el.classList.remove('hidden');
+    const close = () => { el.classList.add('hidden'); el.innerHTML = ''; };
+    el.querySelector('.ts-x').onclick = close; el.onclick = e => { if (e.target === el) close(); };
+    el.querySelectorAll('.sp-c').forEach(b => b.onclick = e => { e.stopPropagation(); claim(+b.dataset.n); });
+    const nx = el.querySelector('.sp-t.can, .sp-t.next'); if (nx) setTimeout(() => nx.scrollIntoView({ block: 'nearest', inline: 'center' }), 60);
+  }
+  window.openSeason = openSeason;
+  const _upd = UI.updMoney; UI.updMoney = function () { _upd.apply(this, arguments); try { seasonChip(); } catch (e) { } };
+
+  // ===================== points de saison + encouragements dans les résultats =====================
+  const _res = UI.results; UI.results = function (res) {
+    let st0 = 0; try { const m = SAVE.stars || {}; for (const d of TRACKS) st0 += Math.min(3, m[d.id] || 0); } catch (e) { }
+    _res.apply(this, arguments);
+    try {
+      const s = ss(), t0 = tierOf(s.xp);
+      let st1 = 0; const m = SAVE.stars || {}; for (const d of TRACKS) st1 += Math.min(3, m[d.id] || 0);
+      let pts = 60 + (res.mode === 'race' && res.pos === 1 ? 90 : res.mode === 'race' && res.pos <= 3 ? 50 : 0) + (res.success ? 40 : 0) + Math.min(120, Math.round((res.style || 0) / 60)) + (st1 - st0) * 40 + ((G.cfg || {}).online ? 40 : 0) + ((G.cfg || {}).daily ? 60 : 0) + ((G.cfg || {}).cup ? 30 : 0);
+      s.xp += pts; saveGame();
+      const t1 = tierOf(s.xp);
+      const box = document.querySelector('#res-body .rcol2 .rbtns'); if (box) box.insertAdjacentHTML('beforebegin', `<button class="spres ${t1 > t0 ? 'up' : ''}"><span>🌙</span><div><b>${t1 > t0 ? fmt(tl('s_up'), t1) : fmt(tl('s_gain'), pts)}</b><i><u style="width:${t1 >= TIERS ? 100 : (s.xp % PER) / PER * 100}%"></u></i></div><em>${fmt(tl('s_tier'), t1)}</em></button>`);
+      const b = document.querySelector('#res-body .spres'); if (b) b.onclick = openSeason;
+      seasonChip();
+    } catch (e) { console.warn(e); }
+  };
+
+  // ===================== options de motivation =====================
+  const _ro = UI.renderOptions; UI.renderOptions = function () {
+    _ro.apply(this, arguments);
+    try {
+      const p = $('o-panel'); if (!p || p.querySelector('.omotiv')) return;
+      const seg = (k, d, opts) => `<div class="seg" data-mk="${k}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(opt(k, d)) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+      const row = (l, c) => `<div class="orow"><label>${l}</label>${c}</div>`;
+      p.insertAdjacentHTML('beforeend', `<div class="omotiv"><h4>🔥 ${tl('o_motiv')}</h4>${row(tl('o_goal'), seg('mGoal', 1, [[1, tl('o_on')], [0, tl('o_off')]]))}${row(tl('o_cheer'), seg('mCheer', 1, [[0, tl('o_nil')], [1, tl('o_norm')], [2, tl('o_max')]]))}${row(tl('o_remind'), seg('mRemind', 1, [[1, tl('o_yes')], [0, tl('o_no')]]))}</div>`);
+      p.querySelectorAll('.omotiv .seg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { S()[g.dataset.mk] = +b.dataset.v; saveGame(); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+    } catch (e) { console.warn(e); }
+  };
+
+  // ===================== bandeau d'objectif + encouragements en course =====================
+  let gEl = null, gT = 0, lastLap = 0, lastPos = 0, lastBest = Infinity;
+  function goalText() {
+    const cfg = G.cfg || {}, p = G.player;
+    if (cfg.mode === 'chase') return tl('g_chase');
+    if (cfg.mode === 'tt') { const tg = G.target || (G.ghost && G.ghost.lap); return tg ? fmt(tl('g_tt'), (Math.floor(tg / 60)) + ':' + ((tg % 60) < 10 ? '0' : '') + (tg % 60).toFixed(2)) : ''; }
+    const pos = parseInt(($('h-pos') || {}).textContent, 10) || 0; let s = pos === 1 ? tl('g_win') : pos <= 3 ? fmt(tl('g_p1'), pos - 1) : fmt(tl('g_pod'), pos - 3);
+    const rv = (G.cars || []).find(c => c.rival); if (rv && p) s += ' · ' + fmt(rv.progress > p.progress ? tl('g_rivA') : tl('g_rivB'), String(rv.name).replace('⚔ ', ''));
+    return s;
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const on = opt('mGoal', 1) && G.state === 'race' && G.cfg && !G.cfg.drift;
+      if (!gEl) { gEl = document.createElement('div'); gEl.id = 'goal-rib'; $('hud').appendChild(gEl); }
+      gEl.classList.toggle('on', !!on);
+      if (on && (gT -= dt) <= 0) { gT = 0.5; const tx = goalText(); if (gEl.textContent !== tx) gEl.textContent = tx; }
+      if (G.state === 'countdown') { lastLap = 0; lastPos = 0; lastBest = Infinity; }
+      const ch = opt('mCheer', 1);
+      if (G.state === 'race' && ch >= 2) {
+        const lap = G.player && G.player.lap || (G.laps ? G.laps.length : 0);
+        if (G.laps && G.laps.length > lastLap) { lastLap = G.laps.length; const lt = G.laps[G.laps.length - 1]; if (lt && lt < lastBest && lastBest < Infinity) popup(tl('c_best'), '#7dffa8'); else popup(pick(tl('c_lap')), '#ffe08a'); lastBest = Math.min(lastBest, lt || Infinity); }
+        const pos = parseInt(($('h-pos') || {}).textContent, 10) || 0;
+        if (lastPos && pos && pos < lastPos) popup(fmt(tl('c_pos'), pos), '#7dffa8');
+        lastPos = pos;
+      }
+    } catch (e) { }
+  };
+  // « Aucun » coupe aussi la radio du coach
+  const _cs = coachSay; coachSay = function () { if (opt('mCheer', 1) === 0) return false; return _cs.apply(this, arguments); };
+
+  // ===================== rappels d'objectifs au menu =====================
+  function reminders() {
+    const out = [];
+    try { const m = SAVE.stars || {}; let st = 0; for (const d of TRACKS) st += Math.min(3, m[d.id] || 0); const CH = [10, 25, 45, 70, 105], N = ['Bronze', 'Argent', 'Or', 'Platine', 'Légende'], c = SAVE.starClaim | 0; if (c < CH.length && st < CH[c]) out.push(fmt(tl('r_star'), CH[c] - st, N[c])); } catch (e) { }
+    try { const w = SAVE.wk; if (w && w.list) { const x = w.list.find(q => !q.done); if (x) { const lbl = (tl('m') || {})[x.id]; if (lbl) out.push(fmt(tl('r_miss'), fmt(lbl, x.goal), x.n, x.goal)); } } } catch (e) { }
+    try { const s = ss(), t = tierOf(s.xp); if (t < TIERS) out.push(fmt(tl('r_seas'), t + 1, PER - s.xp % PER)); } catch (e) { }
+    return out;
+  }
+  function ticker() {
+    const hero = document.querySelector('#scr-main .hero'); if (!hero) return;
+    let el = $('goal-tick'); if (!el) { el = document.createElement('div'); el.id = 'goal-tick'; hero.after(el); }
+    const on = opt('mRemind', 1), list = on ? reminders() : []; el.style.display = list.length ? '' : 'none'; if (!list.length) return;
+    let k = 0; const show = () => { el.innerHTML = `<span>🎯</span><b>${esc(list[k % list.length])}</b>`; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); k++; };
+    clearInterval(ticker.t); show(); ticker.t = setInterval(() => { if (!$('scr-main').classList.contains('hidden')) show(); }, 4500);
+  }
+  const _show = UI.show; UI.show = function (n) { const r = _show.apply(this, arguments); if (n === 'main') try { ticker(); seasonChip(); } catch (e) { } return r; };
+  addEventListener('load', () => setTimeout(() => { try { seasonChip(); ticker(); } catch (e) { console.warn(e); } }, 700));
 })();
 </script>
 </body>

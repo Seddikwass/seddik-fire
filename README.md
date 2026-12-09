@@ -65,3 +65,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V266
 - En ligne : l’hôte peut ajouter 2, 4 ou 6 bots dans le salon (jusqu’à 8 voitures). Les bots roulent chez l’hôte et leurs positions sont envoyées aux autres joueurs.
+
+## V267
+- Pass de saison mensuel : 30 paliers (argent, XP, coffres aux paliers 5/10/15/20/25, 150 000 $ au palier 30), points gagnés à chaque course, pastille dans la barre du haut.
+- Options > Motivation : objectif en course (bandeau), encouragements (aucun / normal / maximum), rappels d’objectifs au menu.

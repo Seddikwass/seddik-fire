@@ -78,3 +78,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - 2 nouveaux circuits : El Haouaria (falaises du Cap Bon, phare) et Chenini (ksar perché, troglodytes, mosquée blanche) — 41 circuits.
 - Chapitre de carrière « Trésors cachés » (étapes 66 à 70) — 70 étapes.
 - Confettis aux victoires, feu d’artifice pour les coupes, finales, médailles d’or et paliers de saison ; célébration avec projecteurs à l’achat d’une voiture.
+
+## V270
+- Nouveau mode **💥 Élimination** (Course rapide) : toutes les 25 s, le dernier en piste est éliminé — reste le dernier pour gagner. Compte à rebours, alerte « TU ES DERNIER ».
+- 2 nouveaux circuits : **Kerkouane** (cité punique au bord de la mer) et **Takrouna** (village perché sur son rocher) — 43 circuits.

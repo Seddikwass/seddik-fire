@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07080b">
 <title>SUPER SEDDIK &amp; JOUD — 3D street racing</title>
-<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 41 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
+<meta name="description" content="SUPER SEDDIK &amp; JOUD: free 3D street racing across Tunisia. 43 tracks, 83 vehicles, bike races, career, police chases, garage and tuning. 9 languages, playable offline.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SUPER SEDDIK &amp; JOUD — 3D street racing">
-<meta property="og:description" content="Race, drift and escape the police on 41 Tunisian tracks. Free, in 9 languages, on phone and computer.">
+<meta property="og:description" content="Race, drift and escape the police on 43 Tunisian tracks. Free, in 9 languages, on phone and computer.">
 <meta property="og:image" content="https://super-joud.onrender.com/icons/icon-512.png">
 <meta property="og:url" content="https://super-joud.onrender.com/">
 <meta name="twitter:card" content="summary">
@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V269</span>
+    <span id="build-tag" aria-label="Version">V270</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -4810,6 +4810,11 @@ TRACKS.push(
  Object.assign({}, TRACKS[3], {id:'haouaria',name:'El Haouaria — Cap Bon',sub:'El Haouaria • Falaises, grottes romaines et phare du cap',theme:'coast',seed:409,pts:[[0,-400,6],[0,-110,9],[100,130,13],[250,330,17],[460,370,14],[590,220,10],[520,40,7],[640,-140,9],[540,-360,10],[340,-480,8],[140,-470,6]],env:{sky:[0.12,0.38,0.86],hor:[0.72,0.86,0.96],gnd:[0.3,0.36,0.26],fog:[0.7,0.84,0.95],fogDen:0.0016,sunDir:nrm([0.35,0.6,0.42]),sunCol:[1.3,1.2,1.02],wet:0,clouds:0.4,sunSize:0.0013,sat:1.08,grade:GR([0.0,0.02,0.03],[1.02,1.02,1.0],0.27)}}),
  Object.assign({}, TRACKS.find(x => x.id === 'tataouine'), {id:'chenini',name:'Chenini — Village berbère',sub:'Chenini • Ksar perché, maisons troglodytes et mosquée blanche',seed:419,pts:[[0,-390,10],[20,-100,16],[-80,130,24],[-20,330,32],[170,430,36],[380,390,28],[490,220,20],[420,40,14],[560,-140,18],[470,-360,14],[270,-470,11],[90,-460,10]]}),
 );
+/* V270 — Kerkouane et Takrouna */
+TRACKS.push(
+ Object.assign({}, TRACKS[3], {id:'kerkouane',name:'Kerkouane — Cité punique',sub:'Kerkouane • Cité punique au bord de la mer',theme:'coast',seed:421,pts:[[0,-400,3],[10,-110,4],[110,140,6],[260,340,8],[460,370,6],[590,220,4],[520,40,3],[640,-140,4],[540,-360,5],[340,-480,4],[140,-470,3]],env:{sky:[0.14,0.42,0.88],hor:[0.74,0.88,0.96],gnd:[0.36,0.36,0.26],fog:[0.74,0.86,0.95],fogDen:0.0016,sunDir:nrm([0.5,0.58,0.3]),sunCol:[1.32,1.18,0.98],wet:0,clouds:0.3,sunSize:0.0014,sat:1.06,grade:GR([0.0,0.015,0.025],[1.03,1.02,0.98],0.27)}}),
+ Object.assign({}, TRACKS.find(x => x.id === 'kef'), {id:'takrouna',name:'Takrouna — Village perché',sub:'Takrouna • Village perché sur son rocher',seed:431,pts:[[0,-400,8],[20,-110,14],[-90,130,22],[-30,330,30],[160,440,34],[370,400,26],[490,230,18],[420,50,12],[560,-130,16],[470,-360,12],[270,-480,9],[90,-460,8]],env:{sky:[0.2,0.4,0.82],hor:[0.86,0.82,0.72],gnd:[0.4,0.38,0.24],fog:[0.82,0.78,0.7],fogDen:0.0016,sunDir:nrm([-0.5,0.45,0.4]),sunCol:[1.42,1.12,0.84],wet:0,clouds:0.25,sunSize:0.0018,sat:1.05,grade:GR([0.02,0.012,0.0],[1.05,1.0,0.92],0.3)},cols:[[0.5,0.48,0.3],[0.46,0.44,0.28],[0.42,0.4,0.26],[0.66,0.58,0.46],[0.6,0.52,0.42],[0.7,0.62,0.5]]}),
+);
 const TRACK_PAL = {
   gabes: { walls: [[0.9, 0.84, 0.72], [0.86, 0.78, 0.64], [0.95, 0.93, 0.88]], shut: [[0.08, 0.4, 0.3], [0.1, 0.36, 0.62]], dome: 0.1 },
   kelibia: { walls: [[0.96, 0.95, 0.92], [0.92, 0.9, 0.86]], shut: [[0.06, 0.34, 0.74], [0.1, 0.5, 0.7]], dome: 0.12 },
@@ -5810,6 +5815,9 @@ function buildTrack(def, quality) {
     function whiteMosque(o) { const mb = ch(rk(o.i)), P = LF(o), Wc = [0.96, 0.95, 0.92]; const q = P(0, 0, 0); mb.box(q[0], q[1], q[2], 8, 5, 8, Wc, 0, o.yaw); mb.dome(q[0], q[1] + 5, q[2], 3.4, 3, 3.4, 12, 5, Wc, 0); const m = P(5, 0, 3); mb.box(m[0], m[1], m[2], 2.2, 12, 2.2, Wc, 0, o.yaw); mb.dome(m[0], m[1] + 12, m[2], 1.1, 1.3, 1.1, 8, 3, Wc, 0); }
     if (id === 'haouaria') { put(cliffs, 0.22, sea, W + 18, 22); put(lighthouse, 0.42, sea, W + 20, 5); put(cliffs, 0.66, sea, W + 18, 22); for (const f of [0.52, 0.56]) put(boat, f, sea, W + 13, 5); put(village, 0.85, land, W + 24, 18); }
     if (id === 'chenini') { put(ksar, 0.2, 0, W + 30, 18); put(troglo, 0.4, 0, W + 22, 14); put(whiteMosque, 0.58, 0, W + 26, 10); put(troglo, 0.74, 0, W + 22, 14); put(ksar, 0.9, 0, W + 30, 18); }
+    function rock(o) { const mb = ch(rk(o.i)), P = LF(o); for (let k = 0; k < 9; k++) { const q = P((r() - 0.5) * 18, 0, (r() - 0.5) * 14); mb.box(q[0], q[1] - 1, q[2], 6 + r() * 5, 6 + r() * 14, 6 + r() * 5, jit([0.66, 0.58, 0.46], r, 0.06), 17, r() * 3); } const top = P(0, 16, 0); for (let k = 0; k < 6; k++) mb.box(top[0] + (r() - 0.5) * 10, top[1] + r() * 2, top[2] + (r() - 0.5) * 8, 3 + r() * 2, 3 + r() * 2, 3 + r() * 2, jit([0.94, 0.92, 0.86], r, 0.03), 0, r() * 3); }
+    if (id === 'kerkouane') { put(ruins, 0.24, land, W + 28, 22); put(ruins, 0.48, land, W + 28, 22); put(lighthouse, 0.7, sea, W + 20, 5); for (const f of [0.6, 0.64]) put(boat, f, sea, W + 13, 5); }
+    if (id === 'takrouna') { put(rock, 0.3, 0, W + 34, 22); put(whiteMosque, 0.55, 0, W + 26, 10); put(rock, 0.8, 0, W + 34, 22); olives(90, W + 12, 70); }
     if (id === 'bulla_regia') { put(ruins, 0.3, 0, W + 30, 22); put(o => temple(o, 4), 0.62, 0, W + 28, 14); put(ruins, 0.84, 0, W + 30, 22); olives(80, W + 12, 70); }
     if (id === 'gabes') { put(palmGrove, 0.2, land, W + 22, 20); put(palmGrove, 0.36, land, W + 22, 20); put(palmGrove, 0.82, land, W + 22, 20); for (const f of [0.55, 0.59, 0.63, 0.68]) put(boat, f, sea, W + 13, 5); put(village, 0.46, land, W + 24, 18); put(o => minaret(o, 18, [0.9, 0.84, 0.72]), 0.72, land, W + 28, 6); }
     if (id === 'nefta') { put(zaouias, 0.3, 0, W + 30, 22); put(palmGrove, 0.5, 0, W + 22, 20); put(palmGrove, 0.7, 0, W + 22, 20); put(palmGrove, 0.9, 0, W + 22, 20); }
@@ -9266,7 +9274,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V269';
+const GAME_VERSION = 'V270';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12441,6 +12449,100 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
     setTimeout(() => { if (el.className === 'on') el.onclick(); }, 3800);
     celebrate('fireworks');
   }
+})();
+</script>
+<style>
+/* V270 — mode élimination */
+.mode.elmode{border-color:rgba(255,80,80,.5)!important;background:linear-gradient(135deg,rgba(255,60,60,.16),rgba(10,16,26,.85) 60%)!important}
+#elim-hud{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 60px);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 18px 8px;border-radius:14px;background:rgba(10,6,10,.7);border:1px solid rgba(255,90,90,.45);pointer-events:none;min-width:180px}
+#elim-hud small{font:800 10px var(--fb);letter-spacing:.2em;color:#ffb3b3}
+#elim-hud b{font:400 30px/1 var(--fh);color:#fff;font-variant-numeric:tabular-nums}
+#elim-hud i{display:block;width:150px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#elim-hud u{display:block;height:100%;background:linear-gradient(90deg,#ff3b3b,#ffb020);transition:width .2s linear}
+#elim-hud em{font:800 11.5px var(--fb);font-style:normal;color:#cfd8e3}
+#elim-hud.soon b{color:#ff6b6b;animation:elPulse .5s ease-in-out infinite alternate}
+#elim-hud.danger{border-color:#ff3b3b;box-shadow:0 0 22px rgba(255,40,40,.55)}#elim-hud.danger em{color:#ff8080}
+@keyframes elPulse{to{transform:scale(1.15)}}
+@media (max-height:540px){#elim-hud{top:calc(max(8px,env(safe-area-inset-top)) + 54px);padding:4px 14px 6px}#elim-hud b{font-size:24px}}
+</style>
+<script>
+/* =====================================================================
+   V270 — mode ÉLIMINATION : toutes les 25 s, le dernier est éliminé ; reste le dernier en piste !
+   + textes de Kerkouane et Takrouna
+   ===================================================================== */
+(() => {
+  const TRK = {
+    kerkouane: ['Kerkouane • Cité punique au bord de la mer', 'Kerkouane • Punic city by the sea', 'كركوان • مدينة بونية على البحر', 'كركوان • مدينة بونية على البحر'],
+    takrouna: ['Takrouna • Village perché sur son rocher', 'Takrouna • Village perched on its rock', 'تكرونة • قرية معلقة على صخرتها', 'تكرونة • القرية فوق الصخرة'],
+  };
+  for (const k in TRK) { TXT.trk[k] = TRK[k].slice(0, 3); TN_CONTENT.trk[k] = TRK[k][3]; }
+  const L = {
+    fr: { m_elim: 'Élimination', m_elimD: 'Toutes les 25 s, le dernier est éliminé. Survis jusqu’au bout !', e_in: 'ÉLIMINATION DANS', e_out: '{0} ÉLIMINÉ !', e_you: 'TU ES ÉLIMINÉ', e_win: 'DERNIER EN PISTE !', e_left: '{0} en piste', e_danger: '⚠ TU ES DERNIER !' },
+    en: { m_elim: 'Elimination', m_elimD: 'Every 25 s the last car is out. Survive to the end!', e_in: 'ELIMINATION IN', e_out: '{0} ELIMINATED!', e_you: 'YOU ARE OUT', e_win: 'LAST ONE STANDING!', e_left: '{0} left', e_danger: '⚠ YOU ARE LAST!' },
+    ar: { m_elim: 'إقصاء', m_elimD: 'كل 25 ثانية يُقصى الأخير. اصمد حتى النهاية!', e_in: 'الإقصاء بعد', e_out: 'أُقصي {0}!', e_you: 'لقد أُقصيت', e_win: 'آخر من بقي!', e_left: 'بقي {0}', e_danger: '⚠ أنت الأخير!' },
+    tn: { m_elim: 'إقصاء', m_elimD: 'كل 25 ثانية الأخير يخرج. اصمد للآخر!', e_in: 'الإقصاء بعد', e_out: '{0} خرج!', e_you: 'خرجت', e_win: 'بقيت وحدك!', e_left: 'باقي {0}', e_danger: '⚠ إنت الأخير!' },
+    es: { m_elim: 'Eliminación', m_elimD: 'Cada 25 s cae el último. ¡Sobrevive!' }, pt: { m_elim: 'Eliminação', m_elimD: 'A cada 25 s o último sai. Sobrevive!' },
+    de: { m_elim: 'Ausscheidung', m_elimD: 'Alle 25 s fliegt der Letzte raus. Überlebe!' }, it: { m_elim: 'Eliminazione', m_elimD: 'Ogni 25 s l’ultimo è fuori. Sopravvivi!' }, tr: { m_elim: 'Eleme', m_elimD: 'Her 25 sn’de sonuncu elenir. Hayatta kal!' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const EVERY = 25, FIRST = 30;
+
+  // mode dans Course rapide
+  const _rq = UI.renderQuick; UI.renderQuick = function () {
+    _rq.apply(this, arguments);
+    try {
+      const box = $('q-modes'), q = UI.q; if (!box || box.querySelector('[data-m="elim"]')) return;
+      const b = document.createElement('button'); b.className = 'mode elmode ' + (q.mode === 'elim' ? 'on' : ''); b.dataset.m = 'elim';
+      b.innerHTML = `<b>💥 ${tl('m_elim')}</b><small>${tl('m_elimD')}</small>`;
+      b.onclick = () => { q.mode = 'elim'; if ((TRACKS[q.track] || {}).piste) q.track = 0; UI.renderQuick(); };
+      const ref = box.querySelector('[data-m="drift"]') || box.querySelector('[data-m="tt"]'); ref ? ref.after(b) : box.appendChild(b);
+      if (q.mode === 'elim') box.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x === b));
+    } catch (e) { }
+  };
+  addEventListener('load', () => setTimeout(() => {
+    const go = $('q-go'); if (!go) return; const old = go.onclick;
+    go.onclick = function () { const q = UI.q; if (q.mode !== 'elim') return old.apply(this, arguments); UI.startRace({ mode: 'race', elim: true, track: q.track, laps: 8, opp: Math.max(3, q.opp || 5), diff: q.diff, traffic: 0, weather: q.weather === 1 ? 'rain' : q.weather === 2 ? 'night' : undefined }); };
+  }, 80));
+
+  // logique d'élimination
+  const E = { t: 0, n: 0, el: null, cars: null };
+  const hud = () => E.el || (E.el = (() => { const d = document.createElement('div'); d.id = 'elim-hud'; d.innerHTML = '<small></small><b></b><i><u></u></i><em></em>'; $('hud').appendChild(d); return d; })());
+  const _ai = aiUpdate;
+  aiUpdate = function (c, dt) { if (c.elim) { c.v = Math.max(0, c.v - 18 * dt); c.dv = 0; kin(c, dt); return; } return _ai(c, dt); };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const on = G.cfg && G.cfg.elim; const h = E.el;
+      if (!on) { if (h) h.style.display = 'none'; return; }
+      if (E.cars !== G.cars) { E.cars = G.cars; E.t = FIRST; E.n = 0; }
+      const el = hud(); el.style.display = (G.state === 'race' || G.state === 'countdown') ? '' : 'none';
+      if (G.state !== 'race') return;
+      const p = G.player, act = G.cars.filter(c => (c.kind === 'ai' || c.kind === 'player') && !c.elim);
+      act.sort((a, b) => a.progress - b.progress);
+      const last = act[0];
+      E.t -= dt;
+      el.querySelector('small').textContent = tl('e_in'); el.querySelector('b').textContent = Math.max(0, Math.ceil(E.t)) + ' s';
+      el.querySelector('u').style.width = Math.max(0, Math.min(100, E.t / EVERY * 100)) + '%';
+      el.querySelector('em').textContent = last === p ? tl('e_danger') : fmt(tl('e_left'), act.length);
+      el.classList.toggle('danger', last === p); el.classList.toggle('soon', E.t < 5);
+      if (E.t <= 0 && act.length > 1) {
+        E.t = EVERY; E.n++;
+        if (last === p) { p.elim = true; p.finished = true; p.finishT = 1e6 - E.n; G.state = 'finish'; G.finishWait = 2.5; UI.countdown(tl('e_you')); try { AU.shot(160, 0.5, 'sawtooth', 0.14); } catch (e) { } }
+        else { last.elim = true; last.finished = true; last.finishT = 1e6 - E.n; popup(fmt(tl('e_out'), String(last.name).replace('⚔ ', '')), '#ff6b6b'); try { AU.shot(240, 0.25, 'square', 0.08); } catch (e) { } }
+        const rest = G.cars.filter(c => (c.kind === 'ai' || c.kind === 'player') && !c.elim);
+        if (rest.length === 1 && rest[0] === p && !p.finished) { p.finished = true; p.finishT = G.raceT; G.state = 'finish'; G.finishWait = 2.5; UI.countdown(tl('e_win')); try { AU.chime(); } catch (e) { } }
+      }
+    } catch (e) { }
+  };
+  // résultats : titre adapté et récompense plafonnée (8 tours de base)
+  const _res = UI.results; UI.results = function (res) {
+    try { if (G.cfg && G.cfg.elim) { res.reward = Math.round(([4000, 2400, 1400][res.pos - 1] || 500) / 10) * 10; res.total = Math.round((res.reward + (res.styleBonus || 0)) / 10) * 10; } } catch (e) { }
+    _res.apply(this, arguments);
+    try { if (G.cfg && G.cfg.elim) { const ti = document.querySelector('#res-body .res-title'); if (ti) ti.textContent = res.pos === 1 ? tl('e_win') : '💥 ' + tl('m_elim') + ' · P' + res.pos; } } catch (e) { }
+  };
 })();
 </script>
 </body>

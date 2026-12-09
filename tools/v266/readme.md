@@ -1,69 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.81 — Lumières dynamiques
+- **Lumière des tirs** : chaque tir illumine un instant le sol et les murs autour du canon, surtout la nuit.
+- **Explosions lumineuses** : grenades et barils lancent un flash blanc puis une grande lueur orangée qui s'éteint doucement.
+- **Feux vivants** : les incendies projettent une lueur qui vacille autour d'eux.
+- **Balles traçantes** la nuit : chaque balle laisse une traînée lumineuse.
+
 ## Nouveautés 2.80 — Atmosphère cinématique
 - **Étalonnage cinéma en partie** : vignette, grain de film léger et teinte selon l'événement du jour (sable doré, nuit bleue, soleil de fin d'après-midi).
 - **Air vivant** : poussières qui flottent avec un effet de profondeur quand le soldat bouge, ombres de nuages qui glissent sur la carte.
 - **Tempête de sable visible** : traînées de sable poussées par le vent et brume orangée pendant l'événement.
-
-## Nouveautés 2.79 — Médailles et cadres
-- **Médailles de partie** : Tireur d'élite, Tête brûlée, Œil de lynx, Démolisseur, Marathonien, Survivant, Blitz et Intouchable s'affichent en fin de partie avec une animation, « 1re fois ! » ou le nombre de fois obtenues.
-- **Cadres de niveau** : le badge de niveau du lobby change de cadre aux niveaux 10 (bronze), 20 (argent), 30 (or), 40 (diamant animé) et 60 (feu légendaire).
-
-## Nouveautés 2.78 — Ligues et ambiances
-- **Ligues** : le classement de la semaine se joue en 6 ligues (Bronze, Argent, Or, Platine, Diamant, Maître). Top 5 = montée, 21e et plus = descente. Plus la ligue est haute, plus les rivaux sont forts.
-- **Ambiance du lobby** selon l'événement du jour : couleurs et braises dorées (Tempête de sable), nuit rouge et bleue (Nuit de chasse), vert (Jour des survivants), orange vif (week-end).
-- **Écran d'accueil** : titre FIRE embrasé et pluie de braises.
-
-## Nouveautés 2.77 — QG moderne et objectifs
-- **Mon QG** au lobby : un panneau en verre dépoli qui regroupe un carrousel à faire glisser (coffres, défi d'un ami, événement du jour, défi du jour) et 4 tuiles (classement, collection, titres, Parcours).
-- **Prochains objectifs** en fin de partie : les 2 objectifs les plus proches (niveau, défi du jour, insigne, Lion de Carthage) avec leur barre, et le bouton REJOUER qui pulse « Encore une partie ! ».
-
-## Nouveautés 2.76 — Classement de la semaine
-- **Classement hebdomadaire** face à 29 soldats de l'île : chaque partie ajoute son XP en points. Le classement affiche ta place, le temps restant et l'écart avec le joueur juste devant.
-- **Récompenses du dimanche** : 1er = 3 coffres, Top 3 = 2 coffres, Top 10 = 1 coffre, à récupérer au lobby la semaine suivante.
-
-## Nouveautés 2.75 — Événements de la semaine
-- **Un événement chaque jour de semaine** (le week-end garde son XP ×2) : lundi et jeudi « Tempête de sable » (zone 25 % plus rapide, +25 % d'XP), mardi et vendredi « Nuit de chasse » (+50 XP par élimination), mercredi « Jour des survivants » (+50 % d'XP pour un Top 10).
-- **Titres d'événement** : Roi de la tempête, Faucon de Djerba et Fennec du désert se gagnent aussi pendant leur événement.
-
-## Nouveautés 2.74 — Collection et défi entre amis
-- **Ma collection** : une page avec ton pourcentage de complétion, tes titres, couronnes de boss, étoiles, insignes, étapes réussies et tes records (Top 1, meilleur score, meilleur rang, parties, coffres, vengeances).
-- **Défier un ami** : en fin de partie, un lien à envoyer. L'ami voit « X te défie » au lobby, peut relever le défi sur la même étape, et le jeu lui dit s'il t'a battu.
-
-## Nouveautés 2.73 — Chapitres illustrés et présentation
-- **Chapitres illustrés du Parcours** : chaque chapitre a son paysage dessiné et ses couleurs (oasis, dunes, montagnes de Matmata, médina de nuit, forteresse de feu), avec la progression du chapitre, ses étoiles et la couronne du boss. Le chemin vers la prochaine étape clignote.
-- **Présentation d'avant-partie** : ton pseudo et ton titre face à ta Némésis (ou au nombre d'adversaires), avec le nom de l'étape.
-
-## Nouveautés 2.72 — Niveau supérieur
-- **Célébration du niveau** : quand tu passes un niveau (fin de partie, coffre, défi, mission), un grand médaillon animé « NIV. 7 » s'affiche avec rayons, fanfare et vibration. Tous les 5 niveaux, un message spécial de palier.
-
-## Nouveautés 2.71 — Missions de boss et sons de victoire
-- **Missions de boss** : chaque étape de boss du Parcours (10, 20, 30, 40, 50) a une mission spéciale (gagner sans se soigner, avec 5 éliminations, en moins de 6 minutes…). Réussie, elle rapporte +600 XP et une couronne 👑 sur la carte.
-- **Sons de victoire** : un accord puissant avec cymbale pour le Top 1, et un plus court pour un Top 5.
-
-## Nouveautés 2.70 — Partage et lobby vivant
-- **Carte de résultat à partager** : en fin de partie, le bouton « Partager mon résultat » crée une image (rang, pseudo, titre, éliminations, dégâts, survie, étoiles) prête à envoyer sur WhatsApp, Instagram ou Facebook.
-- **Lobby vivant** : des braises montent dans l'écran d'accueil et un reflet lumineux passe sur le bouton JOUER.
-
-## Nouveautés 2.69 — Némésis et ralenti
-- **Némésis** : le soldat qui t'a éliminé devient ta Némésis. Il revient à la partie suivante, annoncé à l'atterrissage et marqué d'un badge rouge « ☠ NÉMÉSIS ». L'éliminer rapporte +300 XP de vengeance.
-- **Ralenti du Top 1** : la dernière élimination passe au ralenti avec des bandes de cinéma.
-- **Ton titre au-dessus de ton soldat** pendant les premières secondes de chaque partie.
-
-## Nouveautés 2.68 — Coffres et titres
-- **Coffres** : un Top 1, un Top 5 ou 5 éliminations rapportent un coffre (Commun, Rare, Épique, Légendaire) à ouvrir en fin de partie, avec animation. Il contient de l'XP ou un titre rare. Les coffres non ouverts attendent au lobby.
-- **Titres** : 14 titres à afficher sous le pseudo (Lion de Carthage, Faucon de Djerba, Roi de la tempête, Cœur de feu…). Certains se gagnent par les exploits, d'autres seulement dans les coffres.
-
-## Nouveautés 2.67 — Défi du jour et insignes
-- **Défi du jour** : un objectif par jour (élim., Top 5, survie, dégâts, Parcours…) qui rapporte +400 XP, avec compte à rebours jusqu'à minuit.
-- **Insignes d'étoiles** : Recrue de l'île, Bronze, Argent, Or, Diamant, Légende de Seddik, avec la progression vers l'insigne suivant.
-- **Prime de courage** : +250 XP après 3 défaites d'affilée. Les séries de victoires sont annoncées.
-- **Record en direct** : « Nouveau record » dès que tu dépasses ton meilleur nombre d'éliminations, et compteur d'éliminations animé.
-- **Conseil du sergent** après une défaite, adapté à la façon dont tu es tombé.
-
-## Nouveautés 2.66 — Parcours illustré et motivation
-- **Carte du Parcours** : les 50 étapes deviennent un chemin en zigzag, en 5 chapitres (Recrue, Soldat, Vétéran, Élite, Légende). Boss 👑 toutes les 10 étapes, 🎁 sur les étapes à récompense, nœud « ICI » pulsant, fiche détaillée de l'étape et bouton « Jouer cette étape ».
-- **Étoiles** : 1 ★ pour la victoire, 2 ★ avec 3 éliminations, 3 ★ avec 6. Total sur 150, barre de progression du Parcours.
-- **Annonces en jeu** : Premier sang, Double / Triple / Quadra kill, Inarrêtable, et paliers Top 10, Top 5, Podium, Duel final.
-- **Fin de partie** : étoiles animées, nouveau meilleur classement, « plus que N places pour le Top 1 », prochaine étape, citation motivante.
-- **Lobby** : bandeau Parcours / Top 1 / Étoiles et citations motivantes qui changent toutes les 9 secondes.

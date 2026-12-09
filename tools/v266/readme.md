@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.85 — Nuit habitée
+- **Maisons éclairées** : la nuit et au coucher du soleil, la lumière des fenêtres et des portes déborde sur le sol autour des maisons, avec un léger vacillement.
+- **Lucioles** : les nuits de partie, de petites lucioles clignotent autour des buissons.
+
 ## Nouveautés 2.84 — Oiseaux et impacts
 - **Oiseaux posés au sol** : de petits groupes picorent ici et là, et s'envolent tous ensemble quand un soldat approche, qu'un véhicule passe ou qu'un coup de feu éclate. Un envol d'oiseaux peut trahir un ennemi caché.
 - **Balles perdues** : elles soulèvent un petit nuage de sable en retombant, ou une gerbe avec un rond dans l'eau.

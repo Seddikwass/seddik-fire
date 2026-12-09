@@ -25,3 +25,6 @@
 #sfLbM .lrw b{font:900 italic 18px/1.1 var(--f-head,system-ui)}
 #sfLbM .lrw button{padding:10px 20px;border:0;border-radius:12px;background:linear-gradient(180deg,#ff8a2a,#e0450f);color:#fff;font:800 italic 15px/1 var(--f-head,system-ui);text-transform:uppercase;box-shadow:0 3px 0 #8a2a06;cursor:pointer}
 #sfEndPlus .eb.lbx{background:rgba(255,211,107,.14);border-color:rgba(255,211,107,.55);color:#ffe7a6}
+#sfLbM .lrw em{font-style:normal;font:900 13px/1.2 system-ui;padding:4px 12px;border-radius:999px}
+#sfLbM .lrw em.up{background:rgba(80,200,120,.25);color:#9be8ad}
+#sfLbM .lrw em.dn{background:rgba(255,80,60,.22);color:#ffb0a0}

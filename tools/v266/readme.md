@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.78 — Ligues et ambiances
+- **Ligues** : le classement de la semaine se joue en 6 ligues (Bronze, Argent, Or, Platine, Diamant, Maître). Top 5 = montée, 21e et plus = descente. Plus la ligue est haute, plus les rivaux sont forts.
+- **Ambiance du lobby** selon l'événement du jour : couleurs et braises dorées (Tempête de sable), nuit rouge et bleue (Nuit de chasse), vert (Jour des survivants), orange vif (week-end).
+- **Écran d'accueil** : titre FIRE embrasé et pluie de braises.
+
 ## Nouveautés 2.77 — QG moderne et objectifs
 - **Mon QG** au lobby : un panneau en verre dépoli qui regroupe un carrousel à faire glisser (coffres, défi d'un ami, événement du jour, défi du jour) et 4 tuiles (classement, collection, titres, Parcours).
 - **Prochains objectifs** en fin de partie : les 2 objectifs les plus proches (niveau, défi du jour, insigne, Lion de Carthage) avec leur barre, et le bouton REJOUER qui pulse « Encore une partie ! ».

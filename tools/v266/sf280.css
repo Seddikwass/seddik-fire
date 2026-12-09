@@ -1,0 +1,11 @@
+/* ===== v2.80 — Atmosphère cinématique en jeu ===== */
+#sfAtmo{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s}
+#sfVig{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse 85% 75% at 50% 52%,transparent 55%,rgba(0,0,0,.42) 100%)}
+body:has(#hud:not([hidden])) #sfVig{opacity:1}
+#sfVig::after{content:"";position:absolute;inset:-50%;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:sfGrain .9s steps(4) infinite}
+@keyframes sfGrain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(0,0)}}
+body[data-sf-atmo=sable]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 85% 75% at 50% 52%,rgba(220,150,60,.06) 40%,rgba(120,70,20,.5) 100%),linear-gradient(180deg,rgba(230,170,80,.16),rgba(200,130,50,.1))}
+body[data-sf-atmo=chasse]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 80% 70% at 50% 52%,transparent 45%,rgba(4,8,30,.6) 100%),linear-gradient(180deg,rgba(30,50,120,.16),rgba(20,30,80,.12))}
+body[data-sf-atmo=veteran]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 85% 75% at 50% 52%,transparent 55%,rgba(0,0,0,.4) 100%),radial-gradient(circle at 85% 0%,rgba(255,230,160,.22),transparent 45%)}
+body[data-sf-atmo=we]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 85% 75% at 50% 52%,transparent 55%,rgba(0,0,0,.42) 100%),radial-gradient(circle at 88% 0%,rgba(255,170,80,.22),transparent 45%)}
+@media (prefers-reduced-motion:reduce){#sfVig::after{animation:none}}

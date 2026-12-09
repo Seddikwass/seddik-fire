@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.80 — Atmosphère cinématique
+- **Étalonnage cinéma en partie** : vignette, grain de film léger et teinte selon l'événement du jour (sable doré, nuit bleue, soleil de fin d'après-midi).
+- **Air vivant** : poussières qui flottent avec un effet de profondeur quand le soldat bouge, ombres de nuages qui glissent sur la carte.
+- **Tempête de sable visible** : traînées de sable poussées par le vent et brume orangée pendant l'événement.
+
 ## Nouveautés 2.79 — Médailles et cadres
 - **Médailles de partie** : Tireur d'élite, Tête brûlée, Œil de lynx, Démolisseur, Marathonien, Survivant, Blitz et Intouchable s'affichent en fin de partie avec une animation, « 1re fois ! » ou le nombre de fois obtenues.
 - **Cadres de niveau** : le badge de niveau du lobby change de cadre aux niveaux 10 (bronze), 20 (argent), 30 (or), 40 (diamant animé) et 60 (feu légendaire).

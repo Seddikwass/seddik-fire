@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.77 — QG moderne et objectifs
+- **Mon QG** au lobby : un panneau en verre dépoli qui regroupe un carrousel à faire glisser (coffres, défi d'un ami, événement du jour, défi du jour) et 4 tuiles (classement, collection, titres, Parcours).
+- **Prochains objectifs** en fin de partie : les 2 objectifs les plus proches (niveau, défi du jour, insigne, Lion de Carthage) avec leur barre, et le bouton REJOUER qui pulse « Encore une partie ! ».
+
 ## Nouveautés 2.76 — Classement de la semaine
 - **Classement hebdomadaire** face à 29 soldats de l'île : chaque partie ajoute son XP en points. Le classement affiche ta place, le temps restant et l'écart avec le joueur juste devant.
 - **Récompenses du dimanche** : 1er = 3 coffres, Top 3 = 2 coffres, Top 10 = 1 coffre, à récupérer au lobby la semaine suivante.

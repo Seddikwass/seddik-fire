@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.83 — Traces de pneus
+- **Traces de pneus** : les véhicules laissent des sillons dans le sable et la terre, qui s'effacent en 30 secondes. Utile pour suivre un ennemi motorisé.
+- **Dérapages** : freinage brusque ou virage serré à grande vitesse laissent des marques plus sombres et soulèvent un nuage de poussière.
+- **Poussière des roues** : plus le véhicule va vite, plus il soulève de sable derrière lui.
+
 ## Nouveautés 2.82 — Herbe vivante
 - **Herbe qui ondule au vent** : touffes vertes près des oasis et herbes sèches dorées sur la terre, qui bougent avec le vent.
 - **Herbe qui s'écarte** au passage des soldats, puis se redresse.

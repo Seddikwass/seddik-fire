@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.89 — Animaux de l'île
+- **Chats et chiens errants** autour des maisons : ils se promènent, s'assoient, remuent la queue, et s'enfuient en courant au premier coup de feu ou quand un soldat s'approche.
+- **Mouettes** : elles tournent au-dessus des bateaux de pêche le long de la côte, avec leur ombre sur l'eau.
+
 ## Nouveautés 2.88 — Orage sur l'île
 - **Orages** : environ une partie sur cinq (sauf les jours de tempête de sable), un orage éclate sur l'île, annoncé au début de la partie.
 - **Pluie** : averse qui tombe en diagonale, gouttes qui éclaboussent, image plus sombre et plus froide.

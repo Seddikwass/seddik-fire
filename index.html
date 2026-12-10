@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V288</span>
+    <span id="build-tag" aria-label="Version">V289</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9341,7 +9341,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V288';
+const GAME_VERSION = 'V289';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13840,6 +13840,75 @@ body.final-lap #h-lap{color:#ffd24a}
         }
       }
     } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V289 — note de pilotage */
+.grade{margin:0 auto 12px;padding:10px 12px;border-radius:14px;max-width:96%;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);animation:pfIn .6s cubic-bezier(.2,.9,.3,1.3)}
+.grade .gl{display:flex;align-items:center;gap:12px}
+.grade .gbadge{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:14px;font:400 40px/1 var(--fh);color:#fff;transform:rotate(-6deg);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.grade.gS .gbadge{background:linear-gradient(135deg,#ffe36b,#ff9f1a);color:#3a1d00;box-shadow:0 0 26px rgba(255,200,60,.6)}
+.grade.gA .gbadge{background:linear-gradient(135deg,#7dff9a,#14a85a)}.grade.gB .gbadge{background:linear-gradient(135deg,#7fd4ff,#2f6fd6)}
+.grade.gC .gbadge{background:linear-gradient(135deg,#d6a6ff,#7a3bd0)}.grade.gD .gbadge{background:linear-gradient(135deg,#9aa6b6,#4d5868)}
+.grade .gtx small{display:block;font:900 10px var(--fb);letter-spacing:.16em;color:#9fb0c4}
+.grade .gtx b{display:block;font:800 14.5px/1.25 var(--fb);color:#fff}
+.grade .gtx span{font:800 12px var(--fb);color:#ffd877}
+.grade .gchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin-top:9px}
+.grade .gc{padding:5px 8px;border-radius:9px;background:rgba(0,0,0,.25)}
+.grade .gc small{display:block;font:800 9.5px var(--fb);letter-spacing:.08em;color:#8796a8;text-transform:uppercase}
+.grade .gc b{display:block;font:800 13px var(--fb);color:#fff;white-space:nowrap}
+.grade .gc i{display:block;height:3px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.grade .gc u{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ffe36b)}
+</style>
+<script>
+/* =====================================================================
+   V289 — NOTE DE PILOTAGE S/A/B/C/D en fin de course, avec le détail
+   (position, propreté, dépassements, style, vitesse de pointe, meilleur tour) et bonus d’XP.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { g_t: 'NOTE DE PILOTAGE', g_pos: 'Position', g_clean: 'Propreté', g_ovt: 'Dépassements', g_sty: 'Style', g_top: 'Pointe', g_lap: 'Meilleur tour', g_hits: '{0} choc(s)', g_xp: '+{0} XP', g_new: 'Meilleure note sur ce circuit !', g_msg: { S: 'Pilotage parfait. Une légende ! 👑', A: 'Excellent ! Tu y es presque. 🔥', B: 'Bonne course, continue ! 💪', C: 'Pas mal, mais tu peux faire mieux. 🎯', D: 'On remet ça ? Chaque course te rend meilleur. 🔁' } },
+    en: { g_t: 'DRIVING GRADE', g_pos: 'Position', g_clean: 'Clean', g_ovt: 'Overtakes', g_sty: 'Style', g_top: 'Top speed', g_lap: 'Best lap', g_hits: '{0} hit(s)', g_xp: '+{0} XP', g_new: 'Best grade on this track!', g_msg: { S: 'Flawless driving. A legend! 👑', A: 'Excellent! Almost perfect. 🔥', B: 'Good race, keep going! 💪', C: 'Not bad, you can do better. 🎯', D: 'Again? Every race makes you better. 🔁' } },
+    ar: { g_t: 'تقييم القيادة', g_pos: 'المركز', g_clean: 'النظافة', g_ovt: 'التجاوزات', g_sty: 'الأسلوب', g_top: 'السرعة القصوى', g_lap: 'أفضل دورة', g_hits: '{0} اصطدام', g_xp: '+{0} XP', g_new: 'أفضل تقييم على هذه الحلبة!', g_msg: { S: 'قيادة مثالية. أسطورة! 👑', A: 'ممتاز! تقريباً مثالي. 🔥', B: 'سباق جيد، واصل! 💪', C: 'لا بأس، يمكنك الأفضل. 🎯', D: 'مرة أخرى؟ كل سباق يجعلك أفضل. 🔁' } },
+    tn: { g_t: 'نوطة السياقة', g_pos: 'البلاصة', g_clean: 'نظافة', g_ovt: 'تفويت', g_sty: 'ستيل', g_top: 'أقصى سرعة', g_lap: 'أحسن دورة', g_hits: '{0} ضربة', g_xp: '+{0} XP', g_new: 'أحسن نوطة في الحلبة هذي!', g_msg: { S: 'سياقة ممتازة. أسطورة! 👑', A: 'هايل! قريب برشا. 🔥', B: 'سباق باهي، زيد! 💪', C: 'موش خايب، تنجم خير. 🎯', D: 'نعاودو؟ كل سباق يخلّيك خير. 🔁' } },
+  };
+  const LT = () => L[LANG] || (LEN() ? L.en : L.fr);
+  const tl = k => LT()[k] || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const S = { cars: null, hits: 0, hitOn: false, ovt: 0, pos: 0, top: 0, st0: 0 };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const p = G.player, cfg = G.cfg; if (!p || !cfg) return;
+      if (S.cars !== G.cars) { S.cars = G.cars; S.hits = 0; S.hitOn = false; S.ovt = 0; S.pos = 0; S.top = 0; S.st0 = G.style || 0; }
+      if (G.state !== 'race' || (window.SJReplay && SJReplay.RP.on)) return;
+      const h = (G.hitFx || 0) > 0.12; if (h && !S.hitOn) S.hits++; S.hitOn = h;
+      S.top = Math.max(S.top, p.v || 0);
+      if (cfg.mode === 'race') { const pos = 1 + G.cars.filter(c => c !== p && (c.kind === 'ai' || c.kind === 'player') && (c.finished || c.progress > p.progress)).length; if (S.pos && pos < S.pos && G.raceT > 3) S.ovt += S.pos - pos; S.pos = pos; }
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    _res.apply(this, arguments);
+    try {
+      if (!res || res.mode !== 'race' || (G.cfg && (G.cfg.online || G.cfg.elim))) return;
+      const n = G.cars.filter(c => c.kind === 'ai' || c.kind === 'player').length, pos = res.pos || n, laps = (G.cfg && G.cfg.laps) || 1;
+      const sty = Math.max(0, (G.style || 0) - S.st0), best = G.laps && G.laps.length ? Math.min(...G.laps) : 0;
+      const posPts = pos === 1 ? 40 : pos === 2 ? 31 : pos === 3 ? 24 : pos <= Math.ceil(n / 2) ? 15 : 7;
+      const cleanPts = S.hits === 0 ? 20 : S.hits <= 2 ? 13 : S.hits <= 5 ? 7 : 2;
+      const ovtPts = Math.min(15, S.ovt * 3), styPts = Math.min(15, Math.round(sty / (150 * laps) * 5)), topPts = Math.min(10, Math.round(Math.max(0, S.top / G.player.st.vmax - 0.7) / 0.27 * 10));
+      const score = posPts + cleanPts + ovtPts + styPts + topPts, g = score >= 85 ? 'S' : score >= 70 ? 'A' : score >= 55 ? 'B' : score >= 40 ? 'C' : 'D';
+      const xp = { S: 300, A: 200, B: 120, C: 60, D: 25 }[g]; try { addXP(xp); } catch (e) { }
+      const id = (TRACKS[G.cfg.track] || {}).id; SAVE.grade = SAVE.grade || {}; const order = 'DCBAS', prev = SAVE.grade[id], isBest = !prev || order.indexOf(g) > order.indexOf(prev); if (isBest) { SAVE.grade[id] = g; } saveGame();
+      const kmh = v => { try { return Math.round(v * 3.6 * spdU()) + ' ' + spdL(); } catch (e) { return Math.round(v * 3.6) + ' km/h'; } };
+      const chip = (lbl, val, pts, max) => `<div class="gc"><small>${lbl}</small><b>${val}</b><i><u style="width:${Math.round(pts / max * 100)}%"></u></i></div>`;
+      const box = $('res-body'); if (!box || box.querySelector('.grade')) return;
+      const d = document.createElement('div'); d.className = 'grade g' + g;
+      d.innerHTML = `<div class="gl"><div class="gbadge">${g}</div><div class="gtx"><small>${tl('g_t')} · ${score}/100</small><b>${LT().g_msg[g]}</b><span>${fmt(tl('g_xp'), xp)}${isBest && prev ? ' · 🏆 ' + tl('g_new') : ''}</span></div></div>
+        <div class="gchips">${chip(tl('g_pos'), 'P' + pos, posPts, 40)}${chip(tl('g_clean'), S.hits ? fmt(tl('g_hits'), S.hits) : '✓ 100%', cleanPts, 20)}${chip(tl('g_ovt'), S.ovt, ovtPts, 15)}${chip(tl('g_sty'), Math.round(sty), styPts, 15)}${chip(tl('g_top'), kmh(S.top), topPts, 10)}${best ? chip(tl('g_lap'), fmtT(best), 1, 1) : ''}</div>`;
+      const rb = box.querySelector('.rbtns'); if (rb) rb.before(d); else box.prepend(d);   // juste au-dessus des boutons : visible sans faire défiler
+    } catch (e) { console.warn(e); }
   };
 })();
 </script>

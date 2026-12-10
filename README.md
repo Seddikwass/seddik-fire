@@ -182,3 +182,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
   - Score de style en direct avec 1 à 3 étoiles (300 / 750 / 1 400 points).
   - Récompense de +100 à +500, et +150 pour un nouveau record. Records sauvegardés par circuit.
 - **Poteaux de radar 3D** au bord de la route, aux emplacements des radars : mât, boîtier noir, lentille, témoin rouge et panneau bleu.
+
+## V289 — Note de pilotage
+- En fin de course, une **note S / A / B / C / D** sur 100, juste au-dessus des boutons. Elle combine la position (40), la propreté (20, d'après le nombre de chocs), les dépassements (15), le style (15) et la vitesse de pointe (10).
+- Un détail par critère s'affiche avec des barres de progression, ainsi que le meilleur tour et un message d'encouragement.
+- Bonus d'XP selon la note : S +300, A +200, B +120, C +60, D +25.
+- La meilleure note est sauvegardée par circuit, avec le message « 🏆 Meilleure note sur ce circuit ! ».

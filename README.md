@@ -188,3 +188,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Un détail par critère s'affiche avec des barres de progression, ainsi que le meilleur tour et un message d'encouragement.
 - Bonus d'XP selon la note : S +300, A +200, B +120, C +60, D +25.
 - La meilleure note est sauvegardée par circuit, avec le message « 🏆 Meilleure note sur ce circuit ! ».
+
+## V290 — Passe graphique détaillée (6)
+- **Écran des résultats** : il s'ouvre en haut (titre, podium, classement) au lieu de défiler tout seul jusqu'aux boutons. Les confettis passent derrière la carte au lieu de cacher le texte.
+- **Bitume** : grain plus fin et relief adouci de près. Fini l'effet « paillettes » sous la voiture.
+- **Mer** : la houle fine s'atténue au loin, ce qui réduit les tirets blancs crénelés à l'horizon ; l'écume et les scintillements s'effacent aussi avec la distance.

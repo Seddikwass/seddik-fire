@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V281</span>
+    <span id="build-tag" aria-label="Version">V282</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9331,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V281';
+const GAME_VERSION = 'V282';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12638,7 +12638,7 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
       const s = S(); lvl = s.quality === 'low' ? 0 : +opt('rFx', defFx());
       if (lvl > 0) { R.post = true; R.aa = true; if (!R.fbo) R.makeFBOs(); if (!R.fbo) { R.post = false; lvl = 0; } }
       else if (IS_TOUCH) R.post = false;
-      R.bloom = lvl >= 2 && R.post; R.bloomScale = lvl >= 2 ? 0.55 : 0;
+      R.bloom = lvl >= 2 && R.post; R.bloomScale = lvl >= 2 ? 0.55 : 0; R.rays = R.bloom && !modest;   // V282 — rayons de soleil
       if (lvl === 1) R.sharp = Math.min(R.sharp || 0, 0.22);
     } catch (e) { console.warn(e); }
   };
@@ -13351,6 +13351,87 @@ body.final-lap #h-lap{color:#ffd24a}
   const _res = UI.results; UI.results = function (res) {
     _res.apply(this, arguments);
     try { if (F.el) F.el.classList.remove('on'); if (F.n > 0) { const box = $('res-body'); if (box && !box.querySelector('.fxsum')) { const d = document.createElement('div'); d.className = 'fxsum'; d.textContent = fmt(tl('fx_sum'), F.ok, F.n, money(F.cash)); const pf = box.querySelector('.pfbadge'); pf ? pf.after(d) : box.prepend(d); } } } catch (x) { }
+  };
+})();
+</script>
+<style>
+/* V282 — radio de l'ingénieur */
+#radio-eng{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 286px);max-width:min(300px,42vw);padding:8px 12px 9px;border-radius:12px 12px 4px 12px;background:linear-gradient(160deg,rgba(18,28,44,.94),rgba(8,12,20,.9));border:1px solid rgba(120,200,255,.4);box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(10px) scale(.96);transition:.3s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;z-index:4}
+#radio-eng.on{opacity:1;transform:none}
+#radio-eng .re-h{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+#radio-eng b{font:900 10px var(--fb);letter-spacing:.16em;color:#7fd4ff}
+#radio-eng p{margin:0;font:700 13px/1.3 var(--fb);color:#fff}
+.re-wave{display:flex;align-items:center;gap:2px;height:14px}
+.re-wave s{display:block;width:3px;height:4px;border-radius:2px;background:#7fd4ff;animation:reW .5s ease-in-out infinite alternate}
+.re-wave s:nth-child(2){animation-delay:.1s}.re-wave s:nth-child(3){animation-delay:.2s}.re-wave s:nth-child(4){animation-delay:.05s}.re-wave s:nth-child(5){animation-delay:.15s}
+@keyframes reW{to{height:14px}}
+@media (max-height:440px){#radio-eng{top:auto;right:auto;left:50%;bottom:auto;top:calc(max(6px,env(safe-area-inset-top)) + 64px);transform:translate(-50%,8px) scale(.96);max-width:min(340px,50vw);padding:6px 10px 7px}#radio-eng.on{transform:translate(-50%,0)}#radio-eng p{font-size:12px}}
+</style>
+<script>
+/* =====================================================================
+   V282 — RADIO DE L’INGÉNIEUR : messages de course façon F1 (position, écarts,
+   mi-course, dernier tour, nitro inutilisée, remontée) avec bulle radio animée.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { rd_who: 'INGÉNIEUR', rd_start: 'Bon départ ! Garde le rythme, on est P{0}.', rd_startB: 'Départ difficile, P{0}. Reste calme, la course est longue.', rd_lapL: 'Tour {0} : tu mènes de {1} s. Continue comme ça !', rd_lap: 'Tour {0} : P{1}. Le leader est à {2} s.', rd_half: 'Mi-course : P{0}. Le podium est à {1} s, on peut le faire !', rd_halfP: 'Mi-course : P{0}, sur le podium. Pas d’erreur !', rd_last: 'Dernier tour ! Tout ce que tu as, maintenant !', rd_nos: 'Ta nitro est pleine, utilise-la en ligne droite !', rd_drop: 'Respire. Tu vas les récupérer, attaque au freinage.', rd_gain: 'Superbe ! Encore une place gagnée !', rd_close: 'Le leader faiblit, {0} s seulement. Pousse !' },
+    en: { rd_who: 'ENGINEER', rd_start: 'Good start! Keep the pace, we’re P{0}.', rd_startB: 'Tough start, P{0}. Stay calm, it’s a long race.', rd_lapL: 'Lap {0}: you lead by {1} s. Keep it up!', rd_lap: 'Lap {0}: P{1}. Leader is {2} s ahead.', rd_half: 'Halfway: P{0}. Podium is {1} s away, we can do it!', rd_halfP: 'Halfway: P{0}, on the podium. No mistakes!', rd_last: 'Final lap! Give it everything now!', rd_nos: 'Your nitro is full, use it on the straight!', rd_drop: 'Breathe. You’ll get them back, attack on the brakes.', rd_gain: 'Great move! Another place gained!', rd_close: 'The leader is fading, only {0} s. Push!' },
+    ar: { rd_who: 'المهندس', rd_start: 'انطلاقة جيدة! حافظ على الإيقاع، نحن في المركز {0}.', rd_startB: 'انطلاقة صعبة، المركز {0}. اهدأ، السباق طويل.', rd_lapL: 'الدورة {0}: تتقدّم بـ{1} ث. واصل!', rd_lap: 'الدورة {0}: المركز {1}. المتصدّر على بعد {2} ث.', rd_half: 'منتصف السباق: المركز {0}. المنصة على بعد {1} ث!', rd_halfP: 'منتصف السباق: المركز {0} على المنصة. بدون أخطاء!', rd_last: 'الدورة الأخيرة! أعطِ كل ما لديك!', rd_nos: 'النيترو ممتلئ، استعمله في الخط المستقيم!', rd_drop: 'تنفّس. ستستعيدهم، هاجم عند الفرملة.', rd_gain: 'رائع! مركز آخر!', rd_close: 'المتصدّر يتراجع، {0} ث فقط. اضغط!' },
+    tn: { rd_who: 'المهندس', rd_start: 'بداية باهية! حافظ على الريتم، إنت {0}.', rd_startB: 'بداية صعيبة، {0}. اهدأ، السباق طويل.', rd_lapL: 'الدورة {0}: قدّامهم بـ{1} ث. زيد هكّا!', rd_lap: 'الدورة {0}: إنت {1}. الأوّل قدّامك بـ{2} ث.', rd_half: 'نص السباق: إنت {0}. البوديوم على {1} ث، نجموا!', rd_halfP: 'نص السباق: إنت {0} في البوديوم. بلا غلطة!', rd_last: 'آخر دورة! عطي كل شي!', rd_nos: 'النيترو معبّي، استعملو في الخط المستقيم!', rd_drop: 'تنفّس. باش ترجعهم، هاجم في الفران.', rd_gain: 'هايل! بلاصة أخرى!', rd_close: 'الأوّل قاعد يطيح، {0} ث برك. زيد!' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const R0 = { cars: null, el: null, cd: 0, said: {}, lap: 0, posHist: [], nosT: 0, pos: 0, hideT: 0, v: 20 };
+  function bubble() {
+    if (R0.el && document.body.contains(R0.el)) return R0.el;
+    const d = document.createElement('div'); d.id = 'radio-eng'; d.innerHTML = '<div class="re-h"><i class="re-wave"><s></s><s></s><s></s><s></s><s></s></i><b></b></div><p></p>'; $('hud').appendChild(d); return R0.el = d;
+  }
+  function say(k, ...a) {
+    if (R0.cd > 0) return false;
+    const d = bubble(); d.querySelector('b').textContent = '📻 ' + tl('rd_who'); d.querySelector('p').textContent = fmt(tl(k), ...a);
+    d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); R0.hideT = 4.2; R0.cd = 9;
+    try { AU.shot(1500, 0.04, 'square', 0.04); setTimeout(() => AU.shot(1100, 0.05, 'square', 0.04), 60); } catch (e) { }
+    return true;
+  }
+  const once = (id, k, ...a) => { if (R0.said[id]) return; if (say(k, ...a)) R0.said[id] = 1; };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const cfg = G.cfg, p = G.player; if (!cfg || !p) return;
+      if (R0.cars !== G.cars) { R0.cars = G.cars; R0.cd = 0; R0.said = {}; R0.lap = 0; R0.posHist = []; R0.nosT = 0; R0.pos = 0; if (R0.el) R0.el.classList.remove('on'); }
+      if (R0.hideT > 0) { R0.hideT -= dt; if (R0.hideT <= 0 && R0.el) R0.el.classList.remove('on'); }
+      if (cfg.mode !== 'race' || G.state !== 'race' || !(SAVE.settings.mRadio ?? 1)) return;
+      R0.cd -= dt; R0.v += (Math.max(8, p.v) - R0.v) * Math.min(1, dt * 0.8);
+      const rs = G.cars.filter(c => c.kind === 'ai' || c.kind === 'player').sort((a, b) => (b.finished ? 1e9 - b.finishT : b.progress) - (a.finished ? 1e9 - a.finishT : a.progress));
+      const pos = rs.indexOf(p) + 1, lead = rs[0], Lp = G.T.L, total = cfg.laps * Lp, gapL = Math.max(0, (lead.progress - p.progress) / R0.v);
+      const second = rs[1], gap2 = second ? Math.max(0, (p.progress - second.progress) / R0.v) : 0;
+      if (G.raceT > 3 && G.raceT < 9) once('start', pos <= 2 ? 'rd_start' : 'rd_startB', pos);
+      const lapN = Math.floor(p.progress / Lp);
+      if (lapN > R0.lap && lapN < cfg.laps) { R0.lap = lapN; if (lapN === cfg.laps - 1) once('last', 'rd_last'); else if (pos === 1) say('rd_lapL', lapN, gap2.toFixed(1)); else say('rd_lap', lapN, pos, gapL.toFixed(1)); }
+      if (cfg.laps >= 2 && p.progress > total * 0.5 && !R0.said.half) { const third = rs[2]; const gp = third && pos > 3 ? Math.max(0, (third.progress - p.progress) / R0.v) : 0; once('half', pos <= 3 ? 'rd_halfP' : 'rd_half', pos, gp.toFixed(1)); }
+      if (pos > 1 && gapL < 1.2 && p.progress > total * 0.6) once('close', 'rd_close', gapL.toFixed(1));
+      if ((p.nitro || 0) >= 0.98 && !p.nitroOn) R0.nosT += dt; else R0.nosT = 0;
+      if (R0.nosT > 14) { R0.nosT = -30; say('rd_nos'); }
+      R0.posHist.push([G.raceT, pos]); while (R0.posHist.length && R0.posHist[0][0] < G.raceT - 10) R0.posHist.shift();
+      if (R0.posHist.length && pos - R0.posHist[0][1] >= 2) { if (say('rd_drop')) R0.posHist = []; }
+      if (R0.pos && pos < R0.pos && pos <= 3 && Math.random() < 0.5) say('rd_gain');
+      R0.pos = pos;
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function () { try { if (R0.el) R0.el.classList.remove('on'); } catch (e) { } return _res.apply(this, arguments); };
+  // options : radio de l'ingénieur et défis éclair
+  const LO = { fr: ['Radio ingénieur', 'Défis éclair', 'Oui', 'Non'], en: ['Engineer radio', 'Flash challenges', 'On', 'Off'], ar: ['راديو المهندس', 'تحديات خاطفة', 'نعم', 'لا'], tn: ['راديو المهندس', 'تحديات سريعة', 'إيه', 'لا'] };
+  const lo = i => (LO[LANG] || (LEN() ? LO.en : LO.fr))[i];
+  const _ro = UI.renderOptions; UI.renderOptions = function () {
+    _ro.apply(this, arguments);
+    try {
+      const box = document.querySelector('#o-panel .oreal'); if (!box || box.querySelector('[data-xk]')) return;
+      const S = SAVE.settings, row = (k, l) => `<div class="orow"><label>${l}</label><div class="seg" data-xk="${k}">${[[1, lo(2)], [0, lo(3)]].map(([v, t]) => `<button data-v="${v}" class="${(S[k] ?? 1) === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+      box.insertAdjacentHTML('beforeend', row('mRadio', '📻 ' + lo(0)) + row('mFlash', '⚡ ' + lo(1)));
+      box.querySelectorAll('[data-xk]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { S[g.dataset.xk] = +b.dataset.v; saveGame(); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+    } catch (e) { }
   };
 })();
 </script>

@@ -140,3 +140,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V281 — Défis éclair & ombres des nuages
 - **⚡ Défis éclair** en course : un mini-défi chronométré apparaît environ toutes les 30 s, avec son, barre de temps, progression et alerte rouge dans les 4 dernières secondes. Défis : dépasser 1 ou 2 voitures, atteindre la vitesse max, aucun choc pendant 15 s, marquer +600 de style, nitro pendant 2 s, garder sa place 20 s. Récompenses de 300 à 750, et bilan affiché dans les résultats.
 - **Ombres des nuages** : de grandes ombres glissent lentement sur le paysage, la route et les voitures, à proportion de la couverture nuageuse du circuit (pas la nuit ni dans le garage).
+
+## V282 — Radio de l'ingénieur & rayons de soleil
+- **📻 Radio de l'ingénieur** façon F1 : bulle radio animée avec bip. Messages sur le départ, la position et l'écart avec le leader à chaque tour, la mi-course (écart avec le podium), le dernier tour, une remontée (« Superbe ! »), une chute de places (« Respire… »), un leader à portée, et la nitro pleine inutilisée.
+- **Options → 🎬 Réalisme** : interrupteurs Radio ingénieur et Défis éclair.
+- **Rayons de soleil volumétriques** en effets cinéma « Complet » (appareils puissants).

@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## Nouveautés 2.93 — Maisons avec de vraies pièces
+- **Plan réaliste** : les maisons d'habitation sont maintenant organisées en pièces, chacune avec son propre sol : salon en tomettes de terre cuite, chambre en parquet, cuisine carrelée avec une frise de zellige, et salle de bain en petits carreaux bleus dans les grandes maisons.
+- **Salon tunisien** : banquettes basses en L (sedari) avec leurs coussins, tapis kilim, table à thé avec théière et verres, meuble télé et plante.
+- **Chambre** : lit double avec oreillers et couverture, tables de nuit avec lampes, armoire et descente de lit.
+- **Cuisine** : plan de travail avec évier et plaques de cuisson, réfrigérateur, petite table à manger.
+- **Salle de bain** : douche, WC et lavabo.
+- Les décorations ajoutées en 2.92 (tapis et plantes posés par-dessus les anciens meubles) sont remplacées par ce nouvel aménagement.
+
 ## Nouveautés 2.92 — Arbres, maisons et intérieurs
 - **Arbres plus grands** : le feuillage des arbres est 30 % plus large, celui des palmiers 38 % (le tronc et les collisions ne changent pas).
 - **Maisons plus hautes** : les maisons ont un étage de plus en relief (×1,5), les tours et immeubles un peu plus (×1,2). Les murs et les toits sont plus imposants quand la caméra bouge.

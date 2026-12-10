@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V280</span>
+    <span id="build-tag" aria-label="Version">V281</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2065,7 +2065,7 @@ varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vMat; varying
 uniform vec3 uCam; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uSkyCol; uniform vec3 uHorCol; uniform vec3 uGndCol; uniform vec3 uFogCol;
 uniform vec3 uPaint; uniform vec3 uRim; uniform vec3 uUnderCol; uniform vec3 uHeadPos; uniform vec3 uHeadDir; uniform vec3 uBakeCol;
 uniform vec3 uLP[8]; uniform vec3 uLC[8];
-uniform float uFogDen; uniform float uTime; uniform float uBrake; uniform float uDyn; uniform float uHead; uniform float uWet; uniform float uNight; uniform float uAlpha;
+uniform float uCldSh; uniform float uFogDen; uniform float uTime; uniform float uBrake; uniform float uDyn; uniform float uHead; uniform float uWet; uniform float uNight; uniform float uAlpha;
 uniform float uExpo; uniform float uDetail; uniform float uShOn; uniform float uShTex; uniform float uStudio; uniform float uGlass;
 uniform float uDirt; uniform float uDirtY; uniform vec3 uDirtCol;
 uniform sampler2D uNoise; uniform sampler2D uShadow;
@@ -2250,6 +2250,9 @@ void main(){
   else {
     float ndl0 = dot(n,uSunDir), ndl = max(ndl0,0.0);
     float sh = shadowF(ndl);
+#ifndef LITE
+    if (uCldSh > 0.0 && uDetail > 0.5) sh *= 1.0 - uCldSh*smoothstep(0.5, 0.72, texture2D(uNoise, W.xz*0.0014 + vec2(uTime*0.0055, uTime*0.0035)).b);   // V281 — ombres des nuages qui glissent
+#endif
     vec3 sun = lin(uSunCol);
     vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.55+lin(uHorCol)*0.45, n.y*0.5+0.5)*1.85 + vec3(0.075)) * (uStudio > 0.5 ? 2.8 : 1.0);
     col = base*(amb + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight)*0.85);
@@ -2645,7 +2648,7 @@ const R = {
     gl.uniform3fv(u.uSunDir, env.sunDir); gl.uniform3fv(u.uSunCol, env.sunCol); gl.uniform3fv(u.uSkyCol, env.sky);
     gl.uniform3fv(u.uHorCol, env.hor); gl.uniform3fv(u.uGndCol, env.gnd); gl.uniform3fv(u.uFogCol, env.fog);
     gl.uniform3fv(u.uBakeCol, env.bake || C_ZERO); gl.uniform1f(u.uStudio, env.studio || 0); gl.uniform1f(u.uGlass, 0);
-    gl.uniform1f(u.uFogDen, env.fogDen); gl.uniform1f(u.uTime, env.time || 0); gl.uniform1f(u.uWind, this.detail ? (env.time || 0.001) * (env.rain ? 1.6 : 1) : 0); gl.uniform1f(u.uWet, env.wet || 0);
+    gl.uniform1f(u.uFogDen, env.fogDen); gl.uniform1f(u.uTime, env.time || 0); gl.uniform1f(u.uWind, this.detail ? (env.time || 0.001) * (env.rain ? 1.6 : 1) : 0); gl.uniform1f(u.uWet, env.wet || 0); if (u.uCldSh) gl.uniform1f(u.uCldSh, env.night || env.studio ? 0 : Math.min(0.62, (env.clouds || 0) * 1.25));
     gl.uniform1f(u.uNight, env.night ? 1 : 0); gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uDirt, 0); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uDetail, this.detail);
     gl.uniform3fv(u.uLP, env.lp); gl.uniform3fv(u.uLC, env.lc);
     gl.uniform1f(u.uHead, env.head || 0); gl.uniform3fv(u.uHeadPos, env.headPos || C_FAR); gl.uniform3fv(u.uHeadDir, env.headDir || C_FWD);
@@ -9328,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V280';
+const GAME_VERSION = 'V281';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13251,6 +13254,103 @@ body.final-lap #h-lap{color:#ffd24a}
     if (pf !== null) try {
       const box = $('res-body'); if (box && !box.querySelector('.pfbadge')) { const d = document.createElement('div'); d.className = 'pfbadge ' + (pf > 0 ? 'w' : 'l'); d.innerHTML = `<b>${tl('pf')}</b><span>${fmt(tl(pf > 0 ? 'pf_win' : 'pf_lose'), Math.abs(pf).toFixed(3))}</span>`; box.prepend(d); }
     } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V281 — défis éclair */
+#flashch{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 206px);display:flex;align-items:center;gap:9px;padding:7px 12px 7px 9px;border-radius:12px;background:linear-gradient(135deg,rgba(255,190,40,.22),rgba(10,14,22,.86) 55%);border:1px solid rgba(255,200,80,.55);box-shadow:0 6px 22px rgba(0,0,0,.4);opacity:0;transform:translateX(30px);transition:.35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;z-index:4;max-width:260px}
+#flashch.on{opacity:1;transform:none}
+#flashch i{font-style:normal;font-size:24px}
+#flashch small{display:block;font:900 9.5px var(--fb);letter-spacing:.16em;color:#ffc94d}
+#flashch b{display:block;font:800 13px var(--fb);color:#fff;white-space:nowrap}
+#flashch u{display:block;height:4px;margin-top:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;text-decoration:none}
+#flashch s{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ffe36b);text-decoration:none;transition:width .2s linear}
+#flashch em{font:400 20px var(--fh);font-style:normal;color:#ffe36b;font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+#flashch.hurry{border-color:#ff5a4a;animation:fxH .45s ease-in-out infinite alternate}#flashch.hurry s{background:#ff5a4a}
+@keyframes fxH{to{box-shadow:0 0 22px rgba(255,70,60,.6)}}
+.fxsum{margin:0 auto 10px;padding:6px 14px;border-radius:10px;width:max-content;max-width:92%;background:rgba(255,190,40,.14);border:1px solid rgba(255,200,80,.4);font:800 13px var(--fb);color:#ffd877}
+@media (max-height:440px){#flashch{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 118px);right:auto;left:max(14px,env(safe-area-inset-left));padding:5px 10px 5px 7px}#flashch i{font-size:19px}#flashch b{font-size:12px}#flashch em{font-size:17px}}
+</style>
+<script>
+/* =====================================================================
+   V281 — DÉFIS ÉCLAIR en course : toutes les ~30 s, un mini-défi chronométré
+   (dépasser, vitesse max, zéro choc, style, nitro, garder sa place) avec récompense.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { fx_title: 'DÉFI ÉCLAIR', fx_pass: 'Dépasse {0} voiture(s)', fx_top: 'Atteins ta vitesse max', fx_clean: 'Aucun choc', fx_style: 'Marque +{0} de style', fx_nos: 'Nitro {0} s', fx_hold: 'Garde ta place', fx_ok: '✅ DÉFI RÉUSSI +{0}', fx_ko: '❌ Défi raté', fx_sum: '⚡ Défis éclair : {0}/{1} réussis · +{2}' },
+    en: { fx_title: 'FLASH CHALLENGE', fx_pass: 'Overtake {0} car(s)', fx_top: 'Reach your top speed', fx_clean: 'No crash', fx_style: 'Score +{0} style', fx_nos: 'Nitro for {0} s', fx_hold: 'Hold your position', fx_ok: '✅ CHALLENGE DONE +{0}', fx_ko: '❌ Challenge failed', fx_sum: '⚡ Flash challenges: {0}/{1} done · +{2}' },
+    ar: { fx_title: 'تحدٍّ خاطف', fx_pass: 'تجاوز {0} سيارة', fx_top: 'بلغ سرعتك القصوى', fx_clean: 'بدون اصطدام', fx_style: 'اجمع +{0} نقاط أسلوب', fx_nos: 'نيترو {0} ث', fx_hold: 'حافظ على مركزك', fx_ok: '✅ تحدٍّ ناجح +{0}', fx_ko: '❌ فشل التحدي', fx_sum: '⚡ تحديات خاطفة: {0}/{1} · +{2}' },
+    tn: { fx_title: 'تحدّي سريع', fx_pass: 'فوت {0} كرهبة', fx_top: 'وصّل للسرعة القصوى', fx_clean: 'بلا ضربة', fx_style: 'لمّ +{0} ستيل', fx_nos: 'نيترو {0} ث', fx_hold: 'حافظ على بلاصتك', fx_ok: '✅ نجحت +{0}', fx_ko: '❌ ما نجحتش', fx_sum: '⚡ تحديات: {0}/{1} · +{2}' },
+    es: { fx_title: 'RETO FLASH', fx_pass: 'Adelanta {0} coche(s)', fx_top: 'Alcanza tu velocidad máx.', fx_clean: 'Sin choques', fx_hold: 'Mantén tu puesto' },
+    pt: { fx_title: 'DESAFIO RELÂMPAGO', fx_pass: 'Ultrapassa {0} carro(s)', fx_top: 'Atinge a velocidade máx.', fx_clean: 'Sem colisões', fx_hold: 'Mantém a posição' },
+    de: { fx_title: 'BLITZ-CHALLENGE', fx_pass: 'Überhole {0} Auto(s)', fx_top: 'Erreiche Höchstgeschwindigkeit', fx_clean: 'Kein Unfall', fx_hold: 'Halte deine Position' },
+    it: { fx_title: 'SFIDA LAMPO', fx_pass: 'Sorpassa {0} auto', fx_top: 'Raggiungi la velocità max', fx_clean: 'Nessun urto', fx_hold: 'Mantieni la posizione' },
+    tr: { fx_title: 'ŞİMŞEK GÖREV', fx_pass: '{0} aracı geç', fx_top: 'Azami hıza ulaş', fx_clean: 'Çarpma yok', fx_hold: 'Yerini koru' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const F = { cars: null, next: 0, cur: null, el: null, n: 0, ok: 0, cash: 0, pos: 0, hit: 0 };
+  const ICON = { pass: '🏎', top: '💨', clean: '🛡', style: '🌀', nos: '🔥', hold: '🧱' };
+
+  function el() {
+    if (F.el && document.body.contains(F.el)) return F.el;
+    F.el = document.createElement('div'); F.el.id = 'flashch'; F.el.innerHTML = '<i></i><div><small></small><b></b><u><s></s></u></div><em></em>'; $('hud').appendChild(F.el); return F.el;
+  }
+  function posOf(p) { const rs = G.cars.filter(c => c.kind === 'ai' || c.kind === 'player'); return 1 + rs.filter(c => c !== p && (c.finished || c.progress > p.progress)).length; }
+  function pick(p) {
+    const pos = posOf(p), n = G.cars.filter(c => c.kind === 'ai').length, opts = ['top', 'clean', 'style', 'nos'];
+    if (pos > 1) opts.push('pass', 'pass'); if (pos < n + 1) opts.push('hold');
+    const k = opts[Math.floor(Math.random() * opts.length)];
+    const c = { k, t: 15, T: 15, prog: 0, goal: 1, rw: 350, txt: '' };
+    if (k === 'pass') { c.goal = pos > 2 && Math.random() < 0.4 ? 2 : 1; c.T = c.t = c.goal === 2 ? 22 : 15; c.rw = c.goal === 2 ? 750 : 400; c.txt = fmt(tl('fx_pass'), c.goal); c.p0 = pos; }
+    if (k === 'top') { c.T = c.t = 12; c.rw = 350; c.txt = tl('fx_top'); }
+    if (k === 'clean') { c.T = c.t = 15; c.rw = 300; c.txt = tl('fx_clean'); c.hits = 0; }
+    if (k === 'style') { c.goal = 600; c.T = c.t = 15; c.rw = 450; c.txt = fmt(tl('fx_style'), c.goal); c.s0 = G.style || 0; }
+    if (k === 'nos') { c.goal = 2; c.T = c.t = 12; c.rw = 300; c.txt = fmt(tl('fx_nos'), c.goal); }
+    if (k === 'hold') { c.T = c.t = 20; c.rw = 350; c.txt = tl('fx_hold'); c.p0 = pos; }
+    return c;
+  }
+  function end(ok) {
+    const c = F.cur; F.cur = null; const e = el(); e.classList.remove('on', 'hurry'); F.n++;
+    if (ok) { F.ok++; F.cash += c.rw; SAVE.money += c.rw; try { saveGame(); UI.updMoney && UI.updMoney(); } catch (x) { } popup(fmt(tl('fx_ok'), money(c.rw)), '#5dff8f'); try { AU.chime(); } catch (x) { } try { if ((SAVE.settings.mVib ?? 1) && navigator.vibrate) navigator.vibrate(40); } catch (x) { } }
+    else popup(tl('fx_ko'), '#ff8080');
+    F.next = 18 + Math.random() * 14;
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const cfg = G.cfg, p = G.player; if (!cfg || !p) return;
+      if (F.cars !== G.cars) { F.cars = G.cars; F.next = 14 + Math.random() * 6; F.cur = null; F.n = F.ok = F.cash = 0; F.hit = 0; if (F.el) F.el.classList.remove('on'); }
+      const on = cfg.mode === 'race' && !cfg.online && !cfg.elim && G.state === 'race' && (SAVE.settings.mFlash ?? 1);
+      if (!on) { if (F.el && G.state !== 'race') F.el.classList.remove('on'); return; }
+      const total = cfg.laps * G.T.L, frac = p.progress / Math.max(1, total);
+      const hitNow = (G.hitFx || 0) > 0.12; const newHit = hitNow && !F.hit; F.hit = hitNow;
+      if (!F.cur) {
+        F.next -= dt;
+        if (F.next <= 0 && frac > 0.05 && frac < 0.86) { F.cur = pick(p); const e = el(); e.querySelector('i').textContent = ICON[F.cur.k]; e.querySelector('small').textContent = tl('fx_title'); e.querySelector('b').textContent = F.cur.txt; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); try { AU.shot(880, 0.08, 'square', 0.07); setTimeout(() => AU.shot(1320, 0.12, 'square', 0.07), 90); } catch (x) { } }
+        return;
+      }
+      const c = F.cur; c.t -= dt; let ok = false, ko = false;
+      const pos = posOf(p);
+      if (c.k === 'pass') { c.prog = Math.max(0, c.p0 - pos); ok = c.prog >= c.goal; }
+      if (c.k === 'top') { c.prog = p.v / p.st.vmax; ok = c.prog >= 0.92; }
+      if (c.k === 'clean') { if (newHit) ko = true; ok = c.t <= 0 && !ko; }
+      if (c.k === 'style') { c.prog = (G.style || 0) - c.s0; ok = c.prog >= c.goal; }
+      if (c.k === 'nos') { if (p.nitroOn) c.prog += dt; ok = c.prog >= c.goal; }
+      if (c.k === 'hold') { if (pos > c.p0) ko = true; ok = c.t <= 0 && !ko; }
+      const e = el();
+      e.querySelector('em').textContent = c.k === 'pass' ? `${c.prog}/${c.goal}` : c.k === 'style' ? `${Math.max(0, Math.round(c.prog))}` : c.k === 'nos' ? `${c.prog.toFixed(1)}s` : c.k === 'top' ? `${Math.round(Math.min(1, c.prog / 0.92) * 100)}%` : `${Math.max(0, Math.ceil(c.t))}s`;
+      e.querySelector('s').style.width = Math.max(0, c.t / c.T * 100) + '%'; e.classList.toggle('hurry', c.t < 4);
+      if (ok) end(true); else if (ko || c.t <= 0) end(false);
+    } catch (x) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    _res.apply(this, arguments);
+    try { if (F.el) F.el.classList.remove('on'); if (F.n > 0) { const box = $('res-body'); if (box && !box.querySelector('.fxsum')) { const d = document.createElement('div'); d.className = 'fxsum'; d.textContent = fmt(tl('fx_sum'), F.ok, F.n, money(F.cash)); const pf = box.querySelector('.pfbadge'); pf ? pf.after(d) : box.prepend(d); } } } catch (x) { }
   };
 })();
 </script>

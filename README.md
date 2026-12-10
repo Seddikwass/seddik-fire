@@ -136,3 +136,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Bannière DERNIER TOUR** plein écran, avec jingle.
 - **Bandeau TV « 📺 LIVE »** : changement de leader, « TU PRENDS LA TÊTE ! », dépassement subi, meilleur tour.
 - **📸 PHOTO-FINISH** : arrivée à moins de 0,35 s d'un adversaire. Badge dans les résultats, et +500 si tu gagnes au photo-finish.
+
+## V281 — Défis éclair & ombres des nuages
+- **⚡ Défis éclair** en course : un mini-défi chronométré apparaît environ toutes les 30 s, avec son, barre de temps, progression et alerte rouge dans les 4 dernières secondes. Défis : dépasser 1 ou 2 voitures, atteindre la vitesse max, aucun choc pendant 15 s, marquer +600 de style, nitro pendant 2 s, garder sa place 20 s. Récompenses de 300 à 750, et bilan affiché dans les résultats.
+- **Ombres des nuages** : de grandes ombres glissent lentement sur le paysage, la route et les voitures, à proportion de la couverture nuageuse du circuit (pas la nuit ni dans le garage).

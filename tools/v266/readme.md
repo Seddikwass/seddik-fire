@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 2.88 — Orage sur l'île
+- **Orages** : environ une partie sur cinq (sauf les jours de tempête de sable), un orage éclate sur l'île, annoncé au début de la partie.
+- **Pluie** : averse qui tombe en diagonale, gouttes qui éclaboussent, image plus sombre et plus froide.
+- **Éclairs et tonnerre** : de temps en temps, un éclair illumine toute l'île, suivi du grondement du tonnerre, plus ou moins proche.
+- **Flaques** : des flaques se forment sur le sol pendant la partie et frémissent sous les gouttes.
+
 ## Nouveautés 2.87 — Vent, cheminées et braseros
 - **Arbres et palmiers au vent** : leur feuillage se balance doucement, et beaucoup plus fort les jours de tempête de sable, tous penchés dans le sens du vent.
 - **Cheminées qui fument** : le jour, des fumées montent de certains toits et partent avec le vent.

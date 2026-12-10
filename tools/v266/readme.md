@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.02 — Hangars, commissariat, centre commercial, scierie et mine
+- **Hangars militaires (H-1, H-2)** : sol en béton avec joints et taches d'huile, zone de stationnement peinte en jaune, bandes noir et jaune devant les portes, camion militaire bâché et jeep garés, établi avec outils et caisse rouge, fûts d'huile, jerricans, pile de pneus, moteur sur son support, caisses de munitions 7.62 et éclairage au plafond.
+- **Commissariat** : sol en granito, cellules de garde à vue avec barreaux, banc et toilettes, comptoir d'accueil avec écrans, bureaux des agents (écran, dossiers, téléphone, chaise), armurerie, étagère de scellés, fontaine à eau, plante et drapeau tunisien.
+- **Centre commercial** : carrelage brillant avec reflets, allée centrale en marbre, rangées de boutiques avec devantures colorées (vêtements, téléphones, restauration, chaussures, café, pharmacie), fontaine, escalator, bancs, jardinières et éclairage.
+- **Scierie** : plancher en bois couvert de sciure, grande scie avec sa lame circulaire et une grume sur le chariot, tas de grumes avec leurs cernes, piles de planches, établi avec tronçonneuse, hache et lanterne.
+- **Mine de phosphate (PHOSPHATE, CPG)** : sol poussiéreux, tas de phosphate, tapis roulant avec trémie, rails avec wagonnet chargé, casques de chantier, fûts et panneau de danger.
+
 ## Nouveautés 3.01 — Carte du parcours
 - **Ton parcours en fin de partie** : l'écran de résultat affiche une petite carte de l'île avec ton trajet complet, du point d'atterrissage (🪂) jusqu'à ta victoire (🏆) ou ta chute (☠). Le trait se réchauffe du blanc vers l'orange au fil de la partie.
 - **Tes éliminations** sont marquées d'un point rouge à l'endroit exact où tu as abattu chaque ennemi, et la dernière zone est dessinée en pointillés orange.

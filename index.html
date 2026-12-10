@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V283</span>
+    <span id="build-tag" aria-label="Version">V284</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2263,9 +2263,9 @@ void main(){
 #ifndef LITE
     for (int i=0;i<8;i++){
       vec3 L = uLP[i]-vW; float d2 = dot(L,L); vec3 l = L*inversesqrt(d2+0.0001);
-      vec3 lc = uLC[i]*1.25/(1.0+d2*0.012);
+      vec3 lc = uLC[i]*1.25/(1.0+d2*0.018);   // V284 — lampadaires : halo plus contenu, reflet mouillé moins éblouissant
       col += base*lc*max(dot(n,l),0.0)*uDyn;
-      sc += lc*pow(max(dot(n,normalize(l+v)),0.0),shin)*spec*1.8;
+      sc += lc*pow(max(dot(n,normalize(l+v)),0.0),shin)*spec*0.9;
     }
 #endif
     if (uHead > 0.0) {
@@ -9331,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V283';
+const GAME_VERSION = 'V284';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13479,6 +13479,71 @@ body.final-lap #h-lap{color:#ffd24a}
         emit(4, () => { const p = spot(4, 25, 10); G.glow.emit(p[0], p[1] + 1 + Math.random() * 3, p[2], W[0] * 0.5, 0.05, W[1] * 0.5, 4 + Math.random() * 2, 0.06, 0, Math.min(1, sc[0] * 0.6), Math.min(1, sc[1] * 0.5), Math.min(1, sc[2] * 0.4), 0.35, 0.3, 0); });
       }
       void rate;
+    } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V284 — feux de départ F1 */
+#startlights{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 78px);transform:translate(-50%,-30px);opacity:0;transition:.35s;pointer-events:none;z-index:6}
+#startlights.on{opacity:1;transform:translate(-50%,0)}
+#startlights .sl-bar{display:flex;width:max-content;gap:8px;padding:7px 10px;border-radius:10px;background:linear-gradient(#1b1f26,#0b0d11);border:2px solid #2c323c;box-shadow:0 8px 26px rgba(0,0,0,.55)}
+#startlights .slp{display:flex;flex-direction:column;gap:5px;padding:5px;border-radius:7px;background:#06070a}
+#startlights .slp i{display:block;width:clamp(16px,3.2vw,26px);height:clamp(16px,3.2vw,26px);border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a1416,#160607);box-shadow:inset 0 0 4px #000}
+#startlights .slp.lit i{background:radial-gradient(circle at 40% 35%,#ff9b8f,#ff1c1c 45%,#9a0000);box-shadow:0 0 14px #ff2020,0 0 30px rgba(255,30,30,.6)}
+#startlights.go .slp i{background:radial-gradient(circle at 40% 35%,#c8ffc0,#2bff4a 45%,#0a8a20);box-shadow:0 0 16px #2bff4a}
+@media (max-height:440px){#startlights{top:calc(max(6px,env(safe-area-inset-top)) + 58px)}#startlights .slp i{width:15px;height:15px}}
+</style>
+<script>
+/* =====================================================================
+   V284 — FEUX DE DÉPART façon F1 (5 paires de feux rouges qui s’allument puis s’éteignent : GO)
+   + FEU D’ARTIFICE 3D dans le ciel quand tu gagnes (ou montes sur le podium).
+   ===================================================================== */
+(() => {
+  const SL = { el: null, lit: -1, cars: null, fw: 0, fwT: 0, fwDone: false };
+  function lights() {
+    if (SL.el && document.body.contains(SL.el)) return SL.el;
+    const d = document.createElement('div'); d.id = 'startlights';
+    d.innerHTML = '<div class="sl-bar">' + '<div class="slp"><i></i><i></i></div>'.repeat(5) + '</div>'; $('hud').appendChild(d); return SL.el = d;
+  }
+  function burst(x, y, z, big) {
+    const pal = [[1, 0.25, 0.2], [1, 0.8, 0.2], [0.3, 0.8, 1], [0.6, 1, 0.4], [1, 0.4, 0.9], [1, 1, 1]], c = pal[Math.floor(Math.random() * pal.length)], c2 = Math.random() < 0.4 ? pal[Math.floor(Math.random() * pal.length)] : c;
+    const n = big ? 70 : 46, sp = big ? 15 : 11;
+    for (let i = 0; i < n; i++) {
+      const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - u * u), v = sp * (0.85 + Math.random() * 0.3), cc = i % 2 ? c : c2;
+      G.glow.emit(x, y, z, Math.cos(a) * r * v, u * v, Math.sin(a) * r * v, 1.3 + Math.random() * 0.7, big ? 0.55 : 0.42, -0.15, cc[0], cc[1], cc[2], 1, 1.1, 5.5);
+    }
+    G.glow.emit(x, y, z, 0, 0, 0, 0.25, 6, 10, 1, 0.9, 0.7, 0.8, 0, 0);   // éclair central
+    try { AU.shot(90 + Math.random() * 40, 0.25, 'sawtooth', 0.09); setTimeout(() => AU.shot(1800 + Math.random() * 600, 0.4, 'triangle', 0.025), 120); } catch (e) { }
+  }
+  function rocket() {
+    const c = G.cam, e = c.eye, f = c.fwd, fl = Math.hypot(f[0], f[2]) || 1, fx = f[0] / fl, fz = f[2] / fl;
+    const d = 70 + Math.random() * 70, l = (Math.random() * 2 - 1) * 55;
+    const x = e[0] + fx * d + fz * l, z = e[2] + fz * d - fx * l, y = e[1] + 26 + Math.random() * 22;
+    // traînée montante
+    for (let k = 0; k < 10; k++) G.glow.emit(x, y - 22 + k * 2.2, z, 0, 2, 0, 0.25 + k * 0.03, 0.22, -0.3, 1, 0.75, 0.45, 0.7, 0, 0);
+    setTimeout(() => { try { if (G.glow) burst(x, y, z, Math.random() < 0.35); } catch (er) { } }, 260);
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (!G.cfg || !G.player) return;
+      if (SL.cars !== G.cars) { SL.cars = G.cars; SL.lit = -1; SL.fw = 0; SL.fwDone = false; if (SL.el) SL.el.className = ''; }
+      // feux de départ
+      if (G.state === 'countdown' && !(window.SJReplay && SJReplay.RP.on)) {
+        const el = lights(), lit = Math.max(0, Math.min(5, Math.floor((3.99 - G.countdown) / 0.62) + 1));
+        if (lit !== SL.lit) { SL.lit = lit; el.className = 'on'; el.querySelectorAll('.slp').forEach((p, i) => p.classList.toggle('lit', i < lit)); if (lit > 0) try { AU.shot(330, 0.09, 'square', 0.05); } catch (e) { } }
+      } else if (SL.lit >= 0 && G.state === 'race') {
+        SL.lit = -1; const el = lights(); el.querySelectorAll('.slp').forEach(p => p.classList.remove('lit')); el.className = 'on go'; setTimeout(() => { if (SL.el) SL.el.className = ''; }, 900);
+      }
+      // feu d'artifice
+      const p = G.player;
+      if (!SL.fwDone && p.finished && G.cfg.mode === 'race' && !G.cfg.online) {
+        SL.fwDone = true; const rs = G.cars.filter(c => c.kind === 'ai' || c.kind === 'player'), pos = 1 + rs.filter(c => c !== p && c.finished && c.finishT < p.finishT).length;
+        if (pos <= 3) { SL.fw = pos === 1 ? 9 : 5; SL.fwT = 0; }
+      }
+      if (SL.fw > 0 && G.cam && R.detail !== 0) { SL.fw -= dt; SL.fwT -= dt; if (SL.fwT <= 0) { SL.fwT = 0.28 + Math.random() * 0.45; rocket(); } }
     } catch (e) { }
   };
 })();

@@ -154,3 +154,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
   - **nuit à la campagne** : lucioles ;
   - **soleil rasant** : poussière dorée qui flotte dans la lumière.
 - Désactivé en qualité « basse » et sous la pluie (qui a déjà ses propres effets).
+
+## V284 — Feux de départ F1 & feu d'artifice
+- **Feux de départ façon F1** : cinq paires de feux rouges s'allument une à une pendant le compte à rebours, avec un bip à chaque paire, puis passent au vert au GO.
+- **Feu d'artifice 3D** dans le ciel devant toi quand tu termines sur le podium : 5 s pour un podium, 9 s pour une victoire. Fusées montantes, gerbes multicolores, éclair et détonations.
+- **Nuit mouillée** : les lampadaires éclairent moins large et leur reflet sur la route mouillée éblouit moins.

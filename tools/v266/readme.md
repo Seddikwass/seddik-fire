@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.01 — Carte du parcours
+- **Ton parcours en fin de partie** : l'écran de résultat affiche une petite carte de l'île avec ton trajet complet, du point d'atterrissage (🪂) jusqu'à ta victoire (🏆) ou ta chute (☠). Le trait se réchauffe du blanc vers l'orange au fil de la partie.
+- **Tes éliminations** sont marquées d'un point rouge à l'endroit exact où tu as abattu chaque ennemi, et la dernière zone est dessinée en pointillés orange.
+- **Résumé** : lieu d'atterrissage, distance parcourue en mètres et nombre d'éliminations.
+
 ## Nouveautés 3.00 — Pas ennemis et impacts sur les murs
 - **Pas ennemis entendus** : quand un ennemi caché marche près de toi (dans un bâtiment dont tu ne vois pas l'intérieur, dans un buisson, ou dans le noir la nuit), des arcs blancs apparaissent autour de ton soldat, dans la direction d'où viennent les pas. Plus il est proche, plus les arcs sont nets.
 - **Impacts qui restent** : les balles laissent des trous dans les murs, les rochers, les caisses et les conteneurs. Ils restent environ deux minutes, on voit donc où ont eu lieu les fusillades.

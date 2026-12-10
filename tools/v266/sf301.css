@@ -1,0 +1,6 @@
+/* ===== v3.01 — Carte du parcours en fin de partie ===== */
+.sfRoute{margin:12px auto 4px;max-width:300px;padding:9px 9px 7px;border-radius:14px;background:linear-gradient(180deg,rgba(20,24,32,.82),rgba(10,12,18,.78));border:1px solid rgba(255,210,94,.38);box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center;color:#f4ead2}
+.sfRoute>b{display:block;font:800 13px/1.2 system-ui,sans-serif;letter-spacing:.06em;color:#ffd25e}
+.sfRoute>small{display:block;margin:3px 0 7px;font:600 11px/1.3 system-ui,sans-serif;opacity:.85}
+.sfRoute canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:10px;border:1px solid rgba(255,255,255,.15)}
+.sfRoute .leg{margin:6px 0 0;font-size:10.5px;opacity:.75;white-space:pre}

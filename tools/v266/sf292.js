@@ -26,5 +26,4 @@ function decor(){if(LOWD||typeof blds==='undefined'||game.mode==='lobby')return;
     /* plantes dans deux coins */const L=b.x+T+12,R=b.x+b.w-T-12,U=b.y+T+12,D=b.y+b.h-T-12;plant(h>.5?L:R,U,1,h*6);plant(h>.5?R:L,D,.85,h*9);
     /* lampe : halo chaud la nuit */const lx=h>.5?R:L,ly=U+4;ctx.fillStyle='#3a2f26';ctx.beginPath();ctx.arc(lx+(h>.5?-20:20),ly,4,0,TAU);ctx.fill();ctx.fillStyle=night?'#ffd98a':'#e9dcc0';ctx.beginPath();ctx.arc(lx+(h>.5?-20:20),ly,2.6,0,TAU);ctx.fill();
     ctx.restore()}}
-{const _d=drawScorches;drawScorches=function(){const r=_d.apply(this,arguments);try{decor()}catch(e){}return r}}
 }

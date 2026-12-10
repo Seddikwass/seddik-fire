@@ -128,3 +128,11 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V279 — Passe graphique (5)
 - **Mirage de chaleur** (circuits du désert) : l'effet est limité à l'horizon et deux fois plus fin. Les poteaux et balises proches ne se tordent plus en zigzag.
 - **Bas-côtés du désert et de la montagne** : cailloux épars, touffes d'alfa et buissons secs gris-vert près de la route.
+
+## V280 — Suspense en course (style retransmission TV)
+- **Duel en direct** à côté du classement : la voiture devant et la voiture derrière, avec l'écart en secondes. La case devient rouge et pulse quand l'écart passe sous 0,6 s.
+- **Pression** : quand un adversaire te colle (< 0,45 s), le bas de l'écran rougit, un battement de cœur se fait entendre et le téléphone vibre. Alertes « ⚠ X T’ATTAQUE ! » et « 🎯 X À PORTÉE ! ».
+- **Temps par secteur** (3 par tour) comme en F1 : violet = record personnel du circuit (sauvegardé), vert = meilleur de la course, jaune = plus lent, avec l'écart.
+- **Bannière DERNIER TOUR** plein écran, avec jingle.
+- **Bandeau TV « 📺 LIVE »** : changement de leader, « TU PRENDS LA TÊTE ! », dépassement subi, meilleur tour.
+- **📸 PHOTO-FINISH** : arrivée à moins de 0,35 s d'un adversaire. Badge dans les résultats, et +500 si tu gagnes au photo-finish.

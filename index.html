@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V279</span>
+    <span id="build-tag" aria-label="Version">V280</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9328,7 +9328,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V279';
+const GAME_VERSION = 'V280';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13103,6 +13103,155 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
   const _sp = RPX.stop; RPX.stop = function () { finish(); return _sp.apply(this, arguments); };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.rp-open'); if (b) setTimeout(addBtns, 50); }, true);
   setInterval(() => { if (C.on) { const u = document.querySelector('#replay .cl-tag u'); if (u) u.textContent = Math.max(0, Math.ceil(C.t0 + DUR - RP.t)) + ' s'; } }, 250);
+})();
+</script>
+<style>
+/* V280 — suspense en course */
+#duel{position:absolute;left:calc(100% + 8px);top:0;display:flex;flex-direction:column;gap:3px;min-width:176px;pointer-events:none}
+#duel .dr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:3px 8px;border-radius:7px;background:rgba(8,12,20,.62);border-left:3px solid #6aa8ff;font:800 11px var(--fb);color:#e6edf6;transition:background .2s}
+#duel .dr.b{border-left-color:#ff8a5a}
+#duel .dr i{font-style:normal;font-size:9px;letter-spacing:.12em;color:#93a4b8}
+#duel .dr b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:82px}
+#duel .dr em{font-style:normal;font-variant-numeric:tabular-nums;color:#fff}
+#duel .dr.hot{background:rgba(200,30,40,.55);animation:dHot .6s ease-in-out infinite alternate}
+#duel .dr.lead{border-left-color:#ffd24a;color:#ffd24a}#duel .dr.none{display:none}
+@keyframes dHot{to{background:rgba(255,60,60,.75)}}
+#secchip{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 64px);transform:translate(-50%,-8px);display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:9px;background:rgba(6,10,18,.78);font:800 13px var(--fb);color:#fff;opacity:0;transition:.25s;pointer-events:none;z-index:4}
+#secchip.on{opacity:1;transform:translate(-50%,0)}
+#secchip b{font-size:11px;padding:2px 6px;border-radius:5px;background:#33404f}
+#secchip em{font-style:normal;font-variant-numeric:tabular-nums}
+#secchip span{font-variant-numeric:tabular-nums}
+#secchip.pur{box-shadow:0 0 0 2px #b04dff}#secchip.pur em,#secchip.pur u{color:#d39bff}#secchip.pur b{background:#7a2bd0}
+#secchip.grn{box-shadow:0 0 0 2px #2fd36a}#secchip.grn em{color:#6dff9c}#secchip.grn b{background:#1b8f47}
+#secchip.yel{box-shadow:0 0 0 2px #f0c23a}#secchip.yel em{color:#ffd65a}#secchip.yel b{background:#8f7313}
+#secchip u{text-decoration:none;font-size:10px;letter-spacing:.14em}
+#tvline{position:absolute;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 64px);transform:translate(-50%,20px);display:flex;align-items:stretch;border-radius:6px;overflow:hidden;opacity:0;transition:.35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;z-index:4;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#tvline.on{opacity:1;transform:translate(-50%,0)}
+#tvline i{font-style:normal;padding:6px 9px;background:#d0142a;color:#fff;font:900 11px var(--fb);letter-spacing:.12em;display:flex;align-items:center}
+#tvline span{padding:6px 14px;background:linear-gradient(90deg,rgba(14,20,32,.95),rgba(14,20,32,.8));font:800 13.5px var(--fb);white-space:nowrap}
+#lastlap{position:absolute;left:0;right:0;top:34%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 16px,rgba(0,0,0,.12) 16px 32px),linear-gradient(90deg,transparent,rgba(10,12,20,.82) 18%,rgba(10,12,20,.82) 82%,transparent);opacity:0;transform:scaleY(0);pointer-events:none;z-index:5}
+#lastlap.on{animation:llIn 2.6s ease forwards}
+#lastlap b{font:400 clamp(28px,6vw,54px)/1 var(--fh);letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.45)}
+#lastlap small{font:800 13px var(--fb);color:#ffd27a;letter-spacing:.1em}
+@keyframes llIn{0%{opacity:0;transform:scaleY(0)}10%{opacity:1;transform:scaleY(1)}80%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.2)}}
+#pressure{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;transition:opacity .25s;box-shadow:inset 0 -70px 70px -40px rgba(255,20,30,.65),inset 0 0 120px rgba(255,0,20,.25)}
+body.final-lap #h-lap{color:#ffd24a}
+.pfbadge{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto 10px;padding:8px 18px;border-radius:12px;width:max-content;max-width:92%;background:linear-gradient(135deg,#fff,#d9e2ee);color:#111;animation:pfIn .6s cubic-bezier(.2,.9,.3,1.4)}
+.pfbadge b{font:900 16px var(--fb);letter-spacing:.14em}.pfbadge span{font:700 13px var(--fb)}
+.pfbadge.w span{color:#0a8a3a}.pfbadge.l span{color:#b3122a}
+@keyframes pfIn{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+@media (max-height:440px){#duel{min-width:132px}#duel .dr{padding:2px 7px;font-size:10.5px}#tvline{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 52px)}#tvline span{font-size:12px;padding:5px 10px}#secchip{top:calc(max(6px,env(safe-area-inset-top)) + 54px)}}
+</style>
+<script>
+/* =====================================================================
+   V280 — SUSPENSE EN COURSE (style retransmission TV) :
+   duel en direct (écarts avec la voiture devant / derrière), alerte « ATTAQUE / À PORTÉE »
+   avec battement de cœur, temps intermédiaires par secteur (violet / vert / jaune),
+   bannière du dernier tour, bandeau TV des moments forts, PHOTO-FINISH.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { d_ahead: 'DEVANT', d_behind: 'DERRIÈRE', d_lead: 'EN TÊTE', d_last: 'DERNIER', d_attack: '⚠ {0} T’ATTAQUE !', d_range: '🎯 {0} À PORTÉE !', s_rec: 'RECORD', ll_t: 'DERNIER TOUR', ll_s: 'Tout se joue maintenant !', tv_lead: '👑 {0} PREND LA TÊTE', tv_you_lead: '👑 TU PRENDS LA TÊTE !', tv_lost: '😤 {0} TE PASSE — RÉPLIQUE !', tv_fl: '⏱ MEILLEUR TOUR : {0}', pf: '📸 PHOTO-FINISH', pf_win: 'Gagné de {0} s ! +500', pf_lose: 'Perdu de {0} s… si près !' },
+    en: { d_ahead: 'AHEAD', d_behind: 'BEHIND', d_lead: 'LEADING', d_last: 'LAST', d_attack: '⚠ {0} IS ATTACKING!', d_range: '🎯 {0} IN RANGE!', s_rec: 'RECORD', ll_t: 'FINAL LAP', ll_s: 'It all comes down to this!', tv_lead: '👑 {0} TAKES THE LEAD', tv_you_lead: '👑 YOU TAKE THE LEAD!', tv_lost: '😤 {0} PASSES YOU — STRIKE BACK!', tv_fl: '⏱ FASTEST LAP: {0}', pf: '📸 PHOTO FINISH', pf_win: 'Won by {0} s! +500', pf_lose: 'Lost by {0} s… so close!' },
+    ar: { d_ahead: 'أمامك', d_behind: 'خلفك', d_lead: 'في الصدارة', d_last: 'الأخير', d_attack: '⚠ {0} يهاجمك!', d_range: '🎯 {0} في المتناول!', s_rec: 'رقم قياسي', ll_t: 'الدورة الأخيرة', ll_s: 'كل شيء يُحسم الآن!', tv_lead: '👑 {0} يتصدّر', tv_you_lead: '👑 أنت في الصدارة!', tv_lost: '😤 {0} تجاوزك — ردّ عليه!', tv_fl: '⏱ أسرع دورة: {0}', pf: '📸 صورة الوصول', pf_win: 'فزت بفارق {0} ث! +500', pf_lose: 'خسرت بفارق {0} ث… قريب جداً!' },
+    tn: { d_ahead: 'قدّامك', d_behind: 'وراك', d_lead: 'الأوّل', d_last: 'الأخير', d_attack: '⚠ {0} جاي عليك!', d_range: '🎯 {0} قريب ليك!', s_rec: 'ريكورد', ll_t: 'آخر دورة', ll_s: 'توّا كل شي يتقرّر!', tv_lead: '👑 {0} عدّى الأوّل', tv_you_lead: '👑 إنت الأوّل!', tv_lost: '😤 {0} فاتك — ردّها!', tv_fl: '⏱ أحسن دورة: {0}', pf: '📸 فوتو فينيش', pf_win: 'ربحت بـ{0} ث! +500', pf_lose: 'خسرت بـ{0} ث… قريب برشا!' },
+    es: { d_ahead: 'DELANTE', d_behind: 'DETRÁS', ll_t: 'ÚLTIMA VUELTA', pf: '📸 FOTO FINISH' }, pt: { d_ahead: 'À FRENTE', d_behind: 'ATRÁS', ll_t: 'ÚLTIMA VOLTA', pf: '📸 PHOTO FINISH' },
+    de: { d_ahead: 'VORNE', d_behind: 'HINTEN', ll_t: 'LETZTE RUNDE', pf: '📸 FOTOFINISH' }, it: { d_ahead: 'DAVANTI', d_behind: 'DIETRO', ll_t: 'ULTIMO GIRO', pf: '📸 FOTOFINISH' }, tr: { d_ahead: 'ÖNDE', d_behind: 'ARKADA', ll_t: 'SON TUR', pf: '📸 FOTO FİNİŞ' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const nm = c => String(c.name || '?').replace('⚔ ', '').replace(' 🤖', '').split(' ')[0].slice(0, 10);
+  const racers = () => G.cars.filter(c => c.kind === 'ai' || c.kind === 'player');
+  const S = { cars: null, el: null, chip: null, tv: null, ll: null, beat: 0, warn: {}, leader: null, pos: 0, sec: -1, secT: 0, secBest: [9e9, 9e9, 9e9], fl: 9e9, lastLapSeen: 0, llShown: false, vEMA: 20, tvT: 0, chipT: 0 };
+
+  function hud() {
+    if (S.el && document.body.contains(S.el)) return;
+    const tlb = document.querySelector('#hud .hud-tl'); if (!tlb) return;
+    S.el = document.createElement('div'); S.el.id = 'duel'; S.el.innerHTML = '<div class="dr a"><i></i><b></b><em></em></div><div class="dr b"><i></i><b></b><em></em></div>'; tlb.appendChild(S.el);
+    S.chip = document.createElement('div'); S.chip.id = 'secchip'; $('hud').appendChild(S.chip);
+    S.tv = document.createElement('div'); S.tv.id = 'tvline'; $('hud').appendChild(S.tv);
+    S.ll = document.createElement('div'); S.ll.id = 'lastlap'; S.ll.innerHTML = '<b></b><small></small>'; $('hud').appendChild(S.ll);
+    S.edge = document.createElement('div'); S.edge.id = 'pressure'; $('hud').appendChild(S.edge);
+  }
+  const gapS = (dp) => dp / Math.max(10, S.vEMA);
+  const fs = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(1);
+  function tvSay(txt, col) { if (!S.tv) return; S.tv.innerHTML = `<i>📺 LIVE</i><span style="color:${col || '#fff'}">${esc(txt)}</span>`; S.tv.classList.remove('on'); void S.tv.offsetWidth; S.tv.classList.add('on'); S.tvT = 3.2; }
+  function chip(k, t, d, cls) { if (!S.chip) return; S.chip.className = 'on ' + cls; S.chip.innerHTML = `<b>S${k + 1}</b><span>${fmtT(t)}</span>${d === null ? '' : `<em>${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(2)}</em>`}${cls === 'pur' ? `<u>${tl('s_rec')}</u>` : ''}`; S.chipT = 2.6; }
+  const beat = () => { try { AU.shot(58, 0.11, 'sine', 0.3); setTimeout(() => AU.shot(52, 0.14, 'sine', 0.24), 170); } catch (e) { } try { if ((SAVE.settings.mVib ?? 1) && navigator.vibrate) navigator.vibrate([25, 120, 30]); } catch (e) { } };
+
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const cfg = G.cfg, p = G.player; if (!cfg || !p) return;
+      const on = (cfg.mode === 'race' || cfg.mode === 'tt') && !cfg.drift;
+      if (S.cars !== G.cars) {
+        S.cars = G.cars; S.warn = {}; S.leader = null; S.pos = 0; S.sec = -1; S.secBest = [9e9, 9e9, 9e9]; S.fl = 9e9; S.lastLapSeen = 0; S.llShown = false; S.beat = 0; S.vEMA = 20;
+        hud(); document.body.classList.toggle('duel-on', !!on && cfg.mode === 'race');
+        if (S.ll) S.ll.classList.remove('on'); if (S.tv) S.tv.classList.remove('on');
+      }
+      if (!on || !S.el || G.state !== 'race') { if (S.edge) S.edge.style.opacity = 0; return; }
+      S.vEMA += (Math.max(8, p.v) - S.vEMA) * Math.min(1, dt * 0.8);
+      const Lp = G.T.L, total = cfg.laps * Lp;
+      // ---- temps par secteur ----
+      if (p.progress >= 0 && p.progress < total) {
+        const lp = ((p.progress % Lp) + Lp) % Lp, k = Math.min(2, Math.floor(lp / (Lp / 3)));
+        if (S.sec < 0) { S.sec = k; S.secT = G.raceT; }
+        else if (k !== S.sec) {
+          const done = S.sec, st = G.raceT - S.secT; S.sec = k; S.secT = G.raceT;
+          if ((k === (done + 1) % 3) && st > 1.5) {
+            const id = cfg.track + ':' + (TRACKS[cfg.track] || {}).id; SAVE.sec = SAVE.sec || {}; const rec = SAVE.sec[id] || (SAVE.sec[id] = [0, 0, 0]);
+            let cls = 'yel', d = S.secBest[done] < 9e9 ? st - S.secBest[done] : null;
+            if (!rec[done] || st < rec[done]) { if (rec[done]) { d = st - rec[done]; cls = 'pur'; } else cls = 'grn'; rec[done] = st; }
+            else if (st <= S.secBest[done]) cls = 'grn';
+            S.secBest[done] = Math.min(S.secBest[done], st); chip(done, st, d, cls);
+          }
+        }
+      }
+      // ---- meilleur tour (bandeau TV) ----
+      if (G.laps && G.laps.length > S.lastLapSeen) { S.lastLapSeen = G.laps.length; const lt = G.laps[G.laps.length - 1]; if (lt && lt < S.fl) { const first = S.fl === 9e9; S.fl = lt; if (!first) tvSay(fmt(tl('tv_fl'), fmtT(lt)), '#c58bff'); } }
+      // ---- dernier tour ----
+      if (!S.llShown && cfg.laps > 1 && p.progress >= (cfg.laps - 1) * Lp) { S.llShown = true; S.ll.querySelector('b').textContent = '🏁 ' + tl('ll_t'); S.ll.querySelector('small').textContent = tl('ll_s'); S.ll.classList.remove('on'); void S.ll.offsetWidth; S.ll.classList.add('on'); document.body.classList.add('final-lap'); try { AU.shot(440, 0.18, 'triangle', 0.12); setTimeout(() => AU.shot(660, 0.3, 'triangle', 0.12), 160); } catch (e) { } }
+      if (cfg.mode !== 'race') { S.el.style.display = 'none'; return; }
+      // ---- duel en direct ----
+      const rs = racers().slice().sort((a, b) => (b.finished ? 1e9 - b.finishT : b.progress) - (a.finished ? 1e9 - a.finishT : a.progress));
+      const i = rs.indexOf(p), A = rs[i - 1], B = rs[i + 1];
+      const rows = S.el.children;
+      const fill = (row, c, lbl, cls) => { row.querySelector('i').textContent = lbl; row.querySelector('b').textContent = c ? nm(c) : ''; const em = row.querySelector('em'); if (c) { const g = gapS(c.progress - p.progress); em.textContent = c.finished ? '🏁' : fs(g) + ' s'; row.className = 'dr ' + cls + (Math.abs(g) < 0.6 && !c.finished ? ' hot' : ''); } else { em.textContent = ''; row.className = 'dr ' + cls + ' none'; } };
+      S.el.style.display = '';
+      if (A) fill(rows[0], A, tl('d_ahead'), 'a'); else { rows[0].className = 'dr a lead'; rows[0].querySelector('i').textContent = '👑'; rows[0].querySelector('b').textContent = tl('d_lead'); rows[0].querySelector('em').textContent = ''; }
+      if (B) fill(rows[1], B, tl('d_behind'), 'b'); else { rows[1].className = 'dr b none'; rows[1].querySelector('i').textContent = ''; rows[1].querySelector('b').textContent = ''; rows[1].querySelector('em').textContent = ''; }
+      // ---- pression / attaque ----
+      const gB = B && !B.finished ? gapS(p.progress - B.progress) : 9, gA = A && !A.finished ? gapS(A.progress - p.progress) : 9, lap = Math.floor(p.progress / Lp);
+      const press = gB < 0.45 ? 1 - gB / 0.45 : 0;
+      S.edge.style.opacity = (press * 0.9).toFixed(2);
+      if (press > 0) { S.beat -= dt; if (S.beat <= 0) { beat(); S.beat = 0.55 + gB * 1.4; } }
+      if (B && gB < 0.35 && !S.warn['b' + G.cars.indexOf(B) + '_' + lap]) { S.warn['b' + G.cars.indexOf(B) + '_' + lap] = 1; popup(fmt(tl('d_attack'), nm(B)), '#ff5a5a'); }
+      if (A && gA < 0.5 && !S.warn['a' + G.cars.indexOf(A) + '_' + lap]) { S.warn['a' + G.cars.indexOf(A) + '_' + lap] = 1; popup(fmt(tl('d_range'), nm(A)), '#7dff9a'); }
+      // ---- bandeau TV : changement de leader, dépassement subi ----
+      const lead = rs[0];
+      if (S.leader && lead !== S.leader && G.raceT > 4) tvSay(lead === p ? tl('tv_you_lead') : fmt(tl('tv_lead'), nm(lead)), lead === p ? '#ffd24a' : '#fff');
+      S.leader = lead;
+      const pos = i + 1; if (S.pos && pos > S.pos && A && !A.finished && G.raceT > 4 && lead !== A) tvSay(fmt(tl('tv_lost'), nm(A)), '#ff8a8a'); S.pos = pos;
+    } catch (e) { }
+    try { if (S.tvT > 0) { S.tvT -= dt; if (S.tvT <= 0) S.tv.classList.remove('on'); } if (S.chipT > 0) { S.chipT -= dt; if (S.chipT <= 0) S.chip.classList.remove('on'); } } catch (e) { }
+  };
+  // ---- PHOTO-FINISH ----
+  const _res = UI.results; UI.results = function (res) {
+    let pf = null;
+    try {
+      document.body.classList.remove('final-lap', 'duel-on'); if (S.edge) S.edge.style.opacity = 0;
+      if (res && res.mode === 'race' && !(G.cfg && G.cfg.elim)) {
+        const p = G.player, fin = racers().filter(c => c.finished && c !== p);
+        if (p.finished) { let best = null; for (const c of fin) { const d = c.finishT - p.finishT; if (Math.abs(d) < 0.35 && (!best || Math.abs(d) < Math.abs(best))) best = d; } if (best !== null) { pf = best; if (best > 0 && res.pos === 1) { SAVE.money += 500; saveGame(); } } }
+      }
+    } catch (e) { }
+    _res.apply(this, arguments);
+    if (pf !== null) try {
+      const box = $('res-body'); if (box && !box.querySelector('.pfbadge')) { const d = document.createElement('div'); d.className = 'pfbadge ' + (pf > 0 ? 'w' : 'l'); d.innerHTML = `<b>${tl('pf')}</b><span>${fmt(tl(pf > 0 ? 'pf_win' : 'pf_lose'), Math.abs(pf).toFixed(3))}</span>`; box.prepend(d); }
+    } catch (e) { }
+  };
 })();
 </script>
 </body>

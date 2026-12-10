@@ -199,3 +199,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Téléphones capables** (4 Go / 6 cœurs et plus) : la résolution de rendu passe de ×1,28 à ×1,8, et à ×2,1 en Ultra. La résolution dynamique, activée par défaut, la réduit automatiquement si le jeu rame.
 - **Distance d'affichage** augmentée : bâtiments, arbres et décors apparaissent de plus loin, sur téléphone (+10 %) comme sur ordinateur en qualité Haute.
 - **Air plus limpide** de jour (brume réduite de 18 %) et image plus piquée sur téléphone.
+
+## V292 — Écran dégagé & série de victoires
+- **Plus rien d'écrit au milieu de l'écran pendant la course** :
+  - noms flottants au-dessus des voitures coupés par défaut (réactivables dans Options) ;
+  - radar, zone de drift, radio de l'ingénieur, temps de secteur et « dernier tour » réunis dans une seule petite bande sous les boutons du haut, une carte à la fois selon la priorité ;
+  - messages courts (dépassements, défis) en haut à droite des boutons ;
+  - alertes d'approche sous le duel ;
+  - aspiration signalée par la jauge de nitro qui s'illumine en bleu.
+- **🔥 Série de victoires** : chaque victoire d'affilée augmente le bonus (+10 % par victoire, jusqu'à +50 %). Badge dans les résultats, pastille « Série : N » sur l'écran d'accueil, record de série sauvegardé, message quand la série s'arrête.

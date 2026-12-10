@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V291</span>
+    <span id="build-tag" aria-label="Version">V292</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9343,7 +9343,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V291';
+const GAME_VERSION = 'V292';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13913,6 +13913,97 @@ body.final-lap #h-lap{color:#ffd24a}
       const rb = box.querySelector('.rbtns'); if (rb) rb.before(d); else box.prepend(d);   // juste au-dessus des boutons : visible sans faire défiler
     } catch (e) { console.warn(e); }
   };
+})();
+</script>
+<style>
+/* V292 — rien au milieu de l'écran pendant la course */
+#rz-card{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important;padding:5px 16px 6px!important}
+#rz-card b{font-size:26px!important}
+#lastlap{top:calc(max(8px,env(safe-area-inset-top)) + 54px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:max-content!important;padding:5px 26px!important;border-radius:10px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 12px,rgba(0,0,0,.18) 12px 24px),rgba(10,12,20,.88)!important}
+#lastlap b{font-size:24px!important}#lastlap small{font-size:11px!important}
+@keyframes llIn{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes pmF{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+#draftg.docked{position:static!important;transform:none!important;align-items:flex-end;margin-top:4px}
+#draftg.docked i{width:100%;min-width:110px}
+#draftg.docked:not(.on){display:none}
+/* une seule carte à la fois dans la bande du haut : dernier tour > radar > zone de drift > radio > secteur */
+#hud:has(#lastlap.on) #rz-card,#hud:has(#lastlap.on) #dz,#hud:has(#lastlap.on) #radio-eng,#hud:has(#lastlap.on) #secchip,
+#hud:has(#rz-card.on) #dz,#hud:has(#rz-card.on) #radio-eng,#hud:has(#rz-card.on) #secchip,
+#hud:has(#dz.on) #radio-eng,#hud:has(#radio-eng.on) #secchip{opacity:0!important}
+#rz-card{flex-direction:row!important;gap:10px!important;align-items:center!important}
+#rz-card em{display:none}
+@media (max-height:440px){
+  /* bande du haut sous les boutons : une ligne, petite */
+  #rz-card{top:calc(max(6px,env(safe-area-inset-top)) + 52px)!important;padding:3px 12px!important}
+  #rz-card b{font-size:20px!important}#rz-card i{font-size:13px!important}
+  #dz{top:calc(max(6px,env(safe-area-inset-top)) + 52px)!important;flex-direction:row!important;gap:10px;padding:3px 12px!important}#dz b{font-size:18px!important}
+  #radio-eng{top:calc(max(6px,env(safe-area-inset-top)) + 52px)!important;padding:4px 10px!important;max-width:min(380px,48vw)!important}
+  #radio-eng .re-h{display:none}#radio-eng p{font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #secchip{top:calc(max(6px,env(safe-area-inset-top)) + 52px)!important}
+  #lastlap{top:calc(max(6px,env(safe-area-inset-top)) + 52px)!important;padding:3px 18px!important}#lastlap b{font-size:17px!important}#lastlap small{display:none}
+  /* messages courts (dépassement, défis…) : à droite des boutons, en haut */
+  #hud #h-msgs{top:calc(max(6px,env(safe-area-inset-top)) + 8px)!important;left:calc(50% + 62px)!important;right:auto!important;align-items:flex-start!important;max-width:calc(50% - 250px)}
+  #hud #h-msgs .pmsg{font-size:12px!important;padding:3px 9px!important;white-space:nowrap}
+  #hud #h-msgs{top:calc(max(6px,env(safe-area-inset-top)) + 10px)!important;flex-direction:column-reverse!important}
+  #hud #h-msgs .pmsg{animation:pmF 1.8s ease-out forwards!important}
+  #draftg.docked{display:none!important}
+  #hud:has(#draftg.on) #h-nosbox{box-shadow:0 0 0 2px #4fb6ff,0 0 18px rgba(79,182,255,.75)!important}
+  /* alertes d'approche : sous le duel, en haut à gauche */
+  #rz-near,#dz-near{top:calc(max(6px,env(safe-area-inset-top)) + 54px)!important;bottom:auto!important;left:calc(max(10px,env(safe-area-inset-left)) + 122px)!important;right:auto!important;font-size:11px!important;padding:3px 8px!important}
+  #taunt{top:calc(max(6px,env(safe-area-inset-top)) + 84px)!important;left:calc(max(10px,env(safe-area-inset-left)) + 106px)!important;max-width:min(260px,34vw)!important}
+}
+.wstreak{display:flex;flex-direction:column;align-items:center;margin:0 auto 10px;padding:8px 18px;border-radius:12px;width:max-content;max-width:92%;background:linear-gradient(135deg,#ff8a00,#e52e71);color:#fff;box-shadow:0 8px 24px rgba(229,46,113,.35);animation:pfIn .6s cubic-bezier(.2,.9,.3,1.4)}
+.wstreak b{font:900 17px var(--fb);letter-spacing:.06em}.wstreak span{font:700 12.5px var(--fb);text-align:center}
+.wstreak.lost{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.15)}.wstreak.lost span{color:#ffcf9a}
+.wschip{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#ff8a00,#e52e71);font:900 12.5px var(--fb);color:#fff;box-shadow:0 4px 14px rgba(229,46,113,.4);animation:wsP 1.6s ease-in-out infinite alternate}
+@keyframes wsP{to{box-shadow:0 4px 22px rgba(255,138,0,.7)}}
+</style>
+<script>
+/* =====================================================================
+   V292 — ÉCRAN DÉGAGÉ : plus aucun texte au milieu de l’écran pendant la course
+   (noms au-dessus des voitures coupés par défaut, radar, zone de drift, dernier tour,
+   aspiration et alertes déplacés sur les bords) + SÉRIE DE VICTOIRES (bonus croissant).
+   ===================================================================== */
+(() => {
+  // 1) noms flottants au-dessus des voitures : coupés par défaut (réactivables dans Options)
+  try { if (!SAVE.settings.v292tags) { SAVE.settings.v292tags = 1; SAVE.settings.tags = false; saveGame(); } } catch (e) { }
+  // 2) jauge d'aspiration rangée sous la jauge de nitro (bord droit)
+  const moveDraft = () => { const g = $('draftg'), nb = $('h-nosbox'); if (g && nb && g.parentElement !== nb.parentElement) { nb.after(g); g.classList.add('docked'); } };
+  setInterval(() => { if (G.state === 'race') moveDraft(); }, 500);
+  // 3) série de victoires
+  const L = {
+    fr: { ws_t: '🔥 SÉRIE DE {0} VICTOIRES', ws_b: 'Bonus de série +{0} % : +{1}', ws_chip: '🔥 Série : {0}', ws_lost: 'Série interrompue à {0} victoires — repars à l’attaque !', ws_rec: 'Record de série : {0}' },
+    en: { ws_t: '🔥 {0}-WIN STREAK', ws_b: 'Streak bonus +{0}%: +{1}', ws_chip: '🔥 Streak: {0}', ws_lost: 'Streak ended at {0} wins — go again!', ws_rec: 'Best streak: {0}' },
+    ar: { ws_t: '🔥 سلسلة {0} انتصارات', ws_b: 'مكافأة السلسلة +{0}٪: +{1}', ws_chip: '🔥 سلسلة: {0}', ws_lost: 'انتهت السلسلة عند {0} — عُد للهجوم!', ws_rec: 'أفضل سلسلة: {0}' },
+    tn: { ws_t: '🔥 {0} ربحات متتالية', ws_b: 'بونيس السلسلة +{0}٪: +{1}', ws_chip: '🔥 سلسلة: {0}', ws_lost: 'السلسلة وقفت في {0} — ارجع هاجم!', ws_rec: 'أحسن سلسلة: {0}' },
+  };
+  const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const _res = UI.results; UI.results = function (res) {
+    let info = null;
+    try {
+      if (res && res.mode === 'race' && !(G.cfg && (G.cfg.online || G.cfg.elim))) {
+        const prev = SAVE.wstreak || 0;
+        if (res.pos === 1) {
+          const n = prev + 1; SAVE.wstreak = n; SAVE.wbest = Math.max(SAVE.wbest || 0, n);
+          if (n >= 2) { const pct = Math.min(50, (n - 1) * 10), bonus = Math.round((res.reward || 1500) * pct / 100 / 10) * 10; SAVE.money += bonus; info = { n, pct, bonus }; }
+        } else { if (prev >= 2) info = { lost: prev }; SAVE.wstreak = 0; }
+        saveGame();
+      }
+    } catch (e) { }
+    _res.apply(this, arguments);
+    if (info) try {
+      const box = $('res-body'); if (box && !box.querySelector('.wstreak')) {
+        const d = document.createElement('div'); d.className = 'wstreak' + (info.lost ? ' lost' : '');
+        d.innerHTML = info.lost ? `<span>${fmt(tl('ws_lost'), info.lost)}</span>` : `<b>${fmt(tl('ws_t'), info.n)}</b><span>${fmt(tl('ws_b'), info.pct, money(info.bonus))} · ${fmt(tl('ws_rec'), SAVE.wbest)}</span>`;
+        const rb = box.querySelector('.rbtns'); rb ? rb.before(d) : box.prepend(d);
+      }
+    } catch (e) { }
+  };
+  // pastille de série sur l'écran d'accueil
+  const chip = () => { try { const h = document.querySelector('#scr-main .hero'); if (!h) return; let c = h.querySelector('.wschip'); const n = SAVE.wstreak || 0; if (n < 2) { if (c) c.remove(); return; } if (!c) { c = document.createElement('div'); c.className = 'wschip'; h.appendChild(c); } c.textContent = fmt(tl('ws_chip'), n) + ' · +' + Math.min(50, n * 10) + ' %'; } catch (e) { } };
+  const _sh = UI.show; UI.show = function (id) { const r = _sh.apply(this, arguments); if (id === 'main') setTimeout(chip, 60); return r; };
+  setTimeout(chip, 1500);
 })();
 </script>
 </body>

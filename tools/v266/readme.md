@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.92 — Arbres, maisons et intérieurs
+- **Arbres plus grands** : le feuillage des arbres est 30 % plus large, celui des palmiers 38 % (le tronc et les collisions ne changent pas).
+- **Maisons plus hautes** : les maisons ont un étage de plus en relief (×1,5), les tours et immeubles un peu plus (×1,2). Les murs et les toits sont plus imposants quand la caméra bouge.
+- **Intérieurs décorés** : dans les maisons sans mobilier, un tapis tunisien (kilim) tissé à motifs, une table basse avec théière et verres, des coussins colorés ; dans toutes les maisons, des plantes en pot dans les coins et une lampe qui s'allume la nuit.
+
 ## Nouveautés 2.91 — Vol au-dessus des nuages
 - **Couche de nuages** : pendant le vol en avion et le début du saut, de vrais nuages blancs et volumineux passent entre toi et l'île, avec un effet de profondeur (ils défilent plus vite que le sol).
 - **Ombres des nuages** sur le terrain pendant la descente.

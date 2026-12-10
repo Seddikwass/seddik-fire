@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V287</span>
+    <span id="build-tag" aria-label="Version">V288</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5581,6 +5581,16 @@ function buildTrack(def, quality) {
     }
     const put = (fn, f0, side, off, rr, ...a) => { const o = spot(f0, side, off, rr); if (o) { fn(o, ...a); (T.lmk || (T.lmk = [])).push([fn.name || 'lm', o.p[0], o.y, o.p[2], o.i, o.s]); } return o; };
     const sea = -T.inSide, land = T.inSide;
+    // V288 — poteaux de radar (gris, boîtier noir, lentille et témoin rouge) face à la route
+    for (const f of [0.31, 0.72]) {
+      const i = Math.floor(f * N), p = objAt(i, 1, W + 2.4), y = T.groundY(p[0], p[2]) - 0.1, mb = ch(rk(i)), yaw = hd[i];
+      const o = { p, y, yaw }, P = LF(o);
+      mb.cyl(p[0], y, p[2], 0.1, 4.4, 8, [0.62, 0.64, 0.67], 4);
+      const c = P(0, 4.15, 0); mb.box(c[0], c[1], c[2], 0.9, 0.6, 0.6, [0.1, 0.11, 0.13], 4, yaw);
+      const ln = P(-0.46, 4.3, 0); mb.box(ln[0], ln[1], ln[2], 0.04, 0.3, 0.3, [0.25, 0.4, 0.55], 3, yaw);
+      const ld = P(-0.46, 4.58, 0.2); mb.box(ld[0], ld[1], ld[2], 0.05, 0.08, 0.08, [1, 0.1, 0.08], 2, yaw);
+      const sg = P(0, 2.9, 0); mb.box(sg[0], sg[1], sg[2], 0.06, 0.7, 0.7, [0.95, 0.95, 0.95], 0, yaw); const sg2 = P(-0.04, 2.9, 0); mb.box(sg2[0], sg2[1], sg2[2], 0.02, 0.5, 0.5, [0.15, 0.3, 0.75], 0, yaw);
+    }
     if (id === 'matmata') { for (const f of [0.08, 0.27, 0.45, 0.63, 0.82]) put(troglo, f, 0, W + 22, 14); put(o => flag(ch(rk(o.i)), [o.p[0], o.y, o.p[2]], 9, o.yaw), 0.01, 1, W + 6, 1); }
     if (id === 'tataouine') { for (const f of [0.18, 0.58]) put(ksar, f, 0, W + 30, 18); put(troglo, 0.85, 0, W + 24, 14); }
     if (id === 'kef') { put(mesa, 0.32, land, 230, 90); put(kasbah, 0.72, 0, W + 34, 24); put(mosque, 0.05, 0, W + 30, 16, 0.8, [0.84, 0.78, 0.66]); }
@@ -9331,7 +9341,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V287';
+const GAME_VERSION = 'V288';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13762,6 +13772,73 @@ body.final-lap #h-lap{color:#ffd24a}
         }
       });
       if (near !== null) { Z.el.textContent = fmt(tl('rz_near'), Math.round(near / 10) * 10); Z.el.classList.add('on'); } else Z.el.classList.remove('on');
+    } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V288 — zones de drift */
+#dz{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + 112px);transform:translate(-50%,-8px);display:flex;flex-direction:column;align-items:center;padding:6px 18px 7px;border-radius:12px;background:linear-gradient(160deg,rgba(60,14,80,.9),rgba(14,8,26,.88));border:1px solid rgba(214,120,255,.6);box-shadow:0 0 26px rgba(190,80,255,.3);opacity:0;transition:.25s;pointer-events:none;z-index:4}
+#dz.on{opacity:1;transform:translate(-50%,0)}
+#dz small{font:900 10px var(--fb);letter-spacing:.16em;color:#e3b2ff}
+#dz b{font:400 28px/1.05 var(--fh);color:#fff;font-variant-numeric:tabular-nums}
+#dz i{font-style:normal;font-size:15px;letter-spacing:2px}#dz s{text-decoration:none;color:#4a3a58}#dz s.on{color:#ffd24a;text-shadow:0 0 8px rgba(255,200,60,.7)}
+#dz.live b{animation:dzP .5s ease-in-out infinite alternate}@keyframes dzP{to{text-shadow:0 0 14px #d07bff}}
+#dz-near{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 180px);padding:5px 11px;border-radius:8px;background:rgba(20,10,30,.8);border:1px solid rgba(214,120,255,.55);font:800 12px var(--fb);color:#e8c6ff;opacity:0;transform:translateX(16px);transition:.25s;pointer-events:none;z-index:4}
+#dz-near.on{opacity:1;transform:none}
+#hud:has(#dz.on) #radio-eng,#hud:has(#dz.on) #secchip{opacity:0!important}
+@media (max-height:440px){#dz{top:calc(max(6px,env(safe-area-inset-top)) + 60px);padding:4px 14px 5px}#dz b{font-size:22px}#dz-near{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 168px);right:auto;left:calc(max(14px,env(safe-area-inset-left)) + 108px)}}
+</style>
+<script>
+/* =====================================================================
+   V288 — ZONES DE DRIFT (façon NFS) : la portion la plus sinueuse du circuit
+   devient une zone notée ; score en direct, étoiles, record sauvegardé, récompense.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { dz_in: '🌀 ZONE DE DRIFT', dz_near: '🌀 ZONE DE DRIFT dans {0} m', dz_rec: 'NOUVEAU RECORD !', dz_best: 'Record : {0}', dz_pts: 'pts' },
+    en: { dz_in: '🌀 DRIFT ZONE', dz_near: '🌀 DRIFT ZONE in {0} m', dz_rec: 'NEW RECORD!', dz_best: 'Best: {0}', dz_pts: 'pts' },
+    ar: { dz_in: '🌀 منطقة الانزلاق', dz_near: '🌀 منطقة الانزلاق بعد {0} م', dz_rec: 'رقم قياسي جديد!', dz_best: 'الأفضل: {0}', dz_pts: 'نقطة' },
+    tn: { dz_in: '🌀 زون الدريفت', dz_near: '🌀 زون الدريفت بعد {0} م', dz_rec: 'ريكورد جديد!', dz_best: 'أحسن: {0}', dz_pts: 'نقطة' },
+  };
+  const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const Z = { cars: null, s0: 0, s1: 0, in: false, sc: 0, st0: 0, el: null, near: null, done: {} };
+  const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  function findZone() {   // la fenêtre de 140 m où le cap tourne le plus
+    const T = G.T, Lp = T.L, step = 6, n = Math.floor(Lp / step), hs = [];
+    for (let k = 0; k < n; k++) hs.push(T.at(k * step).h);
+    const w = Math.round(140 / step); let best = -1, bk = 0;
+    for (let k = 0; k < n; k++) { if (k * step < 120 || k * step > Lp - 160) continue; let tot = 0; for (let j = 0; j < w; j++) tot += Math.abs(wrapA(hs[(k + j + 1) % n] - hs[(k + j) % n])); if (tot > best) { best = tot; bk = k; } }
+    Z.s0 = bk * step; Z.s1 = Z.s0 + 140;
+  }
+  function ui() {
+    if (!Z.el || !document.body.contains(Z.el)) { Z.el = document.createElement('div'); Z.el.id = 'dz'; Z.el.innerHTML = '<small></small><b></b><i></i>'; $('hud').appendChild(Z.el); }
+    if (!Z.near || !document.body.contains(Z.near)) { Z.near = document.createElement('div'); Z.near.id = 'dz-near'; $('hud').appendChild(Z.near); }
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const cfg = G.cfg, p = G.player; if (!cfg || !p || !G.T) return;
+      if (Z.cars !== G.cars) { Z.cars = G.cars; findZone(); Z.in = false; Z.done = {}; ui(); Z.el.className = ''; Z.near.classList.remove('on'); }
+      if (G.state !== 'race' || !(cfg.mode === 'race' || cfg.mode === 'tt') || cfg.drift || (window.SJReplay && SJReplay.RP.on)) { if (Z.near) Z.near.classList.remove('on'); if (Z.el && G.state !== 'race') Z.el.className = ''; return; }
+      const Lp = G.T.L, lap = Math.floor(Math.max(0, p.progress) / Lp), ls = ((p.progress % Lp) + Lp) % Lp, d = Z.s0 - ls;
+      if (!Z.in && !Z.done[lap] && d > 0 && d < 220) { Z.near.textContent = fmt(tl('dz_near'), Math.round(d / 10) * 10); Z.near.classList.add('on'); } else Z.near.classList.remove('on');
+      if (!Z.in && !Z.done[lap] && ls >= Z.s0 && ls < Z.s0 + 40) { Z.in = true; Z.st0 = G.style || 0; Z.lap = lap; Z.el.className = 'on live'; Z.el.querySelector('small').textContent = tl('dz_in'); try { AU.shot(520, 0.1, 'triangle', 0.08); } catch (e) { } }
+      if (Z.in) {
+        const sc = Math.max(0, Math.round((G.style || 0) - Z.st0)); Z.el.querySelector('b').textContent = sc + ' ' + tl('dz_pts');
+        const stars = sc >= 1400 ? 3 : sc >= 750 ? 2 : sc >= 300 ? 1 : 0; Z.el.querySelector('i').innerHTML = [0, 1, 2].map(k => `<s class="${k < stars ? 'on' : ''}">★</s>`).join('');
+        if (ls > Z.s1 || ls < Z.s0 - 5 || lap !== Z.lap) {
+          Z.in = false; Z.done[Z.lap] = 1;
+          const id = (TRACKS[cfg.track] || {}).id; SAVE.dzone = SAVE.dzone || {}; const rec = SAVE.dzone[id] || 0, isRec = sc > rec;
+          if (isRec) SAVE.dzone[id] = sc;
+          const rw = [0, 100, 250, 500][stars] + (isRec && rec ? 150 : 0); if (rw) SAVE.money += rw; saveGame();
+          Z.el.className = 'on done'; Z.el.querySelector('small').textContent = (isRec && rec ? '🏆 ' + tl('dz_rec') : fmt(tl('dz_best'), Math.max(rec, sc))) + (rw ? '  +' + money(rw) : '');
+          try { AU.shot(stars >= 2 ? 990 : 660, 0.2, 'triangle', 0.1); } catch (e) { }
+          setTimeout(() => { if (Z.el && !Z.in) Z.el.className = ''; }, 2600);
+        }
+      }
     } catch (e) { }
   };
 })();

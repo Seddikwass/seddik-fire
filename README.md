@@ -175,3 +175,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Au passage : flash au bord de la route, carte avec la vitesse mesurée et 1 à 3 étoiles (80 / 90 / 97 % de la vitesse max).
 - Récompense de +100 à +400, et +150 de plus en cas de nouveau record. Les records sont sauvegardés par circuit et par radar.
 - Les faisceaux des phares (nuit, pluie, brume) sont un peu plus visibles.
+
+## V288 — Zones de drift & poteaux de radar
+- **🌀 Zone de drift** sur chaque circuit : la portion de 140 m la plus sinueuse, trouvée automatiquement.
+  - Alerte « ZONE DE DRIFT dans 200 m » à l'approche.
+  - Score de style en direct avec 1 à 3 étoiles (300 / 750 / 1 400 points).
+  - Récompense de +100 à +500, et +150 pour un nouveau record. Records sauvegardés par circuit.
+- **Poteaux de radar 3D** au bord de la route, aux emplacements des radars : mât, boîtier noir, lentille, témoin rouge et panneau bleu.

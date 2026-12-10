@@ -1,0 +1,20 @@
+/* ===== v2.95 — Contrats éclair ===== */
+#sfCtr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 46px);transform:translate(-50%,-14px);z-index:30;min-width:210px;max-width:62vw;padding:7px 12px 8px;border-radius:12px;background:linear-gradient(180deg,rgba(18,22,30,.86),rgba(10,12,18,.82));border:1px solid rgba(255,210,94,.45);box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);color:#f4ead2;font:700 12.5px/1.2 system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s,border-color .3s;backdrop-filter:blur(6px)}
+#sfCtr.on{opacity:1;transform:translate(-50%,0)}
+#sfCtr .ct-h{display:flex;align-items:center;gap:7px}
+#sfCtr .ct-i{font-size:15px}
+#sfCtr .ct-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sfCtr .ct-r{font-variant-numeric:tabular-nums;color:#ffd25e;font-weight:900}
+#sfCtr .ct-b{height:5px;border-radius:3px;background:rgba(255,255,255,.12);margin:6px 0 4px;overflow:hidden}
+#sfCtr .ct-b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb23a,#ffd25e);border-radius:3px;transition:width .25s}
+#sfCtr .ct-s{font-size:9.5px;letter-spacing:.14em;color:rgba(255,226,160,.8);font-weight:900}
+#sfCtr.hurry{border-color:rgba(255,80,60,.8);animation:sfCtrP .6s ease-in-out infinite alternate}
+#sfCtr.hurry .ct-r{color:#ff6a4a}
+@keyframes sfCtrP{to{box-shadow:0 0 18px rgba(255,70,50,.55),0 6px 22px rgba(0,0,0,.45)}}
+#sfCtr.win{border-color:#5fe08a;background:linear-gradient(180deg,rgba(20,60,34,.9),rgba(10,30,18,.86))}
+#sfCtr.win .ct-b i{width:100%!important;background:linear-gradient(90deg,#3fcf72,#9af0b4)}
+#sfCtr.win .ct-s{color:#9af0b4}
+#sfCtr.fail{border-color:#ff5a4a;background:linear-gradient(180deg,rgba(70,18,14,.9),rgba(30,8,6,.86))}
+#sfCtr.fail .ct-s{color:#ff9a8a}
+.sfCtrEnd b{color:#ffd25e}
+@media (prefers-reduced-motion:reduce){#sfCtr.hurry{animation:none}}

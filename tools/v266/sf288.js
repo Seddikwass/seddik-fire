@@ -1,5 +1,6 @@
 /* ===== v2.88 — Orage sur l'île : pluie, éclairs, tonnerre et flaques ===== */
 {
+const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 let WX=false,nextL=0,flash=0,PUD=[],DR=[],SPL=[],nbuf=null;
 const sand=()=>{const d=new Date().getDay();return d===1||d===4};
 function thunder(dist){try{if(!AC||!AU.sfx)return;if(!nbuf){const n=AC.sampleRate*3;nbuf=AC.createBuffer(1,n,AC.sampleRate);const d=nbuf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}}

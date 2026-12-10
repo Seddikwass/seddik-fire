@@ -120,3 +120,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Pluie** : le reflet des voitures sur la route mouillée est plus court et plus doux, comme sur un vrai asphalte rugueux, au lieu d'une copie miroir de la voiture. Les traînées lumineuses des feux sont plus fines, suivent la voiture et ne laissent plus de grosses taches rouges.
 - **Feuillage** : les houppiers lissés gardent un aspect feuillu, avec des touffes ombrées, des éclats de lumière et des creux plus sombres.
 - **Garage** : les reflets des arches lumineuses sur la carrosserie ne brûlent plus le capot.
+
+## V278 — Passe graphique (4)
+- **Mer** : elle ne reflète plus que le ciel. Les traînées brunes qui salissaient les vagues (reflets du « sol » dans la houle) ont disparu.
+- **Public des circuits côtiers** (Gabès, Djerba, Hammamet…) : plus de spectateurs, de tribunes ni de supporters debout dans la mer. Ils sont tous placés côté terre.

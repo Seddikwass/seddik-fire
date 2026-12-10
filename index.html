@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V277</span>
+    <span id="build-tag" aria-label="Version">V278</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2288,6 +2288,7 @@ void main(){
       sc += lin(uSunCol)*pow(max(dot(n, normalize(uSunDir+v)),0.0), 2600.0)*4.0*sh;
     } else if (refl > 0.0) {
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
+      if (mi == 9) r.y = max(abs(r.y), 0.04);   // V278 — la mer ne reflète que le ciel (plus de taches brunes de « sol » dans les vagues)
       col = mix(col, env(r), clamp(refl*(0.25+fr),0.0,1.0));
     }
     col += sc;
@@ -5318,6 +5319,7 @@ function buildTrack(def, quality) {
       void U;
     }
     for (let i = 20; i < N; i += crowdStep) for (const side of crowdSides) {
+      if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;   // V278 — pas de public debout dans la mer
       const mb = ch(rk(i)), stadium = theme === 'circuit', baseD = stadium ? W + 12 : W + 7.5;
       const count = stadium ? 12 : 9, rows = stadium ? 3 : 2;
       if (stadium) {
@@ -5357,7 +5359,7 @@ function buildTrack(def, quality) {
     const shirts = [[0.86,0.06,0.08],[0.95,0.94,0.92],[0.08,0.22,0.48],[0.86,0.06,0.08],[0.12,0.42,0.28],[0.95,0.94,0.92],[0.92,0.76,0.12]];
     const hair = [[0.09,0.055,0.035],[0.22,0.12,0.065],[0.38,0.22,0.1],[0.055,0.045,0.04],[0.62,0.42,0.2]];
     void crowdStep;
-    for (const side of [-1, 1]) for (const i of [N - 9, 9]) {
+    for (const side of [-1, 1]) for (const i of [N - 9, 9]) { if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;
       const mb = ch(rk(i)), baseD = W + 9;
       for (let row = 0; row < 5; row++) { const p = pos(i, side * (baseD + row * 1.6), 0.5 + row * 0.6); mb.box(p[0], p[1], p[2], 2.0, 0.46, 15, [0.86, 0.86, 0.84], 18, hd[i]); }
       for (let row = 0; row < 5; row++) for (let n = 0; n < 11; n++) {
@@ -8902,7 +8904,9 @@ function mxPeople(T) {
   if (T.people) return T.people; const ppl = []; const N = T.N || (T.px ? T.px.length : 0); if (!T.at) return (T.people = ppl);
   const crew = { suit: [0.82, 0.05, 0.08], pants: [0.08, 0.08, 0.1], skin: [0.72, 0.5, 0.36], hairC: [0.08, 0.05, 0.04], cap: [0.95, 0.95, 0.95], stripe: [0.95, 0.95, 0.95] };
   const skins = [[0.68, 0.43, 0.29], [0.82, 0.61, 0.43], [0.48, 0.29, 0.2], [0.9, 0.72, 0.55]], shirts = [[0.86, 0.06, 0.08], [0.95, 0.94, 0.92], [0.08, 0.22, 0.48], [0.12, 0.42, 0.28], [0.92, 0.76, 0.12]];
-  const place = (s, d, yawOff, look, kind, ph) => { const a = T.at(((s % T.L) + T.L) % T.L, {}), h = a.h, nx = a.rx, nz = a.rz;
+  const coast = T.def && (T.def.theme === 'coast' || T.def.theme === 'port') && T.inSide;
+  const place = (s, d, yawOff, look, kind, ph) => { if (coast && Math.sign(d) === -T.inSide) d = -d;   // V277 — jamais de supporters côté mer (ils se tenaient sur l'eau)
+    const a = T.at(((s % T.L) + T.L) % T.L, {}), h = a.h, nx = a.rx, nz = a.rz;
     const x = a.x + nx * d, z = a.z + nz * d, y = T.groundY ? T.groundY(x, z) : a.y; const fy = h + (d > 0 ? -Math.PI / 2 : Math.PI / 2) + yawOff; ppl.push({ x, y, z, yaw: fy, look, kind, ph }); };
   const W = T.W || 7;
   for (let k = 0; k < 4; k++) place(9 + k * 1.6, (W + 2.4), (k - 1.5) * 0.12, Object.assign({}, crew, { skin: skins[k % 4] }), 'crew', k * 0.37);
@@ -9309,7 +9313,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V277';
+const GAME_VERSION = 'V278';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

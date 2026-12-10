@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## Nouveautés 3.03 — Image plus claire
+- **Voiles allégés** : la vignette sombre des bords, le grain, la teinte orange des jours de tempête de sable et les traînées de sable sont nettement réduits. Les couleurs de l'île (mer, plages, sable, végétation, toits) ressortent beaucoup mieux.
+- **Brume du matin plus légère** : la brume du début de partie est moitié moins épaisse.
+- **Vue un peu plus proche** : la caméra est 12 % plus proche sur téléphone (5 % sur ordinateur) pour mieux voir bâtiments, arbres, voitures et motos. Le réglage Caméra (très proche, proche, normale, large) reste disponible.
+- **Sol préparé à l'avance** : les détails du sol autour de la vue sont dessinés avant d'y arriver, ce qui évite les carrés sans détail en se déplaçant vite.
+- **Correction** : plus d'orage ni de pluie sur la carte Sahara.
+- **Vérification** : les 6 cartes ont été jouées en test (combats, orage forcé, largage doré, fin de partie) sans aucune erreur JavaScript.
+
 ## Nouveautés 3.02 — Hangars, commissariat, centre commercial, scierie et mine
 - **Hangars militaires (H-1, H-2)** : sol en béton avec joints et taches d'huile, zone de stationnement peinte en jaune, bandes noir et jaune devant les portes, camion militaire bâché et jeep garés, établi avec outils et caisse rouge, fûts d'huile, jerricans, pile de pneus, moteur sur son support, caisses de munitions 7.62 et éclairage au plafond.
 - **Commissariat** : sol en granito, cellules de garde à vue avec barreaux, banc et toilettes, comptoir d'accueil avec écrans, bureaux des agents (écran, dossiers, téléphone, chaise), armurerie, étagère de scellés, fontaine à eau, plante et drapeau tunisien.

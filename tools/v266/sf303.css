@@ -1,0 +1,8 @@
+/* ===== v3.03 — Image plus claire : voiles, vignette et grain allégés ===== */
+#sfVig{background:radial-gradient(ellipse 90% 80% at 50% 52%,transparent 62%,rgba(0,0,0,.22) 100%)}
+#sfVig::after{opacity:.025}
+body[data-sf-atmo=sable]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 90% 80% at 50% 52%,transparent 55%,rgba(120,70,20,.24) 100%),linear-gradient(180deg,rgba(230,170,80,.06),rgba(200,130,50,.03))}
+body[data-sf-atmo=sable] #sfAtmo{filter:opacity(.55)}
+body[data-sf-atmo=chasse]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 85% 75% at 50% 52%,transparent 50%,rgba(4,8,30,.45) 100%),linear-gradient(180deg,rgba(30,50,120,.08),rgba(20,30,80,.05))}
+body[data-sf-atmo=veteran]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 90% 80% at 50% 52%,transparent 62%,rgba(0,0,0,.22) 100%),radial-gradient(circle at 85% 0%,rgba(255,230,160,.12),transparent 45%)}
+body[data-sf-atmo=we]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 90% 80% at 50% 52%,transparent 62%,rgba(0,0,0,.22) 100%),radial-gradient(circle at 88% 0%,rgba(255,170,80,.12),transparent 45%)}

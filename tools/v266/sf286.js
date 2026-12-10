@@ -31,7 +31,7 @@ function screenFx(){if(game.mode!=='play'&&game.mode!=='paused')return;if(!playe
   const night=stats.tod==='night',CINE=!stats.camClassic,z=cam.z*(CINE?1+(cam.zp||0):1),RC=Math.cos(CAMROT),RS=Math.sin(CAMROT);
   const toS=(x,y)=>{const dx=(x-cam.x)*z,dy=(y-cam.y)*z;return[dx*RC-dy*RS+VW/2,dx*RS+dy*RC+VH/2]};
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(!night&&matchT<75){const k=matchT<45?1:1-(matchT-45)/30,M=mist();ctx.globalAlpha=.26*k;
+  if(!night&&matchT<75){const k=matchT<45?1:1-(matchT-45)/30,M=mist();ctx.globalAlpha=.12*k;
     for(let i=0;i<7;i++){const ph=hs(i,3.1),x=((ph*1400+TIME*(8+i*2))%(WS))-0,y=hs(i,7.7)*WS,cx=player.x+((x+player.x*0)%1600)-800,cy=player.y+(y%1000)-500,q=toS(cx,cy),R=(260+ph*200)*z;
       ctx.drawImage(M,q[0]-R,q[1]-R*.6,R*2,R*1.2)}}
   if(night&&Q.hi&&V){ctx.globalCompositeOperation='lighter';const G=46,cx0=Math.floor(V.x0/G),cy0=Math.floor(V.y0/G),cx1=Math.ceil(V.x1/G),cy1=Math.ceil(V.y1/G);

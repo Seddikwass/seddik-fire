@@ -9,7 +9,7 @@ function thunder(dist){try{if(!AC||!AU.sfx)return;if(!nbuf){const n=AC.sampleRat
 function banner(){try{let b=document.getElementById('sfWx');if(!b){b=document.createElement('div');b.id='sfWx';document.body.appendChild(b)}
   b.textContent=SL('⛈ Orage sur l\'île !','⛈ Storm over the island!','⛈ عاصفة على الجزيرة!');b.className='';void b.offsetWidth;b.className='on'}catch(e){}}
 function start(){WX=false;PUD=[];SPL=[];document.body.classList.remove('sfRain');
-  try{if(reduceMotion||sand()||!(MDcur&&!MDcur.nostat)&&false)return;if(Math.random()>.22&&!/[?&]orage/.test(location.search))return;WX=true;document.body.classList.add('sfRain');nextL=TIME+6+Math.random()*8;
+  try{if(reduceMotion||sand()||(MAP&&(MAP.st==='sahara'||MAP.gen==='desert'))||!(MDcur&&!MDcur.nostat)&&false)return;if(Math.random()>.22&&!/[?&]orage/.test(location.search))return;WX=true;document.body.classList.add('sfRain');nextL=TIME+6+Math.random()*8;
     for(let i=0;i<160&&PUD.length<90;i++){const x=200+Math.random()*(WS-400),y=200+Math.random()*(WS-400);if(isWater(x,y)||(typeof bldAt==='function'&&bldAt(x,y)))continue;PUD.push({x,y,r:14+Math.random()*26,a:Math.random()*TAU,e:.45+Math.random()*.35})}
     setTimeout(banner,2500)}catch(e){WX=false}}
 /* flaques au sol : elles grandissent pendant la partie et ondulent sous les gouttes */

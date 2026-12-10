@@ -145,3 +145,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **📻 Radio de l'ingénieur** façon F1 : bulle radio animée avec bip. Messages sur le départ, la position et l'écart avec le leader à chaque tour, la mi-course (écart avec le podium), le dernier tour, une remontée (« Superbe ! »), une chute de places (« Respire… »), un leader à portée, et la nitro pleine inutilisée.
 - **Options → 🎬 Réalisme** : interrupteurs Radio ingénieur et Défis éclair.
 - **Rayons de soleil volumétriques** en effets cinéma « Complet » (appareils puissants).
+
+## V283 — Monde vivant
+- Particules d'ambiance autour de la caméra, avec un vent dont la direction change toutes les 6 à 12 s :
+  - **désert** : rafales de sable rasantes qui balaient la route ;
+  - **forêt et montagne** : feuilles mortes et vertes qui tombent en tourbillonnant ;
+  - **côte** : embruns et brume légère ;
+  - **nuit à la campagne** : lucioles ;
+  - **soleil rasant** : poussière dorée qui flotte dans la lumière.
+- Désactivé en qualité « basse » et sous la pluie (qui a déjà ses propres effets).

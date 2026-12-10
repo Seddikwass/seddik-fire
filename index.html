@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V282</span>
+    <span id="build-tag" aria-label="Version">V283</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9331,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V282';
+const GAME_VERSION = 'V283';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13431,6 +13431,54 @@ body.final-lap #h-lap{color:#ffd24a}
       const S = SAVE.settings, row = (k, l) => `<div class="orow"><label>${l}</label><div class="seg" data-xk="${k}">${[[1, lo(2)], [0, lo(3)]].map(([v, t]) => `<button data-v="${v}" class="${(S[k] ?? 1) === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
       box.insertAdjacentHTML('beforeend', row('mRadio', '📻 ' + lo(0)) + row('mFlash', '⚡ ' + lo(1)));
       box.querySelectorAll('[data-xk]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { S[g.dataset.xk] = +b.dataset.v; saveGame(); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+    } catch (e) { }
+  };
+})();
+</script>
+<script>
+/* =====================================================================
+   V283 — MONDE VIVANT : particules d’ambiance autour de la caméra
+   (rafales de sable au désert, feuilles qui tombent en forêt et montagne,
+   embruns sur la côte, lucioles et papillons de nuit, poussière dorée au soleil couchant).
+   ===================================================================== */
+(() => {
+  const A = { t: 0, acc: 0, wind: [1, 0], wt: 0 };
+  function spot(dMin, dMax, lat) {
+    const c = G.cam, e = c.eye, f = c.fwd, fl = Math.hypot(f[0], f[2]) || 1, fx = f[0] / fl, fz = f[2] / fl;
+    const d = dMin + Math.random() * (dMax - dMin), l = (Math.random() * 2 - 1) * lat;
+    const x = e[0] + fx * d + fz * l, z = e[2] + fz * d - fx * l; let y = e[1] - 2;
+    try { y = G.T.groundY(x, z); } catch (er) { }
+    return [x, y, z];
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (!G.T || !G.env || !G.cam || !R.detail || !(G.state === 'race' || G.state === 'countdown' || G.state === 'finish')) return;
+      if (window.SJReplay && SJReplay.RP.on) return;
+      const env = G.env, th = (G.T.def && G.T.def.theme) || '', night = !!env.night, rain = !!env.rain;
+      A.t += dt; A.wt -= dt;
+      if (A.wt <= 0) { A.wt = 6 + Math.random() * 6; const a = Math.random() * 6.28; A.wind = [Math.cos(a), Math.sin(a)]; }
+      const k = Math.min(1.5, R.detail || 1), W = A.wind;
+      let rate = 0;
+      const emit = (n, fn) => { A.acc += n * k * dt; while (A.acc >= 1) { A.acc -= 1; fn(); } };
+      if (rain) return;
+      if (th === 'desert' || env.dust) {   // rafales de sable rasantes
+        const dc = env.dust || [0.86, 0.68, 0.46], gust = 0.6 + 0.4 * Math.sin(A.t * 0.7);
+        emit(22 * gust, () => { const p = spot(4, 45, 22), sp = 5 + Math.random() * 6; G.smoke.emit(p[0], p[1] + 0.1 + Math.random() * 0.5, p[2], W[0] * sp, 0.25 + Math.random() * 0.4, W[1] * sp, 2.4 + Math.random() * 1.4, 1.8 + Math.random() * 2, 2.2, dc[0] * 1.05, dc[1] * 1.02, dc[2], 0.17 + Math.random() * 0.08, 0.15, -0.05); });
+      } else if ((th === 'forest' || th === 'mountain') && !night) {   // feuilles qui tombent en tourbillonnant
+        emit(9, () => { const p = spot(3, 30, 14), g = Math.random(); const col = g < 0.4 ? [0.55, 0.36, 0.12] : g < 0.75 ? [0.42, 0.5, 0.16] : [0.7, 0.5, 0.14]; G.smoke.emit(p[0], p[1] + 5 + Math.random() * 6, p[2], W[0] * 1.6 + (Math.random() - 0.5), -0.6, W[1] * 1.6 + (Math.random() - 0.5), 5 + Math.random() * 3, 0.17 + Math.random() * 0.08, 0, col[0], col[1], col[2], 0.95, 0.3, 0.25); });
+      } else if ((th === 'coast' || th === 'port') && !night) {   // embruns et brume légère côté mer
+        emit(6, () => { const p = spot(10, 60, 30); G.smoke.emit(p[0], p[1] + 0.3 + Math.random(), p[2], W[0] * 2, 0.3, W[1] * 2, 3 + Math.random() * 2, 2 + Math.random() * 2, 1.2, 0.92, 0.95, 0.98, 0.06, 0.2, -0.05); });
+      }
+      if (night && (th === 'forest' || th === 'mountain' || th === 'desert' || th === 'coast')) {   // lucioles
+        emit(5, () => { const p = spot(4, 35, 16); G.glow.emit(p[0], p[1] + 0.5 + Math.random() * 2, p[2], (Math.random() - 0.5) * 0.8, (Math.random() - 0.3) * 0.5, (Math.random() - 0.5) * 0.8, 2.5 + Math.random() * 2, 0.09, 0, 0.75, 1, 0.35, 0.8, 0.5, 0); });
+      }
+      if (!night && env.sunDir && env.sunDir[1] < 0.22 && th !== 'city') {   // poussière dorée dans la lumière rasante
+        const sc = env.sunCol || [1.5, 1, 0.6];
+        emit(4, () => { const p = spot(4, 25, 10); G.glow.emit(p[0], p[1] + 1 + Math.random() * 3, p[2], W[0] * 0.5, 0.05, W[1] * 0.5, 4 + Math.random() * 2, 0.06, 0, Math.min(1, sc[0] * 0.6), Math.min(1, sc[1] * 0.5), Math.min(1, sc[2] * 0.4), 0.35, 0.3, 0); });
+      }
+      void rate;
     } catch (e) { }
   };
 })();

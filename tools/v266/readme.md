@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 2.97 — Mosquées, forteresses et arme légendaire
+- **Mosquées aménagées** : avant, l'intérieur des mosquées reprenait celui d'une maison (chambre, cuisine). C'est maintenant une salle de prière : grand tapis rouge à bordure dorée avec les rangées de prière tournées vers l'est, colonnes, mihrab en zellige vert et or, minbar en bois, lustre et supports de Coran.
+- **Forteresses, kasbahs et ribats** : cour en terre battue, puits central, canons pointés vers l'extérieur, tonneaux et caisses.
+- **Hôtel** : hall en marbre, tapis, comptoir de réception, salons avec canapés et table basse, plantes, ascenseurs et chariot à bagages.
+- **Porteur de l'arme légendaire** : celui qui prend le Léviathan du largage doré est entouré d'un halo doré et d'un cercle lumineux qui tourne. Si c'est un ennemi, un badge « ⭐ LÉGENDAIRE » flotte au-dessus de lui. S'il tombe, l'arme brille de nouveau au sol et le jeu l'annonce.
+
 ## Nouveautés 2.96 — Largage doré et dernier cercle
 - **Largage doré** : dans environ 6 parties sur 10 (hors modes en équipe), un largage spécial arrive au milieu de la partie, annoncé par une fanfare. La caisse est dorée, entourée d'un halo et de rayons de lumière, et sa fumée est dorée.
 - **Contenu** : le fusil de précision légendaire Léviathan, un Éclair 5, des munitions, gilet et casque niveau 3, deux trousses de soins et deux grenades. Les objets brillent au sol.

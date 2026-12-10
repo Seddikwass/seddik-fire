@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V275</span>
+    <span id="build-tag" aria-label="Version">V276</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2005,14 +2005,17 @@ class MB {
     }
   }
   append(o) { for (let i = 0; i < o.a.length; i++) this.a.push(o.a[i]); }
-  smoothFast(crease = 40) {
+  smoothFast(crease = 40, leafOnly = false) {
     // V236 — lissage rapide (clés numériques) pour les décors : têtes, arbres, rochers arrondis ; les arêtes vives (> crease) restent nettes
-    const a = this.a, n = this.n, cosT = Math.cos(crease * Math.PI / 180), head = new Map(), next = new Int32Array(n).fill(-1);
+    // V276 — feuillages (matériau 20) : lissage bien plus large → houppiers ronds et doux au lieu de facettes
+    const a = this.a, n = this.n, cosT0 = Math.cos(crease * Math.PI / 180), cosL = Math.cos(82 * Math.PI / 180), head = new Map(), next = new Int32Array(n).fill(-1);
     const kx = new Int32Array(n), ky = new Int32Array(n), kz = new Int32Array(n);
     for (let i = 0; i < n; i++) { const o = i * STRIDE; kx[i] = Math.round(a[o] * 100); ky[i] = Math.round(a[o + 1] * 100); kz[i] = Math.round(a[o + 2] * 100); const h = (kx[i] * 73856093) ^ (ky[i] * 19349663) ^ (kz[i] * 83492791); const f = head.get(h); if (f !== undefined) next[i] = f; head.set(h, i); }
     const out = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
       const o = i * STRIDE, h = (kx[i] * 73856093) ^ (ky[i] * 19349663) ^ (kz[i] * 83492791); let sx = 0, sy = 0, sz = 0;
+      const leaf = a[o + 9] > 19.5 && a[o + 9] < 20.5, cosT = leaf ? cosL : cosT0;
+      if (leafOnly && !leaf) { out[i * 3] = a[o + 3]; out[i * 3 + 1] = a[o + 4]; out[i * 3 + 2] = a[o + 5]; continue; }
       for (let j = head.get(h); j !== undefined && j >= 0; j = next[j]) { if (kx[j] !== kx[i] || ky[j] !== ky[i] || kz[j] !== kz[i]) continue; const p = j * STRIDE; if (a[o + 3] * a[p + 3] + a[o + 4] * a[p + 4] + a[o + 5] * a[p + 5] >= cosT) { sx += a[p + 3]; sy += a[p + 4]; sz += a[p + 5]; } }
       const ln = Math.hypot(sx, sy, sz); if (ln > 1e-6) { out[i * 3] = sx / ln; out[i * 3 + 1] = sy / ln; out[i * 3 + 2] = sz / ln; } else { out[i * 3] = a[o + 3]; out[i * 3 + 1] = a[o + 4]; out[i * 3 + 2] = a[o + 5]; }
     }
@@ -5604,7 +5607,11 @@ function buildTrack(def, quality) {
     function fortHill(o, col = [0.7, 0.62, 0.5]) {
       // fort génois (Tabarka) / borj : forteresse en pierre sur une butte
       const mb = ch(rk(o.i)); mb.dome(o.p[0], o.y - 2, o.p[2], 30, 14, 26, 12, 3, [0.36, 0.4, 0.26], 16, [0.42, 0.46, 0.3]);
-      kasbah({ p: o.p, i: o.i, s: o.s, y: o.y + 9, yaw: o.yaw });
+      // V276 — le fort se pose au-dessus du relief réel (plus de remparts à moitié enterrés dans la pente), sur un bastion de pierre
+      let lo = 1e9, hi = -1e9; for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) { const gy = T.groundY(o.p[0] + a * 20, o.p[2] + b * 15); lo = Math.min(lo, gy); hi = Math.max(hi, gy); }
+      const top = Math.max(o.y + 25, hi + 0.8);   // le talus de la route monte plus haut que le relief : le fort domine sur son rocher
+      mb.box(o.p[0], lo - 3, o.p[2], 40, top + 0.2 - (lo - 3), 30, [0.44, 0.41, 0.35], 17, o.yaw, 0.86, 0.86, [0.58, 0.53, 0.45]);
+      kasbah({ p: o.p, i: o.i, s: o.s, y: top, yaw: o.yaw });
     }
     function needles(o) {
       // les Aiguilles de Tabarka : grandes lames de roche verticales
@@ -5904,7 +5911,8 @@ function buildTrack(def, quality) {
     }
     if (rural) {
       for (let k = 0, m = theme === 'forest' ? 15 : 45; k < m; k++) { const i = Math.floor(r() * N), sd = r() < 0.5 ? -1 : 1, p = objAt(i, sd, W + 5 + r() * 26); if (!placeOK(p[0], p[2], 1.6)) continue; hendi(ch(rk(i)), p[0], T.groundY(p[0], p[2]) - 0.1, p[2], 0.9 + r() * 0.6); }
-      for (let k = 0; k < 4; k++) { const o = at(k / 4 + 0.07, 0, W + 9, 8); if (o) wallDoor(o); }
+      const flat = o => { let lo = 1e9, hi = -1e9; for (let a2 = 0; a2 < 6.28; a2 += 0.785) { const gy = T.groundY(o.p[0] + Math.cos(a2) * 8, o.p[2] + Math.sin(a2) * 8); lo = Math.min(lo, gy); hi = Math.max(hi, gy); } return hi - lo < 1.3; };   // V276 — pas de muret posé sur un talus en pente
+      for (let k = 0; k < 4; k++) { const o = at(k / 4 + 0.07, 0, W + 9, 8); if (o && flat(o)) wallDoor(o); }
     }
     if (theme === 'forest') for (let k = 0; k < 4; k++) { const o = at(k / 4 + 0.15, 0, W + 6, 3); if (o) cork(o); }
   }
@@ -6601,7 +6609,10 @@ function buildTrack(def, quality) {
     for (let k = 0; k < 24; k++) {
       const i = Math.floor(r() * N), side = r() < 0.5 ? -1 : 1, p = objAt(i, side, W + 14 + r() * 22);
       if (!placeOK(p[0], p[2], 9) || T.cliff(i, side)) continue;
-      addRedHouse(ch(rk(i)), p[0], T.groundY(p[0], p[2]) - 0.4, p[2], hd[i] + (r() < 0.5 ? 0 : Math.PI / 2), 7 + r() * 4, 9 + r() * 5, 5 + r() * 2.5, r);
+      // V276 — pas de maison à moitié enfouie dans un talus : terrain mesuré aux quatre coins, pente trop forte = on renonce
+      let gl = 1e9, gh = -1e9; for (const [a2, b2] of [[0, 0], [-6, -6], [6, -6], [-6, 6], [6, 6], [0, 9], [0, -9], [9, 0], [-9, 0]]) { const gy = T.groundY(p[0] + a2, p[2] + b2); gl = Math.min(gl, gy); gh = Math.max(gh, gy); }
+      if (gh - gl > 2.2) continue;
+      addRedHouse(ch(rk(i)), p[0], gl - 0.4, p[2], hd[i] + (r() < 0.5 ? 0 : Math.PI / 2), 7 + r() * 4, 9 + r() * 5, 5 + r() * 2.5, r);
     }
     distantRing(0.5, [0.17, 0.22, 0.17], [0.22, 0.28, 0.22], 70, 190, false);
   }
@@ -6666,7 +6677,7 @@ function buildTrack(def, quality) {
       mb.quad(pos(i, off[i] - hw, up), pos(i, off[i] + hw, up), pos(j, off[j] + hw * 0.2, up), pos(j, off[j] - hw * 0.2, up), c, 15); }
   }
   LODCH = null;
-  for (const [key, mb] of chunks) { if (key[0] !== 'L' && key[0] !== 'D' && key[0] !== 'F' && mb.n) mb.smoothFast(38); const m = R.upload(mb); if (m) { m.always = key === 'always'; if (key[0] === 'D') m.maxD = LOD_D; if (key[0] === 'F') { m.minD = LOD_D; m.nosh = true; } if (key[0] === 'G') { m.nosh = true; m.maxD = 110; } if (key[0] === 'L') { m.nosh = true; m.rline = true; m.maxD = 140; } T.meshes.push(m); } }
+  for (const [key, mb] of chunks) { if (key[0] !== 'L' && key[0] !== 'D' && key[0] !== 'F' && mb.n) mb.smoothFast(38); else if ((key[0] === 'D' || key[0] === 'F') && mb.n) mb.smoothFast(38, true); const m = R.upload(mb); if (m) { m.always = key === 'always'; if (key[0] === 'D') m.maxD = LOD_D; if (key[0] === 'F') { m.minD = LOD_D; m.nosh = true; } if (key[0] === 'G') { m.nosh = true; m.maxD = 110; } if (key[0] === 'L') { m.nosh = true; m.rline = true; m.maxD = 140; } T.meshes.push(m); } }
   T.verts = T.meshes.reduce((s, m) => s + m.n, 0);
   // fonctions d'accès
   T.wrap = s => ((s % total) + total) % total;
@@ -9294,7 +9305,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V275';
+const GAME_VERSION = 'V276';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

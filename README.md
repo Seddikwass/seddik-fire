@@ -109,3 +109,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Feux arrière** de toutes les voitures : boîtier fumé, optique rouge plus large, filet LED, feu de recul. Ils sont plus lumineux de jour et restent bien visibles même sur une carrosserie rouge.
 - **Carrosserie** : le reflet du ciel en incidence rasante est moins blanc, donc le toit et le capot gardent leur vraie couleur.
 - **Immeubles** : soubassement patiné, ombre sous la corniche et teintes légèrement plus variées.
+
+## V276 — Passe graphique (2)
+- **Arbres** : houppiers lisses et arrondis au lieu de facettes anguleuses, y compris pour les arbres de détail et les arbres lointains (lissage des normales du feuillage).
+- **Murets chaulés** à porte bleue : ils ne sont plus posés sur un talus en pente, où ils flottaient en panneaux blancs (Tabarka et autres circuits ruraux).
+- **Maisons de forêt** : terrain mesuré aux coins, plus de maisons à moitié enterrées.
+- **Fort de Tabarka** : il domine sur un bastion de pierre au lieu d'avoir les remparts enfouis dans la pente.

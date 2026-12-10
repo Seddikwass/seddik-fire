@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.99 — Souffle des explosions et grenades
+- **Sonné par une explosion proche** : si une grenade ou un baril explose près de toi, les sons s'étouffent quelques secondes, un sifflement aigu résonne dans les oreilles, la vue se dédouble et tremble puis se recale, avec un voile blanc sur les bords. Plus tu es près, plus c'est fort et long.
+- **Zone de danger des grenades** : dès qu'une grenade à fragmentation ou un cocktail incendiaire touche le sol, un cercle rouge montre son rayon, avec un compte à rebours qui se vide. Si tu es dedans, des bips de plus en plus rapides t'avertissent.
+- **Traces de sang** : un soldat gravement blessé (moins de 40 PV) laisse des gouttes de sang derrière lui quand il bouge, plus souvent sous 20 PV. Tu peux suivre un ennemi qui s'enfuit… et lui peut te suivre aussi. Désactivé si le sang est désactivé dans les réglages.
+
 ## Nouveautés 2.98 — Nuits de chasse
 - **Lampes torches ennemies** : la nuit, environ 3 soldats sur 5 avancent lampe allumée. Leur faisceau perce l'obscurité et laisse un halo chaud au sol : on voit les lumières balayer l'île et approcher.
 - **Fusées éclairantes** : la nuit, une fusée part environ toutes les 35 à 60 secondes à quelques centaines de mètres de toi, avec un sifflement. Elle descend lentement sous son petit parachute pendant 16 secondes et éclaire une large zone d'une lumière rouge : de quoi repérer (ou être repéré par) les ennemis cachés dans le noir.

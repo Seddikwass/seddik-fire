@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 2.98 — Nuits de chasse
+- **Lampes torches ennemies** : la nuit, environ 3 soldats sur 5 avancent lampe allumée. Leur faisceau perce l'obscurité et laisse un halo chaud au sol : on voit les lumières balayer l'île et approcher.
+- **Fusées éclairantes** : la nuit, une fusée part environ toutes les 35 à 60 secondes à quelques centaines de mètres de toi, avec un sifflement. Elle descend lentement sous son petit parachute pendant 16 secondes et éclaire une large zone d'une lumière rouge : de quoi repérer (ou être repéré par) les ennemis cachés dans le noir.
+
 ## Nouveautés 2.97 — Mosquées, forteresses et arme légendaire
 - **Mosquées aménagées** : avant, l'intérieur des mosquées reprenait celui d'une maison (chambre, cuisine). C'est maintenant une salle de prière : grand tapis rouge à bordure dorée avec les rangées de prière tournées vers l'est, colonnes, mihrab en zellige vert et or, minbar en bois, lustre et supports de Coran.
 - **Forteresses, kasbahs et ribats** : cour en terre battue, puits central, canons pointés vers l'extérieur, tonneaux et caisses.

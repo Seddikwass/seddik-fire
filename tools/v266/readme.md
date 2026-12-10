@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## Nouveautés 2.96 — Largage doré et dernier cercle
+- **Largage doré** : dans environ 6 parties sur 10 (hors modes en équipe), un largage spécial arrive au milieu de la partie, annoncé par une fanfare. La caisse est dorée, entourée d'un halo et de rayons de lumière, et sa fumée est dorée.
+- **Contenu** : le fusil de précision légendaire Léviathan, un Éclair 5, des munitions, gilet et casque niveau 3, deux trousses de soins et deux grenades. Les objets brillent au sol.
+- **Course à l'or** : jusqu'à 3 soldats proches partent aussi chercher le largage. Le jeu t'annonce si c'est toi ou un ennemi qui a pris l'arme légendaire.
+- **Dernier cercle** : quand il reste 5 survivants ou moins (ou au 5e cercle), des tambours de tension montent et accélèrent quand le nombre de survivants baisse.
+- **Mise en scène** : à 3 survivants, bandes de cinéma en haut et en bas de l'écran, et bords de l'image qui battent au rythme des tambours.
+- **Duel final** : à 2 survivants, les deux soldats sont révélés toutes les 12 secondes : une flèche rouge indique la direction de l'adversaire, et lui aussi apprend où tu es. Fini le camping, place au face-à-face.
+
 ## Nouveautés 2.95 — Contrats éclair
 - **Contrats éclair en partie** : environ 20 secondes après l'atterrissage, puis toutes les minutes, une mission chronométrée apparaît sous la boussole : éliminer 1 ou 2 ennemis, infliger 250 dégâts, ou ne prendre aucun dégât pendant 40 secondes. Jusqu'à 5 contrats par partie.
 - **Suspense** : barre de progression et compte à rebours ; dans les 10 dernières secondes le cadre devient rouge et pulse. Réussite = cadre vert, son de victoire et vibration ; échec = cadre rouge.

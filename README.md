@@ -193,3 +193,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Écran des résultats** : il s'ouvre en haut (titre, podium, classement) au lieu de défiler tout seul jusqu'aux boutons. Les confettis passent derrière la carte au lieu de cacher le texte.
 - **Bitume** : grain plus fin et relief adouci de près. Fini l'effet « paillettes » sous la voiture.
 - **Mer** : la houle fine s'atténue au loin, ce qui réduit les tirets blancs crénelés à l'horizon ; l'écume et les scintillements s'effacent aussi avec la distance.
+
+## V291 — Image nette et claire, vérification complète
+- **Vérification automatique** : une course lancée sur les 43 circuits et dans tous les modes (course, contre-la-montre, élimination, drift, crépuscule, pluie, nuit), plus tous les écrans. Aucune erreur JavaScript.
+- **Téléphones capables** (4 Go / 6 cœurs et plus) : la résolution de rendu passe de ×1,28 à ×1,8, et à ×2,1 en Ultra. La résolution dynamique, activée par défaut, la réduit automatiquement si le jeu rame.
+- **Distance d'affichage** augmentée : bâtiments, arbres et décors apparaissent de plus loin, sur téléphone (+10 %) comme sur ordinateur en qualité Haute.
+- **Air plus limpide** de jour (brume réduite de 18 %) et image plus piquée sur téléphone.

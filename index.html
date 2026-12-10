@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V290</span>
+    <span id="build-tag" aria-label="Version">V291</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9006,7 +9006,7 @@ function makeEnv(b, weather) {
   const e = Object.assign({}, b);
   e.expo = b.expo || (b.night ? 1.74 : 1.0);
   e.shadows = !b.night && !b.rain;
-  e.fogDen = (b.fogDen || 0.002) * (b.rain ? 0.92 : b.night ? 0.88 : 0.8);
+  e.fogDen = (b.fogDen || 0.002) * (b.rain ? 0.92 : b.night ? 0.88 : 0.66);   // V291 — air plus limpide de jour : les décors lointains restent visibles
   // Ambiance nocturne relevée : détails plus lisibles sur les carrosseries, chaussées et façades.
   if (b.night) {
     e.bake = (b.bake || [0.2, 0.2, 0.2]).map(v => v * 1.19);
@@ -9343,7 +9343,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V290';
+const GAME_VERSION = 'V291';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10171,7 +10171,7 @@ function applySettings() {
   try { applyLook(); } catch (e) { }
   const s = SAVE.settings, dpr = window.devicePixelRatio || 1;
   if (s.quality === 'ultra') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.55 : 2.0); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.12; G.lodNear = 64; R.detail = 1.3; R.shadows = true; R.shadowSize = IS_TOUCH ? 2048 : 3072; G.drawMul = 1.16; G.lodNear = 72; R.detail = 1.4; R.sharp = 0.38; }
-  else if (s.quality === 'high') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.3 : 1.75); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.06; G.lodNear = 50; R.detail = 1.12; R.shadows = true; R.shadowSize = IS_TOUCH ? 1536 : 2048; R.sharp = 0.32; }
+  else if (s.quality === 'high') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.3 : 1.75); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.14; G.lodNear = 60; R.detail = 1.16; R.shadows = true; R.shadowSize = IS_TOUCH ? 1536 : 2048; R.sharp = 0.32; }
   else if (s.quality === 'medium') { R.bloomScale = 0; PR = Math.min(dpr, 1.25); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 0.92; G.lodNear = 30; R.detail = 1.04; R.shadows = true; R.shadowSize = 1024; R.sharp = 0.22; }
   else { R.bloomScale = 0; PR = Math.min(dpr, 0.9); R.post = false; R.bloom = false; R.aa = false; R.rays = false; G.drawMul = 0.62; G.lodNear = 16; R.detail = 0; R.shadows = false; R.sharp = 0; }
   // Profil mobile adaptatif : évite les saccades et pertes WebGL sur les téléphones modestes.
@@ -10185,14 +10185,14 @@ function applySettings() {
     // les détails des carrosseries et une résolution nette sans activer les effets coûteux.
     const capable = !modest && (mem >= 4 || cores >= 6);
     const ultra = s.quality === 'ultra';
-    PR = Math.min(dpr, modest ? 0.92 : capable ? Math.max(PR, ultra ? 1.42 : 1.28) : Math.max(PR, 1.08));
+    PR = Math.min(dpr, modest ? 1.0 : capable ? Math.max(PR, ultra ? 2.1 : 1.8) : Math.max(PR, 1.35));   // V291 — image nette sur téléphone ; la résolution dynamique (activée par défaut) redescend si besoin
     R.shadowSize = modest ? 512 : capable ? (ultra ? 2048 : 1536) : 1024;
     R.shadows = !modest;
     R.bloom = false; R.rays = false; R.post = false;
     R.aa = !modest;
-    R.detail = Math.min(Math.max(R.detail, modest ? 0.72 : capable ? 1.16 : 1.02), modest ? 0.82 : capable ? (ultra ? 1.3 : 1.22) : 1.08);
-    G.drawMul = Math.min(Math.max(G.drawMul, modest ? 0.82 : capable ? 1.1 : 1.0), modest ? 0.88 : capable ? 1.16 : 1.06);
-    G.lodNear = Math.min(Math.max(G.lodNear, modest ? 24 : capable ? 58 : 42), modest ? 30 : capable ? 68 : 50);
+    R.detail = Math.min(Math.max(R.detail, modest ? 0.76 : capable ? 1.2 : 1.06), modest ? 0.86 : capable ? (ultra ? 1.34 : 1.26) : 1.12);
+    G.drawMul = Math.min(Math.max(G.drawMul, modest ? 0.86 : capable ? 1.2 : 1.04), modest ? 0.92 : capable ? 1.3 : 1.12);   // V291 — bâtiments, arbres et décors visibles plus loin
+    G.lodNear = Math.min(Math.max(G.lodNear, modest ? 28 : capable ? 70 : 48), modest ? 34 : capable ? 84 : 58);
   }
   R.setLite(s.quality === 'low'); G.drawMulMax = G.drawMul;
   if (!s.dyn) DYN = 1;
@@ -12652,7 +12652,7 @@ body:has(#results.show) #confetti{z-index:49}   /* V290 — les confettis passen
       if (lvl > 0) { R.post = true; R.aa = true; if (!R.fbo) R.makeFBOs(); if (!R.fbo) { R.post = false; lvl = 0; } }
       else if (IS_TOUCH) R.post = false;
       R.bloom = lvl >= 2 && R.post; R.bloomScale = lvl >= 2 ? 0.55 : 0; R.rays = R.bloom && !modest;   // V282 — rayons de soleil
-      if (lvl === 1) R.sharp = Math.min(R.sharp || 0, 0.22);
+      if (lvl === 1) R.sharp = Math.max(0.28, Math.min(R.sharp || 0, 0.32));   // V291 — image plus piquée sur téléphone
     } catch (e) { console.warn(e); }
   };
   // surveillance de fluidité : sur mobile, si le jeu rame avec les effets, on les réduit d'un cran

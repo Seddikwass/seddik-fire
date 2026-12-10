@@ -98,3 +98,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Chaque course est enregistrée (20 images/s, toutes les voitures). Aux résultats, le bouton **🎬 Revoir la course** la rejoue en plein écran, avec des bandes cinéma et un badge REPLAY.
 - Caméras : **🎬 Auto** (réalisation TV qui alterne les plans), **📺 TV** (caméras au bord de la piste avec zoom téléobjectif), **🚗 Poursuite**, **🚁 Hélico** (vue aérienne en orbite).
 - 🐢 Ralenti, ⏮ recommencer, barre de progression où l'on peut toucher pour avancer, ✕ Quitter (retour aux résultats).
+
+## V274 — Clip vidéo & photo
+- Dans le replay : **🎥 Clip** enregistre 10 secondes du replay (vidéo MP4 ou WebM selon le téléphone) et **📸 Photo** prend une image. Les deux portent l'habillage TV : badge REPLAY, chrono, nom du circuit et logo SUPER SEDDIK & JOUD.
+- Fenêtre d'aperçu avec **📤 Partager** (WhatsApp, Facebook… quand le téléphone le permet) et **⬇ Télécharger**. Chaque clip ou photo rapporte +40 XP.

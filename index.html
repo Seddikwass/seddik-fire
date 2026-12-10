@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V273</span>
+    <span id="build-tag" aria-label="Version">V274</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9274,7 +9274,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V273';
+const GAME_VERSION = 'V274';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12932,6 +12932,123 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
     } catch (e) { }
   };
   const _q = UI.quit; UI.quit = function () { if (RP.on) { RP.on = false; if (RP.ui) RP.ui.style.display = 'none'; const h = $('hud'); if (h) h.style.display = RP.hud; document.body.classList.remove('replaying'); } return _q.apply(this, arguments); };
+})();
+</script>
+<style>
+/* V274 — clip vidéo & photo */
+#replay .rp-ctl .cl-rec{background:rgba(200,20,40,.85)!important;border-color:#ff6070!important;color:#fff!important}
+#replay .cl-tag{display:none;position:absolute;top:calc(9vh + 10px);left:50%;transform:translateX(-50%);align-items:center;gap:7px;padding:5px 12px;border-radius:20px;background:rgba(0,0,0,.72);border:1px solid #ff4050;font:900 12px var(--fb);letter-spacing:.12em;color:#fff}
+#replay .cl-tag i{width:10px;height:10px;border-radius:50%;background:#ff2a3a;animation:rpBlink 1s steps(2) infinite}
+.clipping #replay .cl-tag{display:flex}.clipping #replay .rp-ctl,.clipping #replay .rp-prog{opacity:.25;pointer-events:none}
+.clipsheet{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(2,4,8,.78);backdrop-filter:blur(6px)}
+.clipsheet .cs-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:16px;background:linear-gradient(145deg,#182030,#0b0f18);border:1px solid rgba(255,255,255,.14);max-width:94vw;max-height:94vh}
+.clipsheet b{font:800 16px var(--fb);color:#ffd27a}
+.clipsheet video,.clipsheet img{max-width:86vw;max-height:58vh;border-radius:10px;background:#000}
+.clipsheet .cs-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.clipsheet button{padding:9px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#1d2636;color:#fff;font:800 13px var(--fb)}
+.clipsheet button.cta{background:linear-gradient(135deg,#ff9f1a,#ff5a1f);border-color:#ffb347;color:#1a0d00}
+</style>
+<script>
+/* =====================================================================
+   V274 — CLIP VIDÉO & PHOTO depuis le replay : enregistre 10 s de replay
+   (avec habillage SUPER SEDDIK & JOUD) puis partage ou téléchargement.
+   ===================================================================== */
+(() => {
+  const RPX = window.SJReplay; if (!RPX) return;
+  const L = {
+    fr: { cl_rec: '🎥 Clip', cl_photo: '📸 Photo', cl_on: 'ENREGISTREMENT', cl_ready: 'Ton clip est prêt !', cl_pready: 'Ta photo est prête !', cl_share: '📤 Partager', cl_dl: '⬇ Télécharger', cl_close: 'Fermer', cl_no: 'Ton navigateur ne peut pas enregistrer de vidéo', cl_tag: 'Course sur' },
+    en: { cl_rec: '🎥 Clip', cl_photo: '📸 Photo', cl_on: 'RECORDING', cl_ready: 'Your clip is ready!', cl_pready: 'Your photo is ready!', cl_share: '📤 Share', cl_dl: '⬇ Download', cl_close: 'Close', cl_no: 'Your browser cannot record video', cl_tag: 'Racing at' },
+    ar: { cl_rec: '🎥 فيديو', cl_photo: '📸 صورة', cl_on: 'تسجيل', cl_ready: 'الفيديو جاهز!', cl_pready: 'الصورة جاهزة!', cl_share: '📤 مشاركة', cl_dl: '⬇ تنزيل', cl_close: 'إغلاق', cl_no: 'متصفحك لا يستطيع تسجيل الفيديو', cl_tag: 'سباق في' },
+    tn: { cl_rec: '🎥 فيديو', cl_photo: '📸 تصويرة', cl_on: 'تسجيل', cl_ready: 'الفيديو حاضر!', cl_pready: 'التصويرة حاضرة!', cl_share: '📤 بارتاجي', cl_dl: '⬇ هبّط', cl_close: 'سكّر', cl_no: 'المتصفح متاعك ما ينجمش يسجل فيديو', cl_tag: 'سباق في' },
+    es: { cl_share: '📤 Compartir', cl_dl: '⬇ Descargar', cl_close: 'Cerrar' }, pt: { cl_share: '📤 Partilhar', cl_dl: '⬇ Transferir', cl_close: 'Fechar' },
+    de: { cl_share: '📤 Teilen', cl_dl: '⬇ Herunterladen', cl_close: 'Schließen' }, it: { cl_share: '📤 Condividi', cl_dl: '⬇ Scarica', cl_close: 'Chiudi' }, tr: { cl_share: '📤 Paylaş', cl_dl: '⬇ İndir', cl_close: 'Kapat' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const RP = RPX.RP, DUR = 10;
+  const C = { on: false, cv: null, ctx: null, rec: null, chunks: [], t0: 0, shot: false, mime: '' };
+
+  function canvas() {
+    if (C.cv) return C.cv;
+    C.cv = document.createElement('canvas'); C.ctx = C.cv.getContext('2d'); return C.cv;
+  }
+  function size() {
+    const gl = $('gl'), w = gl.width, h = gl.height, W = Math.min(1280, w - (w % 2)), H = Math.round(W * h / w / 2) * 2;
+    const cv = canvas(); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  }
+  function compose() {
+    const gl = $('gl'), cv = C.cv, x = C.ctx, W = cv.width, H = cv.height;
+    x.drawImage(gl, 0, 0, W, H);
+    const bar = Math.round(H * 0.075); x.fillStyle = '#000'; x.fillRect(0, 0, W, bar); x.fillRect(0, H - bar, W, bar);
+    const fs = Math.max(12, Math.round(H * 0.034));
+    x.fillStyle = 'rgba(200,20,30,.92)'; x.fillRect(Math.round(W * 0.02), bar + fs * 0.6, fs * 6.4, fs * 1.6);
+    x.fillStyle = '#fff'; x.font = `900 ${fs}px system-ui,sans-serif`; x.textBaseline = 'middle'; x.fillText('● REPLAY', Math.round(W * 0.02) + fs * 0.55, bar + fs * 1.42);
+    x.textAlign = 'right'; x.font = `900 italic ${Math.round(fs * 1.15)}px system-ui,sans-serif`;
+    const g = x.createLinearGradient(W * 0.6, 0, W, 0); g.addColorStop(0, '#ffb020'); g.addColorStop(1, '#ff4d2e'); x.fillStyle = g;
+    x.fillText('SUPER SEDDIK & JOUD', W - Math.round(W * 0.025), H - bar / 2);
+    x.fillStyle = '#cfd8e3'; x.textAlign = 'left'; x.font = `700 ${Math.round(fs * 0.85)}px system-ui,sans-serif`;
+    try { x.fillText(`${tl('cl_tag')} ${(G.T.def.name || '').split(' — ')[0]}`, Math.round(W * 0.025), H - bar / 2); } catch (e) { }
+    x.textAlign = 'right'; x.font = `400 ${fs}px system-ui,sans-serif`; x.fillStyle = '#fff'; x.fillText(fmtT(RP.t), W - Math.round(W * 0.025), bar + fs * 1.42);
+    x.textAlign = 'left';
+  }
+  // composition juste après le rendu 3D (le tampon WebGL est encore intact)
+  const _rw = renderWorld;
+  renderWorld = function (dtv) {
+    _rw(dtv);
+    try {
+      if (C.shot) { C.shot = false; size(); compose(); C.cv.toBlob(b => b && sheet(b, 'jpg'), 'image/jpeg', 0.9); }
+      if (C.on) { compose(); if (!RP.on || RP.t >= C.t0 + DUR) finish(); }
+    } catch (e) { console.warn(e); finish(); }
+  };
+  function pickMime() {
+    if (!window.MediaRecorder) return '';
+    for (const m of ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) { }
+    return '';
+  }
+  function startClip() {
+    if (C.on || !RP.on) return;
+    C.mime = pickMime(); const cv = canvas();
+    if (!C.mime || !cv.captureStream) { toast(tl('cl_no')); return; }
+    size(); if (RP.t > RP.dur - DUR) RP.t = Math.max(0, RP.dur - DUR);
+    C.t0 = RP.t; C.chunks = []; compose();
+    try {
+      const st = cv.captureStream(30); C.rec = new MediaRecorder(st, { mimeType: C.mime, videoBitsPerSecond: 5e6 });
+      C.rec.ondataavailable = e => { if (e.data && e.data.size) C.chunks.push(e.data); };
+      C.rec.onstop = () => { const b = new Blob(C.chunks, { type: C.mime.split(';')[0] }); if (b.size > 1000) sheet(b, C.mime.includes('mp4') ? 'mp4' : 'webm'); };
+      C.rec.start(500); C.on = true; document.body.classList.add('clipping');
+    } catch (e) { console.warn(e); toast(tl('cl_no')); C.on = false; }
+  }
+  function finish() {
+    if (!C.on) return; C.on = false; document.body.classList.remove('clipping');
+    try { C.rec && C.rec.state !== 'inactive' && C.rec.stop(); } catch (e) { }
+  }
+  function sheet(blob, ext) {
+    const url = URL.createObjectURL(blob), isV = ext !== 'jpg', name = `super-joud-${isV ? 'clip' : 'photo'}-${Date.now() % 1e6}.${ext}`;
+    const d = document.createElement('div'); d.className = 'clipsheet';
+    d.innerHTML = `<div class="cs-box"><b>${tl(isV ? 'cl_ready' : 'cl_pready')}</b>${isV ? `<video src="${url}" autoplay loop muted playsinline></video>` : `<img src="${url}" alt="">`}<div class="cs-btns"><button class="cta" data-a="share">${tl('cl_share')}</button><button data-a="dl">${tl('cl_dl')}</button><button data-a="x">${tl('cl_close')}</button></div></div>`;
+    document.body.appendChild(d);
+    const file = new File([blob], name, { type: blob.type });
+    const dl = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    const sh = d.querySelector('[data-a="share"]');
+    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) sh.style.display = 'none';
+    sh.onclick = async () => { try { await navigator.share({ files: [file], title: 'SUPER SEDDIK & JOUD', text: 'https://super-joud.onrender.com' }); } catch (e) { } };
+    d.querySelector('[data-a="dl"]').onclick = dl;
+    d.querySelector('[data-a="x"]').onclick = () => { d.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); };
+    try { addXP && addXP(40); } catch (e) { }
+  }
+  // boutons dans la barre du replay
+  const addBtns = () => {
+    const ctl = document.querySelector('#replay .rp-ctl'); if (!ctl || ctl.querySelector('.cl-rec')) return;
+    const q = ctl.querySelector('[data-a="quit"]');
+    const r = document.createElement('button'); r.className = 'cl-rec'; r.textContent = tl('cl_rec'); r.onclick = startClip;
+    const p = document.createElement('button'); p.className = 'cl-photo'; p.textContent = tl('cl_photo'); p.onclick = () => { C.shot = true; };
+    ctl.insertBefore(r, q); ctl.insertBefore(p, q);
+    const tag = document.createElement('div'); tag.className = 'cl-tag'; tag.innerHTML = `<i></i>${tl('cl_on')} <u></u>`; $('replay').appendChild(tag);
+  };
+  const _st = RPX.start; RPX.start = function () { _st.apply(this, arguments); try { addBtns(); } catch (e) { } };
+  const _sp = RPX.stop; RPX.stop = function () { finish(); return _sp.apply(this, arguments); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.rp-open'); if (b) setTimeout(addBtns, 50); }, true);
+  setInterval(() => { if (C.on) { const u = document.querySelector('#replay .cl-tag u'); if (u) u.textContent = Math.max(0, Math.ceil(C.t0 + DUR - RP.t)) + ' s'; } }, 250);
 })();
 </script>
 </body>

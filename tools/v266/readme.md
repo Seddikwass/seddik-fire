@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 2.86 — Toits vivants, brume et lune
+- **Drapeaux tunisiens** qui flottent au vent en haut de mâts sur certains toits.
+- **Linge qui sèche** : des cordes à linge sur les toits, avec des vêtements colorés qui battent au vent.
+- **Brume du matin** : de grands voiles de brume flottent sur l'île au début des parties de jour, puis se dissipent.
+- **Reflets de lune** : la nuit, la mer scintille avec un chemin de lumière argentée.
+
 ## Nouveautés 2.85 — Nuit habitée
 - **Maisons éclairées** : la nuit et au coucher du soleil, la lumière des fenêtres et des portes déborde sur le sol autour des maisons, avec un léger vacillement.
 - **Lucioles** : les nuits de partie, de petites lucioles clignotent autour des buissons.

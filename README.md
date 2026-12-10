@@ -163,3 +163,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V285 — Piques entre pilotes & flashs des photographes
 - **💬 Piques des pilotes** : quand un adversaire te double, il te nargue (« Trop lent ! 😏 ») ; quand tu le doubles, il réplique (« Je reviens… 😤 »). Au dernier tour, le pilote le plus proche te provoque. Bulle de discussion avec un avatar coloré et ⚔ pour le rival. Désactivable dans Options → Réalisme.
 - **📸 Flashs des photographes** : des flashs crépitent dans le public pendant le compte à rebours, à l'approche de la ligne d'arrivée et au passage du drapeau.
+
+## V286 — Aspiration visible, faisceaux des phares, remontada
+- **Aspiration** : jauge bleue « ASPIRATION » sous la voiture, qui brille quand elle est pleine (bonus de vitesse actif), et filets d'air qui filent autour de toi derrière la voiture de devant.
+- **Faisceaux des phares** : la nuit, sous la pluie, dans la poussière ou la brume, les phares dessinent un cône lumineux visible dans l'air.
+- **🔥 REMONTADA !** : finir sur le podium après avoir été dans les deux dernières places rapporte de +800 à +1 600, avec un badge et des confettis.

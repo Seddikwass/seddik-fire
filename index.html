@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V285</span>
+    <span id="build-tag" aria-label="Version">V286</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9331,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V285';
+const GAME_VERSION = 'V286';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13623,6 +13623,75 @@ body.final-lap #h-lap{color:#ffd24a}
   const _res = UI.results; UI.results = function (res) {
     try { if (T.el) T.el.classList.remove('on'); } catch (e) { }
     return _res.apply(this, arguments);
+  };
+})();
+</script>
+<style>
+/* V286 — aspiration, remontada */
+#draftg{position:absolute;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 112px);transform:translate(-50%,10px);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:.25s;pointer-events:none;z-index:3}
+#draftg.on{opacity:1;transform:translate(-50%,0)}
+#draftg small{font:900 10px var(--fb);letter-spacing:.2em;color:#9fdcff;text-shadow:0 1px 6px #000}
+#draftg i{display:block;width:120px;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#draftg u{display:block;height:100%;background:linear-gradient(90deg,#4fb6ff,#c6f0ff);transition:width .15s}
+#draftg.full small{color:#fff;text-shadow:0 0 10px #4fb6ff}#draftg.full i{box-shadow:0 0 12px #4fb6ff}
+.remonta{display:flex;flex-direction:column;align-items:center;margin:0 auto 10px;padding:9px 18px;border-radius:12px;width:max-content;max-width:92%;background:linear-gradient(135deg,#ff6a00,#ee0979);color:#fff;box-shadow:0 8px 26px rgba(238,9,121,.4);animation:pfIn .6s cubic-bezier(.2,.9,.3,1.4)}
+.remonta b{font:900 18px var(--fb);letter-spacing:.08em}.remonta span{font:700 13px var(--fb)}
+@media (max-height:440px){#draftg{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 96px)}}
+</style>
+<script>
+/* =====================================================================
+   V286 — ASPIRATION visible (filets d’air derrière la voiture de devant, jauge),
+   faisceaux des phares dans la pluie et la brume la nuit, et bonus REMONTADA.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { dr_lbl: 'ASPIRATION', rm_t: '🔥 REMONTADA !', rm_s: 'De la {0}e place au podium : +{1}' },
+    en: { dr_lbl: 'SLIPSTREAM', rm_t: '🔥 COMEBACK!', rm_s: 'From P{0} to the podium: +{1}' },
+    ar: { dr_lbl: 'سحب هوائي', rm_t: '🔥 عودة مذهلة!', rm_s: 'من المركز {0} إلى المنصة: +{1}' },
+    tn: { dr_lbl: 'أسبيراسيون', rm_t: '🔥 ريمونتادا!', rm_s: 'من البلاصة {0} للبوديوم: +{1}' },
+  };
+  const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const D = { cars: null, el: null, worst: 0, n: 0 };
+  function gauge() {
+    if (D.el && document.body.contains(D.el)) return D.el;
+    D.el = document.createElement('div'); D.el.id = 'draftg'; D.el.innerHTML = `<small>${tl('dr_lbl')}</small><i><u></u></i>`; $('hud').appendChild(D.el); return D.el;
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const p = G.player, cfg = G.cfg; if (!p || !cfg || !G.T) return;
+      if (D.cars !== G.cars) { D.cars = G.cars; D.worst = 0; D.n = G.cars.filter(c => c.kind === 'ai' || c.kind === 'player').length; if (D.el) D.el.classList.remove('on'); }
+      if (window.SJReplay && SJReplay.RP.on) return;
+      if (G.state !== 'race') { if (D.el) D.el.classList.remove('on'); return; }
+      const Fx = Math.sin(p.h), Fz = Math.cos(p.h), Rx = Math.cos(p.h), Rz = -Math.sin(p.h);
+      // ---- aspiration ----
+      const dk = Math.min(1, (p.draftT || 0) / 0.6);
+      if (dk > 0) {
+        const g = gauge(); g.classList.add('on'); g.querySelector('u').style.width = (dk * 100) + '%'; g.classList.toggle('full', dk >= 1);
+        if (R.detail && Math.random() < 0.8) for (let i = 0; i < 2; i++) {   // filets d'air qui filent vers la caméra
+          const l = (Math.random() - 0.5) * 2.2, h = 0.4 + Math.random() * 1.1, d = 6 + Math.random() * 10;
+          G.smoke.emit(p.x + Fx * d + Rx * l, p.y + h, p.z + Fz * d + Rz * l, -Fx * 22 + p.vx * 0.3, 0, -Fz * 22 + p.vz * 0.3, 0.35, 0.07, 0, 0.9, 0.95, 1, 0.5, 0, 0);
+        }
+      } else if (D.el) D.el.classList.remove('on');
+      // ---- faisceaux des phares (nuit + pluie / brume / poussière) ----
+      const env = G.env;
+      if (R.detail && env && env.night && (env.rain || env.dust || (env.fogDen || 0) > 0.0024) && Math.random() < 0.9) {
+        for (let i = 0; i < 2; i++) {
+          const d = 3 + Math.random() * 18, spread = 0.25 + d * 0.12, l = (Math.random() - 0.5) * 2 * spread, side = Math.random() < 0.5 ? -0.6 : 0.6;
+          G.glow.emit(p.x + Fx * (d + p.L / 2) + Rx * (l + side), p.y + 0.55 + Math.random() * 0.5 - d * 0.02, p.z + Fz * (d + p.L / 2) + Rz * (l + side), p.vx * 0.9, 0, p.vz * 0.9, 0.22, 0.9 + d * 0.08, 0.6, 1, 0.93, 0.78, env.rain ? 0.05 : 0.035, 0, 0);
+        }
+      }
+      // ---- position la plus basse (remontada) ----
+      if (cfg.mode === 'race' && G.raceT > 3) { const pos = 1 + G.cars.filter(c => c !== p && (c.kind === 'ai' || c.kind === 'player') && (c.finished || c.progress > p.progress)).length; D.worst = Math.max(D.worst, pos); }
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    let bonus = 0, from = 0;
+    try { if (res && res.mode === 'race' && res.pos <= 3 && D.n >= 4 && D.worst >= Math.max(4, D.n - 1) && !(G.cfg && G.cfg.online)) { from = D.worst; bonus = (4 - res.pos) * 400 + 400; SAVE.money += bonus; saveGame(); } } catch (e) { }
+    _res.apply(this, arguments);
+    if (bonus) try { const box = $('res-body'); if (box && !box.querySelector('.remonta')) { const d = document.createElement('div'); d.className = 'remonta'; d.innerHTML = `<b>${tl('rm_t')}</b><span>${fmt(tl('rm_s'), from, money(bonus))}</span>`; box.prepend(d); } setTimeout(() => { try { window.celebrate && celebrate('win'); } catch (e) { } }, 600); } catch (e) { }
   };
 })();
 </script>

@@ -102,3 +102,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V274 — Clip vidéo & photo
 - Dans le replay : **🎥 Clip** enregistre 10 secondes du replay (vidéo MP4 ou WebM selon le téléphone) et **📸 Photo** prend une image. Les deux portent l'habillage TV : badge REPLAY, chrono, nom du circuit et logo SUPER SEDDIK & JOUD.
 - Fenêtre d'aperçu avec **📤 Partager** (WhatsApp, Facebook… quand le téléphone le permet) et **⬇ Télécharger**. Chaque clip ou photo rapporte +40 XP.
+
+## V275 — Passe graphique détaillée
+- **Montagnes lointaines** refaites : deux chaînes aux crêtes découpées, brume qui s'épaissit vers l'horizon, neige seulement sur les sommets. Elles remplacent les anciens panneaux plats blanchâtres.
+- **Sommets** : forêt au pied, crêtes claires et ravines sombres, strates rocheuses, deux fois plus de facettes.
+- **Feux arrière** de toutes les voitures : boîtier fumé, optique rouge plus large, filet LED, feu de recul. Ils sont plus lumineux de jour et restent bien visibles même sur une carrosserie rouge.
+- **Carrosserie** : le reflet du ciel en incidence rasante est moins blanc, donc le toit et le capot gardent leur vraie couleur.
+- **Immeubles** : soubassement patiné, ombre sous la corniche et teintes légèrement plus variées.

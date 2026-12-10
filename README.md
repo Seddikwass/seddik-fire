@@ -168,3 +168,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Aspiration** : jauge bleue « ASPIRATION » sous la voiture, qui brille quand elle est pleine (bonus de vitesse actif), et filets d'air qui filent autour de toi derrière la voiture de devant.
 - **Faisceaux des phares** : la nuit, sous la pluie, dans la poussière ou la brume, les phares dessinent un cône lumineux visible dans l'air.
 - **🔥 REMONTADA !** : finir sur le podium après avoir été dans les deux dernières places rapporte de +800 à +1 600, avec un badge et des confettis.
+
+## V287 — Radars de vitesse
+- **Deux radars par circuit** (à 31 % et 72 % du tour), à chaque tour, en course et en contre-la-montre.
+- Une alerte « 📸 RADAR dans 250 m » s'affiche à l'approche.
+- Au passage : flash au bord de la route, carte avec la vitesse mesurée et 1 à 3 étoiles (80 / 90 / 97 % de la vitesse max).
+- Récompense de +100 à +400, et +150 de plus en cas de nouveau record. Les records sont sauvegardés par circuit et par radar.
+- Les faisceaux des phares (nuit, pluie, brume) sont un peu plus visibles.

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V286</span>
+    <span id="build-tag" aria-label="Version">V287</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9331,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V286';
+const GAME_VERSION = 'V287';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13680,7 +13680,7 @@ body.final-lap #h-lap{color:#ffd24a}
       if (R.detail && env && env.night && (env.rain || env.dust || (env.fogDen || 0) > 0.0024) && Math.random() < 0.9) {
         for (let i = 0; i < 2; i++) {
           const d = 3 + Math.random() * 18, spread = 0.25 + d * 0.12, l = (Math.random() - 0.5) * 2 * spread, side = Math.random() < 0.5 ? -0.6 : 0.6;
-          G.glow.emit(p.x + Fx * (d + p.L / 2) + Rx * (l + side), p.y + 0.55 + Math.random() * 0.5 - d * 0.02, p.z + Fz * (d + p.L / 2) + Rz * (l + side), p.vx * 0.9, 0, p.vz * 0.9, 0.22, 0.9 + d * 0.08, 0.6, 1, 0.93, 0.78, env.rain ? 0.05 : 0.035, 0, 0);
+          G.glow.emit(p.x + Fx * (d + p.L / 2) + Rx * (l + side), p.y + 0.55 + Math.random() * 0.5 - d * 0.02, p.z + Fz * (d + p.L / 2) + Rz * (l + side), p.vx * 0.9, 0, p.vz * 0.9, 0.24, 1.0 + d * 0.09, 0.6, 1, 0.93, 0.78, env.rain ? 0.085 : 0.055, 0, 0);
         }
       }
       // ---- position la plus basse (remontada) ----
@@ -13692,6 +13692,77 @@ body.final-lap #h-lap{color:#ffd24a}
     try { if (res && res.mode === 'race' && res.pos <= 3 && D.n >= 4 && D.worst >= Math.max(4, D.n - 1) && !(G.cfg && G.cfg.online)) { from = D.worst; bonus = (4 - res.pos) * 400 + 400; SAVE.money += bonus; saveGame(); } } catch (e) { }
     _res.apply(this, arguments);
     if (bonus) try { const box = $('res-body'); if (box && !box.querySelector('.remonta')) { const d = document.createElement('div'); d.className = 'remonta'; d.innerHTML = `<b>${tl('rm_t')}</b><span>${fmt(tl('rm_s'), from, money(bonus))}</span>`; box.prepend(d); } setTimeout(() => { try { window.celebrate && celebrate('win'); } catch (e) { } }, 600); } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V287 — radars */
+#rz-near{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 150px);padding:5px 11px;border-radius:8px;background:rgba(10,14,22,.78);border:1px solid rgba(120,220,255,.5);font:800 12px var(--fb);color:#bfeaff;opacity:0;transform:translateX(16px);transition:.25s;pointer-events:none;z-index:4}
+#rz-near.on{opacity:1;transform:none}
+#rz-card{position:absolute;left:50%;top:30%;transform:translate(-50%,-10px) scale(.9);display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 22px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(14,22,36,.95),rgba(6,10,18,.9));border:1px solid rgba(120,220,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 30px rgba(80,200,255,.25);opacity:0;transition:.25s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;z-index:5}
+#rz-card.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#rz-card small{font:900 10px var(--fb);letter-spacing:.2em;color:#7fd4ff}
+#rz-card b{font:400 clamp(30px,6vw,44px)/1 var(--fh);color:#fff;font-variant-numeric:tabular-nums}
+#rz-card i{font-style:normal;font-size:18px;letter-spacing:2px}
+#rz-card s{text-decoration:none;color:#3a4350}#rz-card s.on{color:#ffd24a;text-shadow:0 0 10px rgba(255,200,60,.7)}
+#rz-card u{text-decoration:none;font:800 12px var(--fb);color:#6dff9c;letter-spacing:0;vertical-align:3px}
+#rz-card em{font:700 11.5px var(--fb);font-style:normal;color:#b8c4d4}
+@media (max-height:440px){#rz-near{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 168px);right:auto;left:calc(max(14px,env(safe-area-inset-left)) + 108px)}#rz-card{top:24%;padding:6px 16px 8px}}
+</style>
+<script>
+/* =====================================================================
+   V287 — RADARS DE VITESSE (façon NFS) : deux radars par circuit,
+   alerte « RADAR dans 250 m », flash au passage, vitesse mesurée,
+   étoiles ★★★, record personnel sauvegardé et récompense.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { rz_near: '📸 RADAR dans {0} m', rz_hit: 'RADAR', rz_rec: 'NOUVEAU RECORD !', rz_best: 'Record : {0}' },
+    en: { rz_near: '📸 SPEED TRAP in {0} m', rz_hit: 'SPEED TRAP', rz_rec: 'NEW RECORD!', rz_best: 'Best: {0}' },
+    ar: { rz_near: '📸 رادار بعد {0} م', rz_hit: 'رادار', rz_rec: 'رقم قياسي جديد!', rz_best: 'الأفضل: {0}' },
+    tn: { rz_near: '📸 رادار بعد {0} م', rz_hit: 'رادار', rz_rec: 'ريكورد جديد!', rz_best: 'أحسن: {0}' },
+  };
+  const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const kmh = v => { try { return Math.round(v * 3.6 * spdU()) + ' ' + spdL(); } catch (e) { return Math.round(v * 3.6) + ' km/h'; } };
+  const Z = { cars: null, pts: [], done: {}, el: null, card: null, cardT: 0, lapSeen: -1 };
+  function ui() {
+    if (!Z.el || !document.body.contains(Z.el)) { Z.el = document.createElement('div'); Z.el.id = 'rz-near'; $('hud').appendChild(Z.el); }
+    if (!Z.card || !document.body.contains(Z.card)) { Z.card = document.createElement('div'); Z.card.id = 'rz-card'; Z.card.innerHTML = '<small></small><b></b><i></i><em></em>'; $('hud').appendChild(Z.card); }
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const cfg = G.cfg, p = G.player; if (!cfg || !p || !G.T) return;
+      if (Z.cars !== G.cars) { Z.cars = G.cars; const L0 = G.T.L; Z.pts = [0.31, 0.72].map(f => f * L0); Z.done = {}; ui(); Z.el.classList.remove('on'); Z.card.classList.remove('on'); }
+      if (Z.cardT > 0) { Z.cardT -= dt; if (Z.cardT <= 0) Z.card.classList.remove('on'); }
+      if (G.state !== 'race' || !(cfg.mode === 'race' || cfg.mode === 'tt') || cfg.drift || (window.SJReplay && SJReplay.RP.on)) { if (Z.el) Z.el.classList.remove('on'); return; }
+      const Lp = G.T.L, lap = Math.floor(Math.max(0, p.progress) / Lp), ls = ((p.progress % Lp) + Lp) % Lp;
+      let near = null;
+      Z.pts.forEach((s0, i) => {
+        const key = lap + ':' + i, d = s0 - ls;
+        if (Z.done[key]) return;
+        if (d > 0 && d < 260) near = Math.min(near === null ? 1e9 : near, d);
+        if (d <= 0 && d > -30) {
+          Z.done[key] = 1;
+          const v = p.v, f = v / p.st.vmax, stars = f >= 0.97 ? 3 : f >= 0.9 ? 2 : f >= 0.8 ? 1 : 0;
+          const id = (TRACKS[cfg.track] || {}).id + ':' + i; SAVE.radar = SAVE.radar || {}; const rec = SAVE.radar[id] || 0, isRec = v > rec + 0.1;
+          if (isRec) SAVE.radar[id] = v;
+          const rw = [0, 100, 200, 400][stars] + (isRec && rec ? 150 : 0); if (rw) SAVE.money += rw; saveGame();
+          const c = Z.card; c.querySelector('small').textContent = '📸 ' + tl('rz_hit') + ' ' + (i + 1);
+          c.querySelector('b').textContent = kmh(v);
+          c.querySelector('i').innerHTML = [0, 1, 2].map(k => `<s class="${k < stars ? 'on' : ''}">★</s>`).join('') + (rw ? ` <u>+${money(rw)}</u>` : '');
+          c.querySelector('em').textContent = isRec && rec ? '🏆 ' + tl('rz_rec') : fmt(tl('rz_best'), kmh(Math.max(rec, v)));
+          c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); Z.cardT = 2.8;
+          // flash du radar au bord de la route
+          try { const a = G.T.at(G.T.wrap(s0)), sd = (G.T.W || 7) + 2.5; for (let k = 0; k < 3; k++) G.glow.emit(a.x + a.rx * sd, a.y + 3, a.z + a.rz * sd, 0, 0, 0, 0.18, 3 + k, 6, 1, 1, 1, 1, 0, 0); } catch (e) { }
+          try { AU.shot(1600, 0.06, 'square', 0.06); setTimeout(() => AU.shot(stars >= 2 ? 1320 : 880, 0.18, 'triangle', 0.1), 90); } catch (e) { }
+          if (G.flash !== undefined) G.flash = Math.max(G.flash || 0, 0.35);
+        }
+      });
+      if (near !== null) { Z.el.textContent = fmt(tl('rz_near'), Math.round(near / 10) * 10); Z.el.classList.add('on'); } else Z.el.classList.remove('on');
+    } catch (e) { }
   };
 })();
 </script>

@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.95 — Contrats éclair
+- **Contrats éclair en partie** : environ 20 secondes après l'atterrissage, puis toutes les minutes, une mission chronométrée apparaît sous la boussole : éliminer 1 ou 2 ennemis, infliger 250 dégâts, ou ne prendre aucun dégât pendant 40 secondes. Jusqu'à 5 contrats par partie.
+- **Suspense** : barre de progression et compte à rebours ; dans les 10 dernières secondes le cadre devient rouge et pulse. Réussite = cadre vert, son de victoire et vibration ; échec = cadre rouge.
+- **Récompense** : chaque contrat réussi rapporte de +90 à +150 XP, ajoutés en fin de partie avec une ligne « Contrats réussis » sur l'écran de résultat.
+- **Fermes et entrepôts du port aménagés** : bottes de foin, abreuvoir, sacs de grain, outils et petit tracteur dans les fermes ; palettes et caisses, marquage jaune au sol, filets de pêche, cordages et caisses de poissons dans les entrepôts du port.
+- **Correction** : le bandeau « Orage sur l'île ! » de la 2.88 ne s'affichait pas ; il apparaît maintenant au début des parties d'orage.
+
 ## Nouveautés 2.94 — Magasins, cafés, casernes et bureaux
 - **Magasins** : carrelage clair, rayons remplis de produits colorés, mur de réfrigérateurs vitrés avec les bouteilles, caisse avec écran et terminal de paiement, paniers près de l'entrée.
 - **Cafés tunisiens** (un commerce sur deux) : sol en damier noir et blanc, comptoir avec machine à café, verres et tabourets, petites tables rondes avec chaises et verres de thé, chichas, télé pour les matchs.

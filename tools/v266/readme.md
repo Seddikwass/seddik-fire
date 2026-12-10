@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 2.94 — Magasins, cafés, casernes et bureaux
+- **Magasins** : carrelage clair, rayons remplis de produits colorés, mur de réfrigérateurs vitrés avec les bouteilles, caisse avec écran et terminal de paiement, paniers près de l'entrée.
+- **Cafés tunisiens** (un commerce sur deux) : sol en damier noir et blanc, comptoir avec machine à café, verres et tabourets, petites tables rondes avec chaises et verres de thé, chichas, télé pour les matchs.
+- **Casernes** : sol en béton, dortoir avec lits superposés et casiers, râtelier d'armes, salle de briefing avec carte des opérations et chaises, caisses de munitions.
+- **Bureaux** (tours et immeubles vitrés) : moquette, rangées de bureaux avec écran, clavier, papiers, tasse et chaise, fontaine à eau.
+- Les passages près des portes restent libres.
+
 ## Nouveautés 2.93 — Maisons avec de vraies pièces
 - **Plan réaliste** : les maisons d'habitation sont maintenant organisées en pièces, chacune avec son propre sol : salon en tomettes de terre cuite, chambre en parquet, cuisine carrelée avec une frise de zellige, et salle de bain en petits carreaux bleus dans les grandes maisons.
 - **Salon tunisien** : banquettes basses en L (sedari) avec leurs coussins, tapis kilim, table à thé avec théière et verres, meuble télé et plante.

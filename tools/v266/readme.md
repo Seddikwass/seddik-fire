@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.91 — Vol au-dessus des nuages
+- **Couche de nuages** : pendant le vol en avion et le début du saut, de vrais nuages blancs et volumineux passent entre toi et l'île, avec un effet de profondeur (ils défilent plus vite que le sol).
+- **Ombres des nuages** sur le terrain pendant la descente.
+- **Vent de chute** : des traînées d'air filent autour de l'écran pendant le saut, et les nuages s'effacent à l'approche du sol.
+
 ## Nouveautés 2.90 — Finitions graphiques
 - **Vagues sur la plage** : des rouleaux viennent mourir sur le sable avec une ligne d'écume blanche, en trois vagues successives qui avancent et se retirent.
 - **Sable mouillé** : le bord de l'eau est plus sombre et brille légèrement quand la vague se retire, avec de l'écume qui pétille.

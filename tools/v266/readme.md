@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.00 — Pas ennemis et impacts sur les murs
+- **Pas ennemis entendus** : quand un ennemi caché marche près de toi (dans un bâtiment dont tu ne vois pas l'intérieur, dans un buisson, ou dans le noir la nuit), des arcs blancs apparaissent autour de ton soldat, dans la direction d'où viennent les pas. Plus il est proche, plus les arcs sont nets.
+- **Impacts qui restent** : les balles laissent des trous dans les murs, les rochers, les caisses et les conteneurs. Ils restent environ deux minutes, on voit donc où ont eu lieu les fusillades.
+- **Version 3.00** : le numéro de version affiché passe à 3.00.
+
 ## Nouveautés 2.99 — Souffle des explosions et grenades
 - **Sonné par une explosion proche** : si une grenade ou un baril explose près de toi, les sons s'étouffent quelques secondes, un sifflement aigu résonne dans les oreilles, la vue se dédouble et tremble puis se recale, avec un voile blanc sur les bords. Plus tu es près, plus c'est fort et long.
 - **Zone de danger des grenades** : dès qu'une grenade à fragmentation ou un cocktail incendiaire touche le sol, un cercle rouge montre son rayon, avec un compte à rebours qui se vide. Si tu es dedans, des bips de plus en plus rapides t'avertissent.

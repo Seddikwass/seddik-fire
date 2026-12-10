@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V271</span>
+    <span id="build-tag" aria-label="Version">V272</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9274,7 +9274,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V271';
+const GAME_VERSION = 'V272';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12651,6 +12651,122 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
     } catch (e) { console.warn(e); }
   };
   try { applySettings(); } catch (e) { }
+})();
+</script>
+<style>
+#q-wx .wxtod{background:linear-gradient(135deg,rgba(255,140,60,.18),rgba(80,60,140,.18))!important}#q-wx .wxtod.on{border-color:#ffb46b!important;color:#fff}#q-wx .seg{flex-wrap:wrap}
+</style>
+<script>
+/* =====================================================================
+   V272 — HEURE DU JOUR : « 🌅 Crépuscule » (le soleil se couche pendant la course,
+   la nuit tombe et les phares s'allument) et « 🕒 Heure réelle » (l'heure du téléphone).
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { tod_dusk: '🌅 Crépuscule', tod_real: '🕒 Heure réelle', tod_night: '🌙 LA NUIT TOMBE — phares allumés', tod_gold: '🌅 Lumière dorée…', tod_bonus: '🌅 Course au crépuscule : +{0}' },
+    en: { tod_dusk: '🌅 Sunset', tod_real: '🕒 Real time', tod_night: '🌙 NIGHT FALLS — headlights on', tod_gold: '🌅 Golden hour…', tod_bonus: '🌅 Sunset race: +{0}' },
+    ar: { tod_dusk: '🌅 الغروب', tod_real: '🕒 الوقت الحقيقي', tod_night: '🌙 حلّ الليل — الأضواء مشتعلة', tod_gold: '🌅 الساعة الذهبية…', tod_bonus: '🌅 سباق الغروب: +{0}' },
+    tn: { tod_dusk: '🌅 المغرب', tod_real: '🕒 الوقت الحقيقي', tod_night: '🌙 الليل طاح — الضو شاعل', tod_gold: '🌅 الضو الذهبي…', tod_bonus: '🌅 سباق المغرب: +{0}' },
+    es: { tod_dusk: '🌅 Atardecer', tod_real: '🕒 Hora real' }, pt: { tod_dusk: '🌅 Pôr do sol', tod_real: '🕒 Hora real' },
+    de: { tod_dusk: '🌅 Dämmerung', tod_real: '🕒 Echtzeit' }, it: { tod_dusk: '🌅 Tramonto', tod_real: '🕒 Ora reale' }, tr: { tod_dusk: '🌅 Gün batımı', tod_real: '🕒 Gerçek saat' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+
+  function lerpInto(dst, a, b, k) {
+    for (const key in b) {
+      const va = a[key], vb = b[key];
+      if (typeof vb === 'number' && typeof va === 'number') dst[key] = va + (vb - va) * k;
+      else if ((Array.isArray(vb) || vb instanceof Float32Array) && va && va.length === vb.length) {
+        const o = dst[key] && dst[key] !== va && dst[key] !== vb ? dst[key] : (dst[key] = vb instanceof Float32Array ? new Float32Array(vb.length) : vb.slice());
+        for (let i = 0; i < vb.length; i++) o[i] = va[i] + (vb[i] - va[i]) * k;
+      }
+    }
+  }
+  // ambiance « coucher de soleil » construite à partir du ciel de jour du circuit
+  function sunsetEnv(d) {
+    const e = Object.assign({}, d), sd = d.sunDir || [0.5, 0.6, 0.3], hl = Math.hypot(sd[0], sd[2]) || 1;
+    e.sunDir = nrm([sd[0] / hl, 0.11, sd[2] / hl]); e.sunCol = [1.75, 0.92, 0.5]; e.sunSize = 0.0036;
+    e.sky = [0.26, 0.3, 0.56]; e.hor = [1.0, 0.6, 0.36]; e.fog = [0.92, 0.62, 0.46]; e.gnd = (d.gnd || [0.3, 0.3, 0.3]).map(v => v * 0.8);
+    e.fogDen = (d.fogDen || 0.002) * 1.05; e.clouds = Math.max(0.35, d.clouds || 0); e.sat = 1.12; e.expo = 1.12;
+    e.grade = GR([0.035, 0.012, -0.01], [1.1, 0.97, 0.84], 0.3); e.shadows = true;
+    return e;
+  }
+  // heure locale → position 0 (plein jour) … 0.5 (coucher) … 1 (nuit)
+  function realT() {
+    const d = new Date(), h = d.getHours() + d.getMinutes() / 60, m = d.getMonth(); // coucher du soleil approximatif selon la saison
+    const set = 17.2 + 2.2 * Math.sin((m - 2.6) / 12 * Math.PI * 2) * 0.5 + 1.1, rise = 6.6 - 1.0 * Math.sin((m - 2.6) / 12 * Math.PI * 2);
+    if (h >= rise + 1 && h <= set - 1.2) return 0;
+    if (h > set - 1.2 && h <= set) return (h - (set - 1.2)) / 1.2 * 0.5;
+    if (h > set && h <= set + 0.9) return 0.5 + (h - set) / 0.9 * 0.5;
+    if (h >= rise && h < rise + 1) return 0.5 - (h - rise) * 0.5;
+    return 1;
+  }
+
+  // boutons dans Course rapide (Météo)
+  let pick = 0;
+  addEventListener('load', () => setTimeout(() => {
+    const seg = document.querySelector('#q-wx .seg'); if (!seg || seg.querySelector('[data-v="4"]')) return;
+    for (const [v, k] of [[4, 'tod_dusk'], [5, 'tod_real']]) {
+      const b = document.createElement('button'); b.dataset.v = String(v); b.className = 'wxtod'; b.textContent = tl(k);
+      b.onclick = () => { UI.q.weather = v; UI.renderQuick(); }; seg.appendChild(b);
+    }
+    const go = $('q-go'); if (go) go.addEventListener('click', () => { pick = UI.q.weather === 4 ? 'dusk' : UI.q.weather === 5 ? 'real' : 0; }, true);
+  }, 90));
+  const _rq = UI.renderQuick; UI.renderQuick = function () {
+    _rq.apply(this, arguments);
+    try {
+      const d = TRACKS[UI.q.track] || {}, off = d.weather === 'rain' || !!(d.env && d.env.night);
+      document.querySelectorAll('#q-wx .wxtod').forEach(b => { const v = +b.dataset.v; b.textContent = tl(v === 4 ? 'tod_dusk' : 'tod_real'); b.disabled = off; if (off && UI.q.weather === v) UI.q.weather = 0; b.classList.toggle('on', UI.q.weather === v); });
+    } catch (e) { }
+  };
+  const _sr = UI.startRace; UI.startRace = function (cfg) {
+    try { if (pick && cfg && !cfg.weather && !cfg.online) cfg.tod = pick; } catch (e) { }
+    const tod = cfg && cfg.tod; pick = 0;
+    if (tod) for (const ms of [500, 1000, 1600]) setTimeout(() => { try { const c = $('intro-card'); if (c) c.querySelectorAll('span,li,b,em').forEach(x => { if (!x.children.length && /☀/.test(x.textContent)) x.textContent = tl(tod === 'dusk' ? 'tod_dusk' : 'tod_real'); }); } catch (e) { } }, ms);
+    return _sr.apply(this, arguments);
+  };
+
+  // évolution de la lumière
+  const T = { cars: null, D: null, S: null, N: null, t: -1, night: false, said: false };
+  function apply(t) {
+    const env = G.env;
+    if (t <= 0.5) lerpInto(env, T.D, T.S, t * 2); else lerpInto(env, T.S, T.N, (t - 0.5) * 2);
+    env.sunDir = nrm(env.sunDir);
+    const n = t > 0.74;
+    env.night = n; env.shadows = !n; env.sunSize = n ? T.N.sunSize : env.sunSize;
+    if (n && T.N.bake) env.bake = T.N.bake; else if (!n) env.bake = T.D.bake;
+    T.t = t;
+    if (n && !T.night && G.state === 'race') { popup(tl('tod_night'), '#ffd27a'); try { AU.chime(); } catch (e) { } }
+    T.night = n;
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const tod = G.cfg && G.cfg.tod; if (!tod || !G.T) return;
+      if (T.cars !== G.cars) {
+        T.cars = G.cars; const def = G.T.def.env;
+        T.D = Object.assign({}, G.env); T.S = sunsetEnv(T.D); T.N = makeEnv(def, 'night'); T.night = false; T.said = false;
+        G.env = Object.assign({}, T.D);
+        apply(tod === 'real' ? realT() : 0.12);
+        T.night = G.env.night;
+      }
+      if (tod !== 'dusk' || (G.state !== 'race' && G.state !== 'finish')) return;
+      const total = (G.cfg.laps || 1) * G.T.L, f = clamp(G.player.progress / Math.max(1, total), 0, 1);
+      const want = 0.12 + 0.88 * Math.min(1, f * 1.12);
+      if (!T.said && want > 0.3) { T.said = true; popup(tl('tod_gold'), '#ffb46b'); }
+      const t = T.t + clamp(want - T.t, -dt * 0.05, dt * 0.05);
+      if (Math.abs(t - T.t) > 1e-4) apply(t);
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    let bonus = 0;
+    try { if (G.cfg && G.cfg.tod === 'dusk' && res.success) { bonus = 900; SAVE.money += bonus; saveGame(); } } catch (e) { }
+    _res.apply(this, arguments);
+    if (bonus) try { setTimeout(() => toast(fmt(tl('tod_bonus'), money(bonus))), 900); } catch (e) { }
+  };
 })();
 </script>
 </body>

@@ -89,3 +89,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Caméra vivante** (vue proche) : inertie en virage, recul à l'accélération, plongée au freinage, vibrations de route qui montent avec la vitesse, champ de vision qui s'élargit avec la vitesse et le nitro, secousses aux chocs.
 - Surveillance de fluidité : si le téléphone rame, les effets baissent d'un cran automatiquement.
 - Options → 🎬 Réalisme : Effets cinéma (Off / Léger / Complet), Caméra (Vivante / Fixe).
+
+## V272 — Heure du jour
+- Météo **🌅 Crépuscule** (Course rapide) : le soleil descend pendant la course (lumière dorée, ombres longues, ciel orangé), puis la nuit tombe et les phares et lampadaires s'allument. Bonus de 900 en cas de victoire.
+- Météo **🕒 Heure réelle** : le ciel suit l'heure de ton téléphone (jour, coucher de soleil ou nuit).

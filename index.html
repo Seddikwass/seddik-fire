@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V284</span>
+    <span id="build-tag" aria-label="Version">V285</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9331,7 +9331,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V284';
+const GAME_VERSION = 'V285';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13429,7 +13429,7 @@ body.final-lap #h-lap{color:#ffd24a}
     try {
       const box = document.querySelector('#o-panel .oreal'); if (!box || box.querySelector('[data-xk]')) return;
       const S = SAVE.settings, row = (k, l) => `<div class="orow"><label>${l}</label><div class="seg" data-xk="${k}">${[[1, lo(2)], [0, lo(3)]].map(([v, t]) => `<button data-v="${v}" class="${(S[k] ?? 1) === v ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
-      box.insertAdjacentHTML('beforeend', row('mRadio', '📻 ' + lo(0)) + row('mFlash', '⚡ ' + lo(1)));
+      box.insertAdjacentHTML('beforeend', row('mRadio', '📻 ' + lo(0)) + row('mFlash', '⚡ ' + lo(1)) + row('mTaunt', '💬 ' + ({ fr: 'Piques des pilotes', en: 'Driver taunts', ar: 'تعليقات السائقين', tn: 'كلام السوّاقة' }[LANG] || (LEN() ? 'Driver taunts' : 'Piques des pilotes'))));
       box.querySelectorAll('[data-xk]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => { S[g.dataset.xk] = +b.dataset.v; saveGame(); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
     } catch (e) { }
   };
@@ -13545,6 +13545,84 @@ body.final-lap #h-lap{color:#ffd24a}
       }
       if (SL.fw > 0 && G.cam && R.detail !== 0) { SL.fw -= dt; SL.fwT -= dt; if (SL.fwT <= 0) { SL.fwT = 0.28 + Math.random() * 0.45; rocket(); } }
     } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V285 — piques entre pilotes */
+#taunt{position:absolute;left:max(14px,env(safe-area-inset-left));top:46%;display:flex;align-items:center;gap:9px;padding:7px 13px 7px 7px;border-radius:22px 22px 22px 6px;background:rgba(255,255,255,.94);color:#121722;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateX(-24px) scale(.92);transition:.3s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;z-index:4;max-width:min(300px,44vw)}
+#taunt.on{opacity:1;transform:none}
+#taunt i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:900 16px var(--fb);font-style:normal;color:#fff;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.3)}
+#taunt b{display:block;font:900 10.5px var(--fb);letter-spacing:.06em;color:#5b6676}
+#taunt p{margin:0;font:800 13.5px/1.25 var(--fb)}
+@media (max-height:440px){#taunt{top:calc(max(8px,env(safe-area-inset-top)) + 100px);left:calc(max(14px,env(safe-area-inset-left)) + 108px);padding:5px 11px 5px 5px}#taunt i{width:28px;height:28px;font-size:13px}#taunt p{font-size:12px}}
+</style>
+<script>
+/* =====================================================================
+   V285 — PIQUES ENTRE PILOTES (messages des adversaires quand ils te doublent
+   ou que tu les doubles) + FLASHS DES PHOTOGRAPHES dans le public au départ et à l’arrivée.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { tz_pass: ['Trop lent ! 😏', 'À plus tard ! 👋', 'C’est ma course 😎', 'Regarde-moi bien passer 💨'], tz_lost: ['Je reviens… 😤', 'Pas pour longtemps !', 'Coup de chance 🙄', 'On se reverra au freinage 😠'], tz_last: ['Dernier tour, prépare-toi ! 🔥', 'Tu ne me lâcheras pas !'], tz_win: ['Bien joué… cette fois 😒'] },
+    en: { tz_pass: ['Too slow! 😏', 'See ya! 👋', 'This is my race 😎', 'Watch me fly 💨'], tz_lost: ['I’ll be back… 😤', 'Not for long!', 'Lucky move 🙄', 'See you at the braking zone 😠'], tz_last: ['Final lap, get ready! 🔥', 'You won’t shake me!'], tz_win: ['Well played… this time 😒'] },
+    ar: { tz_pass: ['بطيء جداً! 😏', 'إلى اللقاء! 👋', 'هذا سباقي 😎'], tz_lost: ['سأعود… 😤', 'ليس لوقت طويل!', 'حظ فقط 🙄'], tz_last: ['الدورة الأخيرة، استعد! 🔥'], tz_win: ['أحسنت… هذه المرة 😒'] },
+    tn: { tz_pass: ['ثقيل برشا! 😏', 'بالسلامة! 👋', 'هذا سباقي 😎'], tz_lost: ['راجع… 😤', 'موش برشا!', 'زهر برك 🙄'], tz_last: ['آخر دورة، حضّر روحك! 🔥'], tz_win: ['برافو… المرة هذي 😒'] },
+  };
+  const lines = k => { const t = L[LANG] || (LEN() ? L.en : L.fr); const a = t[k] || L.fr[k]; return a[Math.floor(Math.random() * a.length)]; };
+  const T = { cars: null, el: null, last: new Map(), cd: 0, hide: 0, flashT: 0, finFlash: 0, lastLap: false };
+  const nm = c => String(c.name || '?').replace('⚔ ', '').replace(' 🤖', '');
+  const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+  function bubble(c, txt) {
+    if (T.cd > 0) return; T.cd = 7;
+    if (!T.el || !document.body.contains(T.el)) { T.el = document.createElement('div'); T.el.id = 'taunt'; T.el.innerHTML = '<i></i><div><b></b><p></p></div>'; $('hud').appendChild(T.el); }
+    const n = nm(c), h = hue(n);
+    T.el.querySelector('i').textContent = n[0].toUpperCase(); T.el.querySelector('i').style.background = `linear-gradient(135deg,hsl(${h},75%,55%),hsl(${(h + 40) % 360},70%,35%))`;
+    T.el.querySelector('b').textContent = n + (c.rival ? ' ⚔' : ''); T.el.querySelector('p').textContent = txt;
+    T.el.classList.remove('on'); void T.el.offsetWidth; T.el.classList.add('on'); T.hide = 3.6;
+    try { AU.shot(700, 0.05, 'sine', 0.05); setTimeout(() => AU.shot(940, 0.07, 'sine', 0.05), 70); } catch (e) { }
+  }
+  function flash(sAt, n) {
+    const Tk = G.T; if (!Tk) return;
+    for (let i = 0; i < n; i++) {
+      const s = Tk.wrap(sAt + (Math.random() * 2 - 1) * 45), a = Tk.at(s), side = Math.random() < 0.5 ? -1 : 1, d = (Tk.W || 7) + 8 + Math.random() * 10;
+      const x = a.x + a.rx * side * d, z = a.z + a.rz * side * d, y = a.y + 1.4 + Math.random() * 2.5;
+      G.glow.emit(x, y, z, 0, 0, 0, 0.09 + Math.random() * 0.05, 0.55 + Math.random() * 0.3, 2, 1, 1, 1, 1, 0, 0);
+    }
+  }
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const cfg = G.cfg, p = G.player; if (!cfg || !p || !G.T) return;
+      if (T.cars !== G.cars) { T.cars = G.cars; T.last = new Map(); T.cd = 3; T.lastLap = false; T.finFlash = 0; if (T.el) T.el.classList.remove('on'); }
+      if (T.hide > 0) { T.hide -= dt; if (T.hide <= 0 && T.el) T.el.classList.remove('on'); }
+      if (window.SJReplay && SJReplay.RP.on) return;
+      // flashs des photographes
+      if (R.detail) {
+        T.flashT -= dt;
+        if (G.state === 'countdown' && T.flashT <= 0) { T.flashT = 0.07 + Math.random() * 0.12; flash(p.s || 0, 1 + (Math.random() < 0.3)); }
+        if (G.state === 'race' && cfg.mode === 'race' && p.progress > (cfg.laps * G.T.L) - 120 && !p.finished && T.flashT <= 0) { T.flashT = 0.05 + Math.random() * 0.08; flash(0, 2); }
+        if (p.finished && T.finFlash < 2.5) { T.finFlash += dt; if (T.flashT <= 0) { T.flashT = 0.05; flash(0, 2); } }
+      }
+      if (cfg.mode !== 'race' || G.state !== 'race' || cfg.online || !(SAVE.settings.mTaunt ?? 1)) return;
+      T.cd -= dt;
+      // piques : comparaison des positions relatives
+      for (const c of G.cars) {
+        if (c.kind !== 'ai' || c.finished) continue;
+        const ahead = c.progress > p.progress, prev = T.last.get(c);
+        if (prev !== undefined && prev !== ahead && Math.abs(c.progress - p.progress) < 25 && G.raceT > 5) bubble(c, lines(ahead ? 'tz_pass' : 'tz_lost'));
+        T.last.set(c, ahead);
+      }
+      if (!T.lastLap && cfg.laps > 1 && p.progress >= (cfg.laps - 1) * G.T.L + 40) {
+        T.lastLap = true; const close = G.cars.filter(c => c.kind === 'ai' && !c.finished && Math.abs(c.progress - p.progress) < 60).sort((a, b) => Math.abs(a.progress - p.progress) - Math.abs(b.progress - p.progress))[0];
+        if (close) { T.cd = 0; bubble(close, lines('tz_last')); }
+      }
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    try { if (T.el) T.el.classList.remove('on'); } catch (e) { }
+    return _res.apply(this, arguments);
   };
 })();
 </script>

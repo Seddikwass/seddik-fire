@@ -159,3 +159,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Feux de départ façon F1** : cinq paires de feux rouges s'allument une à une pendant le compte à rebours, avec un bip à chaque paire, puis passent au vert au GO.
 - **Feu d'artifice 3D** dans le ciel devant toi quand tu termines sur le podium : 5 s pour un podium, 9 s pour une victoire. Fusées montantes, gerbes multicolores, éclair et détonations.
 - **Nuit mouillée** : les lampadaires éclairent moins large et leur reflet sur la route mouillée éblouit moins.
+
+## V285 — Piques entre pilotes & flashs des photographes
+- **💬 Piques des pilotes** : quand un adversaire te double, il te nargue (« Trop lent ! 😏 ») ; quand tu le doubles, il réplique (« Je reviens… 😤 »). Au dernier tour, le pilote le plus proche te provoque. Bulle de discussion avec un avatar coloré et ⚔ pour le rival. Désactivable dans Options → Réalisme.
+- **📸 Flashs des photographes** : des flashs crépitent dans le public pendant le compte à rebours, à l'approche de la ligne d'arrivée et au passage du drapeau.

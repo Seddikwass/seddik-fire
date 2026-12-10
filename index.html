@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V276</span>
+    <span id="build-tag" aria-label="Version">V277</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2229,7 +2229,10 @@ void main(){
       vec2 lu = vec2(W.x + W.z*0.6, W.y*1.3 - W.z*0.4)*2.2; float lf = txm(lu, vec4(0.0,0.0,0.0,1.0)), nr = clamp(1.0 - dist/90.0, 0.0, 1.0);
       base *= mix(1.0, 0.6 + 0.4*lf, 0.3 + 0.3*nr);
       float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(0.92,1.05,0.85), vec3(1.08,1.0,0.86), hv);
-      vec3 lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 4.0)*nr; n = normalize(n + vec3(lb.x, lb.z, -lb.x)); }
+      vec3 lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 4.0)*nr; n = normalize(n + vec3(lb.x, lb.z, -lb.x));
+      // V277 — houppier lissé mais feuillu : normales bousculées par touffes (ombres et éclats de feuilles), creux plus sombres
+      vec3 jn = texture2D(uNoise, W.xz*0.75 + vec2(W.y*0.6, W.y*0.35)).rgb - 0.5; n = normalize(n + jn*1.1);
+      base *= 0.8 + 0.4*smoothstep(-0.25, 0.3, jn.g); }
     trans = 0.45; spec = 0.05;
   }
   else if (mi == 23) { base = lin(uRim)*vCol.r; spec=1.1; shin=70.0; refl=0.55; }
@@ -2280,7 +2283,7 @@ void main(){
       // peinture vernie : teinte plus dense de face (effet « flop »), paillettes métalliques, vernis net
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
       col *= mix(0.72, 1.0, ndv); // teinte plus dense de face (effet « flop »)
-      col = col*(1.0-fr*0.6) + env(r)*(fr*0.5+0.05)*mix(1.0,0.75,uNight);
+      col = col*(1.0-fr*0.6) + env(r)*(fr*0.5+0.05)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
       // reflet net du soleil dans le vernis (petit éclat, pas une tache)
       sc += lin(uSunCol)*pow(max(dot(n, normalize(uSunDir+v)),0.0), 2600.0)*4.0*sh;
     } else if (refl > 0.0) {
@@ -8668,7 +8671,7 @@ function emitEffects(dt) {
     }
     if (lights && c.v > 12 && c.camD < 130) {
       const ty = m.tailY - 0.05, tz = -m.L / 2 - 0.05, tx = m.W * 0.36;
-      for (const sx of SX2) { localToWorld(M, sx * tx, ty, tz, Q1); G.glow.emit(Q1[0], Q1[1], Q1[2], 0, 0, 0, 0.22, 0.24, -0.4, 1, 0.07, 0.035, c.brake ? 0.8 : 0.42, 0, 0); }
+      for (const sx of SX2) { localToWorld(M, sx * tx, ty, tz, Q1); G.glow.emit(Q1[0], Q1[1], Q1[2], c.vx * 0.55, 0, c.vz * 0.55, 0.15, 0.16, -0.5, 1, 0.07, 0.035, c.brake ? 0.55 : 0.22, 0, 0); }   // V277 : traînée lumineuse plus fine qui suit la voiture
     }
     if (c.flame && c.v > 3) for (const e of m.exhaust) {
       const q = localToWorld(M, e[0], e[1], e[2], Q1), q2 = localToWorld(M, e[0], e[1], e[2] - 1, Q2), dx = q2[0] - q[0], dy = q2[1] - q[1], dz = q2[2] - q[2];
@@ -9033,11 +9036,12 @@ function renderWorld(dtv) {
   }
   if ((env.wet || 0) > 0.3 && R.detail) {
     // route mouillée : chaque voiture proche est redessinée en miroir sous la chaussée (phares et feux compris)
-    R.wetBegin(0.13 * env.wet); // avant les voitures : elles recouvrent ensuite leur propre reflet
+    R.wetBegin(0.085 * env.wet); // avant les voitures : elles recouvrent ensuite leur propre reflet (V277 : plus doux)
     for (let k = 0; k < nVis; k++) {
       const c = VIS[k]; if (c.camD > 60 || (inCarCam() && c === p)) continue;
-      const M = c.M, MW = WETM; MW.set(M); MW[1] = -M[1]; MW[5] = -M[5]; MW[9] = -M[9]; MW[13] = 2 * c.y - M[13];
-      R.setPaint(c.paint); R.setBrake(c.brake ? 1 : 0); R.draw(c.model.far || c.model.body, MW);
+      // V277 — reflet écrasé verticalement (asphalte rugueux : la voiture se reflète en traînée courte, pas en miroir parfait)
+      const M = c.M, MW = WETM, SQ = 0.62; MW.set(M); MW[1] = -M[1] * SQ; MW[5] = -M[5] * SQ; MW[9] = -M[9] * SQ; MW[13] = c.y - (M[13] - c.y) * SQ;
+      R.setPaint(c.paint); R.setBrake(c.brake ? 0.5 : 0); R.draw(c.model.far || c.model.body, MW);
     }
     R.wetEnd();
   }
@@ -9305,7 +9309,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V276';
+const GAME_VERSION = 'V277';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

@@ -115,3 +115,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Murets chaulés** à porte bleue : ils ne sont plus posés sur un talus en pente, où ils flottaient en panneaux blancs (Tabarka et autres circuits ruraux).
 - **Maisons de forêt** : terrain mesuré aux coins, plus de maisons à moitié enterrées.
 - **Fort de Tabarka** : il domine sur un bastion de pierre au lieu d'avoir les remparts enfouis dans la pente.
+
+## V277 — Passe graphique (3)
+- **Pluie** : le reflet des voitures sur la route mouillée est plus court et plus doux, comme sur un vrai asphalte rugueux, au lieu d'une copie miroir de la voiture. Les traînées lumineuses des feux sont plus fines, suivent la voiture et ne laissent plus de grosses taches rouges.
+- **Feuillage** : les houppiers lissés gardent un aspect feuillu, avec des touffes ombrées, des éclats de lumière et des creux plus sombres.
+- **Garage** : les reflets des arches lumineuses sur la carrosserie ne brûlent plus le capot.

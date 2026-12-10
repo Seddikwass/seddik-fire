@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 2.87 — Vent, cheminées et braseros
+- **Arbres et palmiers au vent** : leur feuillage se balance doucement, et beaucoup plus fort les jours de tempête de sable, tous penchés dans le sens du vent.
+- **Cheminées qui fument** : le jour, des fumées montent de certains toits et partent avec le vent.
+- **Braseros la nuit** : des feux brûlent sur certains toits, avec des étincelles et une lueur orangée qui éclaire les alentours.
+
 ## Nouveautés 2.86 — Toits vivants, brume et lune
 - **Drapeaux tunisiens** qui flottent au vent en haut de mâts sur certains toits.
 - **Linge qui sèche** : des cordes à linge sur les toits, avec des vêtements colorés qui battent au vent.

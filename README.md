@@ -93,3 +93,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V272 — Heure du jour
 - Météo **🌅 Crépuscule** (Course rapide) : le soleil descend pendant la course (lumière dorée, ombres longues, ciel orangé), puis la nuit tombe et les phares et lampadaires s'allument. Bonus de 900 en cas de victoire.
 - Météo **🕒 Heure réelle** : le ciel suit l'heure de ton téléphone (jour, coucher de soleil ou nuit).
+
+## V273 — Replay TV
+- Chaque course est enregistrée (20 images/s, toutes les voitures). Aux résultats, le bouton **🎬 Revoir la course** la rejoue en plein écran, avec des bandes cinéma et un badge REPLAY.
+- Caméras : **🎬 Auto** (réalisation TV qui alterne les plans), **📺 TV** (caméras au bord de la piste avec zoom téléobjectif), **🚗 Poursuite**, **🚁 Hélico** (vue aérienne en orbite).
+- 🐢 Ralenti, ⏮ recommencer, barre de progression où l'on peut toucher pour avancer, ✕ Quitter (retour aux résultats).

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V272</span>
+    <span id="build-tag" aria-label="Version">V273</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9274,7 +9274,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V272';
+const GAME_VERSION = 'V273';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12767,6 +12767,171 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
     _res.apply(this, arguments);
     if (bonus) try { setTimeout(() => toast(fmt(tl('tod_bonus'), money(bonus))), 900); } catch (e) { }
   };
+})();
+</script>
+<style>
+/* V273 — replay TV */
+#replay{position:fixed;inset:0;z-index:40;pointer-events:none}
+#replay .rp-bar{position:absolute;left:0;right:0;height:9vh;background:#000;animation:rpBar .5s ease-out}
+#replay .rp-bar.t{top:0}#replay .rp-bar.b{bottom:0}
+@keyframes rpBar{from{height:0}}
+#replay .rp-tag{position:absolute;top:calc(9vh + 10px);left:max(14px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:6px;background:rgba(200,20,30,.88);font:900 13px var(--fb);letter-spacing:.16em;color:#fff}
+#replay .rp-tag i{width:9px;height:9px;border-radius:50%;background:#fff;animation:rpBlink 1s steps(2) infinite}
+@keyframes rpBlink{50%{opacity:0}}
+#replay .rp-time{position:absolute;top:calc(9vh + 12px);right:max(14px,env(safe-area-inset-right));font:400 20px var(--fh);color:#fff;text-shadow:0 2px 6px #000;font-variant-numeric:tabular-nums}
+#replay .rp-ctl{position:absolute;bottom:calc(9vh + 14px);left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:auto;max-width:96vw}
+#replay .rp-ctl button{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(10,14,22,.72);color:#e8eef6;font:800 12.5px var(--fb);backdrop-filter:blur(6px)}
+#replay .rp-ctl button.on{background:rgba(255,170,40,.9);color:#1a1000;border-color:#ffc861}
+#replay .rp-ctl button.q{background:rgba(160,30,40,.8)}
+#replay .rp-prog{position:absolute;left:8%;right:8%;bottom:calc(9vh + 2px);height:6px;border-radius:3px;background:rgba(255,255,255,.18);pointer-events:auto;cursor:pointer}
+#replay .rp-prog u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff3b3b,#ffb020)}
+.replaying #confetti,.replaying #buyfx{display:none!important}
+.rbtns .rp-open{background:linear-gradient(135deg,#c8142a,#6a0d22)!important;color:#fff!important;border-color:#ff5a6a!important}
+@media (max-height:440px){#replay .rp-bar{height:6vh}#replay .rp-tag,#replay .rp-time{top:calc(6vh + 6px)}#replay .rp-ctl{bottom:calc(6vh + 12px)}#replay .rp-ctl button{padding:6px 9px;font-size:11.5px}#replay .rp-prog{bottom:calc(6vh + 2px)}}
+</style>
+<script>
+/* =====================================================================
+   V273 — REPLAY TV : la course est enregistrée ; à l'arrivée, « 🎬 Revoir la course »
+   la rejoue avec des caméras de télévision (bord de piste, poursuite, hélico), ralenti.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { rp_btn: '🎬 Revoir la course', rp_tv: '📺 TV', rp_chase: '🚗 Poursuite', rp_heli: '🚁 Hélico', rp_slow: '🐢 Ralenti', rp_quit: '✕ Quitter', rp_live: 'REPLAY' },
+    en: { rp_btn: '🎬 Watch replay', rp_tv: '📺 TV', rp_chase: '🚗 Chase', rp_heli: '🚁 Heli', rp_slow: '🐢 Slow-mo', rp_quit: '✕ Exit', rp_live: 'REPLAY' },
+    ar: { rp_btn: '🎬 إعادة السباق', rp_tv: '📺 تلفاز', rp_chase: '🚗 مطاردة', rp_heli: '🚁 مروحية', rp_slow: '🐢 بطيء', rp_quit: '✕ خروج', rp_live: 'إعادة' },
+    tn: { rp_btn: '🎬 عاود شوف السباق', rp_tv: '📺 تلفزة', rp_chase: '🚗 من التالي', rp_heli: '🚁 هيليكوبتر', rp_slow: '🐢 بالشوية', rp_quit: '✕ اخرج', rp_live: 'إعادة' },
+    es: { rp_btn: '🎬 Ver repetición' }, pt: { rp_btn: '🎬 Ver repetição' }, de: { rp_btn: '🎬 Wiederholung' }, it: { rp_btn: '🎬 Guarda il replay' }, tr: { rp_btn: '🎬 Tekrarı izle' },
+  };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+
+  const F = ['x', 'y', 'z', 'h', 'pitch', 'squat', 'roll', 'bob', 'v', 'steerVis', 'brake', 'wh', 's'], NF = F.length + 1, HZ = 20, MAXF = HZ * 300;
+  const REC = { cars: null, frames: [], acc: 0 };
+  const RP = { on: false, t: 0, speed: 1, mode: 'tv', shot: null, auto: 0, autoMode: 'tv', ui: null, hud: '', idx: 0, last: null };
+
+  function snap() {
+    const cs = REC.cars, a = new Float32Array(cs.length * NF);
+    for (let i = 0; i < cs.length; i++) { const c = cs[i], o = i * NF; for (let k = 0; k < F.length; k++) a[o + k] = +c[F[k]] || 0; a[o + F.length] = c.flame ? 1 : 0; }
+    return a;
+  }
+  const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  function setAt(t) {
+    const fr = REC.frames, n = fr.length; if (n < 2) return;
+    const x = clamp(t * HZ, 0, n - 1.001), i = Math.floor(x), k = x - i, A = fr[i], B = fr[i + 1], cs = REC.cars, Lp = G.T.L;
+    for (let j = 0; j < cs.length; j++) {
+      const c = cs[j], o = j * NF;
+      for (let q = 0; q < F.length; q++) {
+        const a = A[o + q], b = B[o + q]; let v;
+        if (q === 3) v = a + wrapA(b - a) * k;
+        else if (q === 12) { let d = b - a; if (d > Lp / 2) d -= Lp; else if (d < -Lp / 2) d += Lp; v = G.T.wrap(a + d * k); }
+        else v = a + (b - a) * k;
+        c[F[q]] = v;
+      }
+      c.flame = A[o + F.length] > 0.5 && c.v > 3;
+    }
+  }
+
+  // ---------- caméras ----------
+  const V = (x, y, z) => [x, y, z];
+  function camSet(e, t, fov) {
+    const cam = G.cam; cam.eye[0] = e[0]; cam.eye[1] = e[1]; cam.eye[2] = e[2]; cam.target[0] = t[0]; cam.target[1] = t[1]; cam.target[2] = t[2]; cam.fov = fov;
+    const f = cam.fwd; f[0] = t[0] - e[0]; f[1] = t[1] - e[1]; f[2] = t[2] - e[2]; const l = Math.hypot(f[0], f[1], f[2]) || 1; f[0] /= l; f[1] /= l; f[2] /= l;
+  }
+  function newTvShot(p) {
+    const T = G.T, ahead = 55 + Math.random() * 50, s = T.wrap(p.s + ahead), a = T.at(s), side = Math.random() < 0.5 ? -1 : 1, off = (T.W || 7) * (0.55 + Math.random() * 0.5);   // au-dessus du bord de la chaussée : jamais dans un mur
+    RP.shot = { s, e: V(a.x + a.rx * off * side, a.y + 4.5 + Math.random() * 4, a.z + a.rz * off * side) };
+  }
+  function camUpdate(dt) {
+    const p = G.player, Fx = Math.sin(p.h), Fz = Math.cos(p.h), tgt = V(p.x, p.y + 0.9, p.z);
+    let mode = RP.mode;
+    if (mode === 'auto') {
+      RP.auto -= dt;
+      if (RP.auto <= 0) { const r = Math.random(); RP.autoMode = r < 0.55 ? 'tv' : r < 0.8 ? 'chase' : 'heli'; RP.auto = RP.autoMode === 'tv' ? 9 : 5; RP.shot = null; RP.heliA = Math.random() * 6.28; }
+      mode = RP.autoMode;
+    }
+    if (mode === 'tv') {
+      let d = RP.shot ? RP.shot.s - p.s : 0; const Lp = G.T.L; if (d > Lp / 2) d -= Lp; else if (d < -Lp / 2) d += Lp;
+      if (!RP.shot || d < -25 || d > 170) newTvShot(p);
+      const e = RP.shot.e, dist = Math.hypot(p.x - e[0], p.z - e[2]);
+      const fov = clamp(2 * Math.atan(7.5 / Math.max(1, dist)) * 180 / Math.PI, 9, 58);
+      RP.fov = RP.fov ? lerp(RP.fov, fov, Math.min(1, dt * 3)) : fov;
+      camSet(e, tgt, RP.fov);
+    } else if (mode === 'chase') {
+      const e = V(p.x - Fx * 7.5, p.y + 2.6, p.z - Fz * 7.5), sm = RP.ce || (RP.ce = e.slice());
+      for (let i = 0; i < 3; i++) sm[i] = lerp(sm[i], e[i], Math.min(1, dt * 5));
+      camSet(sm, V(p.x + Fx * 4, p.y + 1, p.z + Fz * 4), 64 + clamp(p.v / p.st.vmax, 0, 1.2) * 8);
+    } else {
+      RP.heliA = (RP.heliA || 0) + dt * 0.18; const a = p.h + Math.PI + Math.sin(RP.heliA) * 0.9;
+      const e = V(p.x + Math.sin(a) * 26, p.y + 17, p.z + Math.cos(a) * 26), sm = RP.he || (RP.he = e.slice());
+      for (let i = 0; i < 3; i++) sm[i] = lerp(sm[i], e[i], Math.min(1, dt * 2));
+      camSet(sm, tgt, 46);
+    }
+  }
+
+  // ---------- interface ----------
+  function ui() {
+    if (RP.ui) return RP.ui;
+    const d = document.createElement('div'); d.id = 'replay';
+    d.innerHTML = `<div class="rp-bar t"></div><div class="rp-bar b"></div><div class="rp-tag"><i></i>${tl('rp_live')}</div><div class="rp-time"></div>
+      <div class="rp-ctl"><button data-a="restart">⏮</button><button data-m="auto" class="on">🎬 Auto</button><button data-m="tv">${tl('rp_tv')}</button><button data-m="chase">${tl('rp_chase')}</button><button data-m="heli">${tl('rp_heli')}</button><button data-a="slow">${tl('rp_slow')}</button><button data-a="quit" class="q">${tl('rp_quit')}</button></div><div class="rp-prog"><u></u></div>`;
+    document.body.appendChild(d);
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { RP.mode = b.dataset.m; RP.shot = null; RP.auto = 0; RP.ce = RP.he = null; d.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
+    d.querySelector('[data-a="restart"]').onclick = () => { RP.t = 0; RP.shot = null; };
+    d.querySelector('[data-a="slow"]').onclick = e => { RP.speed = RP.speed === 1 ? 0.35 : 1; e.currentTarget.classList.toggle('on', RP.speed < 1); };
+    d.querySelector('[data-a="quit"]').onclick = stop;
+    d.querySelector('.rp-prog').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); RP.t = clamp((e.clientX - r.left) / r.width, 0, 1) * RP.dur; RP.shot = null; };
+    return RP.ui = d;
+  }
+  function start() {
+    if (REC.frames.length < HZ * 3 || REC.cars !== G.cars) return;
+    RP.on = true; RP.t = 0; RP.dur = (REC.frames.length - 1) / HZ; RP.shot = null; RP.auto = 0; RP.mode = 'auto'; RP.speed = 1; RP.ce = RP.he = null; RP.fov = 0;
+    RP.last = snap();
+    const res = $('results'); if (res) res.classList.remove('show');
+    const h = $('hud'); RP.hud = h ? h.style.display : ''; if (h) h.style.display = 'none';
+    const u = ui(); u.style.display = ''; u.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === 'auto')); u.querySelector('[data-a="slow"]').classList.remove('on');
+    document.body.classList.add('replaying');
+  }
+  function stop() {
+    if (!RP.on) return; RP.on = false;
+    try { const fr = REC.frames; if (fr.length) { const a = RP.last; for (let j = 0; j < REC.cars.length; j++) { const c = REC.cars[j], o = j * NF; for (let q = 0; q < F.length; q++) c[F[q]] = a[o + q]; } } } catch (e) { }
+    if (RP.ui) RP.ui.style.display = 'none';
+    const h = $('hud'); if (h) h.style.display = RP.hud;
+    document.body.classList.remove('replaying');
+    const res = $('results'); if (res) res.classList.add('show');
+  }
+  window.SJReplay = { start, stop, REC, RP };
+
+  // ---------- boucle ----------
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    if (RP.on) {
+      try {
+        RP.t += dt * RP.speed; if (RP.t >= RP.dur) { RP.t = RP.dur; stop(); return; }
+        setAt(RP.t); camUpdate(dt);
+        G.smoke.update(dt); G.glow.update(dt);
+        try { const p = G.player, ap = G.auP; if (ap) { ap.speed = Math.min(1.2, p.v / p.st.vmax); ap.rpm = 0.25 + 0.75 * ((ap.speed * 5) % 1); ap.load = 0.6; ap.skid = 0; AU.update(ap); } } catch (e) { }
+        const u = RP.ui; if (u) { u.querySelector('.rp-time').textContent = fmtT(RP.t); u.querySelector('.rp-prog u').style.width = (RP.t / RP.dur * 100).toFixed(1) + '%'; }
+      } catch (e) { console.warn(e); stop(); }
+      return;
+    }
+    _ug(dt);
+    try {
+      if (REC.cars !== G.cars) { REC.cars = G.cars; REC.frames = []; REC.acc = 0; }
+      if ((G.state === 'race' || (G.state === 'finish' && !G.resultsShown)) && REC.frames.length < MAXF) {
+        REC.acc += dt; if (REC.acc >= 1 / HZ || !REC.frames.length) { REC.acc = REC.frames.length ? REC.acc - 1 / HZ : 0; REC.frames.push(snap()); }
+      }
+    } catch (e) { }
+  };
+  // bouton dans les résultats
+  const _res = UI.results; UI.results = function (res) {
+    _res.apply(this, arguments);
+    try {
+      if (REC.frames.length < HZ * 3 || (G.cfg && G.cfg.online)) return;
+      const box = document.querySelector('#res-body .rbtns'); if (!box || box.querySelector('.rp-open')) return;
+      const b = document.createElement('button'); b.className = 'rp-open'; b.textContent = tl('rp_btn'); b.onclick = start; box.prepend(b);
+    } catch (e) { }
+  };
+  const _q = UI.quit; UI.quit = function () { if (RP.on) { RP.on = false; if (RP.ui) RP.ui.style.display = 'none'; const h = $('hud'); if (h) h.style.display = RP.hud; document.body.classList.remove('replaying'); } return _q.apply(this, arguments); };
 })();
 </script>
 </body>

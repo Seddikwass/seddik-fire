@@ -124,3 +124,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V278 — Passe graphique (4)
 - **Mer** : elle ne reflète plus que le ciel. Les traînées brunes qui salissaient les vagues (reflets du « sol » dans la houle) ont disparu.
 - **Public des circuits côtiers** (Gabès, Djerba, Hammamet…) : plus de spectateurs, de tribunes ni de supporters debout dans la mer. Ils sont tous placés côté terre.
+
+## V279 — Passe graphique (5)
+- **Mirage de chaleur** (circuits du désert) : l'effet est limité à l'horizon et deux fois plus fin. Les poteaux et balises proches ne se tordent plus en zigzag.
+- **Bas-côtés du désert et de la montagne** : cailloux épars, touffes d'alfa et buissons secs gris-vert près de la route.

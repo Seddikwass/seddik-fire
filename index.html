@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V278</span>
+    <span id="build-tag" aria-label="Version">V279</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2391,7 +2391,7 @@ void main(){ vec2 uv=vUv;
    float dd = length((f-c)*vec2(1.0,0.85)); float drop = smoothstep(0.11,0.06,dd)*step(0.55,r)*(1.0-life);
    uv += (f-c)*drop*0.05*uRain;
  }
- if (uHaze > 0.0) { float band = smoothstep(0.36,0.47,uv.y)*smoothstep(0.66,0.53,uv.y); uv.x += sin(uv.y*240.0 + uTime*8.0)*0.0014*uHaze*band; uv.y += cos(uv.x*180.0 + uTime*6.0)*0.0007*uHaze*band; }
+ if (uHaze > 0.0) { float band = smoothstep(0.6,0.66,uv.y)*smoothstep(0.76,0.69,uv.y); uv.x += sin(uv.y*300.0 + uTime*7.0)*0.0007*uHaze*band; uv.y += cos(uv.x*220.0 + uTime*5.0)*0.00035*uHaze*band; }   // V279 — mirage limité à l'horizon (les poteaux proches ne se tordent plus)
  vec3 c = uAA > 0.5 ? fxaa(uv) : texture2D(uScene,uv).rgb;
  if (uSharp > 0.0) { vec2 px = 1.0/uRes; vec3 bl = (texture2D(uScene,uv+vec2(px.x,0.0)).rgb + texture2D(uScene,uv-vec2(px.x,0.0)).rgb + texture2D(uScene,uv+vec2(0.0,px.y)).rgb + texture2D(uScene,uv-vec2(0.0,px.y)).rgb)*0.25; c = max(c + (c-bl)*uSharp, vec3(0.0)); }
  vec2 dc0 = uv - vec2(0.5,0.55);
@@ -5223,6 +5223,21 @@ function buildTrack(def, quality) {
           const x = px[i] + rx[i] * side * d + tx[i] * al, z = pz[i] + rz[i] * side * d + tz[i] * al, y = profH(i, side, d) - 0.03;
           const gc = dry ? jit([0.42, 0.33, 0.16], r, 0.12) : jit(cols[d < W + 4 ? 0 : 1] || cols[0], r, 0.1);
           addTuft(gmb, x, y, z, dry ? 0.35 + r() * 0.3 : 0.32 + r() * 0.42, gc, r, dry ? 9 : 7);
+        }
+        // V279 — désert et montagne : cailloux épars et touffes d'alfa / buissons secs près de la route
+        if ((dry || theme === 'mountain') && !cliff) {
+          const nS = Math.floor((dry ? 2.2 : 1.2) * tuftK + r());
+          for (let k = 0; k < nS; k++) {
+            const d = W + 2.4 + Math.pow(r(), 1.6) * (dry ? 26 : 12), al = r() * ds;
+            const x = px[i] + rx[i] * side * d + tx[i] * al, z = pz[i] + rz[i] * side * d + tz[i] * al, y = profH(i, side, d);
+            const sc = 0.12 + Math.pow(r(), 2) * 0.45, cc = dry ? jit([0.55, 0.43, 0.3], r, 0.1) : jit([0.4, 0.39, 0.36], r, 0.1);
+            gmb.dome(x, y - sc * 0.35, z, sc * (0.9 + r() * 0.5), sc * (0.55 + r() * 0.4), sc * (0.8 + r() * 0.5), 5, 2, V3.sc(cc, 0.8), 17, cc);
+          }
+          if (dry && r() < 0.22 * tuftK) {   // buisson sec : trois boules gris-vert, branches dénudées
+            const d = W + 4 + r() * 18, al = r() * ds, x = px[i] + rx[i] * side * d + tx[i] * al, z = pz[i] + rz[i] * side * d + tz[i] * al, y = profH(i, side, d);
+            const bc = jit([0.38, 0.38, 0.24], r, 0.12), bs = 0.45 + r() * 0.5;
+            for (let q = 0; q < 3; q++) { const a2 = q * 2.1 + r(), rr = bs * 0.45; gmb.dome(x + Math.cos(a2) * rr, y - 0.05, z + Math.sin(a2) * rr, bs * (0.6 + r() * 0.3), bs * (0.55 + r() * 0.3), bs * (0.6 + r() * 0.3), 6, 2, V3.sc(bc, 0.7), 20, bc); }
+          }
         }
       }
       // glissières
@@ -9313,7 +9328,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V278';
+const GAME_VERSION = 'V279';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

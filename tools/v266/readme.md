@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 2.90 — Finitions graphiques
+- **Vagues sur la plage** : des rouleaux viennent mourir sur le sable avec une ligne d'écume blanche, en trois vagues successives qui avancent et se retirent.
+- **Sable mouillé** : le bord de l'eau est plus sombre et brille légèrement quand la vague se retire, avec de l'écume qui pétille.
+- **Ombres de contact** : le sol s'assombrit doucement au pied des murs et dans les angles des bâtiments, ce qui les pose sur le terrain.
+- **Grain du sol** : une texture fine accrochée au terrain donne au sable, à la terre et aux routes un aspect plus naturel.
+
 ## Nouveautés 2.89 — Animaux de l'île
 - **Chats et chiens errants** autour des maisons : ils se promènent, s'assoient, remuent la queue, et s'enfuient en courant au premier coup de feu ou quand un soldat s'approche.
 - **Mouettes** : elles tournent au-dessus des bateaux de pêche le long de la côte, avec leur ombre sur l'eau.

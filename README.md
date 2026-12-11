@@ -269,3 +269,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Palmes pennées : nervure centrale et folioles fines séparées (le ciel passe entre elles), qui pendent vers la pointe
 - Vert-gris naturel du palmier dattier (plus de vert vif « plastique »)
 - Tronc à écailles en losange en relief (bases des anciennes palmes)
+
+## V303 — Lignes électriques réalistes dans le désert
+- Poteaux en bois ronds, légèrement penchés, traverse, 3 isolateurs en verre et haubans
+- 3 câbles qui pendent naturellement d'un poteau à l'autre le long de la route

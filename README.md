@@ -256,3 +256,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Glissières en W en acier galvanisé (bombés, creux, reflets métalliques), poteaux et écarteurs
 - Bitume moins teinté : plus de route « rouille » dans le désert
 - Matmata : lumière de midi naturelle et sable beige
+
+## V300 — Bord de mer réaliste
+- Rivage : le sable descend en pente douce dans l'eau, avec une bande de sable mouillé sombre et brillante (plus de marche nette plage/mer)
+- Ciel et brume plus bleus sur Djerba, Hammamet, Monastir, Kerkennah, Nabeul et Gabès : la scène n'est plus « délavée », la mer est plus profonde

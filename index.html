@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V292</span>
+    <span id="build-tag" aria-label="Version">V293</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2346,7 +2346,14 @@ void main(){
     vec3 cc = (mix(hor*1.05, vec3(0.92), 0.45)*(0.72+0.5*n))*lit + sun*0.4*pow(s,3.0)*lit;
     if (uClouds > 0.9) cc = mix(hor, sky, 0.3)*(0.6+0.5*n);
     c = mix(c, cc, cl*0.9);
+    c += sun*pow(s,7.0)*cl*(1.0-cl)*2.6*(1.0-uNight);   // V293 — liseré argenté à contre-jour
   }
+  if (t > 0.0 && uNight < 0.5 && uClouds < 0.9) {   // V293 — cirrus étirés en haute altitude
+    vec2 cu = d.xz/(t+0.06)*vec2(0.35,1.6) + vec2(uTime*0.003, 0.0);
+    float ci = smoothstep(0.58, 0.86, nz(cu)*0.6 + nz(cu*2.9+1.7)*0.4)*smoothstep(0.08,0.45,t)*0.32;
+    c = mix(c, mix(hor, vec3(1.0), 0.6) + sun*0.15*pow(s,4.0), ci);
+  }
+  if (t > 0.0 && uNight < 0.5) c *= mix(vec3(1.0), vec3(0.8,0.88,1.06), smoothstep(0.1,0.75,t)*0.8);   // zénith plus profond
   c = mix(c, lin(uFogCol), smoothstep(0.12,0.0,t)*0.8);
   gl_FragColor = vec4(outc(c, uExpo),1.0);
 }`;
@@ -9343,7 +9350,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V292';
+const GAME_VERSION = 'V293';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14004,6 +14011,116 @@ body.final-lap #h-lap{color:#ffd24a}
   const chip = () => { try { const h = document.querySelector('#scr-main .hero'); if (!h) return; let c = h.querySelector('.wschip'); const n = SAVE.wstreak || 0; if (n < 2) { if (c) c.remove(); return; } if (!c) { c = document.createElement('div'); c.className = 'wschip'; h.appendChild(c); } c.textContent = fmt(tl('ws_chip'), n) + ' · +' + Math.min(50, n * 10) + ' %'; } catch (e) { } };
   const _sh = UI.show; UI.show = function (id) { const r = _sh.apply(this, arguments); if (id === 'main') setTimeout(chip, 60); return r; };
   setTimeout(chip, 1500);
+})();
+</script>
+<style>
+/* V293 — caisses de récompense */
+.crline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0 auto 10px;padding:7px 14px;border-radius:12px;width:max-content;max-width:94%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font:800 12.5px var(--fb);color:#dfe8f3}
+.crline i{display:block;width:90px;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.crline u{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ffe36b)}
+.crline.got{background:linear-gradient(135deg,rgba(255,180,40,.25),rgba(229,46,113,.2));border-color:#ffc861}.crline.got b{color:#ffd877;font:900 14px var(--fb)}
+.crline button,.crchip{padding:6px 14px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffcf3a,#ff7a00);color:#2a1300;font:900 12.5px var(--fb);cursor:pointer;box-shadow:0 4px 14px rgba(255,140,0,.45)}
+.crline .bo{flex-basis:100%;text-align:center;color:#6dff9c}
+.crchip{display:inline-block;margin:8px 0 0 8px;animation:crP 1.2s ease-in-out infinite alternate}@keyframes crP{to{transform:scale(1.06);box-shadow:0 4px 22px rgba(255,180,40,.8)}}
+#crate-ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(40,30,60,.88),rgba(2,4,8,.95));backdrop-filter:blur(4px)}
+#crate-ov .cr-box{display:flex;flex-direction:column;align-items:center;gap:14px}
+#crate-ov small{font:800 13px var(--fb);color:#cfd8e3;letter-spacing:.1em;animation:wsP 1s infinite alternate}
+.cr-crate{position:relative;width:150px;height:130px;cursor:pointer;filter:drop-shadow(0 0 30px var(--rc))}
+.cr-crate i{position:absolute;left:0;right:0;border-radius:10px}
+.cr-crate .body{bottom:0;height:90px;background:linear-gradient(160deg,#3a4a66,#141c2a);border:3px solid var(--rc)}
+.cr-crate .lid{top:0;height:44px;background:linear-gradient(160deg,#4c5f80,#1c2638);border:3px solid var(--rc);z-index:2;transition:transform .5s cubic-bezier(.3,1.6,.4,1)}
+.cr-crate .band{left:62px;right:62px;top:0;bottom:0;background:var(--rc);border-radius:3px;z-index:3;opacity:.9}
+.cr-crate.shake{animation:crS .5s ease-in-out infinite}@keyframes crS{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.cr-crate.open{animation:none}.cr-crate.open .lid{transform:translateY(-70px) rotate(-18deg)}.cr-crate.open .band{opacity:0}
+.cr-crate.open::after{content:'';position:absolute;left:50%;top:40%;width:20px;height:20px;border-radius:50%;background:var(--rc);transform:translate(-50%,-50%);animation:crB .7s ease-out forwards}
+@keyframes crB{to{width:520px;height:520px;opacity:0}}
+.cr-card{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 22px;border-radius:16px;min-width:240px;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:pfIn .5s cubic-bezier(.2,.9,.3,1.4)}
+.cr-card small{font:900 13px var(--fb);letter-spacing:.3em;text-shadow:0 0 12px currentColor}
+.cr-it b{font:900 18px var(--fb);color:#fff}
+.cr-btns{display:flex;gap:8px;margin-top:6px}.cr-btns button{padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font:800 13px var(--fb)}.cr-btns .ok{background:#fff;color:#111}
+</style>
+<script>
+/* =====================================================================
+   V293 — CAISSES DE RÉCOMPENSE : une caisse toutes les 3 courses terminées,
+   ouverture animée (commune / rare / épique / légendaire) : argent, XP, BOOST ×2.
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { cr_got: '🎁 CAISSE GAGNÉE !', cr_prog: '🎁 Prochaine caisse : {0}/3 courses', cr_open: 'Ouvrir', cr_chip: '🎁 Caisses ×{0}', cr_tap: 'Touche pour ouvrir', cr_r: ['COMMUNE', 'RARE', 'ÉPIQUE', 'LÉGENDAIRE'], cr_money: '+{0}', cr_xp: '+{0} XP', cr_boost: 'BOOST ×2 sur tes {0} prochaines courses', cr_ok: 'Super !', cr_more: 'Ouvrir la suivante', bo_t: '💰 BOOST ×2 : +{0}', bo_left: '{0} course(s) boostée(s) restante(s)' },
+    en: { cr_got: '🎁 CRATE EARNED!', cr_prog: '🎁 Next crate: {0}/3 races', cr_open: 'Open', cr_chip: '🎁 Crates ×{0}', cr_tap: 'Tap to open', cr_r: ['COMMON', 'RARE', 'EPIC', 'LEGENDARY'], cr_money: '+{0}', cr_xp: '+{0} XP', cr_boost: '×2 BOOST for your next {0} races', cr_ok: 'Great!', cr_more: 'Open next', bo_t: '💰 ×2 BOOST: +{0}', bo_left: '{0} boosted race(s) left' },
+    ar: { cr_got: '🎁 ربحت صندوقاً!', cr_prog: '🎁 الصندوق التالي: {0}/3 سباقات', cr_open: 'افتح', cr_chip: '🎁 صناديق ×{0}', cr_tap: 'المس للفتح', cr_r: ['عادي', 'نادر', 'ملحمي', 'أسطوري'], cr_money: '+{0}', cr_xp: '+{0} XP', cr_boost: 'مضاعفة ×2 لسباقاتك الـ{0} القادمة', cr_ok: 'رائع!', cr_more: 'افتح التالي', bo_t: '💰 مضاعفة ×2: +{0}', bo_left: 'بقي {0} سباق مضاعف' },
+    tn: { cr_got: '🎁 ربحت كرطونة!', cr_prog: '🎁 الكرطونة الجاية: {0}/3 سباقات', cr_open: 'حلّ', cr_chip: '🎁 كراطن ×{0}', cr_tap: 'انقر باش تحلّ', cr_r: ['عادية', 'نادرة', 'ملحمية', 'أسطورية'], cr_money: '+{0}', cr_xp: '+{0} XP', cr_boost: 'بوست ×2 للسباقات الـ{0} الجاية', cr_ok: 'هايل!', cr_more: 'حلّ اللي بعدها', bo_t: '💰 بوست ×2: +{0}', bo_left: 'باقي {0} سباق مبوّست' },
+  };
+  const LT = () => L[LANG] || (LEN() ? L.en : L.fr);
+  const tl = k => LT()[k] || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const RAR = [{ c: '#9fb0c4', g: 'linear-gradient(135deg,#5b6b80,#2c3646)' }, { c: '#4fb6ff', g: 'linear-gradient(135deg,#2f8bff,#123a7a)' }, { c: '#c58bff', g: 'linear-gradient(135deg,#9b4dff,#40146e)' }, { c: '#ffd24a', g: 'linear-gradient(135deg,#ffcf3a,#ff7a00)' }];
+  function roll() {
+    const r = Math.random(), lvl = r < 0.01 ? 3 : r < 0.1 ? 2 : r < 0.4 ? 1 : 0;
+    const out = { lvl, items: [] };
+    if (lvl === 0) out.items.push({ k: 'money', v: 600 + Math.floor(Math.random() * 9) * 100 });
+    if (lvl === 1) { if (Math.random() < 0.6) out.items.push({ k: 'money', v: 2000 + Math.floor(Math.random() * 21) * 100 }); else out.items.push({ k: 'xp', v: 500 }); }
+    if (lvl === 2) out.items.push({ k: 'money', v: 6000 }, { k: 'boost', v: 2 });
+    if (lvl === 3) out.items.push({ k: 'money', v: 15000 }, { k: 'boost', v: 3 }, { k: 'xp', v: 1000 });
+    return out;
+  }
+  function give(o) {
+    for (const it of o.items) { if (it.k === 'money') SAVE.money += it.v; if (it.k === 'xp') try { addXP(it.v); } catch (e) { } if (it.k === 'boost') SAVE.boost2 = (SAVE.boost2 || 0) + it.v; }
+    SAVE.crates = Math.max(0, (SAVE.crates || 0) - 1); saveGame(); try { UI.updMoney && UI.updMoney(); } catch (e) { } chip();
+  }
+  function openCrate() {
+    if (!(SAVE.crates > 0)) return;
+    let ov = document.getElementById('crate-ov'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'crate-ov';
+    ov.innerHTML = `<div class="cr-box"><div class="cr-crate"><i class="lid"></i><i class="body"></i><i class="band"></i></div><small>${tl('cr_tap')}</small></div>`;
+    document.body.appendChild(ov);
+    const o = roll(), rr = RAR[o.lvl]; let opened = false;
+    const crate = ov.querySelector('.cr-crate'); crate.style.setProperty('--rc', rr.c);
+    const reveal = () => {
+      if (opened) return; opened = true; crate.classList.add('open');
+      try { AU.shot(300, 0.12, 'triangle', 0.1); setTimeout(() => AU.shot(o.lvl >= 2 ? 1320 : 990, 0.35, 'triangle', 0.12), 220); if (o.lvl >= 2) setTimeout(() => AU.chime(), 500); } catch (e) { }
+      try { if (o.lvl >= 1 && window.celebrate) setTimeout(() => celebrate(o.lvl >= 2 ? 'win' : 'buy'), 300); } catch (e) { }
+      give(o);
+      setTimeout(() => {
+        const items = o.items.map(it => `<div class="cr-it"><b>${it.k === 'money' ? '💰 ' + fmt(tl('cr_money'), money(it.v)) : it.k === 'xp' ? '⭐ ' + fmt(tl('cr_xp'), it.v) : '⚡ ' + fmt(tl('cr_boost'), it.v)}</b></div>`).join('');
+        const card = document.createElement('div'); card.className = 'cr-card'; card.style.background = rr.g;
+        card.innerHTML = `<small style="color:${rr.c}">${LT().cr_r[o.lvl]}</small>${items}<div class="cr-btns">${SAVE.crates > 0 ? `<button class="m">${tl('cr_more')} (${SAVE.crates})</button>` : ''}<button class="ok">${tl('cr_ok')}</button></div>`;
+        ov.querySelector('.cr-box').appendChild(card); ov.querySelector('.cr-box small').style.display = 'none';
+        card.querySelector('.ok').onclick = () => ov.remove();
+        const m = card.querySelector('.m'); if (m) m.onclick = () => { ov.remove(); openCrate(); };
+      }, 650);
+    };
+    crate.onclick = reveal; setTimeout(() => crate.classList.add('shake'), 50);
+  }
+  window.openCrate = openCrate;
+  function chip() {
+    try {
+      const h = document.querySelector('#scr-main .hero'); if (!h) return; let c = h.querySelector('.crchip'); const n = SAVE.crates || 0;
+      if (n < 1) { if (c) c.remove(); return; }
+      if (!c) { c = document.createElement('button'); c.className = 'crchip'; c.onclick = openCrate; h.appendChild(c); }
+      c.textContent = fmt(tl('cr_chip'), n) + ' · ' + tl('cr_open');
+    } catch (e) { }
+  }
+  const _sh = UI.show; UI.show = function (id) { const r = _sh.apply(this, arguments); if (id === 'main') setTimeout(chip, 80); return r; };
+  setTimeout(chip, 1600);
+  // fin de course : progression vers la caisse + BOOST ×2
+  const _res = UI.results; UI.results = function (res) {
+    let got = false, boost = 0;
+    try {
+      if (res && !(G.cfg && G.cfg.online)) {
+        SAVE.crProg = (SAVE.crProg || 0) + 1; if (SAVE.crProg >= 3) { SAVE.crProg = 0; SAVE.crates = (SAVE.crates || 0) + 1; got = true; }
+        if ((SAVE.boost2 || 0) > 0 && (res.reward || 0) > 0) { boost = Math.round(res.reward); SAVE.money += boost; SAVE.boost2--; }
+        saveGame();
+      }
+    } catch (e) { }
+    _res.apply(this, arguments);
+    try {
+      const box = $('res-body'); if (!box || box.querySelector('.crline')) return;
+      const d = document.createElement('div'); d.className = 'crline' + (got ? ' got' : '');
+      d.innerHTML = (boost ? `<span class="bo">${fmt(tl('bo_t'), money(boost))} · ${fmt(tl('bo_left'), SAVE.boost2 || 0)}</span>` : '') + (got ? `<b>${tl('cr_got')}</b><button>${tl('cr_open')}</button>` : `<span>${fmt(tl('cr_prog'), SAVE.crProg || 0)}</span><i><u style="width:${(SAVE.crProg || 0) / 3 * 100}%"></u></i>`);
+      const btn = d.querySelector('button'); if (btn) btn.onclick = openCrate;
+      const rb = box.querySelector('.rbtns'); rb ? rb.before(d) : box.appendChild(d);
+    } catch (e) { }
+  };
 })();
 </script>
 </body>

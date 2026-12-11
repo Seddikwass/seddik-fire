@@ -208,3 +208,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
   - alertes d'approche sous le duel ;
   - aspiration signalée par la jauge de nitro qui s'illumine en bleu.
 - **🔥 Série de victoires** : chaque victoire d'affilée augmente le bonus (+10 % par victoire, jusqu'à +50 %). Badge dans les résultats, pastille « Série : N » sur l'écran d'accueil, record de série sauvegardé, message quand la série s'arrête.
+
+## V293 — Caisses de récompense & ciel
+- **🎁 Caisses de récompense** : une caisse toutes les 3 courses terminées. La barre de progression s'affiche dans les résultats et la pastille « Caisses ×N » clignote sur l'écran d'accueil. À l'ouverture, la caisse tremble, son couvercle saute, un éclair de lumière part, puis la carte de récompense s'affiche :
+  - commune (60 %) : 600 à 1 400 ;
+  - rare (30 %) : 2 000 à 4 000, ou +500 XP ;
+  - épique (9 %) : 6 000 et un BOOST ×2 pour 2 courses ;
+  - légendaire (1 %) : 15 000, un BOOST ×2 pour 3 courses et +1 000 XP.
+- **💰 BOOST ×2** : la récompense de la course est doublée, et le compteur de courses boostées restantes s'affiche.
+- **Ciel** : liseré argenté des nuages à contre-jour, voile de cirrus en altitude et zénith plus bleu.

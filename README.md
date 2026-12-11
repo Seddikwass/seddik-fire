@@ -217,3 +217,11 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
   - légendaire (1 %) : 15 000, un BOOST ×2 pour 3 courses et +1 000 XP.
 - **💰 BOOST ×2** : la récompense de la course est doublée, et le compteur de courses boostées restantes s'affiche.
 - **Ciel** : liseré argenté des nuages à contre-jour, voile de cirrus en altitude et zénith plus bleu.
+
+## V294 — Album de cartes postales & toits vivants
+- **📮 Album de cartes postales** : chaque circuit gagné débloque sa carte postale, c'est-à-dire la photo du circuit.
+  - Album de 43 cartes ; les cartes verrouillées sont en noir et blanc avec un cadenas.
+  - Paliers récompensés : 5 (+2 000), 10 (+5 000), 20 (+12 000), 30 (+25 000), 43 (+60 000).
+  - Pastille « 📮 Album N/43 » sur l'écran d'accueil (avec 🎁 quand un palier est à récupérer), et carte affichée dans les résultats quand tu en gagnes une nouvelle.
+  - Les circuits déjà réussis à 3 étoiles sont comptés d'office.
+- **Toits vivants** : citernes d'eau blanches ou noires, paraboles et édicules d'escalier sur les toits des immeubles.

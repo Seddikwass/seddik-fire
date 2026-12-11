@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V293</span>
+    <span id="build-tag" aria-label="Version">V294</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -6010,6 +6010,15 @@ function buildTrack(def, quality) {
     mb.box(x, y0, z, wLat, h, dAl, c, 18, yaw, 1, 1, V3.sc(c, 1.15));
     mb.box(x, y0, z, wLat + 0.06, 0.9, dAl + 0.06, V3.sc(c, 0.66), 18, yaw, 1, 1, V3.sc(c, 0.78));   // V275 — soubassement patiné
     if (h > 6) mb.box(x, y0 + h - 0.32, z, wLat + 0.07, 0.32, dAl + 0.07, V3.sc(c, 0.8), 18, yaw);   // ombre sous la corniche
+    if (wLat > 5 && dAl > 5) {   // V294 — toits vivants : citernes, paraboles, édicules d'escalier
+      const nObj = 1 + Math.floor(r() * 3);
+      for (let k = 0; k < nObj; k++) {
+        const q = P((r() - 0.5) * (wLat - 2.4), h, (r() - 0.5) * (dAl - 2.4)), tp = r();
+        if (tp < 0.42) { mb.box(q[0], q[1], q[2], 1.0, 0.45, 1.0, [0.55, 0.55, 0.57], 4, yaw); mb.cyl(q[0], q[1] + 0.45, q[2], 0.5, 1.15, 10, tp < 0.18 ? [0.14, 0.14, 0.16] : [0.9, 0.9, 0.88], 4); }
+        else if (tp < 0.8) { mb.cyl(q[0], q[1], q[2], 0.045, 0.95, 5, [0.5, 0.5, 0.52], 4); mb.dome(q[0], q[1] + 0.8, q[2], 0.45, 0.16, 0.45, 10, 2, [0.82, 0.82, 0.84], 4, [0.95, 0.95, 0.96]); }
+        else mb.box(q[0], q[1], q[2], 2.2, 2.3, 2.0, V3.sc(c, 0.93), 18, yaw, 1, 1, c);
+      }
+    }
     const hx = wLat / 2, hz = dAl / 2, warm = r() < 0.65, prob = 0.2 + r() * 0.35;
     const faces = front === 1 ? ['x+', 'z+', 'z-'] : front === -1 ? ['x-', 'z+', 'z-'] : ['x+', 'x-', 'z+', 'z-'];
     let tnDoor = false;
@@ -9350,7 +9359,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V293';
+const GAME_VERSION = 'V294';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14119,6 +14128,86 @@ body.final-lap #h-lap{color:#ffd24a}
       d.innerHTML = (boost ? `<span class="bo">${fmt(tl('bo_t'), money(boost))} · ${fmt(tl('bo_left'), SAVE.boost2 || 0)}</span>` : '') + (got ? `<b>${tl('cr_got')}</b><button>${tl('cr_open')}</button>` : `<span>${fmt(tl('cr_prog'), SAVE.crProg || 0)}</span><i><u style="width:${(SAVE.crProg || 0) / 3 * 100}%"></u></i>`);
       const btn = d.querySelector('button'); if (btn) btn.onclick = openCrate;
       const rb = box.querySelector('.rbtns'); rb ? rb.before(d) : box.appendChild(d);
+    } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V294 — album de cartes postales */
+.pcchip{display:inline-block;margin:8px 0 0 8px;padding:6px 14px;border-radius:999px;border:1px solid rgba(120,200,255,.5);background:rgba(20,40,70,.75);color:#d8eeff;font:900 12.5px var(--fb);cursor:pointer}
+.pcchip.claim{background:linear-gradient(135deg,#2f8bff,#7a3bd0);color:#fff;animation:crP 1.2s ease-in-out infinite alternate}
+#pc-ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(2,5,10,.86);backdrop-filter:blur(5px)}
+#pc-ov .pc-box{width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:linear-gradient(160deg,#152033,#0a0f18);border:1px solid rgba(255,255,255,.12)}
+#pc-ov .pc-h{display:flex;align-items:center;gap:12px}#pc-ov .pc-h>div{flex:1}
+#pc-ov .pc-h b{display:block;font:900 16px var(--fb);letter-spacing:.12em;color:#ffd877}#pc-ov .pc-h small{font:600 12px var(--fb);color:#9fb0c4}
+#pc-ov .pc-h strong{font:400 28px var(--fh);color:#fff}
+#pc-ov .x{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:16px}
+#pc-ov .pc-miles{display:flex;gap:6px;overflow-x:auto;flex:none}#pc-ov .pc-h{flex:none}
+#pc-ov .pcm{flex:1;min-width:104px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#pc-ov .pcm.ok{border-color:#ffc861;background:rgba(255,190,40,.12)}
+#pc-ov .pcm small{display:block;font:800 10px var(--fb);color:#9fb0c4}#pc-ov .pcm b{display:block;font:900 13px var(--fb);color:#fff}
+#pc-ov .pcm span{font:800 11px var(--fb);color:#6dff9c}#pc-ov .pcm button{margin-top:3px;padding:3px 10px;border-radius:999px;border:0;background:linear-gradient(135deg,#ffcf3a,#ff7a00);font:900 11px var(--fb);color:#2a1300}
+#pc-ov .pcm i{display:block;height:4px;margin-top:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}#pc-ov .pcm u{display:block;height:100%;background:#4fb6ff}
+#pc-ov .pc-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:96px;gap:10px;overflow-y:auto;padding:4px}
+#pc-ov .pcc{position:relative;border-radius:10px;overflow:hidden;height:96px;background:#000;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.5);transform:rotate(-1deg)}
+#pc-ov .pcc:nth-child(2n){transform:rotate(1deg)}
+#pc-ov .pcc img{width:100%;height:100%;object-fit:cover;display:block}
+#pc-ov .pcc:not(.got){border-color:#3a4350}#pc-ov .pcc:not(.got) img{filter:grayscale(1) brightness(.35) blur(1px)}
+#pc-ov .pcc span{position:absolute;left:0;right:0;bottom:0;padding:14px 7px 4px;background:linear-gradient(transparent,rgba(0,0,0,.8));font:800 11.5px var(--fb);color:#fff}
+#pc-ov .pcc em{position:absolute;top:5px;right:6px;font-style:normal;font-size:15px}
+#pc-ov .pcc em.lk{left:50%;top:38%;right:auto;transform:translate(-50%,-50%);font:800 11px var(--fb);color:#c4cfdc;white-space:nowrap}
+.pcnew{display:flex;align-items:center;gap:10px;margin:0 auto 10px;padding:7px;border-radius:12px;width:max-content;max-width:94%;background:linear-gradient(135deg,rgba(47,139,255,.25),rgba(122,59,208,.25));border:1px solid rgba(120,200,255,.5);animation:pfIn .6s cubic-bezier(.2,.9,.3,1.4)}
+.pcnew img{width:84px;height:52px;object-fit:cover;border-radius:6px;border:2px solid #fff;transform:rotate(-3deg)}
+.pcnew b{display:block;font:900 13px var(--fb);color:#fff}.pcnew button{margin-top:4px;padding:3px 11px;border-radius:999px;border:0;background:#fff;color:#123;font:900 11.5px var(--fb)}
+</style>
+<script>
+/* =====================================================================
+   V294 — ALBUM DE CARTES POSTALES : chaque circuit gagné débloque sa carte postale
+   (photo du circuit). Album sur l’écran d’accueil, paliers récompensés (5/10/20/30/43).
+   ===================================================================== */
+(() => {
+  const L = {
+    fr: { pc_btn: '📮 Album {0}/{1}', pc_t: 'ALBUM DE CARTES POSTALES', pc_s: 'Gagne une course sur un circuit pour débloquer sa carte postale.', pc_new: '📮 NOUVELLE CARTE POSTALE : {0} !', pc_mile: 'Palier {0} cartes', pc_claim: 'Récupérer', pc_done: '✓ Récupéré', pc_close: 'Fermer', pc_lock: 'À gagner' },
+    en: { pc_btn: '📮 Album {0}/{1}', pc_t: 'POSTCARD ALBUM', pc_s: 'Win a race on a track to unlock its postcard.', pc_new: '📮 NEW POSTCARD: {0}!', pc_mile: '{0}-card milestone', pc_claim: 'Claim', pc_done: '✓ Claimed', pc_close: 'Close', pc_lock: 'To win' },
+    ar: { pc_btn: '📮 الألبوم {0}/{1}', pc_t: 'ألبوم البطاقات البريدية', pc_s: 'اربح سباقاً على حلبة لفتح بطاقتها.', pc_new: '📮 بطاقة جديدة: {0}!', pc_mile: 'مرحلة {0} بطاقات', pc_claim: 'استلم', pc_done: '✓ تم', pc_close: 'إغلاق', pc_lock: 'للفوز' },
+    tn: { pc_btn: '📮 الألبوم {0}/{1}', pc_t: 'ألبوم الكارطات البوسطية', pc_s: 'اربح سباق في حلبة باش تحلّ الكارطة متاعها.', pc_new: '📮 كارطة جديدة: {0}!', pc_mile: 'مرحلة {0} كارطات', pc_claim: 'خوذ', pc_done: '✓ خذيت', pc_close: 'سكّر', pc_lock: 'لازم تربح' },
+  };
+  const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const MILES = [[5, 2000], [10, 5000], [20, 12000], [30, 25000], [0, 60000]];
+  const ids = () => TRACKS.map(t => t.id);
+  const owned = () => { SAVE.pc = SAVE.pc || {}; return ids().filter(id => SAVE.pc[id]); };
+  const tname = (id, i) => { try { return (t('trk_' + id) !== 'trk_' + id ? t('trk_' + id) : '') || (TRACKS[i].name || id).split(' — ')[0]; } catch (e) { return id; } };
+  // anciens joueurs : un circuit déjà gagné ou réussi à 3 étoiles compte
+  try { SAVE.pc = SAVE.pc || {}; if (!SAVE.pcInit) { SAVE.pcInit = 1; const st = SAVE.stars || {}; for (const id of ids()) { const v = st[id] ?? st[TRACKS.findIndex(x => x.id === id)]; if ((typeof v === 'number' && v >= 3) || (v && v.s >= 3)) SAVE.pc[id] = 1; } saveGame(); } } catch (e) { }
+  function album() {
+    const all = ids(), have = owned(), N = all.length; SAVE.pcMile = SAVE.pcMile || {};
+    let ov = document.getElementById('pc-ov'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'pc-ov';
+    const miles = MILES.map(([n, rw]) => { const need = n || N, ok = have.length >= need, done = SAVE.pcMile[need]; return `<div class="pcm ${ok ? 'ok' : ''}"><small>${fmt(tl('pc_mile'), need)}</small><b>+${money(rw)}</b>${done ? `<span>${tl('pc_done')}</span>` : ok ? `<button data-n="${need}" data-r="${rw}">${tl('pc_claim')}</button>` : `<i><u style="width:${Math.min(100, have.length / need * 100)}%"></u></i>`}</div>`; }).join('');
+    const cards = TRACKS.map((tr, i) => { const got = SAVE.pc[tr.id]; return `<div class="pcc ${got ? 'got' : ''}"><img loading="lazy" src="img/tracks/${tr.id}.jpg" alt=""><span>${esc(tname(tr.id, i))}</span>${got ? '<em>📮</em>' : `<em class="lk">🔒 ${tl('pc_lock')}</em>`}</div>`; }).join('');
+    ov.innerHTML = `<div class="pc-box"><div class="pc-h"><div><b>${tl('pc_t')}</b><small>${tl('pc_s')}</small></div><strong>${have.length}/${N}</strong><button class="x">✕</button></div><div class="pc-miles">${miles}</div><div class="pc-grid">${cards}</div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('.x').onclick = () => ov.remove();
+    ov.querySelectorAll('.pcm button').forEach(b => b.onclick = () => { const n = +b.dataset.n, rw = +b.dataset.r; if (SAVE.pcMile[n]) return; SAVE.pcMile[n] = 1; SAVE.money += rw; saveGame(); try { UI.updMoney && UI.updMoney(); celebrate && celebrate('buy'); AU.chime(); } catch (e) { } album(); });
+  }
+  window.openAlbum = album;
+  function chip() {
+    try {
+      const h = document.querySelector('#scr-main .hero'); if (!h) return; let c = h.querySelector('.pcchip');
+      if (!c) { c = document.createElement('button'); c.className = 'pcchip'; c.onclick = album; h.appendChild(c); }
+      const have = owned().length, N = TRACKS.length, claim = MILES.some(([n]) => { const need = n || N; return have >= need && !(SAVE.pcMile || {})[need]; });
+      c.textContent = fmt(tl('pc_btn'), have, N) + (claim ? ' · 🎁' : ''); c.classList.toggle('claim', claim);
+    } catch (e) { }
+  }
+  const _sh = UI.show; UI.show = function (id) { const r = _sh.apply(this, arguments); if (id === 'main') setTimeout(chip, 90); return r; };
+  setTimeout(chip, 1700);
+  const _res = UI.results; UI.results = function (res) {
+    let nw = null;
+    try { if (res && res.mode === 'race' && res.pos === 1 && !(G.cfg && G.cfg.online)) { const tr = TRACKS[G.cfg.track]; SAVE.pc = SAVE.pc || {}; if (tr && !SAVE.pc[tr.id]) { SAVE.pc[tr.id] = 1; saveGame(); nw = tr; } } } catch (e) { }
+    _res.apply(this, arguments);
+    if (nw) try {
+      const box = $('res-body'); if (box && !box.querySelector('.pcnew')) { const d = document.createElement('div'); d.className = 'pcnew'; d.innerHTML = `<img src="img/tracks/${nw.id}.jpg" alt=""><div><b>${fmt(tl('pc_new'), esc(tname(nw.id, G.cfg.track)))}</b><button>${fmt(tl('pc_btn'), owned().length, TRACKS.length)}</button></div>`; d.querySelector('button').onclick = album; const rb = box.querySelector('.rbtns'); rb ? rb.before(d) : box.appendChild(d); }
     } catch (e) { }
   };
 })();

@@ -273,3 +273,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V303 — Lignes électriques réalistes dans le désert
 - Poteaux en bois ronds, légèrement penchés, traverse, 3 isolateurs en verre et haubans
 - 3 câbles qui pendent naturellement d'un poteau à l'autre le long de la route
+
+## V304 — Rochers et buissons du désert réalistes
+- Rochers facettés : blocs irréguliers à arêtes nettes, dessus plus clair, base enterrée, éclats de pierre autour des gros rochers (plus de « boules » lisses)
+- Buissons secs du désert : touffes irrégulières de plusieurs boules et tiges sèches

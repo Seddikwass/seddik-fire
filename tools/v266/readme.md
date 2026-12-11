@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.07 — Ombres du soir et soleil couchant
+- **Ombres qui s'allongent avec l'heure** : au fil de la partie, le soleil descend et les ombres des bâtiments et des arbres s'allongent et s'assombrissent, en tournant doucement vers l'horizontal comme en fin d'après-midi. Plus de grandes ombres sous un ciel d'orage (pluie) ni la nuit.
+- **Rayons du soleil couchant** : en fin de partie, de longs rayons de lumière dorée traversent l'image en diagonale et glissent lentement (pas sous la pluie).
+- **Boue sous la pluie** : pendant les orages, les roues des véhicules lancés à vive allure projettent des gerbes de boue derrière eux.
+
 ## Nouveautés 3.06 — Réalisme de l'image
 - **Reflets du soleil dans l'eau peu profonde** : près des plages et des rochers, le soleil dessine dans l'eau ces filets de lumière qui ondulent (caustiques), en deux couches qui bougent en sens opposé comme dans une vraie eau claire. Plus marqués tout près du bord, plus discrets au large, très légers la nuit.
 - **Poussière des pas** : un soldat qui court sur le sable ou la terre soulève de petits nuages de poussière derrière lui.

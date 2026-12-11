@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.06 — Réalisme de l'image
+- **Reflets du soleil dans l'eau peu profonde** : près des plages et des rochers, le soleil dessine dans l'eau ces filets de lumière qui ondulent (caustiques), en deux couches qui bougent en sens opposé comme dans une vraie eau claire. Plus marqués tout près du bord, plus discrets au large, très légers la nuit.
+- **Poussière des pas** : un soldat qui court sur le sable ou la terre soulève de petits nuages de poussière derrière lui.
+- **Lumière du soleil sur téléphone** : l'éclairage chaud du côté du soleil et l'ombre plus fraîche à l'opposé, jusqu'ici réservés aux ordinateurs, s'affichent aussi sur téléphone (le jour).
+- **Fumées d'usine** : la mine de phosphate, l'usine CPG, la scierie et les docks dégagent un panache de fumée continu qui monte et s'étale dans le ciel.
+
 ## Nouveautés 3.05 — Sahara vivant, néons et série de victoires
 - **Caravanes de dromadaires** (cartes du désert) : jusqu'à 3 caravanes de 3 à 5 dromadaires reliés par une corde traversent les dunes. Le premier porte une couverture colorée, les autres des sacs. Ils marchent lentement, contournent l'eau et les bâtiments, et partent au galop quand ça tire ou qu'une explosion éclate près d'eux.
 - **Buissons qui roulent** : des boules d'herbes sèches roulent et rebondissent dans le sens du vent, avec leur ombre au sol.

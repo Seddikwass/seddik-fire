@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.13 — Fenêtres des façades et lumière intérieure
+- **Fenêtres sur les façades** : la façade visible des bâtiments (le côté qu'on aperçoit en relief) a maintenant ses rangées de fenêtres, étage par étage, avec un reflet de ciel le jour (vitres plus bleues sur les tours de verre).
+- **Fenêtres qui s'allument le soir** : quand le soleil se couche, les fenêtres s'allument une à une d'une lumière chaude ; la nuit, environ la moitié sont éclairées avec un léger halo.
+- **Lumière à l'intérieur** : quand tu entres dans un bâtiment de jour, des rayons de soleil entrent par les portes en diagonale, et de fines poussières dorées flottent dans la lumière.
+
 ## Nouveautés 3.12 — Immeubles de verre et routes mouillées
 - **Immeubles de verre** : les tours vitrées de la ville ont maintenant un toit en verre bleuté avec sa trame de panneaux ; le ciel s'y reflète, les nuages y glissent lentement et un éclat de soleil le traverse en diagonale. La nuit, le verre devient bleu nuit avec quelques bureaux encore allumés.
 - **Routes mouillées sous l'orage** : pendant la pluie, l'asphalte s'assombrit et brille : de longues taches de reflet de ciel (orangées la nuit, sous les lampadaires) s'étirent le long des routes.

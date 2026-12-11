@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.15 — Passants dans les rues
+- **Passants** : dans les rues des villes, de la médina et des villages, des habitants marchent sur les trottoirs, s'arrêtent un instant, changent de direction et contournent les soldats. Chacun a ses vêtements (couleurs variées), sa coiffure ou son foulard, et parfois un sac. Ils sont moins nombreux la nuit.
+- **Ils fuient au premier coup de feu** : dès qu'un tir ou une explosion éclate à proximité, ils partent en courant dans la direction opposée et se réfugient dans les bâtiments.
+- Ce sont des figurants : ils ne portent pas d'arme, ne bloquent pas les balles et ne comptent pas dans les éliminations.
+
 ## Nouveautés 3.14 — Voitures garées et routes usées
 - **Voitures garées le long des rues** : près des maisons et des immeubles, des voitures sont garées au bord de la route, dans le sens de la circulation : berlines de toutes les couleurs, fourgonnettes et taxis jaunes, avec pare-brise, lunette arrière, toit, rétroviseurs, phares, feux arrière et reflet du ciel sur la carrosserie. Elles servent de décor (on ne peut pas les conduire).
 - **Routes usées** : l'asphalte porte des rustines de goudron plus sombres, des taches d'huile irisées et quelques nids-de-poule bordés de fissures.

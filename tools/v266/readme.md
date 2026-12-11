@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.16 — Circulation
+- **Voitures et scooters qui roulent** : dans les villes et les villages, des voitures (dont des taxis jaunes) et des scooters avec leur conducteur casqué circulent sur les routes, à droite de la chaussée, en suivant les virages. Feux arrière plus rouges au freinage ; la nuit, phares allumés qui éclairent la route devant eux.
+- **Ils respectent les soldats** : ils ralentissent et s'arrêtent net si un soldat, un véhicule conduit ou un autre usager est devant eux, puis repartent.
+- **Ils filent quand ça tire** : au premier coup de feu ou à la première explosion à proximité, ils accélèrent fort pour quitter la zone.
+- Ce sont des figurants : ils ne bloquent pas les balles et ne renversent personne.
+
 ## Nouveautés 3.15 — Passants dans les rues
 - **Passants** : dans les rues des villes, de la médina et des villages, des habitants marchent sur les trottoirs, s'arrêtent un instant, changent de direction et contournent les soldats. Chacun a ses vêtements (couleurs variées), sa coiffure ou son foulard, et parfois un sac. Ils sont moins nombreux la nuit.
 - **Ils fuient au premier coup de feu** : dès qu'un tir ou une explosion éclate à proximité, ils partent en courant dans la direction opposée et se réfugient dans les bâtiments.

@@ -250,3 +250,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Ficus d'alignement naturels : tronc incliné, houppier irrégulier de 12 touffes, éclairé dessus, sombre dessous, trous dans le feuillage
 - Ombre de contact sous chaque voiture et sous chaque pneu : les voitures « pèsent » sur la route
 - Moucharabiehs en treillis de bois ajouré avec petit toit (plus de blocs marron pleins)
+
+## V299 — Forêts, glissières et désert naturel
+- Conifères réalistes : 7 étages irréguliers, branches de longueurs variées qui retombent, dessous ombré, cime fine, tronc visible
+- Glissières en W en acier galvanisé (bombés, creux, reflets métalliques), poteaux et écarteurs
+- Bitume moins teinté : plus de route « rouille » dans le désert
+- Matmata : lumière de midi naturelle et sable beige

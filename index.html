@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V298</span>
+    <span id="build-tag" aria-label="Version">V299</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2158,7 +2158,7 @@ void main(){
         float nr = clamp(1.0 - dist/160.0, 0.0, 1.0);
         base *= mix(vec3(1.0), tx2(uTxA, W.xz), 0.3 + 0.32*nr);   // V290 — grain de bitume plus fin de près (moins de paillettes)
         n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.08 + txBump(uTxA, W.xz, 9.0)*nr*0.45);
-        base *= mix(1.5, 1.05, uWet);   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
+        base *= mix(1.5, 1.05, uWet); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.3);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
         float pd = smoothstep(0.58,0.64,lg)*uWet;
         refl = mix(refl, 0.95, pd); base *= 1.0-pd*0.6; spec = mix(spec,1.8,pd); n = normalize(mix(n, vec3(0.0,1.0,0.0), pd));
       } else {
@@ -4806,7 +4806,7 @@ TRACKS.push(
 
 /* V224 — huit nouveaux circuits 100 % tunisiens (tracés de jeu inspirés des lieux, avec leurs monuments) */
 TRACKS.push(
- Object.assign({}, TRACKS[1], {id:'matmata',name:'Matmata — Troglodytes',sub:'Matmata • Maisons troglodytes et cratères',theme:'desert',seed:271,pts:[[0,-420,4],[10,-120,8],[110,120,14],[60,340,18],[230,470,22],[440,420,18],[540,240,12],[470,60,8],[600,-120,12],[560,-340,10],[360,-470,6],[160,-500,4]],env:{sky:[0.2,0.36,0.66],hor:[0.95,0.74,0.52],gnd:[0.52,0.38,0.24],fog:[0.88,0.7,0.52],fogDen:0.0019,sunDir:nrm([-0.4,0.55,0.5]),sunCol:[1.4,1.05,0.7],wet:0,clouds:0.2,sunSize:0.0022,haze:1,dust:[0.82,0.62,0.42],grade:GR([0.02,0.01,0.004],[1.04,0.99,0.9],0.3)},road:[0.2,0.17,0.14]}),
+ Object.assign({}, TRACKS[1], {id:'matmata',name:'Matmata — Troglodytes',sub:'Matmata • Maisons troglodytes et cratères',theme:'desert',seed:271,pts:[[0,-420,4],[10,-120,8],[110,120,14],[60,340,18],[230,470,22],[440,420,18],[540,240,12],[470,60,8],[600,-120,12],[560,-340,10],[360,-470,6],[160,-500,4]],env:{sky:[0.2,0.36,0.66],hor:[0.9,0.8,0.66],gnd:[0.52,0.4,0.27],fog:[0.85,0.76,0.63],fogDen:0.0018,sunDir:nrm([-0.4,0.55,0.5]),sunCol:[1.36,1.14,0.9],wet:0,clouds:0.2,sunSize:0.0022,haze:1,dust:[0.82,0.7,0.55],grade:GR([0.012,0.008,0.004],[1.03,1.0,0.94],0.24)},road:[0.2,0.17,0.14],cols:[[0.76,0.6,0.42],[0.7,0.55,0.38],[0.62,0.48,0.33],[0.66,0.54,0.4],[0.56,0.42,0.29],[0.72,0.58,0.41]]}),
  Object.assign({}, TRACKS[1], {id:'tataouine',name:'Tataouine — Ksar Ouled Soltane',sub:'Tataouine • Ksour et ghorfas',theme:'desert',seed:283,pts:[[0,-450,2],[0,-150,3],[-110,90,6],[-60,330,10],[120,460,12],[340,430,10],[470,280,7],[400,90,5],[540,-80,8],[500,-320,6],[300,-470,4],[120,-500,2]],env:{sky:[0.14,0.2,0.42],hor:[1.0,0.5,0.26],gnd:[0.48,0.28,0.16],fog:[0.92,0.5,0.32],fogDen:0.0022,sunDir:nrm([0.7,0.12,-0.55]),sunCol:[1.6,0.78,0.38],wet:0,clouds:0.4,sunSize:0.003,haze:1,dust:[0.88,0.56,0.36],grade:GR([0.03,0.008,0.004],[1.05,0.96,0.86],0.32)}}),
  Object.assign({}, TRACKS[2], {id:'kef',name:'Le Kef — Table de Jugurtha',sub:'Le Kef • Plateaux et kasbah',theme:'mountain',seed:293,pts:[[0,-400,20],[0,-110,26],[-120,120,34],[-70,330,44],[120,450,52],[340,400,46],[460,220,38],[380,40,30],[520,-150,36],[440,-380,28],[230,-480,22],[70,-460,20]],env:{sky:[0.18,0.36,0.7],hor:[0.66,0.72,0.78],gnd:[0.32,0.3,0.2],fog:[0.62,0.68,0.72],fogDen:0.0018,sunDir:nrm([0.4,0.7,0.3]),sunCol:[1.25,1.15,0.98],wet:0,clouds:0.5,sunSize:0.0012,grade:GR([0.01,0.016,0.024],[1.02,1.02,0.97],0.28)}}),
  Object.assign({}, TRACKS[3], {id:'nabeul',name:'Nabeul — Potiers & Cap Bon',sub:'Nabeul • Souk des potiers et plage',theme:'coast',seed:307,pts:[[0,-380,2],[15,-90,2],[110,160,3],[260,350,3],[460,360,2],[590,210,1],[520,30,1],[640,-150,2],[540,-360,2],[340,-470,1],[140,-460,1]],env:{sky:[0.22,0.42,0.76],hor:[0.8,0.84,0.88],gnd:[0.3,0.34,0.28],fog:[0.74,0.8,0.86],fogDen:0.0016,sunDir:nrm([-0.3,0.7,-0.3]),sunCol:[1.3,1.2,1.04],wet:0,clouds:0.25,sunSize:0.0016,grade:GR([0.01,0.02,0.03],[1.05,1.03,0.98],0.28)}}),
@@ -4964,14 +4964,20 @@ function addPalm(mb, x, y, z, h, r) {
 }
 // sapin : étages en étoile (branches) dont les pointes retombent, dégradé sombre en bas → clair en haut
 function addPine(mb, x, y, z, h, r) {
-  mb.cyl(x, y, z, 0.16 + h * 0.012, h * 0.34, 6, [0.27, 0.18, 0.11], 0, 0.06, null, false);
-  const g = jit([0.09, 0.2, 0.1], r, 0.2), rot = r() * 6.28;
-  for (let k = 0; k < 5; k++) {   // V245 — 5 étages de branches : silhouette de vrai sapin
-    const t = k / 5, yb = y + h * (0.15 + t * 0.66), rr = h * (0.32 - t * 0.22) * (0.88 + r() * 0.24), hh = h * (0.3 - t * 0.05), pts = [];
-    for (let e = 0; e < 14; e++) { const a = rot + k * 0.45 + e / 14 * 6.2832, out = e % 2 === 0; pts.push([x + Math.cos(a) * (out ? rr : rr * 0.6), yb + (out ? -hh * 0.12 : hh * 0.05), z + Math.sin(a) * (out ? rr : rr * 0.6)]); }
-    const apex = [x, yb + hh, z], cB = V3.sc(g, 0.55 + t * 0.2), cI = V3.sc(g, 0.85 + t * 0.2), cT = V3.sc(g, 1.3 + t * 0.15);
-    for (let e = 0; e < 14; e++) mb.tri(pts[e], pts[(e + 1) % 14], apex, e % 2 === 0 ? cB : cI, 20, e % 2 === 0 ? cI : cB, cT);
+  // V299 — conifère plus naturel : 7 étages irréguliers (branches de longueurs variées, pointes qui retombent),
+  // dessous sombre des branches, cime fine légèrement penchée, tronc visible sous les premières branches
+  mb.cyl(x, y, z, 0.15 + h * 0.013, h * 0.42, 6, [0.29, 0.2, 0.13], 0, 0.05, null, false);
+  const g = jit([0.085, 0.19, 0.1], r, 0.2), rot = r() * 6.28, lx = (r() - 0.5) * 0.05 * h, lz = (r() - 0.5) * 0.05 * h, NT = 7, NB = 8;
+  for (let k = 0; k < NT; k++) {
+    const t = k / NT, yb = y + h * (0.2 + t * 0.66 + (r() - 0.5) * 0.025), cx = x + lx * t, cz = z + lz * t;
+    const rr = h * (0.31 - t * 0.25) * (0.85 + r() * 0.3), hh = h * (0.2 - t * 0.05), apex = [cx, yb + hh, cz], pts = [];
+    for (let e = 0; e < NB * 2; e++) { const a = rot + k * 0.7 + e / (NB * 2) * 6.2832, out = e % 2 === 0, L = out ? rr * (0.72 + r() * 0.45) : rr * 0.42;
+      pts.push([cx + Math.cos(a) * L, yb + (out ? -hh * (0.2 + r() * 0.25) : hh * 0.12), cz + Math.sin(a) * L]); }
+    const cB = V3.sc(g, 0.5 + t * 0.25), cI = V3.sc(g, 0.8 + t * 0.25), cT = V3.sc(g, 1.25 + t * 0.2), cU = V3.sc(g, 0.32), low = [cx, yb - hh * 0.05, cz];
+    for (let e = 0; e < NB * 2; e++) mb.tri(pts[e], pts[(e + 1) % (NB * 2)], apex, e % 2 === 0 ? cB : cI, 20, e % 2 === 0 ? cI : cB, cT);
+    if (k < NT - 2) for (let e = 0; e < NB * 2; e += 2) mb.tri(pts[(e + 2) % (NB * 2)], pts[e], low, cU, 20);   // dessous des branches (ombre)
   }
+  const tp = [x + lx, y + h * 1.0, z + lz]; mb.tri([tp[0] - 0.12, tp[1] - h * 0.12, tp[2]], [tp[0] + 0.12, tp[1] - h * 0.12, tp[2]], tp, V3.sc(g, 1.4), 20);
 }
 // touffe d'herbe : brins fins (triangles) ; le poids de vent (attribut « lumière ») vaut 1 à la pointe, 0 au pied
 function addTuft(mb, x, y, z, h, col, r, nb) {
@@ -5320,9 +5326,11 @@ function buildTrack(def, quality) {
       }
       // glissières
       if (!piste && theme !== 'city' && theme !== 'circuit' && theme !== 'port' && !T.cliff(i, side)) {
-        const d = side * (W + 1.7), mc = [0.5, 0.52, 0.55];
-        mb.quad(pos(i, d, 0.42), pos(j, d, 0.42), pos(j, d, 0.78), pos(i, d, 0.78), mc, 0);
-        if (i % 2 === 0) { const p = pos(i, side * (W + 1.78)); mb.box(p[0], p[1], p[2], 0.12, 0.82, 0.12, [0.3, 0.3, 0.32], 0, hd[i]); }
+        // V299 — vraie glissière en W en acier galvanisé : deux bombés et un creux (reflets), poteaux et écarteurs métalliques
+        const mc = [0.6, 0.62, 0.64], PR = [[0.42, 0.05], [0.5, 0], [0.56, 0.07], [0.64, 0.07], [0.7, 0], [0.78, 0.05]];
+        for (let q = 0; q < 5; q++) { const d0 = side * (W + 1.7 + PR[q][1]), d1 = side * (W + 1.7 + PR[q + 1][1]), sh = q === 2 ? 0.82 : q % 2 ? 1.04 : 0.92;
+          mb.quad(pos(i, d0, PR[q][0]), pos(j, d0, PR[q][0]), pos(j, d1, PR[q + 1][0]), pos(i, d1, PR[q + 1][0]), V3.sc(mc, sh), 4); }
+        if (i % 2 === 0) { const p = pos(i, side * (W + 1.92)); mb.box(p[0], p[1], p[2], 0.11, 0.82, 0.11, [0.46, 0.47, 0.48], 4, hd[i]); const sp = pos(i, side * (W + 1.82), 0.5); mb.box(sp[0], sp[1], sp[2], 0.16, 0.24, 0.1, [0.4, 0.41, 0.42], 4, hd[i]); }
       }
     }
   }
@@ -9434,7 +9442,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V298';
+const GAME_VERSION = 'V299';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

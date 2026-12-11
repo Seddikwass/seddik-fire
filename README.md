@@ -260,3 +260,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V300 — Bord de mer réaliste
 - Rivage : le sable descend en pente douce dans l'eau, avec une bande de sable mouillé sombre et brillante (plus de marche nette plage/mer)
 - Ciel et brume plus bleus sur Djerba, Hammamet, Monastir, Kerkennah, Nabeul et Gabès : la scène n'est plus « délavée », la mer est plus profonde
+
+## V301 — Portique de départ et vibreurs réalistes
+- Portique tunisien : vraies frises de zellige (petits carreaux émaillés bleu, blanc, vert, ocre, joints clairs, reflets), socle en pierre, niches en arc
+- Vibreurs et bordures : béton granuleux, peinture usée, traces de gomme noire et poussière (plus de rouge/blanc « plastique »)

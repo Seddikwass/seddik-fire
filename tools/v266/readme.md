@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 3.14 — Voitures garées et routes usées
+- **Voitures garées le long des rues** : près des maisons et des immeubles, des voitures sont garées au bord de la route, dans le sens de la circulation : berlines de toutes les couleurs, fourgonnettes et taxis jaunes, avec pare-brise, lunette arrière, toit, rétroviseurs, phares, feux arrière et reflet du ciel sur la carrosserie. Elles servent de décor (on ne peut pas les conduire).
+- **Routes usées** : l'asphalte porte des rustines de goudron plus sombres, des taches d'huile irisées et quelques nids-de-poule bordés de fissures.
+
 ## Nouveautés 3.13 — Fenêtres des façades et lumière intérieure
 - **Fenêtres sur les façades** : la façade visible des bâtiments (le côté qu'on aperçoit en relief) a maintenant ses rangées de fenêtres, étage par étage, avec un reflet de ciel le jour (vitres plus bleues sur les tours de verre).
 - **Fenêtres qui s'allument le soir** : quand le soleil se couche, les fenêtres s'allument une à une d'une lumière chaude ; la nuit, environ la moitié sont éclairées avec un léger halo.

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.05 — Sahara vivant, néons et série de victoires
+- **Caravanes de dromadaires** (cartes du désert) : jusqu'à 3 caravanes de 3 à 5 dromadaires reliés par une corde traversent les dunes. Le premier porte une couverture colorée, les autres des sacs. Ils marchent lentement, contournent l'eau et les bâtiments, et partent au galop quand ça tire ou qu'une explosion éclate près d'eux.
+- **Buissons qui roulent** : des boules d'herbes sèches roulent et rebondissent dans le sens du vent, avec leur ombre au sol.
+- **Néons de la ville la nuit** : les commerces, cafés, bureaux, hôtels, le centre commercial et le commissariat s'éclairent de néons colorés (rose, bleu, vert, ambre, violet) qui brillent dans l'obscurité : enseignes CAFÉ, SNACK, OPEN, BUREAUX, HÔTEL, MALL, POLICE et croix verte des pharmacies. Certains clignotent comme de vrais néons fatigués.
+- **Flamme de série au lobby** : au-dessus du bouton JOUER, ta série de Top 1 d'affilée s'affiche avec une flamme qui grandit et brille de plus en plus (1, 2, 3, puis 5 victoires et plus), avec ton record personnel. Sans série en cours : « Gagne pour allumer ta série ».
+
 ## Nouveautés 3.04 — Plages vivantes et prime de survie
 - **Plages vivantes** : serviettes de plage rayées, sandales, châteaux de sable avec leur petit drapeau et leur seau, coquillages, et traces de pas qui partent des serviettes vers la mer (aussi au bord des oasis).
 - **Crabes** : ils trottinent de côté sur le sable et filent dans l'eau dès qu'un soldat approche ou qu'une explosion retentit.

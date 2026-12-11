@@ -1,0 +1,12 @@
+/* ===== v3.05 — Flamme de série de victoires au lobby ===== */
+#sfFlame{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 auto 8px;padding:6px 14px;border-radius:999px;width:max-content;max-width:92%;background:linear-gradient(180deg,rgba(40,20,10,.78),rgba(20,10,6,.74));border:1px solid rgba(255,150,60,.35);color:#ffe3c2;font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#sfFlame b{font-weight:800}
+#sfFlame small{opacity:.75;font-weight:600}
+#sfFlame .fl{display:inline-block;font-size:15px;filter:grayscale(1) opacity(.5);transform-origin:50% 90%}
+#sfFlame.l1 .fl{filter:none;font-size:16px;animation:sfFl 1.1s ease-in-out infinite alternate}
+#sfFlame.l2 .fl{filter:none;font-size:19px;animation:sfFl .9s ease-in-out infinite alternate}
+#sfFlame.l3 .fl{filter:drop-shadow(0 0 6px #ff7a1a);font-size:22px;animation:sfFl .7s ease-in-out infinite alternate}
+#sfFlame.l4 .fl{filter:drop-shadow(0 0 10px #ff3d00) drop-shadow(0 0 4px #ffd25e);font-size:26px;animation:sfFl .55s ease-in-out infinite alternate}
+#sfFlame.l3,#sfFlame.l4{border-color:rgba(255,120,40,.75);box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 18px rgba(255,100,30,.35)}
+@keyframes sfFl{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.14) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#sfFlame .fl{animation:none!important}}

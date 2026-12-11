@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V301</span>
+    <span id="build-tag" aria-label="Version">V302</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2265,6 +2265,12 @@ void main(){
     base *= mix(0.82, mix(1.0, 0.16, hole*(1.0 - side)), fz);
     if (uDetail > 0.5) base *= 0.9 + 0.2*texture2D(uNoise, vec2(u*0.7, vy*0.07)).r;
     n = normalize(n + vec3(n.z, 0.0, -n.x)*(gq.x - 0.25)*0.6*fz); spec = 0.12; shin = 18.0; }
+  else if (mi == 29) {   // V302 — stipe de palmier : écailles en losange en relief, creux sombres, fibres
+    float fz = clamp(1.0 - dist/55.0, 0.0, 1.0), ang = atan(n.z, n.x)*1.59, yy = W.y*2.4;
+    vec2 dm = abs(fract(vec2(ang + yy, ang - yy)) - 0.5); float ed = min(dm.x, dm.y), cr = smoothstep(0.02, 0.12, ed);
+    base *= mix(0.92, 0.45 + 0.7*cr, fz);
+    if (uDetail > 0.5) base *= 0.88 + 0.24*texture2D(uNoise, vec2(ang*0.7, W.y*3.0)).r;
+    n = normalize(n + vec3(0.0, (dm.x - dm.y)*0.9*fz, 0.0)); spec = 0.08; shin = 12.0; }
   else if (mi == 28) {   // V301 — vibreur / bordure peinte : béton granuleux, peinture usée, traces de gomme noire, poussière
     float fz = clamp(1.0 - dist/60.0, 0.0, 1.0);
     if (uDetail > 0.5) { float g = texture2D(uNoise, W.xz*2.3).r, w = texture2D(uNoise, W.xz*0.55).g, rb = texture2D(uNoise, W.xz*vec2(0.9, 0.25)).b;
@@ -4941,7 +4947,7 @@ const MBKEY = new WeakMap(); let LODCH = null; const LOD_D = 170;
 function lodD(mb) { const k = LODCH && MBKEY.get(mb); return k && k[0] === 'r' ? LODCH('D' + k) : mb; }
 function lodF(mb) { const k = LODCH && MBKEY.get(mb); return k && k[0] === 'r' ? LODCH('F' + k) : null; }
 function addPalm(mb, x, y, z, h, r) {
-  const lean = [rnd(-1, 1) * 0.12, 0, rnd(-1, 1) * 0.12]; const segs = 6; let px = x, pz = z, py = y;
+  const lean = [rnd(-1, 1) * 0.12, 0, rnd(-1, 1) * 0.12]; const segs = 6; let px = x, pz = z, py = y;   // V302 — tronc à écailles en losange (bases des anciennes palmes)
   const tc = [0.36, 0.27, 0.18];
   for (let i = 0; i < segs; i++) {
     const t = i / segs, sh = h / segs, rr = 0.32 - t * 0.12;
@@ -4950,7 +4956,7 @@ function addPalm(mb, x, y, z, h, r) {
     for (let k = 0; k < 5; k++) {
       const a0 = k / 5 * Math.PI * 2, a1 = (k + 1) / 5 * Math.PI * 2;
       const c = jit(tc, r, 0.12);
-      mb.quad([px + Math.cos(a0) * rr, py, pz + Math.sin(a0) * rr], [px + Math.cos(a1) * rr, py, pz + Math.sin(a1) * rr], [nx + Math.cos(a1) * rr * 0.92, py + sh, nz + Math.sin(a1) * rr * 0.92], [nx + Math.cos(a0) * rr * 0.92, py + sh, nz + Math.sin(a0) * rr * 0.92], c, 0);
+      mb.quad([px + Math.cos(a0) * rr, py, pz + Math.sin(a0) * rr], [px + Math.cos(a1) * rr, py, pz + Math.sin(a1) * rr], [nx + Math.cos(a1) * rr * 0.92, py + sh, nz + Math.sin(a1) * rr * 0.92], [nx + Math.cos(a0) * rr * 0.92, py + sh, nz + Math.sin(a0) * rr * 0.92], c, 29);
     }
     px = nx; pz = nz; py += sh;
   }
@@ -4958,24 +4964,30 @@ function addPalm(mb, x, y, z, h, r) {
   // V232 — couronne réaliste : palmes arquées pliées en V (folioles), dégradé vert, palmes sèches pendantes et régimes de dattes
   const top = [px, py, pz], nf = 12, rot = r() * 6.28;
   { const fm = lodF(mb); if (fm) for (let f = 0; f < 6; f++) {   // couronne lointaine : 6 palmes simples
-    const a = rot + f * 1.047, d = [Math.cos(a), 0, Math.sin(a)], sd = [-d[2] * 0.5, 0, d[0] * 0.5], g = [0.16, 0.36, 0.11];
+    const a = rot + f * 1.047, d = [Math.cos(a), 0, Math.sin(a)], sd = [-d[2] * 0.5, 0, d[0] * 0.5], g = [0.17, 0.31, 0.15];
     const tip = [top[0] + d[0] * 3.6, top[1] - 1.4, top[2] + d[2] * 3.6], mid = [top[0] + d[0] * 1.9, top[1] + 0.5, top[2] + d[2] * 1.9];
     fm.quad(top, [mid[0] + sd[0], mid[1] - 0.1, mid[2] + sd[2]], tip, [mid[0] - sd[0], mid[1] - 0.1, mid[2] - sd[2]], V3.sc(g, 0.7), 20, g, V3.sc(g, 1.2), g); } }
   mb = lodD(mb);
+  // V302 — palme pennée réaliste : nervure centrale + folioles fines et séparées (on voit le ciel entre elles), pliées en V, qui pendent vers la pointe
   const frond = (a, len, lift, droop, cB, cT, wd) => {
-    const dir = [Math.cos(a), 0, Math.sin(a)], sd = [-dir[2], 0, dir[0]], S = 4, sp = [];
+    const dir = [Math.cos(a), 0, Math.sin(a)], sd = [-dir[2], 0, dir[0]], S = 6, sp = [];
     for (let k = 0; k <= S; k++) { const t = k / S; sp.push([top[0] + dir[0] * len * t, top[1] + lift * t - droop * t * t, top[2] + dir[2] * len * t]); }
     for (let k = 0; k < S; k++) {
-      const t0 = k / S, t1 = (k + 1) / S, w0 = wd * Math.sin(Math.PI * Math.min(0.92, t0 + 0.08)), w1 = wd * Math.sin(Math.PI * Math.min(0.97, t1)) * (k === S - 1 ? 0.25 : 1);
-      const c0 = [cB[0] + (cT[0] - cB[0]) * t0, cB[1] + (cT[1] - cB[1]) * t0, cB[2] + (cT[2] - cB[2]) * t0], c1 = [cB[0] + (cT[0] - cB[0]) * t1, cB[1] + (cT[1] - cB[1]) * t1, cB[2] + (cT[2] - cB[2]) * t1];
-      for (const sg of [-1, 1]) {
-        const e0 = [sp[k][0] + sd[0] * sg * w0, sp[k][1] - w0 * 0.38, sp[k][2] + sd[2] * sg * w0], e1 = [sp[k + 1][0] + sd[0] * sg * w1, sp[k + 1][1] - w1 * 0.38, sp[k + 1][2] + sd[2] * sg * w1];
-        mb.quad(sp[k], sp[k + 1], e1, e0, c0, 20, c1, V3.sc(c1, 0.82), V3.sc(c0, 0.82));
+      const t0 = k / S, t1 = (k + 1) / S, cm = (t) => [cB[0] + (cT[0] - cB[0]) * t, cB[1] + (cT[1] - cB[1]) * t, cB[2] + (cT[2] - cB[2]) * t];
+      mb.quad([sp[k][0] - sd[0] * 0.035, sp[k][1], sp[k][2] - sd[2] * 0.035], [sp[k + 1][0] - sd[0] * 0.025, sp[k + 1][1], sp[k + 1][2] - sd[2] * 0.025], [sp[k + 1][0] + sd[0] * 0.025, sp[k + 1][1], sp[k + 1][2] + sd[2] * 0.025], [sp[k][0] + sd[0] * 0.035, sp[k][1], sp[k][2] + sd[2] * 0.035], V3.sc(cm(t0), 1.15), 20);
+      for (let q = 0; q < 3; q++) {
+        const t = t0 + (t1 - t0) * (q + 0.2) / 3, b0 = [sp[k][0] + (sp[k + 1][0] - sp[k][0]) * (q + 0.2) / 3, sp[k][1] + (sp[k + 1][1] - sp[k][1]) * (q + 0.2) / 3, sp[k][2] + (sp[k + 1][2] - sp[k][2]) * (q + 0.2) / 3];
+        const L = wd * 1.25 * Math.sin(Math.PI * Math.min(0.95, t * 0.9 + 0.12)) * (0.85 + r() * 0.3), c = cm(t), back = len / S * 0.32;
+        for (const sg of [-1, 1]) {
+          const tip = [b0[0] + sd[0] * sg * L + dir[0] * L * 0.45, b0[1] - L * (0.35 + t * 0.55) + (r() - 0.5) * 0.08, b0[2] + sd[2] * sg * L + dir[2] * L * 0.45];
+          const b1 = [b0[0] + dir[0] * back, b0[1] - droop * 0.02, b0[2] + dir[2] * back];
+          mb.tri(b0, b1, tip, c, 20, V3.sc(c, 0.92), V3.sc(c, 1.12));
+        }
       }
     }
   };
   for (let f = 0; f < nf; f++) {
-    const a = rot + f / nf * 6.2832 + (r() - 0.5) * 0.3, tier = f % 3, g = jit([0.16, 0.36, 0.11], r, 0.16);
+    const a = rot + f / nf * 6.2832 + (r() - 0.5) * 0.3, tier = f % 3, g = jit([0.17, 0.31, 0.15], r, 0.14);   // V302 — vert-gris du palmier dattier
     frond(a, 3.3 + r() * 1.3 - tier * 0.25, 1.5 - tier * 0.55, 2.6 + tier * 0.6 + r() * 0.6, V3.sc(g, 0.62), V3.sc(g, 1.22), 0.62);
   }
   for (let f = 0; f < 2; f++) { const g = jit([0.6, 0.46, 0.27], r, 0.1); frond(rot + 0.5 + f * 3.1, 2.4, -0.4, 1.6, V3.sc(g, 0.7), g, 0.34); }
@@ -9478,7 +9490,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V301';
+const GAME_VERSION = 'V302';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

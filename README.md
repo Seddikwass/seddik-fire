@@ -264,3 +264,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V301 — Portique de départ et vibreurs réalistes
 - Portique tunisien : vraies frises de zellige (petits carreaux émaillés bleu, blanc, vert, ocre, joints clairs, reflets), socle en pierre, niches en arc
 - Vibreurs et bordures : béton granuleux, peinture usée, traces de gomme noire et poussière (plus de rouge/blanc « plastique »)
+
+## V302 — Palmiers réalistes
+- Palmes pennées : nervure centrale et folioles fines séparées (le ciel passe entre elles), qui pendent vers la pointe
+- Vert-gris naturel du palmier dattier (plus de vert vif « plastique »)
+- Tronc à écailles en losange en relief (bases des anciennes palmes)

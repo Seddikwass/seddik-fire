@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.10 — Orage, feuilles et pigeons
+- **Arbres secoués par l'orage** : sous la pluie, les arbres et surtout les palmiers plient fort dans le sens du vent, par rafales irrégulières, avec un petit tremblement des feuilles.
+- **Feuilles arrachées** : pendant l'orage, des feuilles vertes et sèches s'arrachent des arbres et tourbillonnent dans le vent en tournant sur elles-mêmes avant de disparaître.
+- **Pigeons sur les toits** : des petits groupes de pigeons gris sont posés au bord de certains toits ; ils bougent la tête et picorent. Au premier coup de feu à proximité, si un soldat s'approche ou si une explosion retentit, ils s'envolent tous en battant des ailes et ne reviennent que bien plus tard. Un envol de pigeons peut trahir un tireur.
+- **Correction** : les reflets de soleil sur les toits en tôle (3.08) pouvaient se placer en dehors du toit sur certains bâtiments ; ils restent maintenant bien sur la tôle.
+
 ## Nouveautés 3.09 — Vagues sur les rochers et pluie réaliste
 - **Vagues qui se brisent sur les rochers** : des rochers sombres et mouillés émergent de l'eau peu profonde le long des côtes. À intervalles réguliers, une vague vient s'y écraser : gerbe d'écume blanche côté large, embruns qui jaillissent, puis anneaux d'écume qui s'éloignent. Les rochers côtiers existants profitent aussi de ces vagues.
 - **Gouttes de pluie sur l'écran** : pendant les orages, de vraies gouttes se posent sur l'écran comme sur l'objectif d'une caméra, avec leur reflet de lumière ; certaines glissent vers le bas en laissant une traînée humide. Elles s'arrêtent quand tu es à l'abri dans un bâtiment.

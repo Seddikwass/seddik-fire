@@ -231,3 +231,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Pentes et talus** : strates rocheuses, taches et touffes de végétation accrochées, au lieu d'une pente grise uniforme.
 - **Herbe** : vert olive naturel au lieu d'un vert fluo.
 - **Tabarka** : la brume verdâtre est remplacée par une brume de montagne bleu-gris naturelle.
+
+## V296 — Mer réaliste
+- **Taches grises crénelées sur la mer supprimées.** Le reflet de l'eau tombait sur la fausse silhouette de terre dessinée à l'horizon du ciel de réflexion : il vise maintenant uniquement le ciel.
+- **Mer plus bleue** : moins de reflet blanc du ciel voilé, la couleur de l'eau ressort davantage.
+- **Côte lointaine basse** sur les circuits côtiers, au lieu d'un mur pâle à l'horizon.
+- Fond de mer continu sous les bandes d'eau, et seule la mer est abaissée au niveau de l'eau.

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V295</span>
+    <span id="build-tag" aria-label="Version">V296</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2169,7 +2169,7 @@ void main(){
     float fw = clamp(1.0 - dist/420.0, 0.5, 1.0);   // V290 — houle lissée au loin : plus de tirets blancs crénelés à l'horizon
     n = normalize(vec3((sin(vW.x*0.11+uTime*1.1)*0.07+sin(vW.z*0.37+uTime*1.7)*0.035)*fw, 1.0, (cos(vW.z*0.13+uTime*0.9)*0.07+cos(vW.x*0.29-uTime*1.3)*0.035)*fw));
     if (uDetail > 0.5) { vec3 dn = texture2D(uNoise, W.xz*0.05+vec2(uTime*0.02,uTime*0.013)).rgb-0.5; n = normalize(n + vec3(dn.x,0.0,dn.y)*0.25*fw); }
-    spec = 1.6; shin = 180.0; refl = 0.85;
+    spec = 1.6; shin = 180.0; refl = 0.62;   // V296 — mer plus bleue (moins de reflet blanc du ciel voilé)
     if (uDetail > 0.5) {   // V247 — mer réaliste : houle, écume sur les hauts-fonds, eau turquoise translucide, scintillement du soleil
       float sw = sin(dot(W.xz, vec2(0.045,0.03)) + uTime*0.9)*0.5 + sin(dot(W.xz, vec2(-0.02,0.06)) + uTime*0.6)*0.5;
       n = normalize(n + vec3(cos(dot(W.xz, vec2(0.045,0.03)) + uTime*0.9)*0.05, 0.0, cos(dot(W.xz, vec2(-0.02,0.06)) + uTime*0.6)*0.05));
@@ -2297,7 +2297,7 @@ void main(){
       sc += lin(uSunCol)*pow(max(dot(n, normalize(uSunDir+v)),0.0), 2600.0)*4.0*sh;
     } else if (refl > 0.0) {
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
-      if (mi == 9) r.y = max(abs(r.y), 0.04);   // V278 — la mer ne reflète que le ciel (plus de taches brunes de « sol » dans les vagues)
+      if (mi == 9) r.y = max(abs(r.y), 0.11);   // V278 — la mer ne reflète que le ciel (plus de taches brunes de « sol » dans les vagues)
       col = mix(col, env(r), clamp(refl*(0.25+fr),0.0,1.0));
     }
     col += sc;
@@ -6427,6 +6427,7 @@ function buildTrack(def, quality) {
   function buildCoast() {
     const ins = T.inSide, out = -ins;
     // mer
+    const seaV0 = ch('always').n;   // V296 — seuls les sommets de la mer sont abaissés (avant : tout le bloc « always » était aplati au niveau de l'eau → rubans gris qui scintillaient sur la mer)
     for (let i = 0; i < N; i += 4) {
       const j = (i + 4) % N, mb = ch('always');
       const a = [W + 17, W + 200, W + 1600];
@@ -6435,7 +6436,15 @@ function buildTrack(def, quality) {
         mb.quad(pos(i, out * a[q], 0), pos(j, out * a[q], 0), pos(j, out * a[q + 1], 0), pos(i, out * a[q + 1], 0), c0, 9, c0, c1, c1);
       }
     }
-    for (const arr of [chunks.get('always').a]) for (let v = 0; v < arr.length; v += STRIDE) arr[v + 1] = -0.6;
+    { const mbA = chunks.get('always'), arr = mbA.a; for (let v = seaV0 * STRIDE; v < mbA.n * STRIDE; v += STRIDE) arr[v + 1] = -0.6; }
+    { // V296 — fond de mer continu : dans les courbes, les bandes de mer se croisent et laissaient des trous gris (fond visible)
+      const mb = ch('always'), R0 = rad + 2600, S = 8, y = -0.66, c0 = [0.04, 0.2, 0.34];
+      for (let gx = 0; gx < S; gx++) for (let gz = 0; gz < S; gz++) {
+        const x0 = cx - R0 + gx * 2 * R0 / S, x1 = x0 + 2 * R0 / S, z0 = cz - R0 + gz * 2 * R0 / S, z1 = z0 + 2 * R0 / S;
+        mb.quad([x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0], c0, 9, c0, c0, c0);
+        mb.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], c0, 9, c0, c0, c0);
+      }
+    }
     // maisons de Sidi Bou
     let i = 0;
     while (i < N) {
@@ -6483,7 +6492,7 @@ function buildTrack(def, quality) {
       mb.cyl(p[0], y + 24, p[2], 1.6, 2.2, 10, [1, 0.95, 0.7], 2);
       mb.cyl(p[0], y + 26.2, p[2], 1.9, 1.6, 10, [0.15, 0.15, 0.15], 4, 0.2);
     }
-    distantRing(0.45, [0.42, 0.5, 0.58], [0.55, 0.62, 0.68], 60, 160, false);
+    distantRing(0.45, [0.4, 0.48, 0.58], [0.52, 0.6, 0.68], 22, 75, false);   // V296 — côte lointaine basse (au lieu d’un mur pâle à l’horizon)
   }
   function localP(x, y0, z, yaw) { const cs = Math.cos(yaw), sn = Math.sin(yaw); return (lx, ly, lz) => [x + lx * cs + lz * sn, y0 + ly, z - lx * sn + lz * cs]; }
   function posT(i, d, dy, al) { const p = pos(i, d, dy), ii = ((i % N) + N) % N; return [p[0] + tx[ii] * al, p[1], p[2] + tz[ii] * al]; }
@@ -9369,7 +9378,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V295';
+const GAME_VERSION = 'V296';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

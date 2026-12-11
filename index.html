@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V294</span>
+    <span id="build-tag" aria-label="Version">V295</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2193,8 +2193,12 @@ void main(){
         vec3 tt = gr > 0.5 ? tg : vec3(mix(td, ts, sd));
         vec2 ru = abs(n.x) > abs(n.z) ? W.zy : W.xy; tt = mix(tt, tx2(uTxR, ru*0.7), stp);
         base *= mix(vec3(1.0), tt, 0.4 + 0.5*nr);
+        if (stp > 0.05) { float pv = texture2D(uNoise, ru*0.035).g, pb2 = texture2D(uNoise, W.xz*0.012 + 0.3).r;   // V295 — pentes : strates, taches et touffes de végétation
+          base *= mix(1.0, (0.74 + 0.48*pv)*(0.9 + 0.14*sin(W.y*0.9 + pv*6.0)), stp);
+          base = mix(base, base*vec3(0.72,1.02,0.62), smoothstep(0.52, 0.72, pb2)*stp*0.85); }
         n = normalize(n + (gr > 0.5 ? txBump(uTxG, W.xz, 6.0) : (sd > 0.5 ? txmBump(W.xz*1.4, vec4(1.0,0.0,0.0,0.0), 5.0) : txmBump(W.xz*0.8, vec4(0.0,1.0,0.0,0.0), 7.0)))*nr); }
       base = mix(base, base*vec3(1.3,1.12,0.62), smoothstep(0.42,0.78,lg)*0.75*gr);
+      base = mix(base, base*vec3(1.05,0.93,0.82), gr*0.65);   // V295 — herbe plus naturelle (vert olive, moins fluo)
       base *= mix(1.0, 0.74, smoothstep(0.58,0.74,texture2D(uNoise, W.xz*0.08+0.5).b)*gr);
       n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.35);
       // V240 — rides de sable : ondulations régulières, déformées par le bruit, visibles de près sur le sable
@@ -2441,6 +2445,12 @@ void main(){ vec2 uv=vUv;
  // étalonnage par ambiance : ombres teintées (lift), hautes lumières (gain), courbe en S (contraste)
  c = clamp(uGain*(c + uLift*(1.0-c)), 0.0, 1.0);
  c = mix(c, c*c*(3.0-2.0*c), uCon);
+ // V295 — rendu photographique : couleurs criardes adoucies, ombres légèrement froides et lumières chaudes,
+ // hautes lumières sans blanc brûlé (murs chaulés, ciel), micro-contraste local
+ { float mx = max(c.r,max(c.g,c.b)), mn = min(c.r,min(c.g,c.b)), sat = mx - mn, l = dot(c, vec3(0.299,0.587,0.114));
+   c = mix(c, vec3(l), smoothstep(0.38, 0.9, sat)*0.14);
+   c *= mix(vec3(0.965,0.99,1.045), vec3(1.035,1.0,0.955), smoothstep(0.12, 0.78, l));
+   c = min(c, vec3(0.84) + (c - vec3(0.84))*0.45); }
  float vg = smoothstep(1.05,0.3,length((uv-0.5)*vec2(1.25,1.0))); c *= mix(1.0,vg,uVig);
  c += (hh(uv*uRes+uTime)-0.5)*0.0065;
  c = mix(c, vec3(1.0,0.97,0.9), uFlash);
@@ -4765,7 +4775,7 @@ TRACKS.push(
 /* Nouveaux tracés tunisiens : oasis, palmeraies, forêts du Nord et îles. */
 TRACKS.push(
  Object.assign({}, TRACKS[1], {id:'tozeur_oasis',name:'Tozeur — Palmeraie & Chott',sub:'Tozeur • Palmeraie et chott',theme:'desert',seed:211,pts:[[0,-430,1],[20,-140,2],[120,100,4],[260,330,5],[460,360,3],[590,190,1],[520,-20,0],[650,-210,2],[510,-410,3],[300,-500,2],[110,-490,1]],env:{sky:[0.22,0.34,0.58],hor:[0.82,0.62,0.38],gnd:[0.38,0.3,0.18],fog:[0.78,0.59,0.38],fogDen:0.0019,sunDir:nrm([-0.55,0.5,0.22]),sunCol:[1.35,1.05,0.72],wet:0,clouds:0.12,sunSize:0.0021,haze:1,dust:[0.82,0.63,0.39],grade:GR([0.025,0.012,0.004],[1.08,0.98,0.86],0.3)},road:[0.2,0.18,0.15],cols:[[0.68,0.5,0.3],[0.62,0.45,0.27],[0.52,0.38,0.23],[0.72,0.56,0.35],[0.56,0.4,0.25],[0.64,0.47,0.29]]}),
- Object.assign({}, TRACKS[2], {id:'tabarka_forest',name:'Tabarka — Aiguilles & Forêt',sub:'Tabarka • Forêt de chênes et côte rocheuse',theme:'mountain',seed:227,pts:[[0,-410,8],[0,-120,12],[-100,110,22],[-40,340,30],[150,450,36],[360,370,28],[480,190,18],[420,10,14],[570,-160,20],[470,-380,15],[250,-480,10],[70,-470,8]],env:{sky:[0.16,0.36,0.68],hor:[0.52,0.68,0.7],gnd:[0.14,0.24,0.16],fog:[0.48,0.66,0.65],fogDen:0.0025,sunDir:nrm([0.32,0.82,-0.22]),sunCol:[1.12,1.14,1.04],wet:0.12,clouds:0.62,sunSize:0.001,grade:GR([0.0,0.02,0.018],[0.98,1.04,0.96],0.28)},road:[0.13,0.14,0.13],cols:[[0.22,0.34,0.2],[0.19,0.3,0.18],[0.14,0.24,0.15],[0.38,0.36,0.29],[0.34,0.34,0.31],[0.42,0.42,0.38]]}),
+ Object.assign({}, TRACKS[2], {id:'tabarka_forest',name:'Tabarka — Aiguilles & Forêt',sub:'Tabarka • Forêt de chênes et côte rocheuse',theme:'mountain',seed:227,pts:[[0,-410,8],[0,-120,12],[-100,110,22],[-40,340,30],[150,450,36],[360,370,28],[480,190,18],[420,10,14],[570,-160,20],[470,-380,15],[250,-480,10],[70,-470,8]],env:{sky:[0.17,0.36,0.7],hor:[0.62,0.71,0.79],gnd:[0.14,0.24,0.16],fog:[0.57,0.66,0.74],fogDen:0.0023,sunDir:nrm([0.32,0.82,-0.22]),sunCol:[1.16,1.12,1.02],wet:0.12,clouds:0.62,sunSize:0.001,grade:GR([0.0,0.01,0.02],[1.0,1.02,0.98],0.28)},road:[0.13,0.14,0.13],cols:[[0.22,0.34,0.2],[0.19,0.3,0.18],[0.14,0.24,0.15],[0.38,0.36,0.29],[0.34,0.34,0.31],[0.42,0.42,0.38]]}),
  Object.assign({}, TRACKS[3], {id:'kerkennah',name:'Kerkennah — Lagunes & Salines',sub:'Kerkennah • Lagunes, plages et salines',theme:'coast',seed:241,pts:[[0,-400,1],[10,-100,1],[100,170,2],[260,360,2],[450,340,1],[580,180,0],[510,0,0],[640,-170,1],[520,-370,2],[320,-480,1],[120,-470,0]],env:{sky:[0.24,0.45,0.78],hor:[0.78,0.83,0.86],gnd:[0.25,0.34,0.3],fog:[0.72,0.79,0.82],fogDen:0.0016,sunDir:nrm([-0.34,0.62,-0.24]),sunCol:[1.28,1.2,1.05],wet:0,clouds:0.18,sunSize:0.0018,grade:GR([0.01,0.024,0.034],[1.05,1.03,0.97],0.28)},road:[0.15,0.15,0.155],cols:[[0.65,0.62,0.49],[0.58,0.57,0.44],[0.48,0.5,0.4],[0.68,0.65,0.52],[0.55,0.52,0.43],[0.62,0.58,0.47]]}),
  Object.assign({}, TRACKS[5], {id:'gafsa_phosphate',name:'Gafsa — Mines de phosphate',sub:'Gafsa • Mines, collines et pistes',theme:'desert',seed:257,pts:[[0,-420,2],[0,-130,4],[-90,100,8],[-20,330,12],[170,440,14],[390,360,10],[500,180,6],[430,-20,4],[570,-190,7],[460,-400,5],[250,-490,3],[70,-470,2]],env:{sky:[0.2,0.31,0.52],hor:[0.7,0.53,0.35],gnd:[0.31,0.25,0.17],fog:[0.67,0.51,0.35],fogDen:0.0021,sunDir:nrm([-0.52,0.62,0.28]),sunCol:[1.22,1.0,0.75],wet:0,clouds:0.25,sunSize:0.0017,haze:1,dust:[0.78,0.58,0.37],grade:GR([0.025,0.014,0.006],[1.04,0.98,0.88],0.31)},road:[0.18,0.16,0.14],cols:[[0.55,0.42,0.27],[0.5,0.38,0.24],[0.43,0.32,0.2],[0.62,0.49,0.32],[0.48,0.38,0.27],[0.55,0.43,0.3]]})
 );
@@ -9359,7 +9369,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V294';
+const GAME_VERSION = 'V295';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

@@ -225,3 +225,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
   - Pastille « 📮 Album N/43 » sur l'écran d'accueil (avec 🎁 quand un palier est à récupérer), et carte affichée dans les résultats quand tu en gagnes une nouvelle.
   - Les circuits déjà réussis à 3 étoiles sont comptés d'office.
 - **Toits vivants** : citernes d'eau blanches ou noires, paraboles et édicules d'escalier sur les toits des immeubles.
+
+## V295 — Rendu photographique
+- **Étalonnage final** façon photo : les couleurs criardes sont adoucies, les ombres tirent légèrement vers le froid et les lumières vers le chaud, et les hautes lumières ne brûlent plus (murs chaulés, ciel).
+- **Pentes et talus** : strates rocheuses, taches et touffes de végétation accrochées, au lieu d'une pente grise uniforme.
+- **Herbe** : vert olive naturel au lieu d'un vert fluo.
+- **Tabarka** : la brume verdâtre est remplacée par une brume de montagne bleu-gris naturelle.

@@ -244,3 +244,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Vitrines de jour : vraie vitre sombre réfléchissante, soubassement et bandeau d'enseigne (plus de panneaux marron « lumineux » en plein jour)
 - Spectateurs plus réalistes : pantalons (jean, chino, noir), chaussures, cou, avant-bras nus, casquettes, foulards, cheveux longs ; tissus moins saturés
 - Tozeur : lumière de jour naturelle, sable beige au lieu d'orange
+
+## V298 — Bitume, arbres, ombres de contact, moucharabiehs
+- Bitume sec gris réaliste au soleil (il n'est plus noir) ; il fonce toujours sous la pluie
+- Ficus d'alignement naturels : tronc incliné, houppier irrégulier de 12 touffes, éclairé dessus, sombre dessous, trous dans le feuillage
+- Ombre de contact sous chaque voiture et sous chaque pneu : les voitures « pèsent » sur la route
+- Moucharabiehs en treillis de bois ajouré avec petit toit (plus de blocs marron pleins)

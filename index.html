@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V297</span>
+    <span id="build-tag" aria-label="Version">V298</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2158,6 +2158,7 @@ void main(){
         float nr = clamp(1.0 - dist/160.0, 0.0, 1.0);
         base *= mix(vec3(1.0), tx2(uTxA, W.xz), 0.3 + 0.32*nr);   // V290 — grain de bitume plus fin de près (moins de paillettes)
         n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.08 + txBump(uTxA, W.xz, 9.0)*nr*0.45);
+        base *= mix(1.5, 1.05, uWet);   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
         float pd = smoothstep(0.58,0.64,lg)*uWet;
         refl = mix(refl, 0.95, pd); base *= 1.0-pd*0.6; spec = mix(spec,1.8,pd); n = normalize(mix(n, vec3(0.0,1.0,0.0), pd));
       } else {
@@ -2254,6 +2255,12 @@ void main(){
       base *= 0.92 + 0.16*gr; base = mix(base, vec3(0.07,0.05,0.035), smoothstep(0.8, 0.93, ch)*0.75*fz); }
     base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.12);
     n = normalize(n + vec3(n.z, 0.0, -n.x)*(pk - 0.5)*0.25*fz); spec = 0.18; shin = 24.0; }
+  else if (mi == 26) {   // V298 — moucharabieh : treillis de bois tourné, jours sombres entre les barreaux, cadre plein
+    float u = n.z*W.x - n.x*W.z, vy = W.y; float side = step(0.6, abs(n.y));
+    vec2 gq = abs(fract(vec2(u, vy)*7.0) - 0.5); float hole = smoothstep(0.17, 0.25, min(gq.x, gq.y)), fz = clamp(1.0 - dist/55.0, 0.0, 1.0);
+    base *= mix(0.82, mix(1.0, 0.16, hole*(1.0 - side)), fz);
+    if (uDetail > 0.5) base *= 0.9 + 0.2*texture2D(uNoise, vec2(u*0.7, vy*0.07)).r;
+    n = normalize(n + vec3(n.z, 0.0, -n.x)*(gq.x - 0.25)*0.6*fz); spec = 0.12; shin = 18.0; }
   else if (mi == 23) { base = lin(uRim)*vCol.r; spec=1.1; shin=70.0; refl=0.55; }
   else if (mi == 24) { if (uDetail > 0.5) base *= 0.78 + 0.44*texture2D(uNoise, W.xz*0.13).g; trans = 0.38; spec = 0.05; }
   if (uDyn > 0.5 && (mi == 0 || mi == 1 || mi == 4 || mi == 23)) {
@@ -3567,7 +3574,11 @@ function finishModel(mb, o) {
   }
   const far = new MB(); far.a = o.farMB ? o.farMB.a : mb.a.slice(); delete o.farMB; const sw = simpleWheelMB(o.wr, o.ww); for (const w of o.wheels) appendAt(far, sw, w[0], w[1], w[2]);
   o.far = R.upload(far);
-  o.shadow = R.upload(fanMesh(o.W * 0.62, o.L * 0.58, 0.05, 11, 0.62));
+  { // V298 — ombre de contact : halo doux + ombre serrée sous la caisse + tache sombre sous chaque pneu (la voiture « pèse » sur la route)
+    const sh = fanMesh(o.W * 0.62, o.L * 0.58, 0.05, 11, 0.62), core = fanMesh(o.W * 0.46, o.L * 0.46, 0.052, 11, 0.5);
+    sh.a.push(...core.a);
+    for (const w of o.wheels) { const t = fanMesh(o.ww * 0.95, o.wr * 1.05, 0.055, 11, 0.8); for (let v = 0; v < t.a.length; v += STRIDE) { t.a[v] += w[0]; t.a[v + 2] += w[2]; } sh.a.push(...t.a); }
+    o.shadow = R.upload(sh); }
   o.under = R.upload(fanMesh(o.W / 2 + 1.5, o.L / 2 + 1.3, 0.07, 12, 0.75));
   o.cones = R.upload(coneMesh(o.heads));
   return o;
@@ -5984,9 +5995,21 @@ function buildTrack(def, quality) {
         const p = objAt(i, sd, theme === 'city' ? W + 2.4 : W + 3.2); if (!placeOK(p[0], p[2], 1.2) && theme !== 'city') continue;
         if (T.resv && T.resv.some(q => (p[0] - q[0]) ** 2 + (p[2] - q[1]) ** 2 < (q[2] + 2) ** 2)) continue;
         const mb = ch(rk(i)), y = T.groundY(p[0], p[2]) + (theme === 'city' ? 0.18 : -0.05);
-        bar(mb, [p[0], y, p[2]], [p[0], y + 2.3, p[2]], 0.16, [0.4, 0.34, 0.27], 0, 0.16, 6); mb.cyl(p[0], y - 0.02, p[2], 0.19, 1.0, 6, [0.93, 0.93, 0.9], 0, 0.18, null, false);
-        const g = jit([0.13, 0.3, 0.12], r, 0.1); { const fm = lodF(mb); if (fm) sphere(fm, p[0], y + 3.45, p[2], 1.75, g, 20, -Math.PI / 2, Math.PI / 2, 6, 0.85); } const dmb = lodD(mb); sphere(dmb, p[0], y + 3.25, p[2], 1.25, V3.sc(g, 0.8), 20, -Math.PI / 2, Math.PI / 2, 7, 0.8);   // V232 — ficus taillé : cœur sombre + 6 touffes de teintes variées, branches visibles
-        for (let k = 0; k < 6; k++) { const a = k * 1.047 + r() * 0.6, rr = 0.95 + r() * 0.25, q = [p[0] + Math.cos(a) * 0.95, y + 3.2 + (k % 2) * 0.55 + r() * 0.25, p[2] + Math.sin(a) * 0.95]; if (k < 3) bar(dmb, [p[0], y + 2.1, p[2]], [q[0] * 0.7 + p[0] * 0.3, q[1] - 0.6, q[2] * 0.7 + p[2] * 0.3], 0.06, [0.36, 0.3, 0.24], 0, 0.04, 4); sphere(dmb, q[0], q[1], q[2], rr * 0.82, V3.sc(jit(g, r, 0.16), 1.05 + (k % 2) * 0.15), 20, -Math.PI / 2, Math.PI / 2, 6, 0.8); }
+        // V298 — ficus d'alignement naturel : tronc incliné et effilé, houppier irrégulier fait de 12 touffes réparties sur un dôme,
+        // plus claires au soleil en haut, plus sombres dessous, quelques trous qui laissent voir les branches
+        const lx = (r() - 0.5) * 0.35, lz = (r() - 0.5) * 0.35, top = [p[0] + lx, y + 2.35, p[2] + lz];
+        bar(mb, [p[0], y, p[2]], top, 0.19, [0.42, 0.36, 0.29], 0, 0.13, 7); mb.cyl(p[0], y - 0.02, p[2], 0.215, 1.0, 7, [0.93, 0.93, 0.9], 0, 0.2, null, false);
+        const g = jit([0.14, 0.3, 0.12], r, 0.1), cx = top[0], cz = top[2], cy = y + 3.35, RH = 1.45 + r() * 0.3, RV = 0.95 + r() * 0.2;
+        { const fm = lodF(mb); if (fm) sphere(fm, cx, cy + 0.1, cz, RH + 0.3, g, 20, -Math.PI / 2, Math.PI / 2, 6, 0.72); }
+        const dmb = lodD(mb); sphere(dmb, cx, cy, cz, RH * 0.82, V3.sc(g, 0.62), 20, -Math.PI / 2, Math.PI / 2, 7, 0.72, 1, 6);
+        for (let k = 0; k < 4; k++) { const a = k * 1.571 + r() * 0.8; bar(dmb, [top[0], top[1] - 0.2, top[2]], [cx + Math.cos(a) * RH * 0.75, cy - 0.35 + r() * 0.3, cz + Math.sin(a) * RH * 0.75], 0.07, [0.38, 0.32, 0.25], 0, 0.035, 4); }
+        for (let k = 0; k < 12; k++) {
+          const t = (k + 0.5) / 12, el = Math.asin(1 - 1.35 * t) * 0.9, a = k * 2.39996 + r() * 0.5;
+          if (k > 2 && r() < 0.12) continue;   // trou dans le feuillage
+          const q = [cx + Math.cos(a) * Math.cos(el) * RH, cy + Math.sin(el) * RV + (r() - 0.5) * 0.2, cz + Math.sin(a) * Math.cos(el) * RH];
+          const lit = 0.78 + 0.42 * (Math.sin(el) * 0.5 + 0.5), tint = jit(g, r, 0.14), cc = [tint[0] * lit * (1 + (r() - 0.5) * 0.15), tint[1] * lit, tint[2] * lit * 0.95];
+          sphere(dmb, q[0], q[1], q[2], 0.5 + r() * 0.3, cc, 20, -Math.PI / 2, Math.PI / 2, 6, 0.78 + r() * 0.15, 1, 5);
+        }
         if (theme === 'city') mb.box(p[0], y - 0.15, p[2], 1.1, 0.2, 1.1, [0.3, 0.26, 0.2], 0, hd[i]);
       }
     }
@@ -6078,7 +6101,7 @@ function buildTrack(def, quality) {
               for (let b = -2; b <= 2; b++) bar(mb, FQ(isX, sg, u + b * 0.2, yy - 0.05, 0.08), FQ(isX, sg, u + b * 0.2, yy + 1.65, 0.08 + (2 - Math.abs(b)) * 0.06), 0.018, sh, 4, 0.018, 4);
               bar(mb, FQ(isX, sg, u - 0.5, yy + 0.8, 0.12), FQ(isX, sg, u + 0.5, yy + 0.8, 0.12), 0.018, sh, 4, 0.018, 4); } }
           for (const sd of [-1, 1]) { const q = Q(sd * 0.82, 0.07); mb.box(q[0], q[1], q[2], isX ? 0.05 : 0.6, 1.6, isX ? 0.6 : 0.05, sh, 21, yaw); }   // V297 — volets à lames (persiennes)
-          if (TP.mouch && fy > 0 && r() < TP.mouch) { const m2 = Q(0, 0.4); mb.box(m2[0], m2[1] - 0.2, m2[2], isX ? 0.8 : 1.6, 2.1, isX ? 1.6 : 0.8, TP.mouchC || [0.42, 0.28, 0.16], 0, yaw); }
+          if (TP.mouch && fy > 0 && r() < TP.mouch) { const m2 = Q(0, 0.4); mb.box(m2[0], m2[1] - 0.2, m2[2], isX ? 0.8 : 1.6, 2.1, isX ? 1.6 : 0.8, TP.mouchC || [0.42, 0.28, 0.16], 26, yaw); { const rf = Q(0, 0.4); mb.box(rf[0], rf[1] + 1.9, rf[2], isX ? 0.95 : 1.8, 0.14, isX ? 1.8 : 0.95, V3.sc(TP.mouchC || [0.42, 0.28, 0.16], 0.8), 0, yaw); } }   // V298 — moucharabieh ajouré + petit toit
         }
       }
       tnDoor = !!front && R.detail && r() < 0.55;
@@ -9411,7 +9434,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V297';
+const GAME_VERSION = 'V298';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

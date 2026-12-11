@@ -277,3 +277,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V304 — Rochers et buissons du désert réalistes
 - Rochers facettés : blocs irréguliers à arêtes nettes, dessus plus clair, base enterrée, éclats de pierre autour des gros rochers (plus de « boules » lisses)
 - Buissons secs du désert : touffes irrégulières de plusieurs boules et tiges sèches
+
+## V305 — Montagnes et prairies naturelles
+- Roche multi-échelle : grain fin de près, grandes masses de loin (plus de « craquelures » géantes répétées sur les montagnes), ravines sombres sur les parois raides
+- Montagnes aux épaules arrondies (profil moins « pyramide »)
+- Prairies moins saturées, avec de grandes plaques d'herbe sèche

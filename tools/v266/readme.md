@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.12 — Immeubles de verre et routes mouillées
+- **Immeubles de verre** : les tours vitrées de la ville ont maintenant un toit en verre bleuté avec sa trame de panneaux ; le ciel s'y reflète, les nuages y glissent lentement et un éclat de soleil le traverse en diagonale. La nuit, le verre devient bleu nuit avec quelques bureaux encore allumés.
+- **Routes mouillées sous l'orage** : pendant la pluie, l'asphalte s'assombrit et brille : de longues taches de reflet de ciel (orangées la nuit, sous les lampadaires) s'étirent le long des routes.
+- **Correction de perspective** : les reflets sur les toits en tôle (3.08), les pigeons (3.10) et les bandes de néon (3.05) suivent maintenant exactement le relief des toits quand la caméra bouge, au lieu d'être posés au pied du bâtiment.
+
 ## Nouveautés 3.11 — Traînées, égouts fumants et air chaud
 - **Traînée des balles de sniper** : les tirs de fusils de précision et de tireur d'élite laissent dans l'air une fine traînée de vapeur blanche qui se dilate, ondule et s'efface en un peu plus d'une seconde. On voit d'où vient le tir.
 - **Bouches d'égout en ville** : des plaques d'égout à grille sont posées le long des routes de la Grande Ville ; le matin, la nuit et sous la pluie, une vapeur blanche s'en échappe et dérive.

@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.18 — Feux tricolores et marchands ambulants
+- **Feux tricolores** : aux grands carrefours de la Grande Ville, quatre feux sur poteaux passent du vert à l'orange puis au rouge (cycle de 16 secondes, une direction après l'autre), avec leur halo lumineux et des lignes d'arrêt blanches au sol.
+- **La circulation les respecte** : les voitures et scooters (v3.16) s'arrêtent à la ligne quand le feu est rouge (ou orange s'ils ont le temps de freiner) et repartent au vert.
+- **Marchands ambulants** : au bord des rues, des charrettes en bois sous un parasol rayé rouge et blanc vendent des oranges, des pastèques, des bambalouni ou du maïs grillé sur la braise. Le marchand, chéchia rouge sur la tête, attend à côté et s'enfuit en courant au premier coup de feu, en abandonnant sa charrette ; il revient une minute plus tard.
+
 ## Nouveautés 3.17 — Terrasses de café
 - **Terrasses** : devant les cafés, les commerces et certains immeubles de ville, des petites tables rondes avec leurs chaises en bois s'installent sur le trottoir, certaines sous un parasol rayé (rouge, blanc, bleu ou vert). Des clients y sont attablés devant leurs verres de thé.
 - **Panique au premier coup de feu** : dès qu'un tir ou une explosion éclate à proximité, les clients se lèvent et s'enfuient en courant, en renversant une partie des chaises et en laissant du thé renversé sur les tables. Ils reviennent s'asseoir un peu plus d'une minute après.

@@ -27,6 +27,7 @@ function traffic(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)
     if(game.mode==='play'){if(th&&(th.x-c.x)**2+(th.y-c.y)**2<650*650)c.run=6;c.run-=dt;
       let block=false;const fx=c.x+Math.cos(c.a)*36,fy=c.y+Math.sin(c.a)*36;for(const e of ents){if(!e.alive||e.inPlane||e.air>0)continue;if((e.x-fx)**2+(e.y-fy)**2<30*30){block=true;break}}if(!block)for(const v of vehs){if(v.alive&&v.drv&&(v.x-fx)**2+(v.y-fy)**2<34*34){block=true;break}}
       for(const o of TF.list){if(o!==c&&(o.x-fx)**2+(o.y-fy)**2<26*26){block=true;break}}
+      const TLs=self.SFTL;if(!block&&TLs&&TLs.list&&TLs.list.length&&TLs.state){const ca=Math.cos(c.a),sa=Math.sin(c.a);for(const q of TLs.list){const dx=q.x-c.x,dy=q.y-c.y,ah=dx*ca+dy*sa,lat=Math.abs(-dx*sa+dy*ca);if(ah<30||ah>95||lat>75)continue;const st=TLs.state(q,Math.abs(ca)>Math.abs(sa));if(st==='r'||(st==='y'&&ah>50)){block=true;break}}}
       const target=block?0:(c.run>0?c.sp*1.9:c.sp);c.v+=(target-c.v)*Math.min(1,dt*(block?4:1.2));c.d+=c.v*dt;
       let [x0,y0]=rd[c.i],[x1,y1]=rd[c.j],L=Math.hypot(x1-x0,y1-y0);while(c.d>L){c.d-=L;c.i=c.j;c.j=c.i+c.dir;if(c.j<0||c.j>=rd.length){c.dead=1;break}[x0,y0]=rd[c.i];[x1,y1]=rd[c.j];L=Math.hypot(x1-x0,y1-y0)}
       if(c.dead){TF.list.splice(i,1);continue}const ux=(x1-x0)/L,uy=(y1-y0)/L,ta=Math.atan2(uy,ux);c.x=x0+ux*c.d+(-uy)*lane;c.y=y0+uy*c.d+ux*lane;c.a+=Math.atan2(Math.sin(ta-c.a),Math.cos(ta-c.a))*Math.min(1,dt*6);

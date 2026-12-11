@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.09 — Vagues sur les rochers et pluie réaliste
+- **Vagues qui se brisent sur les rochers** : des rochers sombres et mouillés émergent de l'eau peu profonde le long des côtes. À intervalles réguliers, une vague vient s'y écraser : gerbe d'écume blanche côté large, embruns qui jaillissent, puis anneaux d'écume qui s'éloignent. Les rochers côtiers existants profitent aussi de ces vagues.
+- **Gouttes de pluie sur l'écran** : pendant les orages, de vraies gouttes se posent sur l'écran comme sur l'objectif d'une caméra, avec leur reflet de lumière ; certaines glissent vers le bas en laissant une traînée humide. Elles s'arrêtent quand tu es à l'abri dans un bâtiment.
+- **Ronds de pluie sur l'eau** : sous l'orage, la mer, les lacs et les oasis se couvrent de petits ronds qui s'élargissent là où tombent les gouttes.
+
 ## Nouveautés 3.08 — Nuages, reflets et brume
 - **Nuages qui passent devant le soleil** : toutes les 35 à 75 secondes environ, l'ombre d'un grand nuage traverse l'île en glissant avec le vent, et assombrit doucement le paysage, les bâtiments et les soldats sur son passage (pas la nuit ni sous la pluie).
 - **Reflets du soleil sur les toits en tôle** : hangars, entrepôts du port, fermes, cabanes et casernes ont des toits métalliques qui brillent par moments : un reflet clair glisse sur la tôle et une petite étoile de lumière scintille.

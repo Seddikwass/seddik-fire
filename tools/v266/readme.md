@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.11 — Traînées, égouts fumants et air chaud
+- **Traînée des balles de sniper** : les tirs de fusils de précision et de tireur d'élite laissent dans l'air une fine traînée de vapeur blanche qui se dilate, ondule et s'efface en un peu plus d'une seconde. On voit d'où vient le tir.
+- **Bouches d'égout en ville** : des plaques d'égout à grille sont posées le long des routes de la Grande Ville ; le matin, la nuit et sous la pluie, une vapeur blanche s'en échappe et dérive.
+- **Air qui tremble au-dessus des flammes** : au-dessus des incendies et des véhicules en feu, l'image ondule comme l'air brûlant dans la réalité.
+
 ## Nouveautés 3.10 — Orage, feuilles et pigeons
 - **Arbres secoués par l'orage** : sous la pluie, les arbres et surtout les palmiers plient fort dans le sens du vent, par rafales irrégulières, avec un petit tremblement des feuilles.
 - **Feuilles arrachées** : pendant l'orage, des feuilles vertes et sèches s'arrachent des arbres et tourbillonnent dans le vent en tournant sur elles-mêmes avant de disparaître.

@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## Nouveautés 3.08 — Nuages, reflets et brume
+- **Nuages qui passent devant le soleil** : toutes les 35 à 75 secondes environ, l'ombre d'un grand nuage traverse l'île en glissant avec le vent, et assombrit doucement le paysage, les bâtiments et les soldats sur son passage (pas la nuit ni sous la pluie).
+- **Reflets du soleil sur les toits en tôle** : hangars, entrepôts du port, fermes, cabanes et casernes ont des toits métalliques qui brillent par moments : un reflet clair glisse sur la tôle et une petite étoile de lumière scintille.
+- **Brume du matin sur la mer** : au début des parties de jour, des nappes de brume flottent au ras de l'eau et dérivent lentement, puis se dissipent quand le soleil monte.
+
 ## Nouveautés 3.07 — Ombres du soir et soleil couchant
 - **Ombres qui s'allongent avec l'heure** : au fil de la partie, le soleil descend et les ombres des bâtiments et des arbres s'allongent et s'assombrissent, en tournant doucement vers l'horizontal comme en fin d'après-midi. Plus de grandes ombres sous un ciel d'orage (pluie) ni la nuit.
 - **Rayons du soleil couchant** : en fin de partie, de longs rayons de lumière dorée traversent l'image en diagonale et glissent lentement (pas sous la pluie).

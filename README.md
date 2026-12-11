@@ -237,3 +237,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - **Mer plus bleue** : moins de reflet blanc du ciel voilé, la couleur de l'eau ressort davantage.
 - **Côte lointaine basse** sur les circuits côtiers, au lieu d'un mur pâle à l'horizon.
 - Fond de mer continu sous les bandes d'eau, et seule la mer est abaissée au niveau de l'eau.
+
+## V297 — Réalisme des détails de la ville et du public
+- Volets à persiennes (lames horizontales, ombres, peinture usée) au lieu de rectangles pleins
+- Portes en planches peintes avec peinture écaillée ; vitres des fenêtres qui reflètent le ciel
+- Vitrines de jour : vraie vitre sombre réfléchissante, soubassement et bandeau d'enseigne (plus de panneaux marron « lumineux » en plein jour)
+- Spectateurs plus réalistes : pantalons (jean, chino, noir), chaussures, cou, avant-bras nus, casquettes, foulards, cheveux longs ; tissus moins saturés
+- Tozeur : lumière de jour naturelle, sable beige au lieu d'orange

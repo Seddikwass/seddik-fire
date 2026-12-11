@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V296</span>
+    <span id="build-tag" aria-label="Version">V297</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2241,6 +2241,19 @@ void main(){
       base *= 0.8 + 0.4*smoothstep(-0.25, 0.3, jn.g); }
     trans = 0.45; spec = 0.05;
   }
+  else if (mi == 21) {   // V297 — persiennes : lames horizontales inclinées, ombre sous chaque lame, peinture usée
+    float sl = fract(W.y*9.0), dk = smoothstep(0.0, 0.22, sl)*(1.0 - smoothstep(0.82, 1.0, sl)*0.6);
+    float fz = clamp(1.0 - dist/70.0, 0.0, 1.0);
+    base *= mix(0.84, 0.62 + 0.42*dk, fz);
+    if (uDetail > 0.5) { float wr = texture2D(uNoise, W.xz*3.1 + vec2(W.y*2.3)).r; base = mix(base, base*vec3(1.12,1.1,1.05) + 0.03, smoothstep(0.7, 0.95, wr)*0.6); }
+    n = normalize(n + vec3(0.0, (sl - 0.5)*0.9*fz, 0.0)); spec = 0.22; shin = 30.0; }
+  else if (mi == 25) {   // V297 — bois peint : planches verticales, joints sombres, peinture écaillée qui laisse voir le bois
+    float u = n.z*W.x - n.x*W.z, pk = fract(u*6.5), fz = clamp(1.0 - dist/60.0, 0.0, 1.0);
+    base *= mix(0.9, 0.7 + 0.3*smoothstep(0.0, 0.08, pk)*smoothstep(1.0, 0.92, pk), fz);
+    if (uDetail > 0.5) { float gr = texture2D(uNoise, vec2(u*0.6, W.y*0.05)).r, ch = texture2D(uNoise, vec2(u*1.7, W.y*1.3)).g;
+      base *= 0.92 + 0.16*gr; base = mix(base, vec3(0.07,0.05,0.035), smoothstep(0.8, 0.93, ch)*0.75*fz); }
+    base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.12);
+    n = normalize(n + vec3(n.z, 0.0, -n.x)*(pk - 0.5)*0.25*fz); spec = 0.18; shin = 24.0; }
   else if (mi == 23) { base = lin(uRim)*vCol.r; spec=1.1; shin=70.0; refl=0.55; }
   else if (mi == 24) { if (uDetail > 0.5) base *= 0.78 + 0.44*texture2D(uNoise, W.xz*0.13).g; trans = 0.38; spec = 0.05; }
   if (uDyn > 0.5 && (mi == 0 || mi == 1 || mi == 4 || mi == 23)) {
@@ -4774,7 +4787,7 @@ TRACKS.push(
 
 /* Nouveaux tracés tunisiens : oasis, palmeraies, forêts du Nord et îles. */
 TRACKS.push(
- Object.assign({}, TRACKS[1], {id:'tozeur_oasis',name:'Tozeur — Palmeraie & Chott',sub:'Tozeur • Palmeraie et chott',theme:'desert',seed:211,pts:[[0,-430,1],[20,-140,2],[120,100,4],[260,330,5],[460,360,3],[590,190,1],[520,-20,0],[650,-210,2],[510,-410,3],[300,-500,2],[110,-490,1]],env:{sky:[0.22,0.34,0.58],hor:[0.82,0.62,0.38],gnd:[0.38,0.3,0.18],fog:[0.78,0.59,0.38],fogDen:0.0019,sunDir:nrm([-0.55,0.5,0.22]),sunCol:[1.35,1.05,0.72],wet:0,clouds:0.12,sunSize:0.0021,haze:1,dust:[0.82,0.63,0.39],grade:GR([0.025,0.012,0.004],[1.08,0.98,0.86],0.3)},road:[0.2,0.18,0.15],cols:[[0.68,0.5,0.3],[0.62,0.45,0.27],[0.52,0.38,0.23],[0.72,0.56,0.35],[0.56,0.4,0.25],[0.64,0.47,0.29]]}),
+ Object.assign({}, TRACKS[1], {id:'tozeur_oasis',name:'Tozeur — Palmeraie & Chott',sub:'Tozeur • Palmeraie et chott',theme:'desert',seed:211,pts:[[0,-430,1],[20,-140,2],[120,100,4],[260,330,5],[460,360,3],[590,190,1],[520,-20,0],[650,-210,2],[510,-410,3],[300,-500,2],[110,-490,1]],env:{sky:[0.24,0.4,0.66],hor:[0.84,0.74,0.6],gnd:[0.4,0.33,0.22],fog:[0.8,0.71,0.58],fogDen:0.0017,sunDir:nrm([-0.55,0.5,0.22]),sunCol:[1.32,1.12,0.88],wet:0,clouds:0.12,sunSize:0.0021,haze:1,dust:[0.82,0.7,0.54],grade:GR([0.012,0.008,0.004],[1.04,1.0,0.93],0.22)},road:[0.2,0.18,0.15],cols:[[0.7,0.57,0.41],[0.64,0.52,0.37],[0.55,0.44,0.31],[0.74,0.62,0.45],[0.58,0.47,0.33],[0.66,0.54,0.38]]}),
  Object.assign({}, TRACKS[2], {id:'tabarka_forest',name:'Tabarka — Aiguilles & Forêt',sub:'Tabarka • Forêt de chênes et côte rocheuse',theme:'mountain',seed:227,pts:[[0,-410,8],[0,-120,12],[-100,110,22],[-40,340,30],[150,450,36],[360,370,28],[480,190,18],[420,10,14],[570,-160,20],[470,-380,15],[250,-480,10],[70,-470,8]],env:{sky:[0.17,0.36,0.7],hor:[0.62,0.71,0.79],gnd:[0.14,0.24,0.16],fog:[0.57,0.66,0.74],fogDen:0.0023,sunDir:nrm([0.32,0.82,-0.22]),sunCol:[1.16,1.12,1.02],wet:0.12,clouds:0.62,sunSize:0.001,grade:GR([0.0,0.01,0.02],[1.0,1.02,0.98],0.28)},road:[0.13,0.14,0.13],cols:[[0.22,0.34,0.2],[0.19,0.3,0.18],[0.14,0.24,0.15],[0.38,0.36,0.29],[0.34,0.34,0.31],[0.42,0.42,0.38]]}),
  Object.assign({}, TRACKS[3], {id:'kerkennah',name:'Kerkennah — Lagunes & Salines',sub:'Kerkennah • Lagunes, plages et salines',theme:'coast',seed:241,pts:[[0,-400,1],[10,-100,1],[100,170,2],[260,360,2],[450,340,1],[580,180,0],[510,0,0],[640,-170,1],[520,-370,2],[320,-480,1],[120,-470,0]],env:{sky:[0.24,0.45,0.78],hor:[0.78,0.83,0.86],gnd:[0.25,0.34,0.3],fog:[0.72,0.79,0.82],fogDen:0.0016,sunDir:nrm([-0.34,0.62,-0.24]),sunCol:[1.28,1.2,1.05],wet:0,clouds:0.18,sunSize:0.0018,grade:GR([0.01,0.024,0.034],[1.05,1.03,0.97],0.28)},road:[0.15,0.15,0.155],cols:[[0.65,0.62,0.49],[0.58,0.57,0.44],[0.48,0.5,0.4],[0.68,0.65,0.52],[0.55,0.52,0.43],[0.62,0.58,0.47]]}),
  Object.assign({}, TRACKS[5], {id:'gafsa_phosphate',name:'Gafsa — Mines de phosphate',sub:'Gafsa • Mines, collines et pistes',theme:'desert',seed:257,pts:[[0,-420,2],[0,-130,4],[-90,100,8],[-20,330,12],[170,440,14],[390,360,10],[500,180,6],[430,-20,4],[570,-190,7],[460,-400,5],[250,-490,3],[70,-470,2]],env:{sky:[0.2,0.31,0.52],hor:[0.7,0.53,0.35],gnd:[0.31,0.25,0.17],fog:[0.67,0.51,0.35],fogDen:0.0021,sunDir:nrm([-0.52,0.62,0.28]),sunCol:[1.22,1.0,0.75],wet:0,clouds:0.25,sunSize:0.0017,haze:1,dust:[0.78,0.58,0.37],grade:GR([0.025,0.014,0.006],[1.04,0.98,0.88],0.31)},road:[0.18,0.16,0.14],cols:[[0.55,0.42,0.27],[0.5,0.38,0.24],[0.43,0.32,0.2],[0.62,0.49,0.32],[0.48,0.38,0.27],[0.55,0.43,0.3]]})
@@ -5046,6 +5059,38 @@ function tnh(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; ret
 function tnoise(x, z) { const ix = Math.floor(x), iz = Math.floor(z); let fx = x - ix, fz = z - iz; fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz); const a = tnh(ix, iz), b = tnh(ix + 1, iz), c = tnh(ix, iz + 1), d = tnh(ix + 1, iz + 1); return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz; }
 function tfbm(x, z) { return tnoise(x, z) * 0.55 + tnoise(x * 2.03 + 17.1, z * 2.03 + 3.7) * 0.28 + tnoise(x * 4.1 + 5.3, z * 4.1 + 41.2) * 0.17; }
 const FAN_TPL = new Map();   // V242 : gabarits de spectateurs partagés entre circuits
+// V297 — spectateur plus réaliste : pantalon (jean, chino, noir), chaussures, cou, avant-bras nus en manches courtes,
+// casquette ou foulard pour certains, tissus moins saturés ; même encombrement qu'avant (gabarit partagé)
+const FAN_PANTS = [[0.13,0.18,0.3],[0.09,0.11,0.17],[0.42,0.37,0.27],[0.07,0.07,0.08],[0.2,0.26,0.38],[0.3,0.29,0.28]];
+const FAN_SCARF = [[0.55,0.36,0.42],[0.2,0.24,0.36],[0.86,0.84,0.8],[0.32,0.4,0.32],[0.6,0.5,0.4]];
+function fanFigure(mb, x, y, z, female, shirt, tone, hc, waving, vr) {
+  const L = shirt[0]*0.3 + shirt[1]*0.59 + shirt[2]*0.11, tn = shirt[0] > 0.8 && shirt[1] < 0.1;
+  const sh = tn ? shirt : [shirt[0] + (L - shirt[0]) * 0.16, shirt[1] + (L - shirt[1]) * 0.16, shirt[2] + (L - shirt[2]) * 0.16];
+  const pants = FAN_PANTS[vr % FAN_PANTS.length], shortS = (vr >> 1) % 3 !== 0, cap = !female && vr % 5 === 2, scarf = female && vr % 4 === 1;
+  // tête, cou, cheveux / casquette / foulard
+  sphere(mb, x, y + 1.18, z, female ? 0.152 : 0.165, tone, 3, -Math.PI / 2, Math.PI / 2, 8, 1.14, 0.94, 6);
+  if (scarf) { const sc = FAN_SCARF[(vr >> 2) % FAN_SCARF.length]; sphere(mb, x, y + 1.2, z - 0.02, 0.182, sc, 3, -1.25, Math.PI / 2, 8, 1.12, 0.96, 6); }
+  else if (cap) { const cc = [[0.72,0.1,0.1],[0.1,0.12,0.16],[0.9,0.9,0.88]][(vr >> 3) % 3]; sphere(mb, x, y + 1.27, z - 0.01, 0.172, cc, 3, -0.08, Math.PI / 2, 8, 0.62, 0.98, 3); mb.box(x, y + 1.28, z + 0.15, 0.24, 0.025, 0.16, cc, 3); }
+  else sphere(mb, x, y + 1.29, z - 0.028, female ? 0.168 : 0.172, hc, 3, -0.05, Math.PI / 2, 8, female ? 0.86 : 0.74, 0.96, 3);
+  if (female && !scarf) sphere(mb, x, y + 1.1, z - 0.1, 0.13, hc, 3, -Math.PI / 2, Math.PI / 2, 6, 1.5, 0.6, 4);   // cheveux longs dans le dos
+  bar(mb, [x, y + 1.0, z], [x, y + 0.84, z], 0.06, scarf ? FAN_SCARF[(vr >> 2) % FAN_SCARF.length] : tone, 3, 0.055, 6);
+  // buste (épaules arrondies) et bassin dans la couleur du pantalon
+  sphere(mb, x, y + 0.63, z, female ? 0.228 : 0.245, sh, 3, -Math.PI / 2, Math.PI / 2, 8, 1.32, 0.76, 6);
+  sphere(mb, x, y + 0.36, z, female ? 0.2 : 0.19, pants, 3, -Math.PI / 2, Math.PI / 2, 8, 0.62, 0.8, 5);
+  const elbowL = waving ? [x - 0.3, y + 0.98, z] : [x - 0.3, y + 0.6, z + 0.01], elbowR = waving ? [x + 0.32, y + 0.94, z] : [x + 0.3, y + 0.62, z + 0.01];
+  const handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.33, y + 0.42, z + 0.04], handR = [x + 0.36, y + (waving ? 1.22 : 0.45), z + 0.04];
+  const shL = [x - 0.2, y + 0.79, z], shR = [x + 0.2, y + 0.79, z];
+  for (const [s0, e, hnd] of [[shL, elbowL, handL], [shR, elbowR, handR]]) {
+    const mid = shortS ? [s0[0] + (e[0] - s0[0]) * 0.55, s0[1] + (e[1] - s0[1]) * 0.55, s0[2] + (e[2] - s0[2]) * 0.55] : e;
+    bar(mb, s0, mid, 0.07, sh, 3, 0.062, 6);
+    bar(mb, mid, e, 0.055, shortS ? tone : sh, 3, 0.052, 6); bar(mb, e, hnd, 0.05, shortS ? tone : sh, 3, 0.044, 6);
+    sphere(mb, hnd[0], hnd[1], hnd[2], 0.058, tone, 3, -Math.PI / 2, Math.PI / 2, 5, 1.1, 0.8, 4);
+  }
+  // jambes légèrement écartées et chaussures
+  const shoe = vr % 3 === 0 ? [0.86,0.86,0.84] : [0.1,0.09,0.09];
+  for (const sd of [-1, 1]) { bar(mb, [x + sd * 0.095, y + 0.32, z], [x + sd * 0.12, y + 0.07, z], 0.078, pants, 3, 0.062, 6);
+    sphere(mb, x + sd * 0.12, y + 0.045, z + 0.04, 0.065, shoe, 3, 0, Math.PI / 2, 6, 0.7, 1.7, 3); }
+}
 function buildTrack(def, quality) {
   const rng = mulberry(def.seed), r = rng;
   const W = W_HALF, theme = def.theme;
@@ -5321,8 +5366,8 @@ function buildTrack(def, quality) {
         const hc = hair[(n * 2 + row + i) % hair.length];
         const waving = (n + row + i) % 3 !== 1, handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.36, y + 0.48, z + 0.02];
         // V242 — le corps est un gabarit construit une fois par apparence, puis recopié : chargement bien plus rapide
-        const tk = (female ? 1 : 0) + '|' + shirt + '|' + tone + '|' + hc + '|' + (waving ? 1 : 0);
-        let tpl = FAN_TPL.get(tk); if (!tpl) { const tb = new MB(); fanBody(tb, 0, 0, 0, female, shirt, tone, hc, waving); tpl = tb.a; FAN_TPL.set(tk, tpl); }
+        const vr = (i * 7 + n * 13 + row * 5) % 24, tk = (female ? 1 : 0) + '|' + shirt + '|' + tone + '|' + hc + '|' + (waving ? 1 : 0) + '|' + vr;
+        let tpl = FAN_TPL.get(tk); if (!tpl) { const tb = new MB(); fanBody(tb, 0, 0, 0, female, shirt, tone, hc, waving, vr); tpl = tb.a; FAN_TPL.set(tk, tpl); }
         const A = mb.a; for (let v = 0; v < tpl.length; v += STRIDE) A.push(tpl[v] + x, tpl[v + 1] + y, tpl[v + 2] + z, tpl[v + 3], tpl[v + 4], tpl[v + 5], tpl[v + 6], tpl[v + 7], tpl[v + 8], tpl[v + 9], tpl[v + 10]);
         if (waving && (n + row + i) % 2 === 0) {
           const ii = ((i % N) + N) % N, tg = [tx[ii], 0, tz[ii]], nr = [-rx[ii] * side, 0, -rz[ii] * side], top = [handL[0], handL[1] + 0.62, handL[2]];
@@ -5330,23 +5375,7 @@ function buildTrack(def, quality) {
           flagQuad(mb, [top[0] + tg[0] * 0.27, top[1] - 0.17, top[2] + tg[2] * 0.27], 0.52, 0.34, tg, nr, 8);
         }
       }
-    function fanBody(mb, x, y, z, female, shirt, tone, hc, waving) {
-        sphere(mb, x, y + 1.18, z, female ? 0.155 : 0.17, tone, 3, -Math.PI / 2, Math.PI / 2, 6, 1.12, 0.92, 4);
-        sphere(mb, x, y + 1.29, z - 0.025, 0.17, hc, 3, -0.05, Math.PI / 2, 6, 0.78, 0.95, 3);
-        bar(mb, [x, y + 0.97, z], [x, y + 0.82, z], 0.065, tone, 3, 0.06, 5);
-        sphere(mb, x, y + 0.61, z, female ? 0.235 : 0.25, shirt, 3, -Math.PI / 2, Math.PI / 2, 6, 1.35, 0.78, 4);
-        sphere(mb, x, y + 0.34, z, 0.19, shirt, 3, -Math.PI / 2, Math.PI / 2, 4, 0.72, 0.78, 4);
-        const shoulderL = [x - 0.19, y + 0.78, z], shoulderR = [x + 0.19, y + 0.78, z];
-        const handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.36, y + 0.48, z + 0.02];
-        const handR = [x + 0.36, y + (waving ? 1.22 : 0.5), z + 0.02];
-        bar(mb, shoulderL, handL, 0.065, shirt, 3, 0.055, 5);
-        bar(mb, shoulderR, handR, 0.065, shirt, 3, 0.055, 5);
-        sphere(mb, handL[0], handL[1], handL[2], 0.065, tone, 3, -Math.PI / 2, Math.PI / 2, 3, 1, 1, 4);
-        sphere(mb, handR[0], handR[1], handR[2], 0.065, tone, 3, -Math.PI / 2, Math.PI / 2, 3, 1, 1, 4);
-        const legC = [0.09,0.09,0.1];
-        bar(mb, [x - 0.1, y + 0.28, z], [x - 0.12, y + 0.04, z], 0.075, legC, 3, 0.065, 5);
-        bar(mb, [x + 0.1, y + 0.28, z], [x + 0.12, y + 0.04, z], 0.075, legC, 3, 0.065, 5);
-      }
+    function fanBody(mb, x, y, z, female, shirt, tone, hc, waving, vr) { fanFigure(mb, x, y, z, female, shirt, tone, hc, waving, vr); }
     // drapeau tunisien plat (rouge, disque blanc, croissant et étoile rouges) dans le plan formé par la tangente et la verticale
     function flagQuad(mb, C, w, h, tg, nr, seg = 12) {
       const U = [0, 1, 0], P2 = (u, v, k) => [C[0] + tg[0] * u + nr[0] * k * 0.006, C[1] + v, C[2] + tg[2] * u + nr[2] * k * 0.006];
@@ -5977,13 +6006,10 @@ function buildTrack(def, quality) {
   }
   function crowdFan(mb, x, y, z, i, n, row, side, skin, shirts, hair) {
     const female = (n + row) % 2 === 0, shirt = shirts[(i + n * 3 + row * 2) % shirts.length], tone = skin[(n + i + row) % skin.length], hc = hair[(n * 2 + row + i) % hair.length];
-    sphere(mb, x, y + 1.18, z, female ? 0.155 : 0.17, tone, 3, -Math.PI / 2, Math.PI / 2, 8, 1.12, 0.92);
-    sphere(mb, x, y + 1.29, z - 0.025, 0.17, hc, 3, -0.05, Math.PI / 2, 7, 0.78, 0.95);
-    sphere(mb, x, y + 0.61, z, female ? 0.235 : 0.25, shirt, 3, -Math.PI / 2, Math.PI / 2, 8, 1.35, 0.78);
-    sphere(mb, x, y + 0.34, z, 0.19, shirt, 3, -Math.PI / 2, Math.PI / 2, 7, 0.72, 0.78);
-    const up = (n + row) % 3 !== 1, hL = up ? [x - 0.32, y + 1.32, z] : [x - 0.36, y + 0.48, z], hR = up ? [x + 0.33, y + 1.3, z] : [x + 0.36, y + 0.5, z];
-    bar(mb, [x - 0.19, y + 0.78, z], hL, 0.065, shirt, 3, 0.055, 5); bar(mb, [x + 0.19, y + 0.78, z], hR, 0.065, shirt, 3, 0.055, 5);
-    bar(mb, [x - 0.1, y + 0.28, z], [x - 0.12, y + 0.04, z], 0.075, [0.09, 0.09, 0.1], 3, 0.065, 5); bar(mb, [x + 0.1, y + 0.28, z], [x + 0.12, y + 0.04, z], 0.075, [0.09, 0.09, 0.1], 3, 0.065, 5);
+    const up = (n + row) % 3 !== 1, hL = up ? [x - 0.34, y + 1.28, z] : [x - 0.33, y + 0.42, z], vr = (i * 7 + n * 13 + row * 5) % 24;
+    const tk = 'c' + (female ? 1 : 0) + '|' + shirt + '|' + tone + '|' + hc + '|' + (up ? 1 : 0) + '|' + vr;   // V297 — même silhouette réaliste que les tribunes
+    let tpl = FAN_TPL.get(tk); if (!tpl) { const tb = new MB(); fanFigure(tb, 0, 0, 0, female, shirt, tone, hc, up, vr); tpl = tb.a; FAN_TPL.set(tk, tpl); }
+    const A = mb.a; for (let v = 0; v < tpl.length; v += STRIDE) A.push(tpl[v] + x, tpl[v + 1] + y, tpl[v + 2] + z, tpl[v + 3], tpl[v + 4], tpl[v + 5], tpl[v + 6], tpl[v + 7], tpl[v + 8], tpl[v + 9], tpl[v + 10]);
     if (up && (n + row) % 2 === 0) { const ii = ((i % N) + N) % N, tg = [tx[ii], 0, tz[ii]], nr = [-rx[ii] * side, 0, -rz[ii] * side], top = [hL[0], hL[1] + 0.6, hL[2]]; bar(mb, hL, top, 0.012, [0.75, 0.75, 0.78], 4, 0.012, 4); crowdFlag(mb, [top[0] + tg[0] * 0.27, top[1] - 0.17, top[2] + tg[2] * 0.27], 0.52, 0.34, tg, nr); }
   }
   function windowsOnFace(mb, P, hx, hz, h, face, prob, warm, yaw = 0) {
@@ -6046,12 +6072,12 @@ function buildTrack(def, quality) {
           if (r() > 0.85) continue;
           const u = -along / 2 + 1.6 + k * 3.2 + (along - 2 - nc * 3.2) / 2 + 1.6 - 1.6, yy = fy * 3.3 + 1.0;
           const Q = (du, dd) => isX ? P(sg * (hx + dd), yy, u + du) : P(u + du, yy, sg * (hz + dd));
-          const g = Q(0, 0.03); mb.box(g[0], g[1], g[2], isX ? 0.06 : 1.0, 1.6, isX ? 1.0 : 0.06, GL, 0, yaw);
+          const g = Q(0, 0.03); mb.box(g[0], g[1], g[2], isX ? 0.06 : 1.0, 1.6, isX ? 1.0 : 0.06, GL, 3, yaw);   // V297 — vitre qui reflète le ciel
           if (R.detail) { arch(isX, sg, u, yy + 1.6, 0.5, 0.06, GL); arch(isX, sg, u, yy + 1.6, 0.62, 0.035, V3.sc(c, 0.86), 18);
             if ((fy === 0 || r() < 0.35) && !(TP.mouch && fy > 0 && r() < TP.mouch)) {   // grille bombée (kafess)
               for (let b = -2; b <= 2; b++) bar(mb, FQ(isX, sg, u + b * 0.2, yy - 0.05, 0.08), FQ(isX, sg, u + b * 0.2, yy + 1.65, 0.08 + (2 - Math.abs(b)) * 0.06), 0.018, sh, 4, 0.018, 4);
               bar(mb, FQ(isX, sg, u - 0.5, yy + 0.8, 0.12), FQ(isX, sg, u + 0.5, yy + 0.8, 0.12), 0.018, sh, 4, 0.018, 4); } }
-          for (const sd of [-1, 1]) { const q = Q(sd * 0.82, 0.07); mb.box(q[0], q[1], q[2], isX ? 0.05 : 0.6, 1.6, isX ? 0.6 : 0.05, sh, 0, yaw); }
+          for (const sd of [-1, 1]) { const q = Q(sd * 0.82, 0.07); mb.box(q[0], q[1], q[2], isX ? 0.05 : 0.6, 1.6, isX ? 0.6 : 0.05, sh, 21, yaw); }   // V297 — volets à lames (persiennes)
           if (TP.mouch && fy > 0 && r() < TP.mouch) { const m2 = Q(0, 0.4); mb.box(m2[0], m2[1] - 0.2, m2[2], isX ? 0.8 : 1.6, 2.1, isX ? 1.6 : 0.8, TP.mouchC || [0.42, 0.28, 0.16], 0, yaw); }
         }
       }
@@ -6059,7 +6085,7 @@ function buildTrack(def, quality) {
       if (tnDoor) {
         const isX = true, sg = front, u = (r() - 0.5) * Math.max(0, dAl - 4);
         const fr = FQ(isX, sg, u, 0, 0.05); mb.box(fr[0], fr[1], fr[2], 0.1, 2.5, 1.9, STONE, 18, yaw); arch(isX, sg, u, 2.5, 0.95, 0.1, STONE, 18);
-        const dr = FQ(isX, sg, u, 0, 0.12); mb.box(dr[0], dr[1], dr[2], 0.06, 2.4, 1.5, sh, 0, yaw); arch(isX, sg, u, 2.4, 0.75, 0.15, sh);
+        const dr = FQ(isX, sg, u, 0, 0.12); mb.box(dr[0], dr[1], dr[2], 0.06, 2.4, 1.5, sh, 25, yaw); arch(isX, sg, u, 2.4, 0.75, 0.15, sh, 25);   // V297 — porte en planches peintes
         for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) { const st = FQ(isX, sg, u - 0.45 + a * 0.45, 0.45 + b * 0.5, 0.17); mb.box(st[0], st[1], st[2], 0.04, 0.05, 0.05, [0.12, 0.12, 0.13], 4, yaw); }
         const pl = FQ(isX, sg, 0, 0, 0.02); mb.box(pl[0], pl[1], pl[2], 0.05, 0.55, dAl + 0.02, V3.sc(sh, 0.9), 0, yaw);   // soubassement peint
         if (r() < (TP.dome > 0.1 ? 0.55 : 0.25)) {   // bougainvillier qui grimpe sur le mur
@@ -6080,10 +6106,17 @@ function buildTrack(def, quality) {
       const span = 2 * hz - 2.4, np = Math.max(1, Math.round(span / 2.6)), pw = span / np;
       for (let k = 0; k < np; k++) {
         const z0 = -hz + 1.2 + k * pw + 0.09, z1 = z0 + pw - 0.18;
-        mb.quad(P(fx, 0.5, z0), P(fx, 0.5, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(sc, 0.1), 2, V3.sc(sc, 0.1), V3.sc(sc, 0.27), V3.sc(sc, 0.27));
+        if (def.env && def.env.night) mb.quad(P(fx, 0.5, z0), P(fx, 0.5, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(sc, 0.1), 2, V3.sc(sc, 0.1), V3.sc(sc, 0.27), V3.sc(sc, 0.27));
+        else {   // V297 — de jour : vraie vitre sombre qui reflète la rue et le ciel, intérieur à peine éclairé, soubassement et bandeau
+          const gi = r() < 0.5 ? [0.05, 0.055, 0.06] : [0.07, 0.065, 0.055];
+          mb.quad(P(fx, 0.55, z0), P(fx, 0.55, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(gi, 0.7), 3, V3.sc(gi, 0.7), V3.sc(gi, 1.5), V3.sc(gi, 1.5));
+          const lp = P(fx + front * 0.005, 2.9, (z0 + z1) / 2); mb.box(lp[0], lp[1], lp[2], 0.02, 0.08, (z1 - z0) * 0.8, V3.sc(sc, 0.5), 2, yaw);
+          const kb = P(fx + front * 0.03, 0.0, (z0 + z1) / 2); mb.box(kb[0], kb[1], kb[2], 0.08, 0.55, z1 - z0, [0.3, 0.3, 0.31], 18, yaw);
+        }
         const pm = P(front * (hx + 0.1), 0.4, -hz + 1.2 + k * pw); mb.box(pm[0], pm[1], pm[2], 0.12, 2.85, 0.18, [0.08, 0.08, 0.09], 4, yaw);
       }
       const pe = P(front * (hx + 0.1), 0.4, hz - 1.2); mb.box(pe[0], pe[1], pe[2], 0.12, 2.85, 0.18, [0.08, 0.08, 0.09], 4, yaw);
+      if (!(def.env && def.env.night)) { const fc = [[0.12, 0.14, 0.18], [0.55, 0.1, 0.08], [0.9, 0.88, 0.82], [0.1, 0.3, 0.5]][Math.floor(r() * 4)], fb = P(front * (hx + 0.12), 3.15, 0); mb.box(fb[0], fb[1], fb[2], 0.12, 0.42, 2 * hz - 2.2, fc, 4, yaw); }
       if (r() < 0.6) {
         const aw = [[0.55, 0.1, 0.08], [0.1, 0.32, 0.55], [0.12, 0.38, 0.2], [0.6, 0.45, 0.15]][Math.floor(r() * 4)];
         mb.quad(P(fx, 3.45, -hz + 1.1), P(fx, 3.45, hz - 1.1), P(front * (hx + 1.3), 2.95, hz - 1.1), P(front * (hx + 1.3), 2.95, -hz + 1.1), aw, 0);
@@ -9378,7 +9411,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V296';
+const GAME_VERSION = 'V297';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

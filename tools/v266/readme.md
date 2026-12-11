@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## Nouveautés 3.17 — Terrasses de café
+- **Terrasses** : devant les cafés, les commerces et certains immeubles de ville, des petites tables rondes avec leurs chaises en bois s'installent sur le trottoir, certaines sous un parasol rayé (rouge, blanc, bleu ou vert). Des clients y sont attablés devant leurs verres de thé.
+- **Panique au premier coup de feu** : dès qu'un tir ou une explosion éclate à proximité, les clients se lèvent et s'enfuient en courant, en renversant une partie des chaises et en laissant du thé renversé sur les tables. Ils reviennent s'asseoir un peu plus d'une minute après.
+
 ## Nouveautés 3.16 — Circulation
 - **Voitures et scooters qui roulent** : dans les villes et les villages, des voitures (dont des taxis jaunes) et des scooters avec leur conducteur casqué circulent sur les routes, à droite de la chaussée, en suivant les virages. Feux arrière plus rouges au freinage ; la nuit, phares allumés qui éclairent la route devant eux.
 - **Ils respectent les soldats** : ils ralentissent et s'arrêtent net si un soldat, un véhicule conduit ou un autre usager est devant eux, puis repartent.

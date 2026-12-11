@@ -1,0 +1,6 @@
+/* ===== v3.04 — Prime de survie ===== */
+#sfSurv{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translate(-50%,-8px) scale(.92);z-index:30;padding:6px 14px;border-radius:999px;background:linear-gradient(180deg,rgba(28,48,30,.9),rgba(14,26,16,.88));border:1px solid rgba(120,230,150,.6);color:#d8ffe2;font:800 12px/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 14px rgba(90,220,130,.25);pointer-events:none;opacity:0;white-space:nowrap}
+#sfSurv.on{animation:sfSurvIn 2.8s ease forwards}
+@keyframes sfSurvIn{0%{opacity:0;transform:translate(-50%,-8px) scale(.92)}10%{opacity:1;transform:translate(-50%,0) scale(1.04)}18%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px) scale(1)}}
+.sfSurvEnd b{color:#7be39a}
+@media (prefers-reduced-motion:reduce){#sfSurv.on{animation:none;opacity:1}}

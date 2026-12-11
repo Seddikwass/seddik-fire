@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.04 — Plages vivantes et prime de survie
+- **Plages vivantes** : serviettes de plage rayées, sandales, châteaux de sable avec leur petit drapeau et leur seau, coquillages, et traces de pas qui partent des serviettes vers la mer (aussi au bord des oasis).
+- **Crabes** : ils trottinent de côté sur le sable et filent dans l'eau dès qu'un soldat approche ou qu'une explosion retentit.
+- **Carrosseries brillantes** : un reflet de soleil glisse lentement sur les voitures, jeeps, buggys, pickups et motos, avec un haut plus clair et un bas plus sombre qui donnent du volume (reflet plus discret la nuit).
+- **Prime de survie** : chaque minute passée en vie rapporte de l'XP, de plus en plus (+20, +25, +30… jusqu'à +50 par minute), annoncée par une pastille verte et un petit son. Le total s'ajoute en fin de partie avec la ligne « Primes de survie ».
+
 ## Nouveautés 3.03 — Image plus claire
 - **Voiles allégés** : la vignette sombre des bords, le grain, la teinte orange des jours de tempête de sable et les traînées de sable sont nettement réduits. Les couleurs de l'île (mer, plages, sable, végétation, toits) ressortent beaucoup mieux.
 - **Brume du matin plus légère** : la brume du début de partie est moitié moins épaisse.

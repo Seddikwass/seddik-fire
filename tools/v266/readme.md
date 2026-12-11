@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.19 — Barques de pêche
+
+- Des barques de pêche tunisiennes (coques peintes bleu, blanc, jaune ou rouge, filets, pêcheur) naviguent près des côtes et contournent la terre.
+- Sillage en V avec écume qui s'élargit puis s'efface, remous blanc derrière le moteur.
+- Des mouettes tournent derrière chaque barque le jour ; la nuit, une lanterne s'allume à la proue.
+
 ## Nouveautés 3.18 — Feux tricolores et marchands ambulants
 - **Feux tricolores** : aux grands carrefours de la Grande Ville, quatre feux sur poteaux passent du vert à l'orange puis au rouge (cycle de 16 secondes, une direction après l'autre), avec leur halo lumineux et des lignes d'arrêt blanches au sol.
 - **La circulation les respecte** : les voitures et scooters (v3.16) s'arrêtent à la ligne quand le feu est rouge (ou orange s'ils ont le temps de freiner) et repartent au vert.

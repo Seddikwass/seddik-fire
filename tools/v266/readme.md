@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.20 — Vagues sur le sable
+
+- Les vagues montent et redescendent sur la plage : une nappe d'eau claire glisse sur le sable avec un liseré d'écume, puis se retire en laissant des bulles.
+- Le sable est plus foncé là où l'eau passe, et un second rouleau d'écume arrive du large. Les vagues sont plus fortes sous la pluie.
+- Des reflets du soleil scintillent sur la mer, plus dorés en fin de partie quand le soleil descend.
+
 ## Nouveautés 3.19 — Barques de pêche
 
 - Des barques de pêche tunisiennes (coques peintes bleu, blanc, jaune ou rouge, filets, pêcheur) naviguent près des côtes et contournent la terre.

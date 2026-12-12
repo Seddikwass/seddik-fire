@@ -39,5 +39,7 @@ function glints(){if(LOWD||stats.tod==='night'||document.body.classList.contains
     ctx.fillStyle='rgba('+col+','+(a*.9).toFixed(3)+')';ctx.beginPath();ctx.ellipse(px,py,L,1.1,0,0,TAU);ctx.fill();
     ctx.fillStyle='rgba('+col+','+(a*.5).toFixed(3)+')';ctx.beginPath();ctx.ellipse(px,py,1,L*.45,0,0,TAU);ctx.fill()}
   ctx.restore()}
+self.SFSHORE={near(x,y,m){const cx=Math.floor(x/CK),cy=Math.floor(y/CK);let best=null,bd=m*m;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const p of chunk(cx+i,cy+j)){const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;best=p}}return best},
+  reach(p){const amp=document.body.classList.contains('sfRain')?1.35:1;return (p.sand?R:R*.35)*amp*(.5+.5*Math.sin(TIME*.55+p.ph*6))},rise(p){return Math.cos(TIME*.55+p.ph*6)>0}};
 {const _d=drawScorches;drawScorches=function(){try{shore();glints()}catch(e){}return _d.apply(this,arguments)}}
 }

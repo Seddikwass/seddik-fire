@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.24 — Empreintes dans le sable mouillé
+
+- Les pas laissés sur la bande de sable mouillé sont plus profonds et plus sombres, avec un petit bourrelet de sable autour, le talon et la pointe marqués.
+- Après quelques secondes, l'eau remonte dans l'empreinte et fait un petit reflet.
+- Quand la vague passe dessus, l'empreinte s'adoucit puis disparaît. Les pas sur le sable sec ne changent pas.
+
 ## Nouveautés 3.23 — Chats des rues
 
 - Des chats vivent au pied des murs des maisons, de la médina, des boutiques et des fermes : roux tigrés, noirs, blancs, gris, tricolores.

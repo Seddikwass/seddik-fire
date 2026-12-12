@@ -300,3 +300,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Éclairage précalculé des circuits de nuit (Carthage de nuit…) : même logique, les fenêtres allumées ressortent sur les façades sombres
 - Feux de croisement : coupure nette vers le haut et portée réaliste (plus de façades illuminées à 60 m)
 - Clair de lune plus faible et ambiance nocturne plus sombre en mode « Nuit »
+
+## V310 — Pluie réaliste
+- Correction : la pluie restait « oubliée » à l'ancien endroit quand la caméra sautait (caméras TV du replay, remise en piste…) ; elle suit maintenant toujours la caméra
+- Gouttes en fins rubans orientés vers la caméra (visibles même sur écran haute définition), plus nombreuses
+- Ciel couvert : lumière diffuse et grise venant d'en haut (plus d'ombres de soleil sur les façades), ambiance plus sombre
+- Murs mouillés plus sombres avec des coulures verticales

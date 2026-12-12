@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V309</span>
+    <span id="build-tag" aria-label="Version">V310</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2316,6 +2316,10 @@ void main(){
 #ifndef LITE
     if (uCldSh > 0.0 && uDetail > 0.5) sh *= 1.0 - uCldSh*smoothstep(0.5, 0.72, texture2D(uNoise, W.xz*0.0014 + vec2(uTime*0.0055, uTime*0.0035)).b);   // V281 — ombres des nuages qui glissent
 #endif
+    if (uWet > 0.5 && (mi == 18 || mi == 0 || mi == 17 || mi == 28) && abs(n.y) < 0.6) {   // V310 — murs mouillés : plus sombres, coulures verticales sous les rebords
+      float st = texture2D(uNoise, vec2(W.x*0.9 + W.z*0.9, W.y*0.04)).r;
+      base *= 0.8 - 0.14*smoothstep(0.45, 0.85, st);
+    }
     vec3 sun = lin(uSunCol)*mix(1.0, 0.6, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
     vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.55+lin(uHorCol)*0.45, n.y*0.5+0.5)*1.85*mix(1.0, 0.7, uNight) + vec3(mix(0.075, 0.022, uNight))) * (uStudio > 0.5 ? 2.8 : 1.0);
     col = base*(amb + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight)*0.85);
@@ -2366,7 +2370,7 @@ void main(){
     fogF *= 0.55;
   }
   col = mix(col, fogC, clamp(fogF,0.0,1.0));
-  float sceneLift = uNight > 0.5 ? 2.08 : (uWet > 0.5 ? 1.62 : 1.38);
+  float sceneLift = uNight > 0.5 ? 2.08 : (uWet > 0.5 ? 1.5 : 1.38);   // V310 — pluie : ambiance plus sombre
   gl_FragColor = vec4(outc(col, uExpo * sceneLift), uGlass > 0.5 ? ga : 1.0);
 }`;
 
@@ -2781,6 +2785,15 @@ const R = {
   glassOff() { const gl = this.gl; gl.uniform1f(this.P.u.uGlass, 0); gl.disable(gl.BLEND); },
   blendOff() { const gl = this.gl; gl.disable(gl.BLEND); gl.depthMask(true); },
   endMain() { const gl = this.gl, AL = this.P.al; for (let k = 0; k < AL.length; k++) gl.disableVertexAttribArray(AL[k]); this.blendOff(); },
+  tris(data, nv, col) {   // V310 — triangles semi-transparents (gouttes de pluie épaisses)
+    if (!nv) return;
+    const gl = this.gl, L = this.LN; gl.useProgram(L.p);
+    gl.uniformMatrix4fv(L.u.uProj, false, this.proj); gl.uniformMatrix4fv(L.u.uView, false, this.view); gl.uniform3fv(L.u.uCol, col);
+    this.blendAlpha();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.lineBuf); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, nv * 4), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(L.a.aP); gl.vertexAttribPointer(L.a.aP, 4, gl.FLOAT, false, 16, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, nv); gl.disableVertexAttribArray(L.a.aP); this.blendOff();
+  },
   lines(data, n, col) {
     if (!n) return;
     const gl = this.gl, L = this.LN; gl.useProgram(L.p);
@@ -2915,15 +2928,21 @@ class Rain {
     for (let i = 0; i < this.n; i++) {
       const o = i * 4; p[o + 1] -= p[o + 3] * dt;
       const dx = p[o] - eye[0], dz = p[o + 2] - eye[2];
-      if (dx > B) p[o] -= 2 * B; else if (dx < -B) p[o] += 2 * B;
-      if (dz > B) p[o + 2] -= 2 * B; else if (dz < -B) p[o + 2] += 2 * B;
-      if (p[o + 1] < eye[1] - 6) p[o + 1] += H + 6;
-      const k = 0.04, tx = cv[0] * k, ty = (p[o + 3] + cv[1]) * k, tz = cv[2] * k, q = i * 8;
-      d[q] = p[o]; d[q + 1] = p[o + 1]; d[q + 2] = p[o + 2]; d[q + 3] = 0.35;
+      if (dx > B || dx < -B) p[o] = eye[0] + ((((dx + B) % (2 * B)) + 2 * B) % (2 * B)) - B;   // V310 — repli modulo : la pluie suit toujours la caméra (même après un saut)
+      if (dz > B || dz < -B) p[o + 2] = eye[2] + ((((dz + B) % (2 * B)) + 2 * B) % (2 * B)) - B;
+      if (p[o + 1] < eye[1] - 6 || p[o + 1] > eye[1] + H + 6) p[o + 1] = eye[1] - 6 + ((((p[o + 1] - eye[1] + 6) % (H + 6)) + H + 6) % (H + 6));
+      const k = 0.05, tx = cv[0] * k, ty = (p[o + 3] + cv[1]) * k, tz = cv[2] * k, q = i * 8;   // V310 — gouttes plus visibles (traînées plus longues, plus opaques)
+      d[q] = p[o]; d[q + 1] = p[o + 1]; d[q + 2] = p[o + 2]; d[q + 3] = 0.5;
       d[q + 4] = p[o] + tx; d[q + 5] = p[o + 1] + ty; d[q + 6] = p[o + 2] + tz; d[q + 7] = 0.0;
+      // V310 — goutte en fin ruban tourné vers la caméra (visible même sur écran haute définition)
+      const T = this.tri || (this.tri = new Float32Array(this.n * 24)), vx = p[o] - eye[0], vy = p[o + 1] - eye[1], vz = p[o + 2] - eye[2];
+      let sx = ty * vz - tz * vy, sy = tz * vx - tx * vz, sz = tx * vy - ty * vx; const sl = Math.hypot(sx, sy, sz) || 1, w = 0.011 * Math.min(2.2, 0.6 + Math.sqrt(vx * vx + vy * vy + vz * vz) * 0.05) / sl; sx *= w; sy *= w; sz *= w;
+      const a0 = [p[o] - sx, p[o + 1] - sy, p[o + 2] - sz], a1 = [p[o] + sx, p[o + 1] + sy, p[o + 2] + sz], b0 = [p[o] + tx - sx, p[o + 1] + ty - sy, p[o + 2] + tz - sz], b1 = [p[o] + tx + sx, p[o + 1] + ty + sy, p[o + 2] + tz + sz], t = i * 24;
+      const V = [a0, 0.42, a1, 0.42, b1, 0.0, a0, 0.42, b1, 0.0, b0, 0.0];
+      for (let k = 0; k < 6; k++) { const P = V[k * 2]; T[t + k * 4] = P[0]; T[t + k * 4 + 1] = P[1]; T[t + k * 4 + 2] = P[2]; T[t + k * 4 + 3] = V[k * 2 + 1]; }
     }
   }
-  draw(col) { R.lines(this.data, this.n, col); }
+  draw(col) { if (this.tri) R.tris(this.tri, this.n * 6, col); else R.lines(this.data, this.n, col); }
 }
 
 'use strict';
@@ -8267,7 +8286,7 @@ function setupRace(cfg) {
   p.drv = drvIndex(SAVE.driver); const pk = p.perk = perkOf(SAVE.driver);
   p.st.vmax *= pk.vmax || 1; p.st.acc *= pk.acc || 1; p.st.lat *= pk.lat || 1;
   const nn = SAVE.neon[car.id]; p.under = nn ? hexToRgb(nn) : null; const rm = SAVE.rims[car.id] || {}; p.rimS = rm.s; p.rimC = rm.c ? hexToRgb(rm.c) : null; p.mass = (car.mass || 1) * (pk.mass || 1);
-  G.env = makeEnv(T.def.env, cfg.weather || T.def.weather); if (G.env.rain && !G.rainSys) G.rainSys = new Rain(R.detail ? 1400 : 600); if (G.rainSys) G.rainSys.init = false;
+  G.env = makeEnv(T.def.env, cfg.weather || T.def.weather); if (G.env.rain && !G.rainSys) G.rainSys = new Rain(R.detail ? 2200 : 900); if (G.rainSys) G.rainSys.init = false;
   G.player = p;
   // V210 — tour de référence : meilleur tour enregistré sur ce circuit (temps et position tous les 20 m)
   G.lapRec = { t: [], x: [], z: [] }; G.delta = null; G.ghostI = 0; G.ghost = null;
@@ -9214,7 +9233,8 @@ function makeEnv(b, weather) {
     const gray = (c, k, g) => { const m = (c[0] + c[1] + c[2]) / 3; return c.map(v => (v * (1 - g) + m * g) * k); };
     e.rain = true; e.wet = 1; e.clouds = 1.0; e.shadows = false; e.sunSize = 0.00001;
     e.sky = gray(b.sky, b.night ? 0.8 : 0.5, 0.65); e.hor = gray(b.hor, b.night ? 0.9 : 0.58, 0.65); e.fog = gray(b.fog, b.night ? 0.85 : 0.6, 0.7); e.gnd = gray(b.gnd, 0.7, 0.4);
-    e.sunCol = b.sunCol.map(v => v * (b.night ? 0.8 : 0.42)); e.fogDen = b.fogDen * 1.45;
+    e.sunCol = b.night ? b.sunCol.map(v => v * 0.8) : gray(b.sunCol, 0.36, 0.85); e.fogDen = b.fogDen * 1.45;
+    if (!b.night) e.sunDir = nrm([0.12, 1, 0.18]);   // V310 — ciel couvert : lumière diffuse venant d'en haut, gris neutre (plus d'ombres de soleil sur les façades)
     e.grade = GR([0.0, 0.018, 0.028], [0.97, 1.0, 1.03], 0.27);
   }
   return e;
@@ -9535,7 +9555,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V309';
+const GAME_VERSION = 'V310';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12125,7 +12145,7 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
       const k = W.k * W.k * (3 - 2 * W.k);
       lerpInto(G.env, W.E0, W.E1, k);
       G.env.wet = Math.max(0, (k - 0.2) / 0.8) * (W.E1.wet || 1);
-      if (k > 0.35 && !G.env.rain) { G.env.rain = true; G.env.shadows = false; if (!G.rainSys) G.rainSys = new Rain(R.detail ? 1400 : 600); G.rainSys.init = false; }
+      if (k > 0.35 && !G.env.rain) { G.env.rain = true; G.env.shadows = false; if (!G.rainSys) G.rainSys = new Rain(R.detail ? 2200 : 900); G.rainSys.init = false; }
     } catch (e) { }
   };
 

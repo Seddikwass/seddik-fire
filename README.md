@@ -294,3 +294,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V308 — Peintures automobiles réalistes et vitres d'immeubles
 - Peintures de voitures moins « fluo » : couleurs plus profondes, comme de vraies peintures automobiles
 - Vitres des immeubles : verre sombre avec un reflet modéré et des rideaux variés d'une fenêtre à l'autre (avant, elles reflétaient tellement le ciel qu'elles se confondaient avec les murs gris)
+
+## V309 — Nuits réalistes
+- Lampadaires : la lumière tombe vers le bas (sol, trottoirs, pied des murs éclairés ; les étages restent dans la pénombre), portée plus réaliste
+- Éclairage précalculé des circuits de nuit (Carthage de nuit…) : même logique, les fenêtres allumées ressortent sur les façades sombres
+- Feux de croisement : coupure nette vers le haut et portée réaliste (plus de façades illuminées à 60 m)
+- Clair de lune plus faible et ambiance nocturne plus sombre en mode « Nuit »

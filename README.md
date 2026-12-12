@@ -290,3 +290,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V307 — Voitures : correction du bas de caisse + poussière
 - Correction : la protection noire et la baguette de bas de caisse dépassaient en diagonale devant la roue arrière ; elles sont maintenant collées à la carrosserie, entre les deux roues
 - Poussière de la route sur le bas des portières (peinture plus mate en bas)
+
+## V308 — Peintures automobiles réalistes et vitres d'immeubles
+- Peintures de voitures moins « fluo » : couleurs plus profondes, comme de vraies peintures automobiles
+- Vitres des immeubles : verre sombre avec un reflet modéré et des rideaux variés d'une fenêtre à l'autre (avant, elles reflétaient tellement le ciel qu'elles se confondaient avec les murs gris)

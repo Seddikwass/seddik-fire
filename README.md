@@ -286,3 +286,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V306 — Vraies silhouettes de montagnes
 - Massifs larges (pente ~35°) au lieu d'aiguilles pointues : contreforts doux, flancs raides, sommets arrondis avec épaules et sous-sommets
 - Plus d'anneaux de relief : silhouettes plus douces
+
+## V307 — Voitures : correction du bas de caisse + poussière
+- Correction : la protection noire et la baguette de bas de caisse dépassaient en diagonale devant la roue arrière ; elles sont maintenant collées à la carrosserie, entre les deux roues
+- Poussière de la route sur le bas des portières (peinture plus mate en bas)

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.21 — Linge sur les toits
+
+- Sur les toits des maisons et de la médina, du linge sèche sur des fils tendus entre deux poteaux : draps, foutas rayées, vêtements de couleur, avec pinces et ombres.
+- Le linge bouge au vent et claque plus fort sous la pluie.
+- Les toits ont aussi des citernes d'eau (noires ou bleues) et des paraboles blanches.
+
 ## Nouveautés 3.20 — Vagues sur le sable
 
 - Les vagues montent et redescendent sur la plage : une nappe d'eau claire glisse sur le sable avec un liseré d'écume, puis se retire en laissant des bulles.

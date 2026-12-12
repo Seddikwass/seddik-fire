@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.23 — Chats des rues
+
+- Des chats vivent au pied des murs des maisons, de la médina, des boutiques et des fermes : roux tigrés, noirs, blancs, gris, tricolores.
+- Ils dorment roulés en boule (on les voit respirer), sont assis ou couchés sur le flanc en remuant la queue, et tournent la tête vers le joueur qui passe.
+- Au premier coup de feu, à une explosion ou si on s'approche trop, ils détalent et reviennent plus tard. La nuit, leurs yeux brillent.
+
 ## Nouveautés 3.22 — Fumée et tabouna
 
 - Des fours à pain traditionnels (tabouna) en terre cuite apparaissent près des maisons et des fermes, avec leur braise qui rougeoie, du bois et des galettes de pain.

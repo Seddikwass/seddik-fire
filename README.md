@@ -282,3 +282,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Roche multi-échelle : grain fin de près, grandes masses de loin (plus de « craquelures » géantes répétées sur les montagnes), ravines sombres sur les parois raides
 - Montagnes aux épaules arrondies (profil moins « pyramide »)
 - Prairies moins saturées, avec de grandes plaques d'herbe sèche
+
+## V306 — Vraies silhouettes de montagnes
+- Massifs larges (pente ~35°) au lieu d'aiguilles pointues : contreforts doux, flancs raides, sommets arrondis avec épaules et sous-sommets
+- Plus d'anneaux de relief : silhouettes plus douces

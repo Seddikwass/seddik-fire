@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.22 — Fumée et tabouna
+
+- Des fours à pain traditionnels (tabouna) en terre cuite apparaissent près des maisons et des fermes, avec leur braise qui rougeoie, du bois et des galettes de pain.
+- Certaines maisons ont une cheminée sur le toit.
+- La fumée monte en volutes, s'élargit, s'écarte avec la hauteur et se penche dans le vent (plus couchée sous la pluie). La nuit, le four éclaire le sol autour.
+
 ## Nouveautés 3.21 — Linge sur les toits
 
 - Sur les toits des maisons et de la médina, du linge sèche sur des fils tendus entre deux poteaux : draps, foutas rayées, vêtements de couleur, avec pinces et ombres.

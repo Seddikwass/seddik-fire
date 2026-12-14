@@ -1,0 +1,9 @@
+/* ===== v3.32 — Défi Tiens la position ===== */
+#sfHold{position:fixed;left:50%;top:max(54px,calc(env(safe-area-inset-top) + 48px));transform:translate(-50%,-12px);opacity:0;pointer-events:none;z-index:40;min-width:190px;padding:6px 12px 7px;border-radius:12px;background:rgba(30,22,6,.82);border:1px solid rgba(245,197,66,.6);color:#ffeec4;font:700 12px/1.2 system-ui,sans-serif;text-align:center;transition:opacity .3s,transform .3s;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#sfHold.on{opacity:1;transform:translate(-50%,0)}
+#sfHold i{display:block;height:6px;margin:4px 0 3px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+#sfHold s{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a227,#ffe08a);transition:width .2s}
+#sfHold small{font-size:11px;opacity:.9}
+#sfHold.in{border-color:#7ddc7a}#sfHold.in s{background:linear-gradient(90deg,#3fae5a,#a8f0a0)}
+#sfHold.ct{border-color:#e05040;animation:sfHoldC .5s ease-in-out infinite alternate}#sfHold.ct small{color:#ff9d8f}
+@keyframes sfHoldC{to{box-shadow:0 0 18px rgba(230,60,50,.6)}}

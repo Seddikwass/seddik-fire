@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.32 — Soldats plus vivants et défi « Tiens la position »
+
+- Les soldats respirent à l'arrêt, se balancent en courant, se penchent dans les virages, reculent légèrement à chaque tir et sursautent quand ils sont touchés.
+- Dans 6 parties sur 10, un défi apparaît : tenir un lieu (Médina, Port, Oasis…) 25 secondes. Un cercle doré avec un drapeau marque l'endroit, une flèche indique la direction, une barre suit ta progression.
+- Si un ennemi entre dans le cercle, la position est « contestée » et le compteur s'arrête. Réussi : une caisse est déposée et +150 XP. Tu as 100 secondes.
+
 ## Nouveautés 3.31 — Carcasses de véhicules réalistes
 
 - Un véhicule détruit laisse une carcasse : tôle noircie et rouillée, pneus fondus, sièges et arceaux visibles, pare-brise éclaté, braises qui rougeoient, sol brûlé et débris autour (roue, portière, verre, métal).

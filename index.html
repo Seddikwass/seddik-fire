@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V315</span>
+    <span id="build-tag" aria-label="Version">V316</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2067,7 +2067,7 @@ uniform vec3 uPaint; uniform vec3 uRim; uniform vec3 uUnderCol; uniform vec3 uHe
 uniform vec3 uLP[8]; uniform vec3 uLC[8];
 uniform float uCldSh; uniform float uShore; uniform float uFogDen; uniform float uTime; uniform float uBrake; uniform float uDyn; uniform float uHead; uniform float uWet; uniform float uNight; uniform float uAlpha;
 uniform float uExpo; uniform float uDetail; uniform float uShOn; uniform float uShTex; uniform float uStudio; uniform float uGlass;
-uniform float uDirt; uniform float uDirtY; uniform vec3 uDirtCol;
+uniform float uDirt; uniform float uDirtY; uniform vec3 uDirtCol; uniform float uDmg;
 uniform sampler2D uNoise; uniform sampler2D uShadow;
 uniform sampler2D uTxA; uniform sampler2D uTxG; uniform sampler2D uTxR; uniform sampler2D uTxM;
 ${GLSL_COMMON}
@@ -2141,7 +2141,14 @@ void main(){
   vec3 W = vW;
   if (mi == 0) { }
   else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.6; shin=60.0; coat=1.0;
-    { float pl = dot(base, vec3(0.3,0.59,0.11)); base = mix(base, vec3(pl), 0.28)*0.9; }   // V308 — peinture automobile réelle : moins fluo, plus profonde
+    { float pl = dot(base, vec3(0.3,0.59,0.11)); base = mix(base, vec3(pl), 0.28)*0.9; }
+    if (uDmg > 0.01 && uDetail > 0.5) {   // V316 — carrosserie abîmée : bosses (reflets cassés), rayures jusqu'au métal, peinture éraflée et ternie
+      vec3 q = vW*0.06; float bn = texture2D(uNoise, q.xz + q.y*0.37).r, bm = texture2D(uNoise, q.zy*0.8 + 0.31).g;
+      float dz = smoothstep(1.0 - uDmg*0.9, 1.05 - uDmg*0.7, texture2D(uNoise, vW.xz*0.35 + vW.y*0.21 + 0.13).b);   // zones touchées
+      n = normalize(n + vec3(bn - 0.5, (bm - 0.5)*0.4, bm - 0.5)*0.55*dz);
+      float sc = texture2D(uNoise, vec2(vW.x*0.06 + vW.z*0.06, vW.y*0.012) + 0.27).r, sl = (1.0 - smoothstep(0.0, 0.012, abs(sc - 0.5)))*dz*step(0.4, dz);
+      base = mix(base, base*0.55 + vec3(0.06), dz*0.35); base = mix(base, vec3(0.42,0.43,0.45), sl*0.85);
+      coat *= 1.0 - dz*0.7; spec = mix(spec, 1.2, sl); shin = mix(shin, 140.0, sl); }   // V308 — peinture automobile réelle : moins fluo, plus profonde
     { float dd = smoothstep(0.8, 0.5, vCol.r)*(uDetail > 0.5 ? 0.55 + 0.45*texture2D(uNoise, vW.xz*1.7 + vW.y*2.1).g : 0.8);   // V307 — poussière de la route sur le bas de caisse
       base = mix(base, vec3(0.16,0.14,0.11)*vCol.r*1.4, dd*0.38); coat *= 1.0 - dd*0.6; }
     if (uDetail > 0.5 && dist < 30.0) { float fk = texture2D(uNoise, vW.xz*9.0 + vW.y*7.3).r; wglit = step(0.86, fk)*0.35*(1.0 - dist/30.0);   // V249 — paillettes métalliques
@@ -2741,7 +2748,7 @@ const R = {
     gl.uniform3fv(u.uHorCol, env.hor); gl.uniform3fv(u.uGndCol, env.gnd); gl.uniform3fv(u.uFogCol, env.fog);
     gl.uniform3fv(u.uBakeCol, env.bake || C_ZERO); gl.uniform1f(u.uStudio, env.studio || 0); gl.uniform1f(u.uGlass, 0);
     gl.uniform1f(u.uFogDen, env.fogDen); gl.uniform1f(u.uTime, env.time || 0); gl.uniform1f(u.uWind, this.detail ? (env.time || 0.001) * (env.rain ? 1.6 : 1) : 0); gl.uniform1f(u.uWet, env.wet || 0); if (u.uCldSh) gl.uniform1f(u.uCldSh, env.night || env.studio ? 0 : Math.min(0.62, (env.clouds || 0) * 1.25)); if (u.uShore) gl.uniform1f(u.uShore, typeof G !== 'undefined' && G.T && G.T.theme === 'coast' ? 1 : 0);
-    gl.uniform1f(u.uNight, env.night ? 1 : 0); gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uDirt, 0); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uDetail, this.detail);
+    gl.uniform1f(u.uNight, env.night ? 1 : 0); gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uDirt, 0); if (u.uDmg) gl.uniform1f(u.uDmg, 0); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uDetail, this.detail);
     gl.uniform3fv(u.uLP, env.lp); gl.uniform3fv(u.uLC, env.lc);
     gl.uniform1f(u.uHead, env.head || 0); gl.uniform3fv(u.uHeadPos, env.headPos || C_FAR); gl.uniform3fv(u.uHeadDir, env.headDir || C_FWD);
     gl.uniform3fv(u.uPaint, C_ONE); gl.uniform3fv(u.uRim, C_RIM); gl.uniform3fv(u.uUnderCol, C_ZERO); gl.uniform1f(u.uBrake, 0); gl.uniform1f(u.uDyn, 0);
@@ -2758,6 +2765,7 @@ const R = {
   setDyn(v) { this.gl.uniform1f(this.P.u.uDyn, v); },
   setPaint(c) { this.gl.uniform3fv(this.P.u.uPaint, c); },
   setRim(c) { this.gl.uniform3fv(this.P.u.uRim, c); },
+  setDmg(a) { const u = this.P.u; if (u.uDmg) this.gl.uniform1f(u.uDmg, a); },
   setDirt(a, y, c) { const u = this.P.u, gl = this.gl; gl.uniform1f(u.uDirt, a); gl.uniform1f(u.uDirtY, y); if (c) gl.uniform3fv(u.uDirtCol, c); },
   setUnder(c) { this.gl.uniform3fv(this.P.u.uUnderCol, c); },
   setBrake(b) { this.gl.uniform1f(this.P.u.uBrake, b); },
@@ -8531,6 +8539,7 @@ function physPlayer(c, dt, inp) {
       if (imp > 2.5) {
         const px = c.x + A.rx * sg * c.W / 2, pz = c.z + A.rz * sg * c.W / 2;
         for (let k = 0; k < Math.min(25, imp * 2); k++) G.glow.emit(px, c.y + 0.5, pz, c.vx * 0.5 + rnd(-3, 3), rnd(1, 5), c.vz * 0.5 + rnd(-3, 3), rnd(0.2, 0.5), 0.12, 0, 1, 0.6, 0.2, 1, 1.5, 9);
+        c.dmg = Math.min(1, (c.dmg || 0) + imp * 0.011);   // V316 — dégâts visibles (rayures, bosses)
         if (G.time - c.lastHit > 0.25) { AU.hit(imp); c.lastHit = G.time; buzz(imp); if (c === G.player) G.hitsN = (G.hitsN || 0) + 1; }
         G.shake = Math.min(1, G.shake + imp * 0.05); G.hitFx = Math.max(G.hitFx || 0, Math.min(0.7, imp * 0.04));
       }
@@ -8652,6 +8661,7 @@ function collide(a, b) {
     if (vb > vf) { const dv = vb - vf; imp = dv; setSpd(back, vb - dv * front.mass / tot * 1.15); setSpd(front, vf + dv * back.mass / tot * 0.9); if (front.kind !== 'player') front.spinVis += (Math.random() - 0.5) * Math.min(0.6, dv * 0.04) / front.mass; }
   }
   if (imp > 2) {
+    a.dmg = Math.min(1, (a.dmg || 0) + imp * 0.008); b.dmg = Math.min(1, (b.dmg || 0) + imp * 0.008);   // V316
     const pl = a.kind === 'player' ? a : b.kind === 'player' ? b : null;
     if (pl) {
       const o = pl === a ? b : a;
@@ -9209,7 +9219,7 @@ function drawPeople(T, eye) {
 const DIRT0 = [0.34, 0.31, 0.27];
 function drawCar(c, M, far) {
   const m = c.model;
-  R.setDirt(c.dirt || 0, c.y + (c.bob || 0), G.dirtCol || DIRT0);
+  R.setDirt(c.dirt || 0, c.y + (c.bob || 0), G.dirtCol || DIRT0); R.setDmg(c.dmg || 0);
   R.setPaint(c.paint); R.setBrake(c.brake ? 1 : 0); R.setUnder(c.under || UNDER0);
   if (m.rider) R.draw(driverMesh(c.drv, m.rider), M);   // V234 — pilote de quad
   if (m.bike) { R.draw(driverMesh(c.drv, m.bike), M); if (m.cyc) R.draw(cycLegs(c.drv, m.bike, cycPh(c)), M); } // pilote de moto / cycliste : toujours visible
@@ -9578,7 +9588,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V315';
+const GAME_VERSION = 'V316';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14489,5 +14499,41 @@ body.final-lap #h-lap{color:#ffd24a}
   };
 })();
 </script>
+<script>
+/* =====================================================================
+   V316 — DÉGÂTS VISIBLES : chaque choc (mur, rival) laisse sa trace sur la carrosserie
+   (bosses qui cassent les reflets, rayures jusqu'au métal, peinture ternie). Très abîmée,
+   la voiture fume du capot. Arriver sans une égratignure : « CARROSSERIE INTACTE » +300.
+   Tout est visuel, aucun texte au milieu de l'écran.
+   ===================================================================== */
+(() => {
+  const L = { fr: { dm_res: '🛡 Carrosserie intacte : +{0}', dm_warn: '🔧 Moteur touché — ménage la voiture !' }, en: { dm_res: '🛡 Spotless bodywork: +{0}', dm_warn: '🔧 Engine damaged — go easy!' },
+    ar: { dm_res: '🛡 هيكل سليم: +{0}', dm_warn: '🔧 المحرك متضرر — تمهّل!' }, tn: { dm_res: '🛡 الكرهبة سليمة: +{0}', dm_warn: '🔧 الموتور تضرب — رد بالك!' } };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const Q = [0, 0, 0]; let warned = null;
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (!G.cars || (G.state !== 'race' && G.state !== 'finish')) return;
+      const e = G.cam && G.cam.eye;
+      for (const c of G.cars) {
+        const d = c.dmg || 0; if (d < 0.5 || !c.M || !c.model || c.model.bike) continue;
+        if (e && (c.x - e[0]) ** 2 + (c.z - e[2]) ** 2 > 120 * 120) continue;
+        if (Math.random() < (d - 0.45) * dt * 22) { localToWorld(c.M, (Math.random() - 0.5) * 0.4, (c.model.H || 1.3) * 0.62, (c.model.L || 4) * 0.36, Q);
+          const k = d > 0.8 ? 0.16 : 0.42; G.smoke.emit(Q[0], Q[1], Q[2], (Math.random() - 0.5) * 0.6, 0.8 + Math.random(), (Math.random() - 0.5) * 0.6, 1.2 + d, 0.35, 1.4, k, k, k * 1.05, 0.55 * d, 0.97, -0.4); }
+      }
+      const p = G.player; if (p && (p.dmg || 0) > 0.55 && warned !== G.cars) { warned = G.cars; popup(tl('dm_warn'), '#ffb46b'); }
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    let bonus = 0; try { const p = G.player; if (res && res.success && p && (p.dmg || 0) < 0.04 && G.cfg && !G.cfg.online) { bonus = 300; SAVE.money += bonus; saveGame(); } } catch (e) { }
+    _res.apply(this, arguments);
+    try { if (bonus) { const c = document.querySelector('#res-body .rcol1'); if (c) c.insertAdjacentHTML('afterbegin', `<div class="dmres">${tl('dm_res').replace('{0}', money(bonus))}</div>`); } } catch (e) { }
+  };
+})();
+</script>
+<style>.dmres{padding:7px 10px;border-radius:10px;background:rgba(120,200,255,.08);border:1px solid rgba(120,200,255,.4);font:800 12.5px var(--fb);color:#bfe6ff;margin-bottom:8px}</style>
 </body>
 </html>

@@ -330,3 +330,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V315 — Retrait des dinars d'or et des animaux
 - À la demande du joueur : suppression des dinars d'or (pièces, grand dinar du dernier tour, compteur) et des animaux qui traversent la route (dromadaire, moutons)
+
+## V316 — Dégâts visibles sur les voitures
+- Chaque choc (mur, glissière, rival) laisse sa trace : bosses qui cassent les reflets, rayures jusqu'au métal, peinture ternie ; s'accumule pendant la course (pour toutes les voitures)
+- Voiture très abîmée : le capot fume (fumée grise puis noire)
+- Arriver sans une égratignure : « 🛡 Carrosserie intacte » +300 dans les résultats

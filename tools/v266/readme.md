@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.26 — Relique légendaire et Musée de Carthage
+
+- Dans environ 2 parties sur 3, le buste de marbre d'Hannibal (couronne de laurier, socle de pierre) apparaît dans la prochaine zone, sous une colonne de lumière dorée visible de loin, avec une flèche au bord de l'écran et la distance.
+- Si un bot passe dessus, il la vole : il brille en doré et la flèche devient rouge. Élimine-le pour qu'elle retombe au sol. La récupérer donne +400 XP.
+- Nouveau bouton « Musée de Carthage » au lobby : vitrine de tes reliques (amphores, pièces, mosaïques, bustes), rang et barre de progression.
+- Rangs du musée : 10 reliques Archéologue (+300 XP), 25 Conservateur (+600 XP), 50 Gardien de Carthage (+1000 XP).
+
 ## Nouveautés 3.25 — Reliques de Carthage
 
 - À chaque partie, 3 reliques sont cachées sur l'île, à moitié enterrées dans le sable : une amphore punique, un tas de pièces de Carthage et un fragment de mosaïque.

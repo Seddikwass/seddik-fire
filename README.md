@@ -306,3 +306,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Gouttes en fins rubans orientés vers la caméra (visibles même sur écran haute définition), plus nombreuses
 - Ciel couvert : lumière diffuse et grise venant d'en haut (plus d'ombres de soleil sur les façades), ambiance plus sombre
 - Murs mouillés plus sombres avec des coulures verticales
+
+## V311 — Orage : éclairs et tonnerre
+- Sous la pluie (météo Pluie ou Changeante), de vrais éclairs ramifiés zèbrent le ciel au loin ; la scène s'illumine une fraction de seconde
+- Le tonnerre gronde avec le retard réel du son (distance ÷ 340 m/s) : plus l'éclair est proche, plus le coup est sec et fort
+- Au dernier tour, l'orage se rapproche et les éclairs deviennent plus fréquents (suspense)
+- Aucun texte au milieu de l'écran

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V310</span>
+    <span id="build-tag" aria-label="Version">V311</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9303,6 +9303,7 @@ function renderWorld(dtv) {
   R.endMain();
   G.smoke.draw(); G.glow.draw();
   if (env.rain && G.rainSys) { G.rainSys.update(dtv, G.cam.eye); G.rainSys.draw(env.night ? RAIN_N : RAIN_D); }
+  if (window.SJBolt) try { SJBolt.draw(); } catch (e) { }
   const sf = clamp(p.v / p.st.vmax, 0, 1.3), FX = G.fx || (G.fx = {});
   FX.bloom = env.night ? 1.25 : env.rain ? 0.6 : 0.3; FX.blur = p.model.cyc ? 0 : clamp((sf - 0.55) * 0.016, 0, 0.009) + (p.nitroOn ? 0.009 : 0);   // vélo : pas de flou de vitesse FX.vig = 0.6; FX.sat = env.rain ? 0.95 : (env.sat || 1.1);
   FX.flash = G.flash; FX.rain = env.rain ? (!inCarCam() ? 1 : 0.6) : 0; FX.time = G.time;
@@ -9555,7 +9556,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V310';
+const GAME_VERSION = 'V311';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14404,6 +14405,64 @@ body.final-lap #h-lap{color:#ffd24a}
     _res.apply(this, arguments);
     if (nw) try {
       const box = $('res-body'); if (box && !box.querySelector('.pcnew')) { const d = document.createElement('div'); d.className = 'pcnew'; d.innerHTML = `<img src="img/tracks/${nw.id}.jpg" alt=""><div><b>${fmt(tl('pc_new'), esc(tname(nw.id, G.cfg.track)))}</b><button>${fmt(tl('pc_btn'), owned().length, TRACKS.length)}</button></div>`; d.querySelector('button').onclick = album; const rb = box.querySelector('.rbtns'); rb ? rb.before(d) : box.appendChild(d); }
+    } catch (e) { }
+  };
+})();
+</script>
+<script>
+/* =====================================================================
+   V311 — ORAGE : sous la pluie (météo Pluie ou Changeante), de vrais éclairs
+   zèbrent le ciel au loin (éclair ramifié, la scène s'illumine une fraction
+   de seconde) puis le tonnerre gronde avec le retard du son (distance / 340 m/s).
+   Les éclairs se rapprochent au dernier tour : suspense garanti. Aucun texte à l'écran.
+   ===================================================================== */
+(() => {
+  const B = { next: 5, bolts: [], cars: null };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function makeBolt(x, y0, z, top) {
+    const pts = [[x, top, z]]; let cx = x, cz = z, cy = top; const segs = 28;
+    for (let k = 1; k <= segs; k++) { cy = top - (top - y0) * k / segs; cx += rnd(-1, 1) * 11; cz += rnd(-1, 1) * 11; pts.push([cx, cy, cz]); }
+    const br = [];
+    for (let q = 0; q < 3; q++) { const i0 = 4 + Math.floor(Math.random() * 14), b = [pts[i0]]; let bx = pts[i0][0], by = pts[i0][1], bz = pts[i0][2]; const dx = rnd(-1, 1), dz = rnd(-1, 1);
+      for (let k = 0; k < 5; k++) { bx += dx * 22 + rnd(-8, 8); bz += dz * 22 + rnd(-8, 8); by -= rnd(14, 30); b.push([bx, by, bz]); } br.push(b); }
+    return { main: pts, br, life: 0.32, t: 0 };
+  }
+  function ribbon(T, n, pts, w, a, eye) {
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const p = pts[k], q = pts[k + 1], tx = q[0] - p[0], ty = q[1] - p[1], tz = q[2] - p[2], vx = p[0] - eye[0], vy = p[1] - eye[1], vz = p[2] - eye[2];
+      let sx = ty * vz - tz * vy, sy = tz * vx - tx * vz, sz = tx * vy - ty * vx; const l = Math.hypot(sx, sy, sz) || 1, ww = w * (1 - k / pts.length * 0.5) / l; sx *= ww; sy *= ww; sz *= ww;
+      const V = [[p[0] - sx, p[1] - sy, p[2] - sz], [p[0] + sx, p[1] + sy, p[2] + sz], [q[0] + sx, q[1] + sy, q[2] + sz], [p[0] - sx, p[1] - sy, p[2] - sz], [q[0] + sx, q[1] + sy, q[2] + sz], [q[0] - sx, q[1] - sy, q[2] - sz]];
+      for (const v of V) { if (n * 4 + 4 > T.length) return n; T[n * 4] = v[0]; T[n * 4 + 1] = v[1]; T[n * 4 + 2] = v[2]; T[n * 4 + 3] = a; n++; }
+    }
+    return n;
+  }
+  const BUF = new Float32Array(4 * 6 * 260);
+  window.SJBolt = {
+    _B: B,
+    draw() {
+      if (!B.bolts.length || !G.cam) return;
+      const eye = G.cam.eye; let n = 0;
+      for (const b of B.bolts) { const fl = b.t < 0.06 ? 1 : (Math.sin(b.t * 90) > -0.2 ? 1 : 0.55) * (1 - b.t / b.life);
+        n = ribbon(BUF, n, b.main, 11, fl * 0.22, eye); n = ribbon(BUF, n, b.main, 3.4, fl, eye); for (const br of b.br) { n = ribbon(BUF, n, br, 5, fl * 0.15, eye); n = ribbon(BUF, n, br, 1.6, fl * 0.85, eye); } }
+      const gl = R.gl, cf = gl.isEnabled(gl.CULL_FACE); gl.disable(gl.CULL_FACE); R.tris(BUF, n, [1.0, 1.0, 1.0]); if (cf) gl.enable(gl.CULL_FACE);
+    },
+    strike(near, ao) { const c = G.cam; if (!c) return; const fx = c.target[0] - c.eye[0], fz = c.target[2] - c.eye[2], hl = Math.hypot(fx, fz) || 1, a = Math.atan2(fz / hl, fx / hl) + (ao !== undefined ? ao : rnd(-0.75, 0.75)), d = near ? rnd(170, 300) : rnd(320, 650);
+      const x = c.eye[0] + Math.cos(a) * d, z = c.eye[2] + Math.sin(a) * d, gy = G.T && G.T.groundY ? G.T.groundY(x, z) : 0;
+      B.bolts.push(makeBolt(x, gy, z, gy + rnd(330, 460)));
+      G.flash = Math.max(G.flash || 0, near ? 0.32 : 0.18);
+      try { if (AU.on && AU.ctx && AU.nb) { const t0 = AU.ctx.currentTime + d / 340; AU.noise(t0, 'lowpass', near ? 260 : 160, near ? 0.55 : 0.35, near ? 2.4 : 3.2); AU.noise(t0 + 0.05, 'lowpass', 90, near ? 0.5 : 0.3, 3.6); if (near) AU.noise(AU.ctx.currentTime + d / 340 - 0.02, 'bandpass', 900, 0.25, 0.35); } } catch (e) { }
+    },
+  };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (B.cars !== G.cars) { B.cars = G.cars; B.bolts.length = 0; B.next = rnd(4, 9); }
+      for (let i = B.bolts.length - 1; i >= 0; i--) { B.bolts[i].t += dt; if (B.bolts[i].t > B.bolts[i].life) B.bolts.splice(i, 1); }
+      if (!G.env || !G.env.rain || G.state !== 'race' || !G.T || (G.cfg && G.cfg.online && 0)) return;
+      const lastLap = G.cfg && G.player && G.cfg.laps && G.player.progress > (G.cfg.laps - 1) * G.T.L;
+      B.next -= dt;
+      if (B.next <= 0) { SJBolt.strike(lastLap && Math.random() < 0.6); B.next = lastLap ? rnd(4, 8) : rnd(8, 16); }
     } catch (e) { }
   };
 })();

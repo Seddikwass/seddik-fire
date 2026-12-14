@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V311</span>
+    <span id="build-tag" aria-label="Version">V312</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9292,6 +9292,7 @@ function renderWorld(dtv) {
     R.wetEnd();
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
+  if (window.SJCoins) try { SJCoins.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (c.camD < 90) R.draw(c.model.shadow, c.M); }
   R.blendAdd();
@@ -9556,7 +9557,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V311';
+const GAME_VERSION = 'V312';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14467,5 +14468,96 @@ body.final-lap #h-lap{color:#ffd24a}
   };
 })();
 </script>
+<script>
+/* =====================================================================
+   V312 — DINARS D'OR : 12 pièces d'or en relief posées sur la piste à chaque tour,
+   souvent sur les trajectoires risquées (corde des virages, bord de piste).
+   Elles tournent, scintillent au soleil ; on les ramasse en roulant dessus (+40 chacune).
+   Les 12 dans le même tour = « TOUR EN OR » (+500). Compteur discret en haut à gauche,
+   aucun texte au milieu de l'écran.
+   ===================================================================== */
+(() => {
+  const L = { fr: { cn_perfect: '🪙 TOUR EN OR ! +{0}', cn_res: '🪙 Dinars d\'or : {0} ramassés · +{1}' }, en: { cn_perfect: '🪙 GOLDEN LAP! +{0}', cn_res: '🪙 Gold dinars: {0} collected · +{1}' },
+    ar: { cn_perfect: '🪙 دورة ذهبية! +{0}', cn_res: '🪙 دنانير ذهبية: {0} · +{1}' }, tn: { cn_perfect: '🪙 دورة ذهب! +{0}', cn_res: '🪙 دنانير ذهب: {0} · +{1}' } };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const PER = 40, PERFECT = 500, C = { cars: null, list: [], lap: -1, got: 0, total: 0, mesh: null, M: new Float32Array(16), el: null, perf: 0 };
+  function coinMesh() {
+    const mb = new MB(), gold = [1.0, 0.76, 0.28], rim = [0.86, 0.6, 0.18], R0 = 0.72, TH = 0.1;
+    // disque (axe = x local) : faces + tranche crénelée + étoile en relief
+    const seg = 22, Pt = (a, r, x) => [x, Math.sin(a) * r, Math.cos(a) * r];
+    for (let k = 0; k < seg; k++) { const a0 = k / seg * 6.2832, a1 = (k + 1) / seg * 6.2832;
+      for (const sx of [-1, 1]) { mb.tri([sx * TH, 0, 0], Pt(sx > 0 ? a0 : a1, R0 * 0.86, sx * TH), Pt(sx > 0 ? a1 : a0, R0 * 0.86, sx * TH), V3.sc(gold, 0.92), 4);
+        mb.quad(Pt(a0, R0 * 0.86, sx * TH), Pt(a1, R0 * 0.86, sx * TH), Pt(a1, R0, sx * TH * 1.35), Pt(a0, R0, sx * TH * 1.35), rim, 4); }
+      mb.quad(Pt(a0, R0, -TH * 1.35), Pt(a1, R0, -TH * 1.35), Pt(a1, R0, TH * 1.35), Pt(a0, R0, TH * 1.35), k % 2 ? rim : V3.sc(rim, 0.8), 4); }
+    for (const sx of [-1, 1]) for (let k = 0; k < 5; k++) { const a = k / 5 * 6.2832, b = a + 0.6283, c2 = a - 0.6283;
+      const tip = Pt(a, R0 * 0.62, sx * (TH + 0.035)), l = Pt(b, R0 * 0.25, sx * (TH + 0.035)), r2 = Pt(c2, R0 * 0.25, sx * (TH + 0.035)), ctr = [sx * (TH + 0.05), 0, 0];
+      mb.tri(ctr, sx > 0 ? r2 : tip, sx > 0 ? tip : r2, [1.0, 0.86, 0.42], 4); mb.tri(ctr, sx > 0 ? tip : l, sx > 0 ? l : tip, [1.0, 0.82, 0.36], 4); }
+    return R.upload(mb);
+  }
+  function place() {
+    const T = G.T, Ln = T.L, W = T.W || 6; C.list.length = 0;
+    for (let g = 0; g < 4; g++) {
+      const s0 = Ln * (0.1 + g * 0.23 + Math.random() * 0.1), lat = [-0.55, 0, 0.55][Math.floor(Math.random() * 3)] * W;
+      for (let k = 0; k < 3; k++) { const s = T.wrap(s0 + k * 7), a = T.at(s), rx = Math.cos(a.h), rz = -Math.sin(a.h);
+        C.list.push({ x: a.x + rx * lat, y: a.y + 1.1, z: a.z + rz * lat, got: false, ph: Math.random() * 6, s, lat }); }
+    }
+  }
+  function hud() {
+    if (!C.el) { const box = document.querySelector('.hud-tl'); if (!box) return; C.el = document.createElement('div'); C.el.id = 'coinc'; box.appendChild(C.el); }
+    const n = C.list.filter(c => c.got).length; C.el.innerHTML = `<i>🪙</i><b>${n}</b><em>/${C.list.length}</em>`; C.el.classList.toggle('on', true);
+  }
+  window.SJCoins = {
+    _C: C,
+    draw() {
+      if (!C.list.length || !G.T || (G.state !== 'race' && G.state !== 'countdown')) return;
+      if (!C.mesh) C.mesh = coinMesh();
+      const t = G.time || 0, e = G.cam && G.cam.eye, gl = R.gl, cf = gl.isEnabled(gl.CULL_FACE); if (cf) gl.disable(gl.CULL_FACE);
+      for (const c of C.list) { if (c.got) continue; if (e && (c.x - e[0]) ** 2 + (c.z - e[2]) ** 2 > 260 * 260) continue;
+        const a = t * 2.6 + c.ph, y = c.y + Math.sin(t * 2 + c.ph) * 0.12;
+        M4.basisTo(C.M, c.x, y, c.z, Math.cos(a), 0, Math.sin(a), 0, 1, 0); R.draw(C.mesh, C.M); }
+      if (cf) gl.enable(gl.CULL_FACE);
+    },
+  };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      const ok = G.cfg && G.T && G.player && (G.cfg.mode === 'race' || G.cfg.mode === 'tt' || G.cfg.mode === 'elim') && !G.cfg.online && SAVE.settings.mCoins !== false;
+      if (C.cars !== G.cars) { C.cars = G.cars; C.list.length = 0; C.lap = -1; C.total = 0; C.perf = 0; if (C.el) C.el.classList.remove('on'); if (ok) { place(); hud(); } }
+      if (!ok || !C.list.length) return;
+      const lap = G.laps ? G.laps.length : 0;
+      if (lap !== C.lap) { if (C.lap >= 0) { place(); } C.lap = lap; hud(); }
+      if (G.state !== 'race') return;
+      const p = G.player;
+      for (const c of C.list) {
+        if (c.got) continue;
+        const d2 = (c.x - p.x) ** 2 + (c.z - p.z) ** 2;
+        if (d2 < 2.5 * 2.5 && Math.abs(c.y - 1.1 - p.y) < 3) {
+          c.got = true; C.total++; SAVE.money += PER;
+          try { AU.shot(1318, 0.09, 'triangle', 0.07); setTimeout(() => AU.shot(1760, 0.14, 'triangle', 0.06), 70); } catch (e) { }
+          for (let k = 0; k < 14; k++) G.glow.emit(c.x, c.y, c.z, (Math.random() - 0.5) * 5, Math.random() * 4, (Math.random() - 0.5) * 5, 0.5, 0.22, 0.4, 1.0, 0.8, 0.3, 1, 0.9, -4);
+          hud(); if (C.el) { C.el.classList.remove('pop'); void C.el.offsetWidth; C.el.classList.add('pop'); }
+          if (C.list.every(q => q.got)) { C.perf++; SAVE.money += PERFECT; popup(fmt(tl('cn_perfect'), money(PERFECT)), '#ffd166'); try { AU.chime(); } catch (e) { } }
+        }
+      }
+    } catch (e) { }
+  };
+  const _res = UI.results; UI.results = function (res) {
+    const n = C.total, gain = n * PER + C.perf * PERFECT;
+    try { if (n) saveGame(); } catch (e) { }
+    _res.apply(this, arguments);
+    try { if (n) { const c = document.querySelector('#res-body .rcol1'); if (c) c.insertAdjacentHTML('afterbegin', `<div class="cnres">${fmt(tl('cn_res'), n, money(gain))}</div>`); } if (C.el) C.el.classList.remove('on'); } catch (e) { }
+  };
+})();
+</script>
+<style>
+/* V312 — dinars d'or */
+#coinc{display:none;align-items:baseline;gap:3px;margin-top:4px;font:800 13px var(--fb);color:#ffe08a}
+#coinc.on{display:flex}#coinc i{font-style:normal;font-size:13px}#coinc em{font-style:normal;font-size:10px;color:#c9b27a}
+#coinc.pop{animation:cnPop .45s ease-out}@keyframes cnPop{40%{transform:scale(1.35);color:#fff}}
+.cnres{padding:7px 10px;border-radius:10px;background:rgba(255,200,60,.1);border:1px solid rgba(255,200,60,.45);font:800 12.5px var(--fb);color:#ffe08a;margin-bottom:8px}
+</style>
 </body>
 </html>

@@ -312,3 +312,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Le tonnerre gronde avec le retard réel du son (distance ÷ 340 m/s) : plus l'éclair est proche, plus le coup est sec et fort
 - Au dernier tour, l'orage se rapproche et les éclairs deviennent plus fréquents (suspense)
 - Aucun texte au milieu de l'écran
+
+## V312 — Dinars d'or sur la piste
+- 12 pièces d'or en relief (étoile frappée, tranche crénelée, reflets métalliques) posées sur la piste à chaque tour, par groupes de 3, souvent sur les trajectoires risquées
+- Elles tournent et flottent ; on les ramasse en roulant dessus : +40 chacune, gerbe d'étincelles dorées et tintement
+- Les 12 dans le même tour = TOUR EN OR (+500)
+- Compteur discret 🪙 x/12 en haut à gauche, total dans les résultats ; rien au milieu de l'écran
+- Modes : course, contre-la-montre, élimination (hors ligne)

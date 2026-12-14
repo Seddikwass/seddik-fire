@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V316</span>
+    <span id="build-tag" aria-label="Version">V317</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2047,6 +2047,7 @@ uniform mat4 uProj; uniform mat4 uView; uniform mat4 uModel; uniform mat4 uShMat
 varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vMat; varying float vLight; varying vec4 vSh;
 void main(){ vec4 w = uModel*vec4(aPos,1.0);
   if (aMat > 19.5 && aMat < 20.5 && uWind > 0.0) { float ph = w.x*0.35 + w.z*0.21; w.x += sin(uWind*1.7 + ph)*0.11 + sin(uWind*3.1 + ph*2.3)*0.03; w.z += cos(uWind*1.3 + ph)*0.08; }
+  if (aMat > 30.5 && aMat < 31.5 && uWind > 0.0) { float ph = (w.x + w.z)*0.09 - uWind*1.15; w.y += pow(max(0.0, sin(ph)), 8.0)*0.38 + sin(uWind*2.1 + (w.x - w.z)*0.6)*0.012; }   // V317 — « ola » qui parcourt les tribunes + léger balancement
   if (aMat > 23.5 && aMat < 24.5) { float ph = w.x*0.55 + w.z*0.37, wt = uWind > 0.0 ? uWind : 0.0; w.x += (sin(wt*2.3 + ph)*0.06 + sin(wt*4.7 + ph*1.9)*0.02)*aLight; w.z += cos(wt*1.9 + ph)*0.045*aLight; } vW=w.xyz; vN=(uModel*vec4(aNorm,0.0)).xyz; vCol=aCol; vMat=aMat; vLight=aLight; vSh=uShMat*w; gl_Position=uProj*uView*w; }`;
 
 const GLSL_COMMON = `
@@ -2155,6 +2156,7 @@ void main(){
       n = normalize(n + (texture2D(uNoise, vW.xz*2.3 + vW.y*1.7).rgb - 0.5)*0.012); } }
   else if (mi == 2) { emis = 1.6 + uNight*0.9; }
   else if (mi == 3) { spec=1.6; shin=220.0; refl=0.9; coat=2.0; }
+  else if (mi == 31) { spec = 0.1; shin = 9.0; float rim = pow(1.0 - abs(dot(n, normalize(uCam - W))), 3.0); base *= 1.0 + rim*0.12; }   // V317 — tissu et peau des spectateurs : mats (plus de reflets de vitre)
   else if (mi == 30) { spec=1.3; shin=180.0; refl=0.38; coat=1.0; base *= 0.85 + 0.3*fract(sin(dot(floor(W.xz*0.6 + W.y*0.4), vec2(12.99, 78.23)))*437.5); }   // V308 — vitres d'immeuble
   else if (mi == 4) { spec=1.0; shin=50.0; refl=0.6; }
   else if (mi == 5) { emis = 0.85 + 0.9*uNight + 4.0*uBrake; }
@@ -5192,28 +5194,28 @@ function fanFigure(mb, x, y, z, female, shirt, tone, hc, waving, vr) {
   const sh = tn ? shirt : [shirt[0] + (L - shirt[0]) * 0.16, shirt[1] + (L - shirt[1]) * 0.16, shirt[2] + (L - shirt[2]) * 0.16];
   const pants = FAN_PANTS[vr % FAN_PANTS.length], shortS = (vr >> 1) % 3 !== 0, cap = !female && vr % 5 === 2, scarf = female && vr % 4 === 1;
   // tête, cou, cheveux / casquette / foulard
-  sphere(mb, x, y + 1.18, z, female ? 0.152 : 0.165, tone, 3, -Math.PI / 2, Math.PI / 2, 8, 1.14, 0.94, 6);
-  if (scarf) { const sc = FAN_SCARF[(vr >> 2) % FAN_SCARF.length]; sphere(mb, x, y + 1.2, z - 0.02, 0.182, sc, 3, -1.25, Math.PI / 2, 8, 1.12, 0.96, 6); }
-  else if (cap) { const cc = [[0.72,0.1,0.1],[0.1,0.12,0.16],[0.9,0.9,0.88]][(vr >> 3) % 3]; sphere(mb, x, y + 1.27, z - 0.01, 0.172, cc, 3, -0.08, Math.PI / 2, 8, 0.62, 0.98, 3); mb.box(x, y + 1.28, z + 0.15, 0.24, 0.025, 0.16, cc, 3); }
-  else sphere(mb, x, y + 1.29, z - 0.028, female ? 0.168 : 0.172, hc, 3, -0.05, Math.PI / 2, 8, female ? 0.86 : 0.74, 0.96, 3);
-  if (female && !scarf) sphere(mb, x, y + 1.1, z - 0.1, 0.13, hc, 3, -Math.PI / 2, Math.PI / 2, 6, 1.5, 0.6, 4);   // cheveux longs dans le dos
-  bar(mb, [x, y + 1.0, z], [x, y + 0.84, z], 0.06, scarf ? FAN_SCARF[(vr >> 2) % FAN_SCARF.length] : tone, 3, 0.055, 6);
+  sphere(mb, x, y + 1.18, z, female ? 0.152 : 0.165, tone, 31, -Math.PI / 2, Math.PI / 2, 8, 1.14, 0.94, 6);
+  if (scarf) { const sc = FAN_SCARF[(vr >> 2) % FAN_SCARF.length]; sphere(mb, x, y + 1.2, z - 0.02, 0.182, sc, 31, -1.25, Math.PI / 2, 8, 1.12, 0.96, 6); }
+  else if (cap) { const cc = [[0.72,0.1,0.1],[0.1,0.12,0.16],[0.9,0.9,0.88]][(vr >> 3) % 3]; sphere(mb, x, y + 1.27, z - 0.01, 0.172, cc, 31, -0.08, Math.PI / 2, 8, 0.62, 0.98, 3); mb.box(x, y + 1.28, z + 0.15, 0.24, 0.025, 0.16, cc, 3); }
+  else sphere(mb, x, y + 1.29, z - 0.028, female ? 0.168 : 0.172, hc, 31, -0.05, Math.PI / 2, 8, female ? 0.86 : 0.74, 0.96, 3);
+  if (female && !scarf) sphere(mb, x, y + 1.1, z - 0.1, 0.13, hc, 31, -Math.PI / 2, Math.PI / 2, 6, 1.5, 0.6, 4);   // cheveux longs dans le dos
+  bar(mb, [x, y + 1.0, z], [x, y + 0.84, z], 0.06, scarf ? FAN_SCARF[(vr >> 2) % FAN_SCARF.length] : tone, 31, 0.055, 6);
   // buste (épaules arrondies) et bassin dans la couleur du pantalon
-  sphere(mb, x, y + 0.63, z, female ? 0.228 : 0.245, sh, 3, -Math.PI / 2, Math.PI / 2, 8, 1.32, 0.76, 6);
-  sphere(mb, x, y + 0.36, z, female ? 0.2 : 0.19, pants, 3, -Math.PI / 2, Math.PI / 2, 8, 0.62, 0.8, 5);
+  sphere(mb, x, y + 0.63, z, female ? 0.228 : 0.245, sh, 31, -Math.PI / 2, Math.PI / 2, 8, 1.32, 0.76, 6);
+  sphere(mb, x, y + 0.36, z, female ? 0.2 : 0.19, pants, 31, -Math.PI / 2, Math.PI / 2, 8, 0.62, 0.8, 5);
   const elbowL = waving ? [x - 0.3, y + 0.98, z] : [x - 0.3, y + 0.6, z + 0.01], elbowR = waving ? [x + 0.32, y + 0.94, z] : [x + 0.3, y + 0.62, z + 0.01];
   const handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.33, y + 0.42, z + 0.04], handR = [x + 0.36, y + (waving ? 1.22 : 0.45), z + 0.04];
   const shL = [x - 0.2, y + 0.79, z], shR = [x + 0.2, y + 0.79, z];
   for (const [s0, e, hnd] of [[shL, elbowL, handL], [shR, elbowR, handR]]) {
     const mid = shortS ? [s0[0] + (e[0] - s0[0]) * 0.55, s0[1] + (e[1] - s0[1]) * 0.55, s0[2] + (e[2] - s0[2]) * 0.55] : e;
-    bar(mb, s0, mid, 0.07, sh, 3, 0.062, 6);
-    bar(mb, mid, e, 0.055, shortS ? tone : sh, 3, 0.052, 6); bar(mb, e, hnd, 0.05, shortS ? tone : sh, 3, 0.044, 6);
-    sphere(mb, hnd[0], hnd[1], hnd[2], 0.058, tone, 3, -Math.PI / 2, Math.PI / 2, 5, 1.1, 0.8, 4);
+    bar(mb, s0, mid, 0.07, sh, 31, 0.062, 6);
+    bar(mb, mid, e, 0.055, shortS ? tone : sh, 31, 0.052, 6); bar(mb, e, hnd, 0.05, shortS ? tone : sh, 31, 0.044, 6);
+    sphere(mb, hnd[0], hnd[1], hnd[2], 0.058, tone, 31, -Math.PI / 2, Math.PI / 2, 5, 1.1, 0.8, 4);
   }
   // jambes légèrement écartées et chaussures
   const shoe = vr % 3 === 0 ? [0.86,0.86,0.84] : [0.1,0.09,0.09];
-  for (const sd of [-1, 1]) { bar(mb, [x + sd * 0.095, y + 0.32, z], [x + sd * 0.12, y + 0.07, z], 0.078, pants, 3, 0.062, 6);
-    sphere(mb, x + sd * 0.12, y + 0.045, z + 0.04, 0.065, shoe, 3, 0, Math.PI / 2, 6, 0.7, 1.7, 3); }
+  for (const sd of [-1, 1]) { bar(mb, [x + sd * 0.095, y + 0.32, z], [x + sd * 0.12, y + 0.07, z], 0.078, pants, 31, 0.062, 6);
+    sphere(mb, x + sd * 0.12, y + 0.045, z + 0.04, 0.065, shoe, 31, 0, Math.PI / 2, 6, 0.7, 1.7, 3); }
 }
 function buildTrack(def, quality) {
   const rng = mulberry(def.seed), r = rng;
@@ -9324,6 +9326,7 @@ function renderWorld(dtv) {
     R.wetEnd();
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
+  if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (c.camD < 90) R.draw(c.model.shadow, c.M); }
   R.blendAdd();
@@ -9588,7 +9591,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V316';
+const GAME_VERSION = 'V317';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14535,5 +14538,64 @@ body.final-lap #h-lap{color:#ffd24a}
 })();
 </script>
 <style>.dmres{padding:7px 10px;border-radius:10px;background:rgba(120,200,255,.08);border:1px solid rgba(120,200,255,.4);font:800 12.5px var(--fb);color:#bfe6ff;margin-bottom:8px}</style>
+<script>
+/* =====================================================================
+   V317 — COMMISSAIRE DE COURSE : sur sa plateforme au bord de la ligne de départ,
+   il agite le drapeau VERT au départ, BLANC au dernier tour (avec la cloche), puis le
+   DAMIER à l'arrivée. Comme en vrai : on sait que c'est le dernier tour sans aucun texte.
+   ===================================================================== */
+(() => {
+  const S = { mesh: null, flags: {}, M: new Float32Array(16), M2: new Float32Array(16), cars: null, belled: false };
+  function build() {
+    const mb = new MB();
+    fanFigure(mb, 0, 0.9, 0, false, [0.98, 0.45, 0.05], [0.72, 0.5, 0.36], [0.1, 0.08, 0.06], true, 5);   // gilet orange
+    mb.box(0, 0, 0, 1.4, 0.9, 1.4, [0.82, 0.82, 0.8], 18); mb.box(0, 0.9, 0, 1.5, 0.06, 1.5, [0.3, 0.3, 0.32], 4);   // plateforme
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) bar(mb, [sx * 0.7, 0.96, sz * 0.7], [sx * 0.7, 1.95, sz * 0.7], 0.025, [0.85, 0.85, 0.85], 4, 0.025, 5);
+    for (const sz of [-1, 1]) bar(mb, [-0.7, 1.95, sz * 0.7], [0.7, 1.95, sz * 0.7], 0.025, [0.85, 0.85, 0.85], 4, 0.025, 5);
+    S.mesh = R.upload(mb);
+    const flag = (kind) => { const f = new MB(), NX = 8, NY = 5, Wd = 1.0, Ht = 0.7;
+      bar(f, [0, -0.2, 0], [0, 1.0, 0], 0.018, [0.25, 0.2, 0.15], 0, 0.018, 5);
+      for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
+        const x0 = i / NX * Wd, x1 = (i + 1) / NX * Wd, y0 = 1.0 - j / NY * Ht, y1 = 1.0 - (j + 1) / NY * Ht;
+        const c = kind === 'chk' ? ((i + j) % 2 ? [0.95, 0.95, 0.95] : [0.04, 0.04, 0.04]) : kind === 'white' ? [0.97, 0.97, 0.95] : [0.05, 0.62, 0.18];
+        f.quad([0, y0, x0], [0, y0, x1], [0, y1, x1], [0, y1, x0], c, 24); f.quad([0, y1, x0], [0, y1, x1], [0, y0, x1], [0, y0, x0], c, 24); }
+      return R.upload(f); };
+    S.flags.green = flag('green'); S.flags.white = flag('white'); S.flags.chk = flag('chk');
+  }
+  function phase() {
+    const p = G.player, laps = (G.cfg && G.cfg.laps) || 1, done = G.laps ? G.laps.length : 0;
+    if (G.state === 'finish' || (p && p.finished)) return 'chk';
+    if (G.state === 'countdown' || (G.raceT || 0) < 6) return 'green';
+    if (laps > 1 && done === laps - 1) return 'white';
+    return null;
+  }
+  window.SJMarshal = {
+    draw() {
+      if (!G.T || !G.cfg || (G.state !== 'race' && G.state !== 'countdown' && G.state !== 'finish')) return;
+      if (G.T.def && G.T.def.piste) return;
+      const e = G.cam && G.cam.eye, a = G.T.at(G.T.wrap(-14)), W = G.T.W || 6, lat = W + 3.2;
+      const x = a.x + a.rx * lat, z = a.z + a.rz * lat, y = G.T.groundY ? Math.max(a.y, G.T.groundY(x, z)) - 0.05 : a.y;
+      if (e && (x - e[0]) ** 2 + (z - e[2]) ** 2 > 320 * 320) return;
+      if (!S.mesh) build();
+      const tx = Math.sin(a.h), tz = Math.cos(a.h);
+      M4.basisTo(S.M, x, y, z, -a.rx, 0, -a.rz, 0, 1, 0); R.draw(S.mesh, S.M);
+      const ph = phase(); if (!ph) return;
+      const t = G.time || 0, sw = Math.sin(t * (ph === 'chk' ? 7 : 5)) * 0.75;   // grands mouvements de bras
+      const hx = x - a.rx * 0.0 + tx * 0.34, hy = y + 0.9 + 1.25, hz = z + tz * 0.34;
+      const ux = Math.sin(sw), uy = Math.cos(sw);   // le drapeau balaie de part et d'autre, face à la piste
+      M4.basisTo(S.M2, hx, hy, hz, tx, 0, tz, -a.rx * ux, uy, -a.rz * ux); R.draw(S.flags[ph], S.M2);
+    },
+  };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (S.cars !== G.cars) { S.cars = G.cars; S.belled = false; }
+      if (G.state === 'race' && !S.belled && phase() === 'white') { S.belled = true;   // cloche du dernier tour
+        try { if (AU.on) for (let k = 0; k < 3; k++) setTimeout(() => { AU.shot(1568, 0.9, 'sine', 0.09); AU.shot(2349, 0.6, 'sine', 0.04); }, k * 380); } catch (e) { } }
+    } catch (e) { }
+  };
+})();
+</script>
 </body>
 </html>

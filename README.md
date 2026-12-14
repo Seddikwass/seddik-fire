@@ -335,3 +335,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Chaque choc (mur, glissière, rival) laisse sa trace : bosses qui cassent les reflets, rayures jusqu'au métal, peinture ternie ; s'accumule pendant la course (pour toutes les voitures)
 - Voiture très abîmée : le capot fume (fumée grise puis noire)
 - Arriver sans une égratignure : « 🛡 Carrosserie intacte » +300 dans les résultats
+
+## V317 — Commissaire de course, cloche du dernier tour, tribunes vivantes
+- Commissaire en gilet orange sur sa plateforme près de la ligne : drapeau VERT au départ, BLANC au dernier tour, DAMIER à l'arrivée (drapeau qui ondule et balaie)
+- Cloche du dernier tour (trois coups), comme en vrai
+- Spectateurs : « ola » qui parcourt les tribunes et léger balancement ; vêtements et peau mats (ils brillaient comme du verre)

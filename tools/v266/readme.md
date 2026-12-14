@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## Nouveautés 3.29 — Soldats et armes plus réalistes
+
+- Après une rafale, de la fumée s'échappe du canon et monte en volutes ; plus la rafale est longue, plus le canon fume.
+- Le soleil fait briller le haut des casques (reflet plus doré en fin de partie).
+- Sous la pluie, les uniformes sont plus sombres et des gouttes brillent dessus ; la nuit, on voit le souffle des soldats dans l'air frais.
+- Ces détails ne trahissent pas un ennemi caché sous un arbre ou dans un bâtiment.
+- Nouveau bonus « Sang-froid » : +50 XP pour une élimination avec moins de 25 PV.
+
 ## Nouveautés 3.28 — Hélicoptère de ravitaillement et traces de pneus
 
 - Dans 7 parties sur 10, un hélicoptère de ravitaillement traverse l'île : fuselage kaki, cockpit vitré, rotor flou, rotor de queue, ombre au sol, son du rotor qui grandit à l'approche. Une flèche bleue indique où il va.

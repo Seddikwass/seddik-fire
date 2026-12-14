@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.27 — Ralenti cinématique et flaques
+
+- Quand tu élimines le dernier adversaire, le temps ralentit, la caméra zoome, des bandes noires de cinéma apparaissent et « DERNIER SURVIVANT » s'affiche avec un grondement grave.
+- En fin de partie (2 adversaires ou moins), chaque élimination donne un court ralenti.
+- Des flaques se forment sur les routes pendant la pluie et sèchent ensuite ; une partie sur quatre commence après une nuit pluvieuse. Elles reflètent le ciel (bleu le jour, doré au couchant, sombre la nuit), avec un nuage qui passe, des ronds de pluie et des éclaboussures quand on marche ou roule dedans.
+
 ## Nouveautés 3.26 — Relique légendaire et Musée de Carthage
 
 - Dans environ 2 parties sur 3, le buste de marbre d'Hannibal (couronne de laurier, socle de pierre) apparaît dans la prochaine zone, sous une colonne de lumière dorée visible de loin, avec une flèche au bord de l'écran et la distance.

@@ -14,7 +14,7 @@ const bp=(L)=>{try{if(AC&&stats.sound&&vOK(.4)){const o=sOut(.3,0),t=AC.currentT
     ctx.save();ok=true;ctx.translate(e.x+ox,e.y+oy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-e.x,-e.y)}catch(err){if(ok){ctx.restore();ok=false}}
   try{return _d.apply(this,arguments)}finally{if(ok)ctx.restore()}}}
 /* ---------- 2. DÉFI : TIENS LA POSITION ---------- */
-const HD={on:0,at:0,x:0,y:0,n:'',r:150,got:0,end:0,done:0,cont:0};
+const HD={on:0,at:0,x:0,y:0,n:'',r:150,got:0,end:0,done:0,cont:0};self.SFHD=HD;
 function hStart(){const nz=zoneTarget();let best=null,bd=1e9;for(const p of POIS||[]){if(!p.n)continue;const d=Math.hypot(p.x-nz.x,p.y-nz.y);if(d<nz.r*.85&&d<bd){bd=d;best=p}}
   if(!best){best={n:SL('Point d\'ancrage','Holdout point','نقطة الصمود'),x:nz.x,y:nz.y}}let x=best.x,y=best.y;if(isWater(x,y)){x=nz.x;y=nz.y}
   Object.assign(HD,{on:1,x,y,n:best.n,got:0,end:matchT+100,done:0,cont:0});if(player&&player.alive)sysFeed('🚩 '+SL('DÉFI : tiens la position « '+best.n+' » pendant 25 s · caisse + 150 XP','CHALLENGE: hold « '+best.n+' » for 25 s · crate + 150 XP','تحدّي: اصمد في « '+best.n+' » 25 ثانية · صندوق + 150 XP'),6,'alert');bp([[0,.15,'square',440,440,.2],[.16,.3,'square',660,660,.2]])}

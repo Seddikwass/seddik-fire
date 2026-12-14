@@ -3,7 +3,7 @@
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 const bp=(L)=>{try{if(AC&&stats.sound&&vOK(.4)){const o=sOut(.3,0),t=AC.currentTime;for(const[d,du,ty,f0,f1,v]of L)tone(o,t+d,du,ty,f0,f1,v)}}catch(e){}};
 const TIERS=[[10,SL('Archéologue','Archaeologist','عالم آثار'),300],[25,SL('Conservateur','Curator','أمين متحف'),600],[50,SL('Gardien de Carthage','Guardian of Carthage','حارس قرطاج'),1000]];
-const LG={on:0,done:0,at:0,x:0,y:0,car:null,an:0};
+const LG={on:0,done:0,at:0,x:0,y:0,car:null,an:0};self.SFLG=LG;
 /* ---------- buste de marbre ---------- */
 function bust(){ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(5,6,17,14,0,0,TAU);ctx.fill();
   const g0=ctx.createLinearGradient(-15,-15,15,15);g0.addColorStop(0,'#cfc6b4');g0.addColorStop(1,'#8f8676');ctx.fillStyle=g0;ctx.fillRect(-15,-15,30,30);ctx.strokeStyle='rgba(60,50,40,.5)';ctx.lineWidth=1;ctx.strokeRect(-15,-15,30,30);ctx.strokeRect(-12,-12,24,24);

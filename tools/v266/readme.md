@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.33 — Objectifs contestés, atterrissage et rides de sable
+
+- Pendant le défi « Tiens la position » et quand la relique légendaire est au sol, les bots proches entendent l'agitation et viennent voir : message « Des ennemis ont repéré le drapeau… ».
+- À l'atterrissage en parachute : nuage de poussière en anneau, onde au sol, secousse de caméra, bruit sourd et vibration.
+- Sur le sable (Sahara et zones sableuses loin de la mer), des rides de sable dessinées par le vent glissent lentement.
+
 ## Nouveautés 3.32 — Soldats plus vivants et défi « Tiens la position »
 
 - Les soldats respirent à l'arrêt, se balancent en courant, se penchent dans les virages, reculent légèrement à chaque tir et sursautent quand ils sont touchés.

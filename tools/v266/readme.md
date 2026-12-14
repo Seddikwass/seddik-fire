@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.25 — Reliques de Carthage
+
+- À chaque partie, 3 reliques sont cachées sur l'île, à moitié enterrées dans le sable : une amphore punique, un tas de pièces de Carthage et un fragment de mosaïque.
+- Elles scintillent au soleil ; en approchant, un message « Quelque chose brille dans le sable… » et un anneau doré aident à les trouver.
+- Chaque relique donne +60 XP et s'ajoute à ta collection (gardée d'une partie à l'autre). Les 3 dans la même partie : titre « Archéologue » et +150 XP.
+- Quand une balle touche un mur, une caisse ou un rocher, des éclats de plâtre, de pierre ou de bois tombent et restent au sol, avec un peu de poussière.
+
 ## Nouveautés 3.24 — Empreintes dans le sable mouillé
 
 - Les pas laissés sur la bande de sable mouillé sont plus profonds et plus sombres, avec un petit bourrelet de sable autour, le talon et la pointe marqués.

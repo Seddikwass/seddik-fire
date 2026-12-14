@@ -327,3 +327,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V314 — Animaux sur la route + motards de ville
 - Imprévu une fois par course : dans le désert un dromadaire (avec tapis de selle bédouin) traverse lentement la piste ; en montagne, un troupeau de moutons. On ne sait ni où ni quand. Esquive : +150 ; choc : grosse perte de vitesse
 - Motards de la circulation (scooters, motos) en tenue de ville : blouson, jean, casque uni (plus de « mannequins » en combinaison rouge de course)
+
+## V315 — Retrait des dinars d'or et des animaux
+- À la demande du joueur : suppression des dinars d'or (pièces, grand dinar du dernier tour, compteur) et des animaux qui traversent la route (dromadaire, moutons)

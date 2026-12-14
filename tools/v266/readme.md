@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.30 — Véhicules abîmés et tension finale
+
+- Un véhicule abîmé fume du moteur (fumée grise), puis très abîmé il brûle : flammes, étincelles et épaisse fumée noire qui monte, avec une lueur orange la nuit.
+- Feux arrière allumés quand quelqu'un conduit, feux stop rouges au freinage, feux blancs en marche arrière.
+- Quand il ne reste que 3 soldats : message « Silence… », la musique baisse, on entend le vent, et un effet de vision tunnel qui s'assombrit quand l'ennemi se rapproche.
+
 ## Nouveautés 3.29 — Soldats et armes plus réalistes
 
 - Après une rafale, de la fumée s'échappe du canon et monte en volutes ; plus la rafale est longue, plus le canon fume.

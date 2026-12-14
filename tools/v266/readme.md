@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.34 — Ton personnage Mixamo (SWAT Police)
+
+- Le personnage Mixamo envoyé (Ch35, opérateur SWAT avec masque à gaz) est maintenant ton soldat en jeu, vu de dessus avec ses vraies textures.
+- 31 animations rendues depuis le fichier FBX : attente, marche, course et sprint dans 8 directions, tir, rechargement, grenade, couteau, coup de pied, accroupi, à plat ventre, nage, atterrissage, 6 chutes et une danse de victoire.
+- Nouvelle carte au lobby « Opérateur SWAT » avec son portrait : touche-la pour l'activer ou revenir à ton personnage habituel. Les bots gardent leur apparence.
+- Outils de rendu dans tools/ch35 (lecture FBX, squelette, poses, rendu) pour refaire l'opération avec un autre personnage Mixamo.
+
 ## Nouveautés 3.33 — Objectifs contestés, atterrissage et rides de sable
 
 - Pendant le défi « Tiens la position » et quand la relique légendaire est au sol, les bots proches entendent l'agitation et viennent voir : message « Des ennemis ont repéré le drapeau… ».

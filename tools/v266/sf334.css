@@ -1,0 +1,6 @@
+/* ===== v3.34 — Carte du personnage Mixamo ===== */
+#sfCh35{display:flex;align-items:center;gap:9px;margin:0 auto 8px;padding:4px 14px 4px 4px;border-radius:14px;width:max-content;max-width:92%;background:linear-gradient(180deg,rgba(20,26,40,.85),rgba(10,12,20,.82));border:1px solid rgba(120,160,255,.35);color:#e6ecff;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left}
+#sfCh35 img{height:54px;width:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+#sfCh35 span{display:flex;flex-direction:column;gap:2px}#sfCh35 small{opacity:.75;font-weight:600}
+#sfCh35 i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#7dffa0;font-weight:900}
+#sfCh35.on{border-color:rgba(125,255,160,.55)}

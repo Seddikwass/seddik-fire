@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V313</span>
+    <span id="build-tag" aria-label="Version">V314</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -4572,12 +4572,21 @@ Object.assign(POSES, CYC_POSES, QUAD_POSES);
 POSES.supermoto = Object.assign({}, POSES.trail, { hands: [[0.37, 1.16, 0.46], [-0.37, 1.16, 0.46]] }); POSES.cyc_gravel = POSES.cyc_route;
 POSES.rally = Object.assign({}, POSES.trail, { hip: [0, 1.08, -0.26], sh: [0, 1.6, -0.12], head: [0, 1.77, -0.06] }); POSES.enduro = Object.assign({}, POSES.trail, { hands: [[0.38, 1.18, 0.47], [-0.38, 1.18, 0.47]] });   // V239   // V224 : postures des cyclistes ; V234 : pilotes de quad
 const DRV_MESH = {};
+// V314 — motards « civils » de la circulation : blouson, jean, casque foncé (plus de mannequins en combinaison rouge)
+const CIV_RIDERS = [
+  { civ: 1, skin: '#c58c62', hairC: '#1d1410', suit: '#2b2f36', helmet: '#141518', pants: '#27364f' },
+  { civ: 1, skin: '#8d5a3b', hairC: '#120c08', suit: '#5a3a24', helmet: '#e8e8e6', pants: '#1f2a3d' },
+  { civ: 1, skin: '#e0b48e', hairC: '#3a2618', suit: '#3c4a3a', helmet: '#20262e', pants: '#2c2c2e' },
+  { civ: 1, skin: '#b07850', hairC: '#0e0a08', suit: '#7a1e22', helmet: '#101112', pants: '#33445e' },
+  { civ: 1, skin: '#d29b72', hairC: '#24170f', suit: '#9aa2ab', helmet: '#2a3d6a', pants: '#2a2b30' },
+  { civ: 1, skin: '#a86c48', hairC: '#140e0a', suit: '#1e2f4a', helmet: '#c9c4b8', pants: '#4a4235' },
+];
 function driverMesh(idx, pose) {
   const key = idx + '_' + pose; if (DRV_MESH[key]) return DRV_MESH[key];
-  const d = DRIVERS[idx] || DRIVERS[0], P = POSES[pose] || POSES.car, mb = new MB();
+  const d = idx >= 1000 ? CIV_RIDERS[(idx - 1000) % CIV_RIDERS.length] : (DRIVERS[idx] || DRIVERS[0]), P = POSES[pose] || POSES.car, mb = new MB();
   const skin = hexToRgb(d.skin), hair = hexToRgb(d.hairC), suit = hexToRgb(d.suit), helm = hexToRgb(d.helmet);
   const mx = typeof pose === 'string' && pose.startsWith('quad_');   // V235 — pilote de quad en tenue de cross
-  const pants = V3.sc(suit, mx ? 0.8 : 0.35), glove = mx ? [0.92, 0.4, 0.08] : [0.05, 0.05, 0.055], boot = mx ? [0.9, 0.9, 0.92] : [0.04, 0.04, 0.045];
+  const pants = d.pants ? hexToRgb(d.pants) : V3.sc(suit, mx ? 0.8 : 0.35), glove = mx ? [0.92, 0.4, 0.08] : [0.05, 0.05, 0.055], boot = mx ? [0.9, 0.9, 0.92] : [0.04, 0.04, 0.045];
   const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
   // torse (combinaison) : bassin, taille affinée, cage thoracique, dos arrondi
   const lerpP = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -4585,7 +4594,7 @@ function driverMesh(idx, pose) {
   { const ch = lerpP(P.hip, P.sh, 0.78); sphere(mb, ch[0], ch[1], ch[2], 0.165, suit, 0, -Math.PI / 2, Math.PI / 2, 12, 0.62, 0.68); sphere(mb, P.hip[0], P.hip[1] - 0.01, P.hip[2], 0.15, pants, 0, -Math.PI / 2, Math.PI / 2, 12, 0.6, 0.72); }
   for (const sx of [-1, 1]) sphere(mb, P.sh[0] + sx * 0.17, P.sh[1] - 0.035, P.sh[2], 0.068, suit, 0, -Math.PI / 2, Math.PI / 2, 10);   // deltoïdes
   bar(mb, add(P.hip, [0, 0.2, 0.0]), add(P.sh, [0, -0.08, 0.004]), 0.165, V3.sc(suit, 1.35), 0, 0.02);
-  if (!P.cyc) {
+  if (!P.cyc && !d.civ) {
   // combinaison FIA : col, renforts d'épaules, harnais 4 points et boucle centrale
   sphere(mb, 0, P.sh[1] - 0.025, P.sh[2], 0.09, V3.sc(suit, 0.72), 0, -Math.PI / 2, Math.PI / 2, 8);
   for (const sx of [-1, 1]) {
@@ -4624,10 +4633,10 @@ function driverMesh(idx, pose) {
     // reflets de visière et bande de course personnalisée sur la coque
     mb.box(hc[0] - 0.025, hc[1] + 0.008, hc[2] + 0.141, 0.072, 0.008, 0.006, [0.72, 0.88, 0.96], 15);
     mb.box(hc[0] + 0.055, hc[1] - 0.017, hc[2] + 0.142, 0.038, 0.006, 0.006, [0.42, 0.65, 0.78], 15);
-    mb.box(hc[0], hc[1] + 0.119, hc[2] + 0.025, 0.026, 0.008, 0.12, [0.92, 0.94, 0.98], 4);
-    mb.box(hc[0], hc[1] + 0.105, hc[2] - 0.005, 0.035, 0.012, 0.105, [0.94, 0.95, 0.98], 15);
+    if (!d.civ) mb.box(hc[0], hc[1] + 0.119, hc[2] + 0.025, 0.026, 0.008, 0.12, [0.92, 0.94, 0.98], 4);
+    if (!d.civ) mb.box(hc[0], hc[1] + 0.105, hc[2] - 0.005, 0.035, 0.012, 0.105, [0.94, 0.95, 0.98], 15);
     // drapeau tunisien peint sur chaque côté du casque
-    for (const sx of [-1, 1]) { const fx = hc[0] + sx * 0.141; mb.box(fx, hc[1] + 0.03, hc[2] - 0.04, 0.006, 0.04, 0.06, [0.86, 0.05, 0.08], 0); discX(mb, fx + sx * 0.0035, hc[1] + 0.05, hc[2] - 0.04, 0.012, [1, 1, 1], 0, 10, 0.002); discX(mb, fx + sx * 0.005, hc[1] + 0.05, hc[2] - 0.042, 0.008, [0.86, 0.05, 0.08], 0, 10, 0.002); }
+    if (!d.civ) for (const sx of [-1, 1]) { const fx = hc[0] + sx * 0.141; mb.box(fx, hc[1] + 0.03, hc[2] - 0.04, 0.006, 0.04, 0.06, [0.86, 0.05, 0.08], 0); discX(mb, fx + sx * 0.0035, hc[1] + 0.05, hc[2] - 0.04, 0.012, [1, 1, 1], 0, 10, 0.002); discX(mb, fx + sx * 0.005, hc[1] + 0.05, hc[2] - 0.042, 0.008, [0.86, 0.05, 0.08], 0, 10, 0.002); }
     for (const sx of [-1, 1]) {
       mb.box(sx * 0.126 + hc[0], hc[1] - 0.015, hc[2] + 0.015, 0.012, 0.052, 0.035, [0.16, 0.17, 0.19], 4);
       sphere(mb, sx * 0.132 + hc[0], hc[1] - 0.025, hc[2] + 0.035, 0.012, [0.72, 0.74, 0.78], 4, -Math.PI / 2, Math.PI / 2, 6);
@@ -8340,6 +8349,7 @@ function setupRace(cfg) {
       const mn = models[k % models.length], lane = [-6, -2, 2, 6][Math.floor(Math.random() * 4)];
       const col = trafCol(mn), bike = mn.startsWith('moto'), heavy = mn === 'truck' || mn === 'bus';
       const t = mkCar('traffic', mn, col, { lane, cruise: heavy ? 11 + Math.random() * 5 : bike ? 12 + Math.random() * 7 : 13 + Math.random() * 8, mass: heavy ? 4 : (mn === 'van' || mn === 'louage' || mn === 'pickup' || mn === 'suv') ? 1.5 : bike ? 0.45 : 1 });
+      if (bike) t.drv = 1000 + Math.floor(Math.random() * CIV_RIDERS.length);   // V314 — motards de la circulation en tenue de ville
       placeOnTrack(t, 120 + k * (T.L - 200) / n + Math.random() * 40, lane); t.v = t.cruise; G.cars.push(t);
     }
   }
@@ -9305,6 +9315,7 @@ function renderWorld(dtv) {
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
   if (window.SJCoins) try { SJCoins.draw(); } catch (e) { }
+  if (window.SJAnim) try { SJAnim.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (c.camD < 90) R.draw(c.model.shadow, c.M); }
   R.blendAdd();
@@ -9569,7 +9580,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V313';
+const GAME_VERSION = 'V314';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14575,5 +14586,88 @@ body.final-lap #h-lap{color:#ffd24a}
 #coinc.pop{animation:cnPop .45s ease-out}#coinc u{text-decoration:none;margin-left:5px;color:#ffd166;animation:cnBig 1s ease-in-out infinite;text-shadow:0 0 8px rgba(255,200,60,.9)}#coinc u.ok{animation:none;color:#7dffa8}@keyframes cnBig{50%{opacity:.35}}@keyframes cnPop{40%{transform:scale(1.35);color:#fff}}
 .cnres{padding:7px 10px;border-radius:10px;background:rgba(255,200,60,.1);border:1px solid rgba(255,200,60,.45);font:800 12.5px var(--fb);color:#ffe08a;margin-bottom:8px}
 </style>
+<script>
+/* =====================================================================
+   V314 — ANIMAUX SUR LA ROUTE : une fois par course, un imprévu bien tunisien.
+   Désert : un dromadaire traverse lentement la piste. Montagne : un troupeau de moutons.
+   On le voit de loin (aucun texte au milieu de l'écran) ; l'éviter rapporte +150 (ESQUIVE),
+   le percuter fait perdre de la vitesse. Suspense : on ne sait jamais où ni quand.
+   ===================================================================== */
+(() => {
+  const L = { fr: { an_ok: '🐪 ESQUIVE ! +{0}', an_okS: '🐑 ESQUIVE ! +{0}', an_hit: '💥 Choc !' }, en: { an_ok: '🐪 DODGED! +{0}', an_okS: '🐑 DODGED! +{0}', an_hit: '💥 Impact!' },
+    ar: { an_ok: '🐪 مراوغة! +{0}', an_okS: '🐑 مراوغة! +{0}', an_hit: '💥 اصطدام!' }, tn: { an_ok: '🐪 فلتّ منو! +{0}', an_okS: '🐑 فلتّ منهم! +{0}', an_hit: '💥 طاح فيه!' } };
+  for (const l in L) if (LANGS[l]) Object.assign(LANGS[l], L[l]);
+  const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
+  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
+  const A = { cars: null, ev: null, when: 0, done: false, meshes: {}, M: new Float32Array(16), bonus: 0, kind: null };
+  function camel() {
+    const mb = new MB(), F = [0.66, 0.5, 0.32], D = V3.sc(F, 0.78), H = [0.2, 0.15, 0.1];
+    sphere(mb, 0, 1.55, 0, 0.55, F, 0, -Math.PI / 2, Math.PI / 2, 12, 0.72, 1.7, 8);              // corps
+    sphere(mb, 0, 1.95, -0.08, 0.36, D, 0, -0.2, Math.PI / 2, 10, 1.05, 1.15, 6);                 // bosse
+    bar(mb, [0, 1.7, 0.75], [0, 2.25, 1.2], 0.15, F, 0, 0.13, 7); bar(mb, [0, 2.25, 1.2], [0, 2.45, 1.32], 0.12, F, 0, 0.11, 7);   // cou
+    sphere(mb, 0, 2.47, 1.48, 0.15, F, 0, -Math.PI / 2, Math.PI / 2, 8, 0.85, 1.75, 6);             // tête allongée
+    for (const sx of [-1, 1]) { sphere(mb, sx * 0.07, 2.6, 1.38, 0.035, D, 0, -Math.PI / 2, Math.PI / 2, 5); mb.box(sx * 0.1, 2.5, 1.55, 0.02, 0.025, 0.025, H, 0); }
+    for (const [lx, lz] of [[0.22, 0.58], [-0.22, 0.58], [0.22, -0.6], [-0.22, -0.6]]) { bar(mb, [lx, 1.4, lz], [lx * 1.05, 0.7, lz + 0.04], 0.085, F, 0, 0.075, 6); bar(mb, [lx * 1.05, 0.7, lz + 0.04], [lx * 1.05, 0.05, lz], 0.055, D, 0, 0.05, 6); sphere(mb, lx * 1.05, 0.05, lz + 0.05, 0.09, H, 0, 0, Math.PI / 2, 6, 0.5, 1.4); }
+    bar(mb, [0, 1.6, -0.9], [0, 1.15, -1.02], 0.04, D, 0, 0.03, 5);                                // queue
+    mb.box(0, 1.93, 0.35, 0.95, 0.06, 0.5, [0.62, 0.12, 0.1], 0); mb.box(0, 1.82, 0.35, 1.0, 0.25, 0.48, [0.75, 0.55, 0.15], 0);   // tapis de selle bédouin
+    return R.upload(mb);
+  }
+  function sheep(dark) {
+    const mb = new MB(), W = dark ? [0.32, 0.27, 0.22] : [0.88, 0.85, 0.78], HD = [0.12, 0.1, 0.09];
+    sphere(mb, 0, 0.62, 0, 0.36, W, 20, -Math.PI / 2, Math.PI / 2, 10, 0.82, 1.45, 7);
+    for (let k = 0; k < 6; k++) sphere(mb, (k % 2 ? 0.16 : -0.16), 0.75 + (k % 3) * 0.04, -0.3 + k * 0.12, 0.18, V3.sc(W, 1.04), 20, -Math.PI / 2, Math.PI / 2, 6, 0.9, 1, 5);   // toison bouclée
+    sphere(mb, 0, 0.72, 0.58, 0.12, HD, 0, -Math.PI / 2, Math.PI / 2, 8, 0.95, 1.4, 6);
+    for (const sx of [-1, 1]) mb.box(sx * 0.12, 0.74, 0.55, 0.1, 0.03, 0.05, HD, 0);
+    for (const [lx, lz] of [[0.13, 0.3], [-0.13, 0.3], [0.13, -0.3], [-0.13, -0.3]]) bar(mb, [lx, 0.45, lz], [lx, 0.0, lz], 0.035, HD, 0, 0.035, 5);
+    return R.upload(mb);
+  }
+  function setup() {
+    A.ev = null; A.done = false; A.bonus = 0; A.kind = null;
+    const th = G.T && G.T.theme; if (!G.cfg || G.cfg.online || !(G.cfg.mode === 'race' || G.cfg.mode === 'tt')) return;
+    const kind = th === 'desert' ? 'camel' : th === 'mountain' ? 'sheep' : null; if (!kind) return;
+    const total = (G.cfg.laps || 1) * G.T.L; A.when = total * (0.25 + Math.random() * 0.5);   // progression où l'imprévu surgit
+    A.kind = kind;
+  }
+  function spawn(dist) {
+    const p = G.player, T = G.T, s = T.wrap(p.s + (dist || 150 + Math.random() * 40)), W = T.W || 6, side = Math.random() < 0.5 ? -1 : 1;
+    const list = [], n = A.kind === 'camel' ? 1 : 4 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n; k++) { const lat0 = side * (W * 0.35 + k * 1.3 + Math.random()), dz = (Math.random() - 0.5) * (A.kind === 'camel' ? 0 : 5);
+      list.push({ lat: lat0, s: T.wrap(s + dz), v: -side * (A.kind === 'camel' ? 1.1 : 1.5 + Math.random() * 0.6), ph: Math.random() * 6, dark: Math.random() < 0.15 }); }
+    A.ev = { s, list, side, hit: false, passed: false, W };
+    try { if (AU.on) AU.shot(A.kind === 'camel' ? 180 : 420, 0.4, 'triangle', 0.05); } catch (e) { }
+  }
+  window.SJAnim = {
+    draw() {
+      if (!A.ev) return;
+      if (!A.meshes.camel) { A.meshes.camel = camel(); A.meshes.sheep = sheep(false); A.meshes.sheepD = sheep(true); }
+      const T = G.T, t = G.time || 0;
+      for (const q of A.ev.list) {
+        const a = T.at(q.s), x = a.x + a.rx * q.lat, z = a.z + a.rz * q.lat, gy = T.groundY ? Math.max(a.y, T.groundY(x, z)) : a.y;
+        const dir = Math.sign(q.v) || 1, fx = a.rx * dir, fz = a.rz * dir, bob = Math.abs(Math.sin(t * 5 + q.ph)) * (A.kind === 'camel' ? 0.05 : 0.04);
+        M4.basisTo(A.M, x, gy + bob, z, fx, 0, fz, 0, 1, 0);
+        R.draw(A.kind === 'camel' ? A.meshes.camel : (q.dark ? A.meshes.sheepD : A.meshes.sheep), A.M);
+      }
+    },
+    _A: A, spawn: (d) => { if (!A.kind) A.kind = G.T.theme === 'mountain' ? 'sheep' : 'camel'; spawn(d); },
+  };
+  const _ug = updateGame;
+  updateGame = function (dt) {
+    _ug(dt);
+    try {
+      if (A.cars !== G.cars) { A.cars = G.cars; setup(); }
+      if (G.state !== 'race' || !A.kind) return;
+      const p = G.player;
+      if (!A.ev && !A.done && p.progress > A.when) { A.done = true; spawn(); }
+      const E = A.ev; if (!E) return;
+      const T = G.T, W = E.W, R0 = A.kind === 'camel' ? 1.9 : 1.2;
+      for (const q of E.list) { q.lat += q.v * dt; if (Math.abs(q.lat) > W + 9 && Math.sign(q.lat) === Math.sign(q.v)) q.v = 0; }
+      let ds = E.s - p.s; if (ds > T.L / 2) ds -= T.L; if (ds < -T.L / 2) ds += T.L;   // distance le long de la piste
+      if (!E.hit && Math.abs(ds) < 3.2) for (const q of E.list) { if (Math.abs((p.d || 0) - q.lat) < R0) { E.hit = true; p.v *= 0.55; G.shake = Math.min(1, (G.shake || 0) + 0.6); popup(tl('an_hit'), '#ff8a6a'); try { AU.shot(90, 0.3, 'square', 0.12); } catch (e) { } q.v *= 3; break; } }
+      if (!E.passed && ds < -6) { E.passed = true; if (!E.hit) { const b = 150; A.bonus += b; SAVE.money += b; popup(fmt(tl(A.kind === 'camel' ? 'an_ok' : 'an_okS'), money(b)), '#9dffc0'); try { AU.chime(); } catch (e) { } } }
+      if (ds < -120) A.ev = null;
+    } catch (e) { }
+  };
+})();
+</script>
 </body>
 </html>

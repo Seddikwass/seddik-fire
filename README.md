@@ -323,3 +323,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V313 — Grand dinar du dernier tour + route réaliste
 - Dernier tour : un GRAND DINAR d'or (+300), deux fois plus gros et scintillant, apparaît sur une trajectoire risquée au bord de la piste ; une étoile ★ clignote à côté du compteur tant qu'il n'est pas ramassé
 - Route : rustines d'enrobé neuf plus foncées, fissures colmatées au bitume (fines lignes noires brillantes), taches d'huile (reflets irisés sous la pluie)
+
+## V314 — Animaux sur la route + motards de ville
+- Imprévu une fois par course : dans le désert un dromadaire (avec tapis de selle bédouin) traverse lentement la piste ; en montagne, un troupeau de moutons. On ne sait ni où ni quand. Esquive : +150 ; choc : grosse perte de vitesse
+- Motards de la circulation (scooters, motos) en tenue de ville : blouson, jean, casque uni (plus de « mannequins » en combinaison rouge de course)

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.28 — Hélicoptère de ravitaillement et traces de pneus
+
+- Dans 7 parties sur 10, un hélicoptère de ravitaillement traverse l'île : fuselage kaki, cockpit vitré, rotor flou, rotor de queue, ombre au sol, son du rotor qui grandit à l'approche. Une flèche bleue indique où il va.
+- Il descend en stationnaire, son souffle soulève le sable, puis il dépose une caisse rare (armes de sniper, gilet ou casque niveau 3, soins) et repart.
+- Les véhicules hors route laissent des traces de pneus (une seule pour la moto), plus profondes avec un bourrelet clair dans le sable, qui s'effacent avec le temps.
+
 ## Nouveautés 3.27 — Ralenti cinématique et flaques
 
 - Quand tu élimines le dernier adversaire, le temps ralentit, la caméra zoome, des bandes noires de cinéma apparaissent et « DERNIER SURVIVANT » s'affiche avec un grondement grave.

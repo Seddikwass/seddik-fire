@@ -340,3 +340,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Commissaire en gilet orange sur sa plateforme près de la ligne : drapeau VERT au départ, BLANC au dernier tour, DAMIER à l'arrivée (drapeau qui ondule et balaie)
 - Cloche du dernier tour (trois coups), comme en vrai
 - Spectateurs : « ola » qui parcourt les tribunes et léger balancement ; vêtements et peau mats (ils brillaient comme du verre)
+
+## V318 — Le pilote du joueur : modèle 3D Mixamo « Ch20 »
+- Le modèle FBX fourni par le joueur (pilote en combinaison rouge à bandes blanches, casque intégral noir) remplace le pilote du joueur
+- Posé hors ligne sur son squelette Mixamo (cinématique inverse) : assis au volant (mains sur le volant, pieds aux pédales) et penché sur chaque type de moto (sportive, trail, roadster, custom, scooter, supermotard, rallye, enduro)
+- Texture 4K convertie en couleurs de sommets, modèle simplifié (~20 000 triangles), chargé à part (models/joueur.json)
+- Quads et vélos : pilote d'origine (postures non encore converties)

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V312</span>
+    <span id="build-tag" aria-label="Version">V313</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2163,6 +2163,18 @@ void main(){
         base *= mix(vec3(1.0), tx2(uTxA, W.xz), 0.3 + 0.32*nr);   // V290 — grain de bitume plus fin de près (moins de paillettes)
         n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.08 + txBump(uTxA, W.xz, 9.0)*nr*0.45);
         base *= mix(1.5, 1.05, uWet); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.3);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
+        {   // V313 — vraie route : rustines d'enrobé neuf, fissures colmatées au bitume (« serpents » noirs brillants), taches d'huile
+          float nr2 = clamp(1.0 - dist/110.0, 0.0, 1.0);
+          vec2 pq = W.xz/13.0, pc = floor(pq), pf = fract(pq); float ph = fract(sin(dot(pc, vec2(41.3, 289.1)))*43758.5);
+          float pin = step(0.12, pf.x)*step(pf.x, 0.88)*step(0.3, pf.y)*step(pf.y, 0.7)*step(0.72, ph);
+          float ped = pin*(1.0 - smoothstep(0.0, 0.02, min(min(pf.x - 0.12, 0.88 - pf.x), min(pf.y - 0.3, 0.7 - pf.y))));
+          base = mix(base, base*vec3(0.55,0.56,0.6), pin); base = mix(base, vec3(0.015), ped*0.6*nr2);
+          float ts = texture2D(uNoise, W.xz*0.019 + 0.31).g, tz = step(0.5, texture2D(uNoise, W.xz*0.0065 + 0.61).r);
+          float tl = (1.0 - smoothstep(0.004, 0.017, abs(ts - 0.5)))*tz*nr2;
+          base = mix(base, vec3(0.012), tl*0.8); spec = mix(spec, 1.1, tl); shin = mix(shin, 70.0, tl);
+          float oil = smoothstep(0.8, 0.9, texture2D(uNoise, W.xz*0.085 + 0.17).b)*step(0.62, texture2D(uNoise, W.xz*0.011 + 0.4).g);
+          base *= 1.0 - oil*0.55*nr2; base += oil*uWet*nr2*vec3(0.03, 0.012, 0.04)*(0.5 + 0.5*sin(W.x*3.1 + W.z*2.3)); spec = mix(spec, 1.4, oil*uWet);
+        }
         float pd = smoothstep(0.58,0.64,lg)*uWet;
         refl = mix(refl, 0.95, pd); base *= 1.0-pd*0.6; spec = mix(spec,1.8,pd); n = normalize(mix(n, vec3(0.0,1.0,0.0), pd));
       } else {
@@ -9557,7 +9569,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V312';
+const GAME_VERSION = 'V313';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14483,8 +14495,8 @@ body.final-lap #h-lap{color:#ffd24a}
   const tl = k => (LANGS[LANG] && LANGS[LANG][k]) || (LEN() && LANGS.en[k]) || LANGS.fr[k];
   const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
   const PER = 40, PERFECT = 500, C = { cars: null, list: [], lap: -1, got: 0, total: 0, mesh: null, M: new Float32Array(16), el: null, perf: 0 };
-  function coinMesh() {
-    const mb = new MB(), gold = [1.0, 0.76, 0.28], rim = [0.86, 0.6, 0.18], R0 = 0.72, TH = 0.1;
+  function coinMesh(k = 1) {
+    const mb = new MB(), gold = [1.0, 0.76, 0.28], rim = [0.86, 0.6, 0.18], R0 = 0.72 * k, TH = 0.1 * k;
     // disque (axe = x local) : faces + tranche crénelée + étoile en relief
     const seg = 22, Pt = (a, r, x) => [x, Math.sin(a) * r, Math.cos(a) * r];
     for (let k = 0; k < seg; k++) { const a0 = k / seg * 6.2832, a1 = (k + 1) / seg * 6.2832;
@@ -14498,6 +14510,9 @@ body.final-lap #h-lap{color:#ffd24a}
   }
   function place() {
     const T = G.T, Ln = T.L, W = T.W || 6; C.list.length = 0;
+    const last = G.cfg && G.cfg.laps > 1 && G.laps && G.laps.length === G.cfg.laps - 1;
+    if (last) { const s = T.wrap(Ln * (0.5 + Math.random() * 0.3)), a = T.at(s), lat = (Math.random() < 0.5 ? -1 : 1) * 0.62 * W, rx = Math.cos(a.h), rz = -Math.sin(a.h);   // V313 — GRAND DINAR du dernier tour (+300), sur une trajectoire risquée
+      C.list.push({ x: a.x + rx * lat, y: a.y + 1.6, z: a.z + rz * lat, got: false, ph: 0, s, lat, big: true }); }
     for (let g = 0; g < 4; g++) {
       const s0 = Ln * (0.1 + g * 0.23 + Math.random() * 0.1), lat = [-0.55, 0, 0.55][Math.floor(Math.random() * 3)] * W;
       for (let k = 0; k < 3; k++) { const s = T.wrap(s0 + k * 7), a = T.at(s), rx = Math.cos(a.h), rz = -Math.sin(a.h);
@@ -14506,17 +14521,18 @@ body.final-lap #h-lap{color:#ffd24a}
   }
   function hud() {
     if (!C.el) { const box = document.querySelector('.hud-tl'); if (!box) return; C.el = document.createElement('div'); C.el.id = 'coinc'; box.appendChild(C.el); }
-    const n = C.list.filter(c => c.got).length; C.el.innerHTML = `<i>🪙</i><b>${n}</b><em>/${C.list.length}</em>`; C.el.classList.toggle('on', true);
+    const n = C.list.filter(c => c.got && !c.big).length, bg = C.list.find(c => c.big); C.el.innerHTML = `<i>🪙</i><b>${n}</b><em>/${C.list.filter(c => !c.big).length}</em>${bg ? `<u class="${bg.got ? 'ok' : ''}">★</u>` : ''}`; C.el.classList.toggle('on', true);
   }
   window.SJCoins = {
     _C: C,
     draw() {
       if (!C.list.length || !G.T || (G.state !== 'race' && G.state !== 'countdown')) return;
-      if (!C.mesh) C.mesh = coinMesh();
+      if (!C.mesh) { C.mesh = coinMesh(); C.big = coinMesh(1.75); }
       const t = G.time || 0, e = G.cam && G.cam.eye, gl = R.gl, cf = gl.isEnabled(gl.CULL_FACE); if (cf) gl.disable(gl.CULL_FACE);
       for (const c of C.list) { if (c.got) continue; if (e && (c.x - e[0]) ** 2 + (c.z - e[2]) ** 2 > 260 * 260) continue;
         const a = t * 2.6 + c.ph, y = c.y + Math.sin(t * 2 + c.ph) * 0.12;
-        M4.basisTo(C.M, c.x, y, c.z, Math.cos(a), 0, Math.sin(a), 0, 1, 0); R.draw(C.mesh, C.M); }
+        M4.basisTo(C.M, c.x, y, c.z, Math.cos(a), 0, Math.sin(a), 0, 1, 0); R.draw(c.big ? C.big : C.mesh, C.M);
+        if (c.big && Math.random() < 0.25) G.glow.emit(c.x + (Math.random() - 0.5) * 2, y + (Math.random() - 0.5) * 2, c.z + (Math.random() - 0.5) * 2, 0, 0.6, 0, 0.6, 0.18, 0.3, 1, 0.85, 0.35, 1, 1, 0); }
       if (cf) gl.enable(gl.CULL_FACE);
     },
   };
@@ -14525,7 +14541,7 @@ body.final-lap #h-lap{color:#ffd24a}
     _ug(dt);
     try {
       const ok = G.cfg && G.T && G.player && (G.cfg.mode === 'race' || G.cfg.mode === 'tt' || G.cfg.mode === 'elim') && !G.cfg.online && SAVE.settings.mCoins !== false;
-      if (C.cars !== G.cars) { C.cars = G.cars; C.list.length = 0; C.lap = -1; C.total = 0; C.perf = 0; if (C.el) C.el.classList.remove('on'); if (ok) { place(); hud(); } }
+      if (C.cars !== G.cars) { C.cars = G.cars; C.list.length = 0; C.lap = -1; C.total = 0; C.perf = 0; C.jack = 0; if (C.el) C.el.classList.remove('on'); if (ok) { place(); hud(); } }
       if (!ok || !C.list.length) return;
       const lap = G.laps ? G.laps.length : 0;
       if (lap !== C.lap) { if (C.lap >= 0) { place(); } C.lap = lap; hud(); }
@@ -14535,17 +14551,17 @@ body.final-lap #h-lap{color:#ffd24a}
         if (c.got) continue;
         const d2 = (c.x - p.x) ** 2 + (c.z - p.z) ** 2;
         if (d2 < 2.5 * 2.5 && Math.abs(c.y - 1.1 - p.y) < 3) {
-          c.got = true; C.total++; SAVE.money += PER;
+          c.got = true; C.total++; SAVE.money += c.big ? 300 : PER; if (c.big) { C.jack = 1; try { AU.chime(); } catch (e) { } for (let k = 0; k < 40; k++) G.glow.emit(c.x, c.y, c.z, (Math.random() - 0.5) * 9, Math.random() * 7, (Math.random() - 0.5) * 9, 0.8, 0.3, 0.5, 1.0, 0.82, 0.3, 1, 0.9, -5); }
           try { AU.shot(1318, 0.09, 'triangle', 0.07); setTimeout(() => AU.shot(1760, 0.14, 'triangle', 0.06), 70); } catch (e) { }
           for (let k = 0; k < 14; k++) G.glow.emit(c.x, c.y, c.z, (Math.random() - 0.5) * 5, Math.random() * 4, (Math.random() - 0.5) * 5, 0.5, 0.22, 0.4, 1.0, 0.8, 0.3, 1, 0.9, -4);
           hud(); if (C.el) { C.el.classList.remove('pop'); void C.el.offsetWidth; C.el.classList.add('pop'); }
-          if (C.list.every(q => q.got)) { C.perf++; SAVE.money += PERFECT; popup(fmt(tl('cn_perfect'), money(PERFECT)), '#ffd166'); try { AU.chime(); } catch (e) { } }
+          if (!c.big && C.list.filter(q => !q.big).every(q => q.got)) { C.perf++; SAVE.money += PERFECT; popup(fmt(tl('cn_perfect'), money(PERFECT)), '#ffd166'); try { AU.chime(); } catch (e) { } }
         }
       }
     } catch (e) { }
   };
   const _res = UI.results; UI.results = function (res) {
-    const n = C.total, gain = n * PER + C.perf * PERFECT;
+    const n = C.total, gain = (n - (C.jack || 0)) * PER + (C.jack ? 300 : 0) + C.perf * PERFECT;
     try { if (n) saveGame(); } catch (e) { }
     _res.apply(this, arguments);
     try { if (n) { const c = document.querySelector('#res-body .rcol1'); if (c) c.insertAdjacentHTML('afterbegin', `<div class="cnres">${fmt(tl('cn_res'), n, money(gain))}</div>`); } if (C.el) C.el.classList.remove('on'); } catch (e) { }
@@ -14556,7 +14572,7 @@ body.final-lap #h-lap{color:#ffd24a}
 /* V312 — dinars d'or */
 #coinc{display:none;align-items:baseline;gap:3px;margin-top:4px;font:800 13px var(--fb);color:#ffe08a}
 #coinc.on{display:flex}#coinc i{font-style:normal;font-size:13px}#coinc em{font-style:normal;font-size:10px;color:#c9b27a}
-#coinc.pop{animation:cnPop .45s ease-out}@keyframes cnPop{40%{transform:scale(1.35);color:#fff}}
+#coinc.pop{animation:cnPop .45s ease-out}#coinc u{text-decoration:none;margin-left:5px;color:#ffd166;animation:cnBig 1s ease-in-out infinite;text-shadow:0 0 8px rgba(255,200,60,.9)}#coinc u.ok{animation:none;color:#7dffa8}@keyframes cnBig{50%{opacity:.35}}@keyframes cnPop{40%{transform:scale(1.35);color:#fff}}
 .cnres{padding:7px 10px;border-radius:10px;background:rgba(255,200,60,.1);border:1px solid rgba(255,200,60,.45);font:800 12.5px var(--fb);color:#ffe08a;margin-bottom:8px}
 </style>
 </body>

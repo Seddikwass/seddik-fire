@@ -319,3 +319,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Les 12 dans le même tour = TOUR EN OR (+500)
 - Compteur discret 🪙 x/12 en haut à gauche, total dans les résultats ; rien au milieu de l'écran
 - Modes : course, contre-la-montre, élimination (hors ligne)
+
+## V313 — Grand dinar du dernier tour + route réaliste
+- Dernier tour : un GRAND DINAR d'or (+300), deux fois plus gros et scintillant, apparaît sur une trajectoire risquée au bord de la piste ; une étoile ★ clignote à côté du compteur tant qu'il n'est pas ramassé
+- Route : rustines d'enrobé neuf plus foncées, fissures colmatées au bitume (fines lignes noires brillantes), taches d'huile (reflets irisés sous la pluie)

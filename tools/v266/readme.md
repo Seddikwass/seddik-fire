@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.31 — Carcasses de véhicules réalistes
+
+- Un véhicule détruit laisse une carcasse : tôle noircie et rouillée, pneus fondus, sièges et arceaux visibles, pare-brise éclaté, braises qui rougeoient, sol brûlé et débris autour (roue, portière, verre, métal).
+- La carcasse brûle environ 20 secondes (flammes, étincelles, lueur orange), puis une colonne de fumée noire monte pendant 2 minutes.
+- Dans un peu plus d'une voiture sur deux, le réservoir explose une deuxième fois quelques secondes après, avec un avertissement si tu es proche.
+- Détruire un véhicule donne +40 XP.
+
 ## Nouveautés 3.30 — Véhicules abîmés et tension finale
 
 - Un véhicule abîmé fume du moteur (fumée grise), puis très abîmé il brûle : flammes, étincelles et épaisse fumée noire qui monte, avec une lueur orange la nuit.

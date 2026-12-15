@@ -11,7 +11,7 @@ function build(){B.g=[];B.tw=[];B.ball=[];let n=0;seed=(String(MAP.id).split('')
   for(let y=150;y<WS-150;y+=64)for(let x=150;x<WS-150;x+=64){const px=x+(rnd()-.5)*30,py=y+(rnd()-.5)*30;if(rnd()>.42)continue;if(isWater(px,py))continue;
     let nx=0,ny=0,near=false,hit=false;for(let i=0;i<8;i++){const a=i*TAU/8,c=Math.cos(a),s=Math.sin(a);if(isWater(px+c*30,py+s*30)){near=true;break}if(isWater(px+c*70,py+s*70)||isWater(px+c*115,py+s*115)){hit=true;nx+=c;ny+=s}}
     if(near||!hit)continue;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
-    if(bldAt(px,py)||bldAt(px-nx*30,py-ny*30)||roadNear(px,py,46)||treeNear(px,py,26))continue;
+    if((self.SFCO||[]).some(o=>px>o.px-30&&px<o.px+o.pw+30&&py>o.py-30&&py<o.py+o.ph+30))continue;if(bldAt(px,py)||bldAt(px-nx*30,py-ny*30)||roadNear(px,py,46)||treeNear(px,py,26))continue;
     if(B.g.some(g=>Math.hypot(g.x-px,g.y-py)<95))continue;
     const life=n%9===4&&B.g.filter(g=>g.life).length<3;
     const g={x:px,y:py,nx,ny,c:COL[(rnd()*COL.length)|0],r:15+rnd()*5,life,ph:rnd()*TAU,bed:rnd()<.4};B.g.push(g);n++;

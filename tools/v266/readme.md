@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.51 — Sièges d’entreprises
+- 2 à 5 sièges d’entreprises fictives par carte (Seddik Telecom, Banque de l’Olivier, Djerba Logistique, Sahara Pétrole, Clinique El Amen…) : grands bâtiments avec nom et logo sur le toit, parking avec voitures, totem, antenne, panneaux solaires ou citernes.
+- Chaque siège cache 2 objets militaires en plus ; message à l’entrée.
+- Caméra encore rapprochée : tout est 30 % plus grand à l’écran.
+
 ## v3.50 — Mer réaliste
 - Eau peu profonde turquoise près du bord, avec le sable visible sous l’eau.
 - Reflets de lumière qui dansent au fond (caustiques), le jour.

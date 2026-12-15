@@ -21,7 +21,7 @@ class Clip:
             D[n]=orth(m[:3,:3])@s.B[n].T
         if s.mirror:D={mirname(n):F@d@F for n,d in D.items()}
         hp=G['Hips'][:3,3].copy()
-        if s.inplace:hp[[0,2]]-=s.h0[[0,2]]+(s.h1[[0,2]]-s.h0[[0,2]])*u
+        if s.inplace:hp[[0,2]]=0
         if s.mirror:hp[0]=-hp[0]
         sc=jpos(BIND[IDX['Hips']])[1]/s.hipsY;hp=hp*sc
         P=Pose()

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.37 — Ombres portées des soldats et des véhicules
+
+- Chaque soldat projette une ombre (jambes, buste, bras, tête) dans la direction du soleil : courte à midi, très longue au coucher ; les jambes de l'ombre bougent quand il marche.
+- Les véhicules projettent aussi leur ombre, et les parachutistes une ombre qui se rapproche à l'atterrissage.
+- Au coucher du soleil, une astuce prévient que les ombres peuvent trahir un ennemi derrière un mur. Les ennemis cachés dans un buisson, sous un arbre ou dans un bâtiment n'ont pas d'ombre visible.
+
 ## Nouveautés 3.36 — Faune et vautours
 
 - Dans le désert : des fennecs (grandes oreilles, queue touffue à bout noir, yeux qui brillent la nuit) et des scorpions qui avancent par à-coups, queue recourbée.

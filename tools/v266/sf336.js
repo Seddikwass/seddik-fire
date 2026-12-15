@@ -7,8 +7,8 @@ function spot(k){for(let t=0;t<12;t++){const a=Math.random()*TAU,r=300+Math.rand
     if(k==='liz'){let best=null;for(const s of solids)if(s.k==='rock'&&Math.hypot(s.x-x,s.y-y)<160){best=[s.x+(s.w||20)*(Math.random()-.5)*.6,s.y+(s.h||20)*(Math.random()-.5)*.6];break}
       if(!best){const b=bldAt(x+30,y)||bldAt(x-30,y)||bldAt(x,y+30);if(b)best=[clamp(x,b.x-4,b.x+b.w+4),clamp(y,b.y-4,b.y+b.h+4)]}if(!best)continue;if(isWater(best[0],best[1])||bldAt(best[0],best[1]))continue;return best}
     if(!(desert()||sandy(x,y)))continue;return[x,y]}return null}
-function spawn(){if(game.mode!=='play'||TIME<spT)return;spT=TIME+1.2;const cnt={fen:0,sco:0,liz:0};for(const c of CR)cnt[c.k]++;const night=stats.tod==='night';
-  const want={fen:desert()?(night?4:2):0,sco:desert()?4:(MAP.st==='sahara'?3:1),liz:night?0:4};
+function spawn(){if(game.mode!=='play'||TIME<spT)return;spT=TIME+6;const cnt={fen:0,sco:0,liz:0};for(const c of CR)cnt[c.k]++;const night=stats.tod==='night';
+  const want={fen:desert()?1:0,sco:desert()?1:0,liz:night?0:1};
   for(const k of['fen','sco','liz'])if(cnt[k]<want[k]){const p=spot(k);if(p)CR.push({k,x:p[0],y:p[1],a:Math.random()*TAU,st:0,t:TIME+1+Math.random()*3,sp:0,ph:Math.random()*6,run:0})}}
 function upd(dt){if(game.mode!=='play')return;let shot=null;for(const e of ents)if(e.alive&&e.firedT>1.12){shot=e;break}
   for(let i=CR.length-1;i>=0;i--){const c=CR[i];if(!vis(c.x,c.y,900)){CR.splice(i,1);continue}

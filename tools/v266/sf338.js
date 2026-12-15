@@ -9,9 +9,9 @@ const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 const HB={on:0,x:0,y:0,a:0,g:[],sh:null,scare:0,t:0,chk:0,said:0};
 const GC=[['#f1ece2','#d8cfbd'],['#2a2522','#151210'],['#8a5a35','#5e3a20'],['#f1ece2','#2a2522'],['#b98b5c','#8a6040']];
 const okG=(x,y)=>!isWater(x,y)&&!bldAt(x,y)&&!(sandy&&sandy(x,y))&&!(typeof nearRoad==='function'&&nearRoad(x,y,20))&&MAP.st!=='sahara'&&MAP.st!=='city';
-function spawnHerd(){if(HB.on||game.mode!=='play'||TIME<HB.chk||!player)return;HB.chk=TIME+4;if(Math.random()>.18)return;
+function spawnHerd(){if(HB.on||game.mode!=='play'||TIME<HB.chk||!player)return;HB.chk=TIME+10;if(Math.random()>.07)return;
   for(let t=0;t<16;t++){const a=Math.random()*TAU,r=480+Math.random()*260,x=player.x+Math.cos(a)*r*1.5,y=player.y+Math.sin(a)*r;if(x<100||y<100||x>WS-100||y>WS-100||!okG(x,y)||vis(x,y,-40))continue;
-    HB.on=1;HB.x=x;HB.y=y;HB.a=Math.atan2(player.y-y,player.x-x)+(Math.random()-.5)*2.4;HB.scare=0;HB.t=TIME;HB.g=[];const n=6+(Math.random()*4|0);
+    HB.on=1;HB.x=x;HB.y=y;HB.a=Math.atan2(player.y-y,player.x-x)+(Math.random()-.5)*2.4;HB.scare=0;HB.t=TIME;HB.g=[];const n=3+(Math.random()*3|0);
     for(let i=0;i<n;i++)HB.g.push({x:x+rand(-50,50),y:y+rand(-40,40),a:HB.a,c:GC[(Math.random()*GC.length)|0],sp:0,ph:Math.random()*6,st:0,t:0,kid:Math.random()<.25});
     HB.sh={x:x-Math.cos(HB.a)*70,y:y-Math.sin(HB.a)*70,a:HB.a,ph:0,sp:0};return}}
 function updHerd(dt){if(!HB.on||game.mode!=='play')return;let thr=null;for(const e of ents){if(!e.alive||e.inPlane||e.air>0)continue;const d=Math.hypot(e.x-HB.x,e.y-HB.y);if((e.firedT>1.1&&d<600)||d<(e.veh?220:120)){thr=e;break}}

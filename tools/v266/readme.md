@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.52 — Moins d’animaux
+- Oiseaux dans le ciel : 3 au maximum (au lieu de 8).
+- Pigeons sur les toits : 1 bâtiment sur 10 (au lieu de 4), 1 à 3 pigeons.
+- Vols de pigeons en ville : 1 groupe de 4 à 7 (au lieu de 2–3 groupes de 8 à 16).
+- Chats : 1 bâtiment sur 9, un seul chat.
+- Fennecs, scorpions, lézards : 1 de chaque au maximum ; chèvres : troupeau plus rare et plus petit.
+
 ## v3.51 — Sièges d’entreprises
 - 2 à 5 sièges d’entreprises fictives par carte (Seddik Telecom, Banque de l’Olivier, Djerba Logistique, Sahara Pétrole, Clinique El Amen…) : grands bâtiments avec nom et logo sur le toit, parking avec voitures, totem, antenne, panneaux solaires ou citernes.
 - Chaque siège cache 2 objets militaires en plus ; message à l’entrée.

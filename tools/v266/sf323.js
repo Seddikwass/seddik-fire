@@ -4,12 +4,12 @@ const COL=[['#e39a4c','#b8652a',1],['#2a2a2e','#111114',0],['#f2efe8','#cfc8bb',
 const hb=(x,y)=>{let h=(Math.round(x)*73856093)^(Math.round(y)*19349663);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0};
 const CT={key:'',list:[]};
 function build(){const k=(MAP&&MAP.id)+':'+blds.length;if(CT.key===k)return;CT.key=k;CT.list=[];
-  for(const b of blds){if(!/^(house|med|ksar|shop|farm)/.test(b.st||'')||b.tun)continue;const h=hb(b.x,b.y);if(h%5>2)continue;let got=0;
+  for(const b of blds){if(!/^(house|med|ksar|shop|farm)/.test(b.st||'')||b.tun)continue;const h=hb(b.x,b.y);if(h%9>0)continue;let got=0;
     for(let t=0;t<4;t++){const s=(h>>>(4+t*2))%4,u=.15+.7*((h>>>(9+t))%100)/100,o=9;
       const x=s===0?b.x-o:s===1?b.x+b.w+o:b.x+b.w*u,y=s===2?b.y-o:s===3?b.y+b.h+o:b.y+b.h*u;
       if(isWater(x,y)||bldAt(x,y)||bldAt(x+6,y+6)||bldAt(x-6,y-6))continue;
       const a=s===0?Math.PI/2:s===1?-Math.PI/2:s===2?0:Math.PI,r=h>>>3;
-      CT.list.push({hx:x,hy:y,x,y,a:a+((r%7)-3)*.25,ha:a,c:COL[r%COL.length],pose:r%3,run:0,gone:0,ph:(r%100)/16,look:0,sz:1.95+(r%5)*.08});if(++got>=(b.w*b.h>16000?2:1))break}}}
+      CT.list.push({hx:x,hy:y,x,y,a:a+((r%7)-3)*.25,ha:a,c:COL[r%COL.length],pose:r%3,run:0,gone:0,ph:(r%100)/16,look:0,sz:1.95+(r%5)*.08});if(++got>=1)break}}}
 /* poses : 0 dort en boule, 1 assis, 2 couché sur le flanc ; run : court */
 function cat(c,night){const s=c.sz;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.scale(s,s);const B=c.c[0],D=c.c[1],pat=c.c[2],tl=Math.sin(TIME*(c.run?9:1.6)+c.ph);
   ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(2,2.5,c.pose===0&&!c.run?7.5:9,5.5,0,0,TAU);ctx.fill();

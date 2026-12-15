@@ -15,7 +15,7 @@ function leaves(dt){if(!wet()||LOWD||(game.mode!=='play'&&game.mode!=='paused'))
 /* ---------- 3. PIGEONS POSÉS SUR LES TOITS : ils s'envolent tous au premier coup de feu ---------- */
 const PG={key:'',groups:[],fly:[]};
 function pgScan(){const key=(MAP&&MAP.id)+':'+WS+':'+blds.length;if(PG.key===key)return;PG.key=key;PG.groups=[];PG.fly=[];
-  for(const b of blds){if(b.w<70||b.h<60)continue;const h=((Math.round(b.x)*73856093)^(Math.round(b.y)*19349663))>>>0;if(h%10>3)continue;const n=2+h%4,side=(h>>>5)%4,birds=[];
+  for(const b of blds){if(b.w<70||b.h<60)continue;const h=((Math.round(b.x)*73856093)^(Math.round(b.y)*19349663))>>>0;if(h%10>0)continue;const n=1+h%3,side=(h>>>5)%4,birds=[];
     for(let i=0;i<n;i++){const u=.2+.6*(((h>>>(8+i*3))%100)/100)+i*.04;let x,y,a;if(side===0){x=b.x+b.w*u;y=b.y+8;a=Math.PI/2}else if(side===1){x=b.x+b.w-8;y=b.y+b.h*u;a=Math.PI}else if(side===2){x=b.x+b.w*u;y=b.y+b.h-8;a=-Math.PI/2}else{x=b.x+8;y=b.y+b.h*u;a=0}
       birds.push({x,y,a:a+(Math.random()-.5)*.8,c:['#8e9aa6','#a0a8b0','#6f7a86','#b8b0a2'][i%4],pk:Math.random()*6})}
     PG.groups.push({b,birds,away:0})}}

@@ -20,8 +20,8 @@ function roofs(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;for(
 const FL=[];let chk=0;
 function spot(){for(let t=0;t<14;t++){const a=Math.random()*TAU,r=220+Math.random()*380,x=cam.x+Math.cos(a)*r*1.5,y=cam.y+Math.sin(a)*r;if(vis(x,y,-30))continue;if(isWater(x,y)||bldAt(x,y)||bldAt(x+25,y)||bldAt(x-25,y))continue;
     let nb=0;for(const b of blds){if(Math.abs(b.x+b.w/2-x)<b.w/2+140&&Math.abs(b.y+b.h/2-y)<b.h/2+140){nb++;if(nb>1)break}}if(nb<2)continue;return[x,y]}return null}
-function spawn(){if(game.mode!=='play'||TIME<chk)return;chk=TIME+2;const city=MAP.gen==='city'||MAP.id==='ville';if(MAP.st==='sahara'||MAP.gen==='desert')return;const want=city?3:2;if(FL.filter(f=>!f.gone).length>=want)return;const p=spot();if(!p)return;
-  const n=8+(Math.random()*8|0),B=[];for(let i=0;i<n;i++)B.push({x:p[0]+rand(-35,35),y:p[1]+rand(-28,28),a:Math.random()*TAU,ph:Math.random()*6,t:TIME+Math.random()*2,z:0,vx:0,vy:0,c:Math.random()<.15?'#e8e4dc':Math.random()<.3?'#6d655c':'#8a8f98'});FL.push({x:p[0],y:p[1],b:B,fly:0,ft:0,gone:0})}
+function spawn(){if(game.mode!=='play'||TIME<chk)return;chk=TIME+12;const city=MAP.gen==='city'||MAP.id==='ville';if(MAP.st==='sahara'||MAP.gen==='desert')return;const want=1;if(FL.filter(f=>!f.gone).length>=want)return;const p=spot();if(!p)return;
+  const n=4+(Math.random()*4|0),B=[];for(let i=0;i<n;i++)B.push({x:p[0]+rand(-35,35),y:p[1]+rand(-28,28),a:Math.random()*TAU,ph:Math.random()*6,t:TIME+Math.random()*2,z:0,vx:0,vy:0,c:Math.random()<.15?'#e8e4dc':Math.random()<.3?'#6d655c':'#8a8f98'});FL.push({x:p[0],y:p[1],b:B,fly:0,ft:0,gone:0})}
 function upd(dt){if(game.mode!=='play')return;let shot=null;for(const e of ents)if(e.alive&&e.firedT>1.12){shot=e;break}
   for(let i=FL.length-1;i>=0;i--){const f=FL[i];if(!vis(f.x,f.y,1000)){FL.splice(i,1);continue}
     if(!f.fly){let thr=null;for(const e of ents){if(!e.alive||e.inPlane||e.air>0)continue;if(Math.hypot(e.x-f.x,e.y-f.y)<(e.veh?170:95)){thr=e;break}}if(!thr&&shot&&Math.hypot(shot.x-f.x,shot.y-f.y)<550)thr=shot;

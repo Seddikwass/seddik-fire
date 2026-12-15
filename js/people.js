@@ -1,0 +1,194 @@
+// Animated citizens: one CC0 rigged character (Quaternius) cloned and dressed differently.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { G } from './game.js';
+import { rng, pick, clamp, wrapAngle } from './util.js';
+
+let BASE = null;
+export async function loadCharacters() {
+  const gltf = await new GLTFLoader().loadAsync('models/citizen.glb');
+  const s = gltf.scene; s.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(s, true);
+  const h = box.max.y - box.min.y || 1;
+  const clips = {};
+  for (const c of gltf.animations) clips[c.name.replace(/^.*\|Man_/, '')] = c;
+  BASE = { scene: s, scale: 1.78 / h, minY: box.min.y, clips };
+  return BASE;
+}
+
+const SKINS = ['#c68d64', '#a8714b', '#d9a57c', '#8a5a3a', '#e0b48f', '#b57d55'];
+const HAIR = ['#141110', '#2a1c12', '#3b2a1a', '#6b6b6b', '#c9c4bb'];
+const SHIRTS = ['#c8102e', '#f2efe7', '#1d5fb0', '#2c7a4b', '#e2b21c', '#7a2f1f', '#3a3a3f', '#8b5fbf', '#d9481c', '#5a8fbf', '#efe0c0'];
+const PANTS = ['#2b3a55', '#3a3a3f', '#5b4a36', '#d6c7a8', '#1f2a2f', '#6b6f73'];
+const matCache = new Map();
+function mat(hex, rough = 0.75) {
+  const k = hex + rough; let m = matCache.get(k);
+  if (!m) { m = new THREE.MeshStandardMaterial({ color: hex, roughness: rough }); matCache.set(k, m); }
+  return m;
+}
+export function randomLook(r = Math.random) {
+  return { shirt: pick(SHIRTS, r), shirt2: pick(SHIRTS, r), pants: pick(PANTS, r), skin: pick(SKINS, r), hair: pick(HAIR, r), shoes: pick(['#1b1b1b', '#3d2b1f', '#e8e8e8'], r), hat: r() < 0.15 ? 'chechia' : r() < 0.12 ? 'cap' : null };
+}
+export const LOOKS = {
+  seddik: { shirt: '#c8102e', shirt2: '#f4f1ea', pants: '#223049', skin: '#b07a52', hair: '#121010', shoes: '#f0f0f0' },
+  zohra: { shirt: '#f2efe7', shirt2: '#f2efe7', pants: '#f2efe7', skin: '#c68d64', hair: '#f2efe7', shoes: '#3d2b1f', hat: 'veil' },
+  hedi: { shirt: '#7a5c3a', shirt2: '#efe0c0', pants: '#5b4a36', skin: '#b57d55', hair: '#c9c4bb', shoes: '#3d2b1f', hat: 'chechia' },
+  lamine: { shirt: '#1d3d6b', shirt2: '#1d3d6b', pants: '#1d3d6b', skin: '#a8714b', hair: '#141110', shoes: '#1b1b1b', hat: 'cap' },
+  moncef: { shirt: '#efe0c0', shirt2: '#5a8fbf', pants: '#3a3a3f', skin: '#c68d64', hair: '#6b6b6b', shoes: '#1b1b1b', hat: 'chechia' },
+  police: { shirt: '#2a3f6b', shirt2: '#2a3f6b', pants: '#1f2a3f', skin: '#a8714b', hair: '#141110', shoes: '#111', hat: 'cap' },
+};
+
+export class Character {
+  constructor(look = randomLook()) {
+    this.root = new THREE.Group();
+    this.look = look;
+    this.anim = null; this.actions = {};
+    if (BASE) {
+      const model = SkeletonUtils.clone(BASE.scene);
+      model.scale.multiplyScalar(BASE.scale); model.position.y = -BASE.minY * BASE.scale;
+      const byName = { Shirt: look.shirt, Shirt2: look.shirt2, Skin: look.skin, Pants: look.pants, Shoes: look.shoes, Socks: look.pants, Hair: look.hair, Hair2: look.hair, Eyes: '#151515' };
+      model.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true; o.frustumCulled = false;
+          const n = o.material && o.material.name; if (byName[n]) o.material = mat(byName[n], n === 'Skin' ? 0.6 : 0.8);
+        }
+      });
+      this.model = model; this.root.add(model);
+      this.mixer = new THREE.AnimationMixer(model);
+      for (const [k, c] of Object.entries(BASE.clips)) this.actions[k] = this.mixer.clipAction(c);
+      this.play('Idle');
+    } else {
+      // fallback: simple procedural body
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 1.1, 4, 8), mat(look.shirt)); body.position.y = 0.85; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 8), mat(look.skin)); head.position.y = 1.62;
+      this.root.add(body, head);
+    }
+    if (look.hat === 'chechia') { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.12, 14), mat('#b3121c', 0.9)); c.position.set(0, 1.83, 0.0); this.root.add(c); this.hat = c; }
+    if (look.hat === 'cap') { const c = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(look.shirt === '#2a3f6b' ? '#1f2a3f' : '#2b2b2b')); c.position.set(0, 1.76, 0); this.root.add(c); this.hat = c; }
+    if (look.hat === 'veil') { const c = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), mat('#f4f1ea', 0.95)); c.position.set(0, 1.69, -0.02); this.root.add(c); this.hat = c; }
+  }
+  play(name, fade = 0.25, once = false, speed = 1) {
+    const a = this.actions[name]; if (!a) return;
+    a.timeScale = speed;
+    if (this.anim === name) return;
+    const prev = this.actions[this.anim];
+    a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
+    if (prev) a.crossFadeFrom(prev, fade, false);
+    a.play(); this.anim = name;
+  }
+  speed(s) { const a = this.actions[this.anim]; if (a) a.timeScale = s; }
+  update(dt) { if (this.mixer) this.mixer.update(dt); }
+}
+
+// ---------------- pedestrians ----------------
+const LINES_DODGE = [
+  ['Ya khouya, chouf qoddemek !', 'Regarde devant toi, frère !'],
+  ['Bechwiya ya m3allem !', 'Doucement, chef !'],
+  ['Ech bik mezroub ?', "Pourquoi t'es si pressé ?"],
+  ['Rod belek ya wlidi !', 'Fais attention, mon fils !'],
+];
+const LINES_HIT = [
+  ['Ya rabbi ! Enti mahboul ?', "Mon Dieu ! T'es fou ?"],
+  ['Win t9ra sya9a enti ?', "Où t'as appris à conduire ?"],
+  ['Taw nchekik lel police !', 'Je vais te dénoncer à la police !'],
+];
+const LINES_HELLO = [['Aslema !', 'Salut !'], ['Labes ?', 'Ça va ?'], ['Sa77a chribtek !', 'À ta santé !'], ['Ya Seddik, wallit ?', "Seddik, t'es revenu ?"]];
+
+export class Peds {
+  constructor(scene, world, count) {
+    this.scene = scene; this.world = world; this.list = []; this.r = rng(777);
+    for (let i = 0; i < count; i++) {
+      const c = new Character(randomLook(this.r));
+      scene.add(c.root);
+      const p = { c, block: null, t: 0, dir: 1, speed: 1.3, state: 'walk', timer: 0, vel: new THREE.Vector3(), talk: 0, active: false };
+      c.root.visible = false;
+      this.list.push(p);
+    }
+    this.half = 31.6; this.per = this.half * 8;
+  }
+  pointOn(b, t) { // t in [0,1) around the rectangle
+    const h = this.half, s = ((t % 1) + 1) % 1 * 8; let x, z, dx, dz;
+    if (s < 2) { x = -h + s * h; z = -h; dx = 1; dz = 0; }
+    else if (s < 4) { x = h; z = -h + (s - 2) * h; dx = 0; dz = 1; }
+    else if (s < 6) { x = h - (s - 4) * h; z = h; dx = -1; dz = 0; }
+    else { x = -h; z = h - (s - 6) * h; dx = 0; dz = -1; }
+    return { x: b.cx + x, z: b.cz + z, dx, dz };
+  }
+  spawn(p, px, pz) {
+    const cand = this.world.pedBlocks.filter((b) => Math.abs(b.cx - px) < 130 && Math.abs(b.cz - pz) < 130);
+    if (!cand.length) return;
+    for (let k = 0; k < 6; k++) {
+      const b = pick(cand, this.r), t = this.r();
+      const q = this.pointOn(b, t);
+      const d2 = (q.x - px) ** 2 + (q.z - pz) ** 2;
+      if (d2 < 30 * 30 && p.active) continue;
+      p.block = b; p.t = t; p.dir = this.r() < 0.5 ? 1 : -1; p.speed = 1.1 + this.r() * 0.6; p.state = 'walk'; p.active = true;
+      p.c.root.visible = true; p.c.root.position.set(q.x, 0.15, q.z);
+      p.c.play('Walk', 0); return;
+    }
+  }
+  update(dt, focus) {
+    const vehicles = G.vehicles;
+    for (const p of this.list) {
+      const root = p.c.root;
+      if (!p.active || (root.position.x - focus.x) ** 2 + (root.position.z - focus.z) ** 2 > 150 * 150) { this.spawn(p, focus.x, focus.z); continue; }
+      p.talk -= dt;
+      if (p.state === 'walk') {
+        p.t += (p.dir * p.speed * dt) / this.per;
+        const q = this.pointOn(p.block, p.t);
+        const tx = q.x, tz = q.z;
+        root.position.x += (tx - root.position.x) * Math.min(1, dt * 4);
+        root.position.z += (tz - root.position.z) * Math.min(1, dt * 4);
+        root.position.y = 0.15;
+        const hd = Math.atan2(q.dx * p.dir, q.dz * p.dir);
+        root.rotation.y += wrapAngle(hd - root.rotation.y) * Math.min(1, dt * 6);
+        p.c.play('Walk'); p.c.speed(p.speed / 1.35);
+        // react to vehicles
+        for (const v of vehicles) {
+          const sp = Math.hypot(v.vel.x, v.vel.z); if (sp < 3) continue;
+          const rx = root.position.x - v.pos.x, rz = root.position.z - v.pos.z, d = Math.hypot(rx, rz);
+          if (d > 9) continue;
+          const fx = Math.sin(v.h), fz = Math.cos(v.h), al = rx * fx + rz * fz, la = rx * fz - rz * fx;
+          if (Math.abs(al) < v.def.len / 2 + 0.3 && Math.abs(la) < v.def.wid / 2 + 0.3) {
+            p.state = 'down'; p.timer = 2.6; p.vel.set(v.vel.x * 0.5 + rx / d * 3, 4, v.vel.z * 0.5 + rz / d * 3);
+            p.c.play('Death', 0.1, true);
+            this.say(p, pick(LINES_HIT, this.r));
+            if (v.driver === 'player') { G.events && G.events.emit('pedHit', v); }
+            break;
+          }
+          const along = (rx * v.vel.x + rz * v.vel.z) / sp;
+          const lat = Math.abs((rx * v.vel.z - rz * v.vel.x) / sp);
+          if (along > 0 && along < 9 && lat < 2.4) {
+            p.state = 'dodge'; p.timer = 0.7;
+            const side = (rx * v.vel.z - rz * v.vel.x) > 0 ? 1 : -1;
+            p.vel.set(v.vel.z / sp * side * 6, 3.2, -v.vel.x / sp * side * 6);
+            p.c.play('RunningJump', 0.1, true);
+            if (p.talk <= 0) this.say(p, pick(LINES_DODGE, this.r));
+            break;
+          }
+        }
+        // greet the player on foot
+        const pl = G.player;
+        if (pl && !pl.vehicle && p.talk <= 0 && (root.position.x - pl.pos.x) ** 2 + (root.position.z - pl.pos.z) ** 2 < 4 && this.r() < 0.02) this.say(p, pick(LINES_HELLO, this.r));
+      } else {
+        p.timer -= dt;
+        p.vel.y -= 14 * dt;
+        root.position.addScaledVector(p.vel, dt);
+        const gy = this.world.heightAt(root.position.x, root.position.z);
+        if (root.position.y < gy) { root.position.y = gy; p.vel.multiplyScalar(0.85); p.vel.y = 0; }
+        this.world.colliders.resolve(root.position, 0.3);
+        if (p.state === 'down' && p.timer < 0.9 && p.c.anim === 'Death') p.c.play('Standing', 0.3, true);
+        if (p.timer <= 0) { p.state = 'walk'; p.t = this.project(p.block, root.position); }
+      }
+      p.c.update(dt);
+    }
+  }
+  project(b, pos) { // nearest t on the block rectangle
+    const h = this.half, x = clamp(pos.x - b.cx, -h, h), z = clamp(pos.z - b.cz, -h, h);
+    const dl = Math.abs(x + h), dr = Math.abs(h - x), dt = Math.abs(z + h), db = Math.abs(h - z), m = Math.min(dl, dr, dt, db);
+    let s; if (m === dt) s = (x + h) / h; else if (m === dr) s = 2 + (z + h) / h; else if (m === db) s = 4 + (h - x) / h; else s = 6 + (h - z) / h;
+    return s / 8;
+  }
+  say(p, [ar, fr]) { p.talk = 4; if (G.hud) G.hud.bubble(p.c.root, ar, fr); }
+}

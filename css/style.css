@@ -1,0 +1,91 @@
+:root { --red: #c8102e; --gold: #f2c21b; --ink: #15110c; --paper: #f6efe1; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b09; font-family: Cairo, system-ui, sans-serif; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+[hidden] { display: none !important; }
+kbd { display: inline-block; padding: 0 .45em; border-radius: 5px; background: rgba(255,255,255,.92); color: #111; font: 700 .85em Cairo, sans-serif; box-shadow: 0 2px 0 rgba(0,0,0,.35); margin: 0 .1em; }
+h1, h2, .big, #money, #banner h2, #zone { font-family: Lalezar, Cairo, sans-serif; font-weight: 400; letter-spacing: .02em; }
+
+#loading, #title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 20; }
+#loading { background: radial-gradient(circle at 50% 40%, #3a1612, #0d0b09 70%); }
+#loading h1, .logo h1 { font-size: clamp(42px, 9vw, 104px); margin: 0; line-height: .95; text-shadow: 0 6px 0 rgba(0,0,0,.35); }
+#loading h1 span, .logo h1 span { color: var(--red); -webkit-text-stroke: 2px #fff; }
+.bar { width: min(360px, 70vw); height: 8px; border-radius: 8px; background: rgba(255,255,255,.15); margin: 22px 0 10px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--gold)); transition: width .3s; }
+#title { background: linear-gradient(180deg, rgba(10,8,6,.1) 0%, rgba(10,8,6,.15) 45%, rgba(10,8,6,.85) 100%); justify-content: flex-end; padding-bottom: 6vh; }
+.logo small { font: 900 clamp(22px, 4vw, 40px) Cairo, sans-serif; color: var(--gold); display: block; }
+.logo p { margin: 10px 0 26px; font-size: clamp(14px, 2vw, 19px); font-weight: 700; color: #f6efe1; text-shadow: 0 2px 6px #000; }
+.menu { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.menu button { font: 700 16px Cairo, sans-serif; color: #fff; background: rgba(0,0,0,.55); border: 2px solid rgba(255,255,255,.6); border-radius: 999px; padding: 10px 22px; cursor: pointer; }
+.menu button.big { font-size: 28px; padding: 6px 46px; background: var(--red); border-color: #fff; font-family: Lalezar, Cairo, sans-serif; font-weight: 400; }
+.menu button:hover { transform: translateY(-1px); filter: brightness(1.12); }
+#help { margin-top: 18px; background: rgba(0,0,0,.72); border-radius: 14px; padding: 12px 18px; }
+#help td { padding: 3px 10px; text-align: left; font-size: 14px; }
+.foot { font-size: 12px; opacity: .75; margin-top: 18px; padding: 0 12px; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+#topright { position: absolute; top: 14px; right: 18px; text-align: right; }
+#money { font-size: 36px; color: #7ee07e; text-shadow: 0 3px 0 #000, 0 0 12px rgba(0,0,0,.6); }
+.mdelta { font: 900 20px Cairo, sans-serif; animation: rise 1.8s forwards; text-shadow: 0 2px 0 #000; }
+.mdelta.pos { color: #8ef08e; } .mdelta.neg { color: #ff6b5b; }
+@keyframes rise { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-26px); } }
+#wanted { font-size: 26px; color: #fff; text-shadow: 0 2px 0 #000; letter-spacing: 2px; opacity: 0; transition: opacity .3s; }
+#wanted.on { opacity: 1; animation: blink 1s infinite; }
+#wanted span { font: 700 13px Cairo, sans-serif; vertical-align: middle; margin-right: 6px; background: #1d3d8f; padding: 2px 8px; border-radius: 6px; letter-spacing: 0; }
+#wanted em { font-style: normal; opacity: .3; }
+@keyframes blink { 50% { color: #ff5050; } }
+#zone { position: absolute; bottom: 236px; left: 22px; font-size: 26px; text-shadow: 0 3px 0 #000; }
+#zone.flash { animation: zone 2.5s; }
+@keyframes zone { 0% { opacity: 0; transform: translateX(-12px); } 15% { opacity: 1; transform: none; } }
+#minimap { position: absolute; left: 18px; bottom: 26px; width: 200px; height: 200px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+#objective { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); max-width: min(620px, 70vw); background: rgba(10,8,6,.72); padding: 8px 18px; border-radius: 12px; font-size: 16px; font-weight: 700; text-align: center; border-bottom: 3px solid var(--gold); }
+#objective b { color: var(--gold); }
+#timer { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); font: 900 30px Cairo, sans-serif; text-shadow: 0 3px 0 #000; }
+#timer.low { color: #ff6b5b; }
+#meter { position: absolute; top: 106px; left: 50%; transform: translateX(-50%); font: 700 13px Cairo, sans-serif; text-shadow: 0 2px 0 #000; text-align: center; }
+#meter b { display: block; width: 180px; height: 10px; background: rgba(0,0,0,.6); border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,.5); }
+#meter i { display: block; height: 100%; transition: width .3s; }
+#speed { position: absolute; right: 22px; bottom: 24px; text-align: right; text-shadow: 0 3px 0 #000; }
+#speed b { font: 900 54px Cairo, sans-serif; line-height: 1; } #speed span { font-weight: 700; margin-left: 6px; } #speed em { display: block; font-style: normal; font-weight: 700; color: var(--gold); }
+#prompt { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(10,8,6,.7); padding: 6px 16px; border-radius: 10px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+#toasts { position: absolute; top: 120px; right: 18px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.toast { background: rgba(10,8,6,.8); border-left: 4px solid var(--gold); padding: 8px 14px; border-radius: 8px; max-width: 320px; animation: tin .3s; transition: opacity .5s, transform .5s; }
+.toast b { display: block; font-size: 15px; } .toast span { font-size: 13px; opacity: .85; }
+.toast.alert { border-color: #ff5050; } .toast.ok { border-color: #3fbf6a; } .toast.out { opacity: 0; transform: translateX(30px); }
+@keyframes tin { from { opacity: 0; transform: translateX(30px); } }
+#banner { position: absolute; top: 28%; left: 0; right: 0; text-align: center; text-shadow: 0 4px 0 #000, 0 0 30px rgba(0,0,0,.6); }
+#banner h2 { font-size: clamp(36px, 7vw, 76px); margin: 0; } #banner p { font: 700 clamp(15px, 2vw, 22px) Cairo, sans-serif; margin: 4px 0 0; }
+#banner.show { animation: ban 4.2s forwards; }
+@keyframes ban { 0% { opacity: 0; transform: scale(1.3); } 8% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+.bubble { position: absolute; left: 0; top: 0; background: #fff; color: #111; padding: 5px 11px; border-radius: 12px; font-size: 13px; line-height: 1.25; max-width: 240px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+.bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.bubble b { display: block; font-weight: 900; } .bubble span { font-size: 12px; color: #555; }
+#dialog { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); width: min(720px, 92vw); background: linear-gradient(180deg, rgba(20,14,8,.92), rgba(10,8,6,.95)); border: 2px solid var(--gold); border-radius: 16px; padding: 14px 22px 10px; pointer-events: auto; cursor: pointer; animation: tin .25s; }
+#dialog h4 { margin: 0 0 4px; color: var(--gold); font: 400 24px Lalezar, Cairo, sans-serif; }
+#dialog .ar { margin: 0; font-size: 19px; font-weight: 900; } #dialog .fr { margin: 2px 0 6px; font-size: 16px; opacity: .85; } #dialog small { opacity: .55; }
+#bigmap, #tunisie, #pause { position: absolute; inset: 0; background: rgba(5,4,3,.6); display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+.panel { background: var(--paper); color: var(--ink); border-radius: 18px; padding: 14px 18px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.6); max-height: 94vh; overflow: auto; }
+.panel h2 { margin: 0 0 8px; font-size: 32px; color: var(--red); } .panel h2 span { font: 900 20px Cairo, sans-serif; color: var(--ink); }
+.panel canvas { max-width: 100%; max-height: 72vh; border-radius: 10px; }
+.panel p { margin: 6px 0 0; font-size: 14px; }
+.panel.wide { width: min(980px, 96vw); }
+.cols { display: flex; gap: 16px; align-items: flex-start; text-align: left; }
+.cols canvas { flex: 0 0 auto; width: 300px; height: 500px; background: #a9d3e6; cursor: pointer; }
+.side { flex: 1; min-width: 0; }
+.side article { background: #fff; border-radius: 12px; padding: 10px 14px; border-left: 5px solid var(--red); }
+.side article h3 { margin: 0; font-size: 24px; } .side article h3 span { color: var(--red); margin-left: 6px; }
+.side article p { margin: 4px 0; font-size: 14px; } .side .reg { color: #7a5200; font-weight: 700; } .side .soon { font-style: italic; opacity: .7; font-size: 12px; }
+.side ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px; }
+.side li { padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.06); cursor: pointer; font-size: 13px; font-weight: 700; }
+.side li span { font-weight: 400; opacity: .7; } .side li.on { background: var(--red); color: #fff; }
+#touch { position: absolute; inset: 0; pointer-events: none; }
+#stick { position: absolute; left: 30px; bottom: 40px; width: 130px; height: 130px; border-radius: 50%; background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.35); pointer-events: auto; }
+#stick i { position: absolute; left: 40px; top: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.7); }
+#touch .btns { position: absolute; right: 14px; bottom: 120px; display: grid; grid-template-columns: repeat(4, 52px); gap: 8px; pointer-events: auto; }
+#touch .btns button { width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: rgba(0,0,0,.4); font-size: 22px; color: #fff; }
+#touch .btns button.on { background: rgba(200,16,46,.7); }
+body.is-touch #minimap { width: 130px; height: 130px; left: auto; right: 14px; top: 70px; bottom: auto; }
+body.is-touch #zone { bottom: auto; top: 205px; left: auto; right: 16px; font-size: 18px; }
+body.is-touch #speed { bottom: 250px; }
+body.is-touch #prompt { bottom: 190px; }
+@media (max-width: 720px) { .cols { flex-direction: column; align-items: center; } .cols canvas { width: 220px; height: 366px; } #objective { font-size: 13px; top: 8px; } #money { font-size: 26px; } }

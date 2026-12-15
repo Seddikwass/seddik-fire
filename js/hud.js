@@ -1,0 +1,150 @@
+// HUD: money, zone, objective, minimap, speedometer, dialogs, bubbles, maps
+import * as THREE from 'three';
+import { G } from './game.js';
+import { GOVS, OUTLINE } from './governorates.js';
+import { PLACES } from './world.js';
+import { input } from './input.js';
+
+const $ = (id) => document.getElementById(id);
+const v3 = new THREE.Vector3();
+
+export class Hud {
+  constructor(W) {
+    this.W = W;
+    this.el = { money: $('money'), zone: $('zone'), obj: $('objective'), timer: $('timer'), meter: $('meter'), prompt: $('prompt'), speed: $('speed'), toast: $('toasts'), banner: $('banner'), wanted: $('wanted'), dialog: $('dialog'), bubbles: $('bubbles'), radio: $('radio') };
+    this.mini = $('minimap'); this.mctx = this.mini.getContext('2d');
+    this.bubblesList = []; this.target = null; this.blips = []; this.lastMoney = -1; this.dlg = null;
+    this.big = $('bigmap'); this.tun = $('tunisie');
+    this.moneyText(G.save.money);
+    this.buildTunisia();
+  }
+  moneyText(v) { this.el.money.textContent = `${v} DT`; }
+  moneyChange(n) {
+    this.moneyText(G.save.money);
+    if (!n) return;
+    const s = document.createElement('div'); s.className = 'mdelta ' + (n > 0 ? 'pos' : 'neg'); s.textContent = (n > 0 ? '+' : '') + n + ' DT';
+    this.el.money.parentElement.appendChild(s); setTimeout(() => s.remove(), 1800);
+  }
+  objective(t) { this.el.obj.innerHTML = t || ''; this.el.obj.hidden = !t; }
+  timer(sec) { if (sec == null) { this.el.timer.hidden = true; return; } this.el.timer.hidden = false; const s = Math.max(0, Math.ceil(sec)); this.el.timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; this.el.timer.classList.toggle('low', s <= 10); }
+  meter(label, v) { if (v == null) { this.el.meter.hidden = true; return; } this.el.meter.hidden = false; this.el.meter.innerHTML = `<span>${label}</span><b><i style="width:${Math.round(v * 100)}%;background:${v > 0.6 ? '#3fbf6a' : v > 0.3 ? '#e3b21c' : '#d6402c'}"></i></b>`; }
+  prompt(t) { if (t === this._p) return; this._p = t; this.el.prompt.innerHTML = t || ''; this.el.prompt.hidden = !t; }
+  toast(title, sub = '', kind = '') {
+    const d = document.createElement('div'); d.className = 'toast ' + kind; d.innerHTML = `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}`;
+    this.el.toast.appendChild(d); setTimeout(() => d.classList.add('out'), 3600); setTimeout(() => d.remove(), 4200);
+  }
+  banner(big, small = '', color = '#f2c21b') {
+    const b = this.el.banner; b.innerHTML = `<h2 style="color:${color}">${big}</h2><p>${small}</p>`; b.hidden = false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+    clearTimeout(this._bt); this._bt = setTimeout(() => { b.hidden = true; }, 4200);
+  }
+  wanted(n) { this.el.wanted.innerHTML = n ? '<span>Police</span>' + '★'.repeat(n) + '<em>' + '★'.repeat(3 - n) + '</em>' : ''; this.el.wanted.classList.toggle('on', n > 0); }
+  bubble(obj, ar, fr, dur = 3) {
+    const d = document.createElement('div'); d.className = 'bubble'; d.innerHTML = `<b>${ar}</b><span>${fr}</span>`;
+    this.el.bubbles.appendChild(d); this.bubblesList.push({ obj, d, t: dur });
+    if (this.bubblesList.length > 5) { const o = this.bubblesList.shift(); o.d.remove(); }
+  }
+  // Dialog: lines = [[speaker, derja, french], ...]. Resolves when finished.
+  dialog(lines) {
+    return new Promise((res) => {
+      let i = 0; const box = this.el.dialog;
+      const show = () => { const [who, ar, fr] = lines[i]; box.innerHTML = `<h4>${who}</h4><p class="ar">${ar}</p><p class="fr">${fr}</p><small>${input.touch ? 'Touche pour continuer' : 'E / Espace pour continuer'}</small>`; };
+      box.hidden = false; show();
+      this.dlg = () => { i++; if (i >= lines.length) { box.hidden = true; this.dlg = null; res(); } else show(); };
+      box.onclick = () => this.dlg && this.dlg();
+    });
+  }
+  setTarget(t) { this.target = t; }
+  update(dt, camera, player) {
+    if (this.dlg && input.hit('KeyE', 'KeyF', 'Space', 'Enter')) this.dlg();
+    const p = player.vehicle ? player.vehicle.pos : player.pos;
+    const z = this.W.zoneName(p.x, p.z); if (z !== this._z) { this._z = z; this.el.zone.textContent = z; this.el.zone.classList.remove('flash'); void this.el.zone.offsetWidth; this.el.zone.classList.add('flash'); }
+    if (player.vehicle) { this.el.speed.hidden = false; this.el.speed.innerHTML = `<b>${Math.round(player.vehicle.speed * 3.6)}</b><span>km/h</span><em>${player.vehicle.def.name}</em>`; } else this.el.speed.hidden = true;
+    // bubbles
+    const w = innerWidth, h = innerHeight;
+    for (let i = this.bubblesList.length - 1; i >= 0; i--) {
+      const b = this.bubblesList[i]; b.t -= dt;
+      if (b.t <= 0 || !b.obj.parent) { b.d.remove(); this.bubblesList.splice(i, 1); continue; }
+      b.obj.getWorldPosition(v3); v3.y += 2.3; const d2 = v3.distanceToSquared(camera.position); v3.project(camera);
+      const vis = v3.z < 1 && d2 < 60 * 60 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+      b.d.style.display = vis ? '' : 'none';
+      if (vis) b.d.style.transform = `translate(-50%,-100%) translate(${(v3.x * 0.5 + 0.5) * w}px,${(-v3.y * 0.5 + 0.5) * h}px)`;
+      b.d.style.opacity = Math.min(1, b.t * 2);
+    }
+    this.drawMini(camera, player, p);
+    if (input.hit('KeyM')) this.toggleBig();
+    if (input.hit('KeyN')) this.toggleTunisia();
+    if (!this.big.hidden) this.drawBig(p);
+  }
+  drawMini(camera, player, p) {
+    const c = this.mctx, S = this.mini.width, m = this.W.map, zoom = player.vehicle ? 1.0 : 1.6;
+    const yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z); // camera looks along -yaw
+    c.save(); c.clearRect(0, 0, S, S);
+    c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); c.clip();
+    c.fillStyle = '#2f7fb0'; c.fillRect(0, 0, S, S);
+    c.translate(S / 2, S / 2); c.scale(zoom, zoom); c.rotate(yaw); // camera-up
+    c.drawImage(m.canvas, -m.X(p.x), -m.Y(p.z));
+    const dot = (x, z, col, r = 3.5) => { c.fillStyle = col; c.beginPath(); c.arc(m.X(x) - m.X(p.x), m.Y(z) - m.Y(p.z), r / zoom * 1.4, 0, Math.PI * 2); c.fill(); };
+    for (const b of this.blips) dot(b.x, b.z, b.color, b.r || 3.5);
+    for (const v of G.police ? G.police.cars : []) dot(v.pos.x, v.pos.z, Math.floor(G.time * 4) % 2 ? '#2a5cff' : '#ff3030', 3);
+    if (this.target) dot(this.target.x, this.target.z, '#f2c21b', 5);
+    c.restore();
+    // target arrow on the rim when off-screen
+    if (this.target) {
+      const dx = this.target.x - p.x, dz = this.target.z - p.z, a = Math.atan2(dx, dz) - Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
+      const d = Math.hypot(dx, dz) * m.s * zoom;
+      if (d > S / 2 - 8) { const r = S / 2 - 9; c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(S / 2 - Math.sin(a) * r, S / 2 - Math.cos(a) * r, 5, 0, Math.PI * 2); c.fill(); }
+    }
+    // player arrow
+    const hd = player.vehicle ? player.vehicle.h : player.heading;
+    const rel = hd - Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
+    c.save(); c.translate(S / 2, S / 2); c.rotate(-rel); c.fillStyle = '#fff'; c.strokeStyle = '#c8102e'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, -8); c.lineTo(6, 6); c.lineTo(0, 3); c.lineTo(-6, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); c.stroke();
+  }
+  toggleBig(force) {
+    this.big.hidden = force === undefined ? !this.big.hidden : !force; this.tun.hidden = true;
+    G.paused = !this.big.hidden;
+  }
+  drawBig(p) {
+    const cv = this.big.querySelector('canvas'), c = cv.getContext('2d'), m = this.W.map;
+    if (!this._bigInit) { this._bigInit = true; cv.width = m.canvas.width; cv.height = m.canvas.height; }
+    c.drawImage(m.canvas, 0, 0);
+    c.font = 'bold 11px Cairo, sans-serif'; c.textAlign = 'center';
+    for (const k in PLACES) { const q = PLACES[k]; c.fillStyle = 'rgba(0,0,0,.55)'; const tw = c.measureText(q.name).width + 8; c.fillRect(m.X(q.x) - tw / 2, m.Y(q.z) - 9, tw, 14); c.fillStyle = '#fff'; c.fillText(q.name, m.X(q.x), m.Y(q.z) + 2); }
+    for (const b of this.blips) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
+    if (this.target) { c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(m.X(this.target.x), m.Y(this.target.z), 7, 0, 7); c.fill(); }
+    c.fillStyle = '#c8102e'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(m.X(p.x), m.Y(p.z), 6, 0, 7); c.fill(); c.stroke();
+  }
+  // ---- Carte de Tunisie: the 24 governorates ----
+  buildTunisia() {
+    const cv = this.tun.querySelector('canvas'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const lon0 = 7.3, lon1 = 11.8, lat0 = 30.1, lat1 = 37.5;
+    const X = (lon) => 20 + (lon - lon0) / (lon1 - lon0) * (W - 40), Y = (lat) => 14 + (lat1 - lat) / (lat1 - lat0) * (H - 28);
+    this.tunXY = { X, Y };
+    const draw = (sel) => {
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = '#e9dcc0'; c.strokeStyle = '#8a6a3a'; c.lineWidth = 2; c.beginPath();
+      OUTLINE.forEach(([la, lo], i) => (i ? c.lineTo(X(lo), Y(la)) : c.moveTo(X(lo), Y(la)))); c.closePath(); c.fill(); c.stroke();
+      GOVS.forEach((g, i) => {
+        const on = i === sel; c.fillStyle = on ? '#c8102e' : '#1d5fb0'; c.beginPath(); c.arc(X(g.lon), Y(g.lat), on ? 7 : 5, 0, 7); c.fill();
+        c.font = (on ? 'bold 13px' : '11px') + ' Cairo, sans-serif'; c.fillStyle = '#2a1d10'; c.textAlign = 'left'; c.fillText(g.fr, X(g.lon) + 8, Y(g.lat) + 4);
+      });
+      // Zarga (fictional) marker on the coast between Sousse and Monastir
+      c.fillStyle = '#f2c21b'; c.strokeStyle = '#2a1d10'; c.beginPath(); c.arc(X(10.72), Y(35.72), 6, 0, 7); c.fill(); c.stroke();
+      c.font = 'italic 11px Cairo, sans-serif'; c.fillStyle = '#7a5200'; c.fillText('Zarga (ville du jeu)', X(10.72) + 9, Y(35.72) - 6);
+    };
+    const list = this.tun.querySelector('ul'), card = this.tun.querySelector('article');
+    const select = (i) => {
+      draw(i); const g = GOVS[i];
+      card.innerHTML = `<h3>${g.fr} <span>${g.ar}</span></h3><p class="reg">Gouvernorat n° ${i + 1} sur 24 · ${g.region}</p><p><b>À voir :</b> ${g.lieux}</p><p><b>À goûter :</b> ${g.plat}</p><p><b>Le savais-tu ?</b> ${g.fait}</p><p class="soon">Zone jouable prévue dans une prochaine étape. Pour l’instant, les louages de la station de Zarga affichent ces destinations.</p>`;
+      for (const li of list.children) li.classList.toggle('on', +li.dataset.i === i);
+    };
+    GOVS.forEach((g, i) => { const li = document.createElement('li'); li.dataset.i = i; li.innerHTML = `${g.fr} <span>${g.ar}</span>`; li.onclick = () => select(i); list.appendChild(li); });
+    cv.onclick = (e) => {
+      const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width, my = (e.clientY - r.top) * H / r.height;
+      let best = -1, bd = 400; GOVS.forEach((g, i) => { const d = (X(g.lon) - mx) ** 2 + (Y(g.lat) - my) ** 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) select(best);
+    };
+    select(0);
+  }
+  toggleTunisia(force) { this.tun.hidden = force === undefined ? !this.tun.hidden : !force; this.big.hidden = true; G.paused = !this.tun.hidden; }
+}

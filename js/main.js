@@ -1,0 +1,187 @@
+// SEDDIK GLADIATOR: entry point
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { G, loadSave } from './game.js';
+import { buildWorld } from './world.js';
+import { loadCharacters, Peds } from './people.js';
+import { Vehicle, collideVehicles } from './vehicles.js';
+import { Traffic, Police } from './traffic.js';
+import { Player } from './player.js';
+import { Missions } from './missions.js';
+import { Hud } from './hud.js';
+import { Sfx } from './audio.js';
+import { input, initInput } from './input.js';
+import { clamp, lerp, wrapAngle } from './util.js';
+
+// tiny event bus
+G.events = { h: {}, on(n, f) { (this.h[n] ||= []).push(f); }, off(n, f) { const a = this.h[n]; if (a) { const i = a.indexOf(f); if (i >= 0) a.splice(i, 1); } }, emit(n, d) { for (const f of (this.h[n] || []).slice()) f(d); } };
+
+const $ = (id) => document.getElementById(id);
+const loading = (t, p) => { $('load-text').textContent = t; $('load-bar').style.width = Math.round(p * 100) + '%'; };
+const params = new URLSearchParams(location.search);
+
+async function boot() {
+  loadSave();
+  const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  G.quality = params.get('q') || localStorage.getItem('seddik-gladiator-q') || (touch ? 'bas' : 'haut');
+  const hi = G.quality === 'haut';
+  loading('Polices et textures…', 0.1);
+  try { await Promise.all([document.fonts.load('700 40px Cairo'), document.fonts.load('400 40px Lalezar')]); } catch (e) { /* offline */ }
+
+  const canvas = $('game');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: hi, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, hi ? 1.75 : 1));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = hi ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  G.maxAniso = renderer.capabilities.getMaxAnisotropy();
+  G.renderer = renderer;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.2, 2600);
+  // sky + sun
+  const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);
+  const su = sky.material.uniforms; su.turbidity.value = 6; su.rayleigh.value = 1.4; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.85;
+  const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 34), THREE.MathUtils.degToRad(215));
+  su.sunPosition.value.copy(sunDir);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(50); sky2.material.uniforms.sunPosition.value.copy(sunDir); Object.assign(sky2.material.uniforms.turbidity, { value: 6 }); envScene.add(sky2);
+  scene.environment = pm.fromScene(envScene, 0.02).texture; scene.environmentIntensity = 0.55;
+  scene.fog = new THREE.Fog(0xcfd9df, 160, hi ? 620 : 420);
+  const hemi = new THREE.HemisphereLight(0xcfe3f2, 0xb08a5c, 0.85); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffe4bf, 2.9); sun.position.copy(sunDir).multiplyScalar(120); sun.castShadow = true;
+  const sm = hi ? 4096 : 1024, ext = hi ? 75 : 55;
+  sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 320 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
+
+  loading('Construction de Zarga…', 0.3);
+  await new Promise((r) => setTimeout(r, 30));
+  const W = buildWorld(scene);
+  W.water.material.uniforms.uSun.value.copy(sunDir);
+  loading('Habitants (animations rigged)…', 0.6);
+  try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
+
+  // vehicles
+  for (const p of W.parked) new Vehicle(scene, p.type, p.x, p.z, p.h);
+  new Vehicle(scene, 'mobylette', 15, 277, Math.PI / 2, { color: '#1d5fb0' });
+  new Vehicle(scene, 'taxi', -30, 277.5, -Math.PI / 2);
+  G.hud = new Hud(W);
+  G.sfx = new Sfx();
+  G.player = new Player(scene, W, -6, 272.5, Math.PI);
+  G.traffic = new Traffic(scene, W, hi ? 26 : 16);
+  G.police = new Police(scene, W);
+  G.peds = new Peds(scene, W, hi ? 44 : 22);
+  G.missions = new Missions(scene, W, G.player);
+  loading('Prêt', 1);
+  initInput(canvas);
+
+  // ---------- camera rig ----------
+  const cam = { yaw: Math.PI, pitch: 0.28, dist: 5.2, lastMouse: -10, pos: new THREE.Vector3() };
+  G.camSnap = true;
+  const tgt = new THREE.Vector3(), want = new THREE.Vector3();
+  function updateCamera(dt) {
+    const pl = G.player, v = pl.vehicle;
+    const sens = 0.0026;
+    const mdx = input.mdx + input.look.x, mdy = input.mdy + input.look.y;
+    if (mdx || mdy) { cam.yaw -= mdx * sens; cam.pitch = clamp(cam.pitch + mdy * sens, -0.25, 1.1); cam.lastMouse = G.time; }
+    if (input.down('KeyJ')) cam.yaw += dt * 2; if (input.down('KeyL')) cam.yaw -= dt * 2;
+    let dist, height;
+    if (v) {
+      const sp = v.speed;
+      dist = (v.def.bike ? 4.2 : v.type === 'louage' ? 8.5 : 6.6) + sp * 0.06; height = v.def.bike ? 1.7 : 2.1;
+      const back = v.forwardSpeed() < -2 ? v.h + Math.PI : v.h;
+      if (G.time - cam.lastMouse > 1.2) { cam.yaw += wrapAngle(back - cam.yaw) * Math.min(1, dt * (1.2 + sp * 0.08)); cam.pitch += (0.2 - cam.pitch) * Math.min(1, dt * 1.5); }
+      tgt.set(v.pos.x, v.root.position.y + height, v.pos.z);
+    } else {
+      dist = 4.6; height = 1.55;
+      tgt.set(pl.pos.x, pl.pos.y + height, pl.pos.z);
+      if (G.time - cam.lastMouse > 2.5 && pl.moveSpeed > 3) cam.yaw += wrapAngle(pl.heading - cam.yaw) * Math.min(1, dt * 0.8);
+    }
+    const cp = Math.cos(cam.pitch), sp2 = Math.sin(cam.pitch);
+    want.set(tgt.x - Math.sin(cam.yaw) * cp * dist, tgt.y + sp2 * dist, tgt.z - Math.cos(cam.yaw) * cp * dist);
+    const f = W.colliders.rayFrac(tgt.x, tgt.z, want.x, want.z, tgt.y, want.y);
+    if (f < 1) want.lerpVectors(tgt, want, Math.max(0.15, f - 0.06));
+    want.y = Math.max(want.y, W.heightAt(want.x, want.z) + 0.4);
+    if (G.camSnap) { cam.pos.copy(want); G.camSnap = false; } else cam.pos.lerp(want, Math.min(1, dt * (v ? 9 : 14)));
+    camera.position.copy(cam.pos);
+    if (G.shake > 0) { camera.position.x += (Math.random() - 0.5) * G.shake; camera.position.y += (Math.random() - 0.5) * G.shake; G.shake = Math.max(0, G.shake - dt * 1.5); }
+    camera.lookAt(tgt);
+    const fov = v ? 62 + Math.min(14, v.speed * 0.35) : 62; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 3)); camera.updateProjectionMatrix(); }
+    G.camYaw = cam.yaw;
+  }
+
+  // ---------- title screen ----------
+  const title = $('title');
+  $('loading').hidden = true; title.hidden = false;
+  $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
+  $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
+  $('play').onclick = async () => {
+    title.hidden = true; G.started = true; G.sfx.start(); $('hud').hidden = false;
+    if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock();
+    if (!G.save.intro) {
+      await G.hud.dialog([
+        ['Hédi', 'Seddik ! Ya Gladiateur ! Ba3d el sinin hedhom, wallit l Zarga !', 'Seddik ! Le Gladiateur ! Après toutes ces années, tu es revenu à Zarga !'],
+        ['Seddik', 'Wallit ya Hédi. Sma3t elli el 7ouma tbaddlet.', 'Je suis revenu, Hédi. On m’a dit que le quartier avait changé.'],
+        ['Hédi', 'El Hadj Mansour wallé y7akkem fi kol chay… w 5tha karhbet bouk.', 'El Hadj Mansour contrôle tout maintenant… et il a pris la voiture de ton père.'],
+        ['Hédi', 'Abda b chwaya 5edma. Zohra fil Souk El Blat t7eb t3awnek.', 'Commence par un peu de travail. Zohra, au Souk El Blat, a besoin d’aide.'],
+        ['Hédi', 'El mobylette mte3i 9odemek. M pour la carte, N pour les 24 gouvernorats.', 'Ma mobylette est devant toi. M pour la carte de Zarga, N pour la carte des 24 gouvernorats.'],
+      ]);
+      G.save.intro = true; (await import('./game.js')).writeSave();
+    }
+  };
+  $('help-btn').onclick = () => { $('help').hidden = !$('help').hidden; };
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+  // ---------- loop ----------
+  const clock = new THREE.Clock();
+  let frames = 0, fpsT = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    let dt = Math.min(0.05, clock.getDelta());
+    if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else { G.paused = !G.paused; $('pause').hidden = !G.paused; } }
+    const live = G.started && !G.paused;
+    const pl = G.player;
+    if (live) {
+      G.time += dt;
+      const focus = pl.vehicle ? pl.vehicle.pos : pl.pos;
+      if (!G.hud.dlg) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); }
+      if (pl.vehicle) { pl.vehicle.physics(dt, W); pl.vehicle.sync(dt, W); }
+      G.traffic.update(dt, focus);
+      G.police.update(dt, pl);
+      for (const v of G.vehicles) {
+        if (v.driver === 'player' || v.ai || v.cop) continue;
+        const far = (v.pos.x - focus.x) ** 2 + (v.pos.z - focus.z) ** 2 > 200 * 200; v.root.visible = !far;
+        if (!far && v.speed > 0.05) { v.idle(dt); v.physics(dt, W); v.sync(dt, W); }
+      }
+      collideVehicles(G.vehicles);
+      G.peds.update(dt, focus);
+      W.update(dt, G.time);
+      // audio
+      const v = pl.vehicle;
+      if (v) { const rpm = clamp(Math.abs(v.forwardSpeed()) / v.def.maxSpeed, 0, 1); G.sfx.engine(true, (rpm * 3.2) % 1 * 0.5 + rpm * 0.6 + Math.max(0, v.throttle) * 0.12, v.def.bike); G.sfx.screech(v.drift > 4 && v.speed > 8 ? (v.drift - 4) * 0.03 : 0); }
+      else { G.sfx.engine(false, 0); G.sfx.screech(0); }
+      let nearCop = 1e9; for (const c of G.police.cars) nearCop = Math.min(nearCop, Math.hypot(c.pos.x - focus.x, c.pos.z - focus.z));
+      G.sfx.siren(G.police.level, nearCop);
+      G.sfx.ambience(clamp(1 - (294 - focus.z) / 120, 0, 1));
+      G.hud.wanted(G.police.level);
+    }
+    if (G.started) {
+      updateCamera(live ? dt : 0);
+      const fp = pl.vehicle ? pl.vehicle.pos : pl.pos;
+      sun.position.set(fp.x + sunDir.x * 120, sunDir.y * 120, fp.z + sunDir.z * 120); sun.target.position.set(fp.x, 0, fp.z);
+      G.hud.update(live ? dt : 0, camera, pl);
+      if (live) G.missions.update(dt);
+    } else { // title: slow orbit over the corniche
+      const t = performance.now() / 1000 * 0.05;
+      camera.position.set(Math.sin(t) * 120, 46, 220 + Math.cos(t) * 60); camera.lookAt(0, 4, 160);
+      W.update(dt, performance.now() / 1000);
+    }
+    renderer.render(scene, camera);
+    input.endFrame();
+    frames++; fpsT += dt; if (fpsT > 1) { G.fps = frames / fpsT; frames = 0; fpsT = 0; if (params.has('debug')) $('zone').title = Math.round(G.fps) + ' fps · ' + renderer.info.render.calls + ' draws'; }
+  }
+  frame();
+  window.__G = G;
+}
+
+boot().catch((e) => { console.error(e); loading('Erreur : ' + e.message, 1); });

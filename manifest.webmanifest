@@ -1,0 +1,2 @@
+{ "name": "Seddik Gladiator", "short_name": "Seddik G.", "start_url": "./", "display": "fullscreen", "orientation": "landscape", "background_color": "#0d0b09", "theme_color": "#c8102e",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

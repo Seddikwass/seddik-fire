@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SEDDIK GLADIATOR · monde ouvert 100 % tunisien</title>
+<meta name="description" content="Seddik Gladiator : un jeu en monde ouvert 100 % tunisien dans le navigateur. Ville de Zarga, louages, taxis jaunes, médina, corniche et les 24 gouvernorats.">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading"><h1>SEDDIK <span>GLADIATOR</span></h1><div class="bar"><i id="load-bar"></i></div><p id="load-text">Chargement…</p></div>
+
+<div id="title" hidden>
+  <div class="logo"><small>صدّيق</small><h1>SEDDIK <span>GLADIATOR</span></h1><p>Monde ouvert · 100 % tunisien · Chapitre 1 : Zarga</p></div>
+  <div class="menu">
+    <button id="play" class="big">Jouer</button>
+    <button id="help-btn">Commandes</button>
+    <button id="q-toggle"><span id="q-label">Graphismes</span></button>
+  </div>
+  <div id="help" hidden>
+    <table>
+      <tr><td><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches</td><td>Marcher, conduire</td></tr>
+      <tr><td><kbd>Maj</kbd></td><td>Courir</td></tr>
+      <tr><td><kbd>Espace</kbd></td><td>Sauter · frein à main</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Monter / descendre d’un véhicule</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Parler, continuer un dialogue</td></tr>
+      <tr><td><kbd>H</kbd> · <kbd>R</kbd></td><td>Klaxon · Radio Zarga FM</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Service de taxi (dans un taxi jaune)</td></tr>
+      <tr><td><kbd>M</kbd> · <kbd>N</kbd></td><td>Carte de Zarga · Carte des 24 gouvernorats</td></tr>
+      <tr><td>Souris</td><td>Tourner la caméra (clique pour la capturer)</td></tr>
+      <tr><td><kbd>P</kbd> / <kbd>Échap</kbd></td><td>Pause</td></tr>
+    </table>
+  </div>
+  <p class="foot">Jeu original de Wassim. Ville, histoire et personnages inventés · Personnages animés rigged CC0 (Quaternius) · Moteur three.js</p>
+</div>
+
+<div id="hud" hidden>
+  <div id="topright"><div id="money">0 DT</div><div id="wanted"></div></div>
+  <div id="zone"></div>
+  <div id="objective" hidden></div>
+  <div id="timer" hidden></div>
+  <div id="meter" hidden></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div id="speed" hidden></div>
+  <div id="prompt" hidden></div>
+  <div id="toasts"></div>
+  <div id="banner" hidden></div>
+  <div id="bubbles"></div>
+  <div id="dialog" hidden></div>
+  <div id="bigmap" hidden><div class="panel"><h2>Zarga <span>الزرقاء</span></h2><canvas></canvas><p>Point rouge : toi · jaune : objectif · bleu : mission. <kbd>M</kbd> pour fermer.</p></div></div>
+  <div id="tunisie" hidden><div class="panel wide"><h2>Les 24 gouvernorats <span>الولايات الأربع والعشرون</span></h2>
+    <div class="cols"><canvas width="360" height="600"></canvas><div class="side"><article></article><ul></ul></div></div>
+    <p><kbd>N</kbd> pour fermer · clique sur un point ou un nom</p></div></div>
+  <div id="pause" hidden><div class="panel"><h2>Pause</h2><p>Appuie sur <kbd>P</kbd> ou <kbd>Échap</kbd> pour reprendre.</p></div></div>
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <div class="btns">
+      <button data-key="KeyF">🚗</button><button data-key="KeyE">💬</button><button data-key="Space">⤒</button>
+      <button data-key="ShiftLeft">🏃</button><button data-key="KeyH">📯</button><button data-key="KeyM">🗺</button><button data-key="KeyN">🇹🇳</button><button data-key="KeyT">🚕</button>
+    </div>
+  </div>
+</div>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V328</span>
+    <span id="build-tag" aria-label="Version">V329</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -8474,7 +8474,7 @@ function readInput(dt) {
   const rightDown = !!(KEYS.ArrowRight || KEYS.KeyD || TOUCH.right);
   // Réponse tactile plus franche : les flèches atteignent rapidement leur braquage utile,
   // puis reviennent au centre sans à-coup dès que le doigt est relâché.
-  const sens = clamp((SAVE.settings.sens || 100) / 100, 0.5, 1.5), steerRise = 20.0 * sens, steerReturn = 12.0 + 4.0 * sens;   // V237 : sensibilité appliquée aux flèches
+  const sens = clamp((SAVE.settings.sens || 100) / 100, 0.5, 1.5), sfD = clamp(Math.abs(G.player ? G.player.vfw : 0) / 52, 0, 1), steerRise = 20.0 * sens * (1 - 0.5 * sfD), steerReturn = 12.0 + 4.0 * sens;   // V329 — à haute vitesse, les flèches braquent plus progressivement   // V237 : sensibilité appliquée aux flèches
   if (leftDown && rightDown) {
     // Deux directions simultanées = neutre immédiat, sans cumul parasite.
     TOUCH.leftAmount = 0; TOUCH.rightAmount = 0;
@@ -8520,7 +8520,7 @@ function readInput(dt) {
   const digitalSteer = analog === null && Math.abs(digital) > 0.001;
   const steerRate = digitalSteer ? 24.0 : (Math.abs(steerTarget) < 0.01 ? 17.0 : 21.0);
   const speedFactor = clamp(Math.abs(G.player ? G.player.vfw : 0) / 52, 0, 1);
-  const stability = 1 - speedFactor * 0.19;
+  const stability = 1 - speedFactor * (digitalSteer ? 0.34 : 0.19);   // V329 — flèches tactiles : braquage maxi réduit à haute vitesse (fini les écarts brusques)
   G.steer += (steerTarget * stability - G.steer) * (1 - Math.exp(-steerRate * dt));
   G.inputGas = (G.inputGas || 0) + (gas - (G.inputGas || 0)) * (1 - Math.exp(-dt / (gas ? 0.15 : 0.21)));
   G.inputBrake = (G.inputBrake || 0) + (brake - (G.inputBrake || 0)) * (1 - Math.exp(-dt / (brake ? 0.12 : 0.19)));
@@ -8626,7 +8626,7 @@ function physPlayer(c, dt, inp) {
   c.slopeF = A.slope * along;
   c.pitch = Math.atan(A.slope * along);
   if (c.model.bike) c.roll = lerp(c.roll, clamp(Math.atan(-c.yaw * spd / 9.81) * 0.95, -0.8, 0.8), Math.min(1, dt * 7)); // la moto se couche dans le virage
-  else c.roll = lerp(c.roll, clamp(-vl * 0.014 - c.yaw * spd * 0.0038, -0.095, 0.095), Math.min(1, dt * 5.5));
+  else c.roll = lerp(c.roll, clamp(-vl * 0.012 - c.yaw * spd * 0.0034, -0.08, 0.08), Math.min(1, dt * 3.6));   // V329 — roulis plus posé (caisse moins « ballottée » aux coups de volant)
   c.along = along;
 }
 
@@ -8728,7 +8728,8 @@ function collide(a, b) {
     pushLat(a, -sg * penW * mb / tot); pushLat(b, sg * penW * ma / tot);
     const rel = latV(a) - latV(b); imp = Math.abs(rel) + 0.5;
     if (rel * sg > 0) { addLatV(a, -rel * mb / tot * 1.2); addLatV(b, rel * ma / tot * 1.2); }
-    addLatV(a, -sg * 1.2 * mb / tot); addLatV(b, sg * 1.2 * ma / tot);
+    { const kick = Math.min(1.2, penW * 6), ka = a.kind === 'player' ? 0.55 : 1, kb = b.kind === 'player' ? 0.55 : 1;   // V329 — contact flanc contre flanc : poussée proportionnelle à l'enfoncement (plus de vibration quand deux voitures se frôlent), joueur plus « lourd »
+      addLatV(a, -sg * kick * mb / tot * ka); addLatV(b, sg * kick * ma / tot * kb); }
     const fr = 0.985; setSpd(a, spdOf(a) * fr); setSpd(b, spdOf(b) * fr);
   } else {
     const back = ds > 0 ? a : b, front = ds > 0 ? b : a;
@@ -9667,7 +9668,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V328';
+const GAME_VERSION = 'V329';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14927,9 +14928,9 @@ html body #scr-garage .scr-head{gap:10px!important}
 html body #scr-garage .scr-head h1{letter-spacing:.14em!important;font-size:clamp(18px,3.2vw,26px)!important;background:linear-gradient(90deg,#fff,#c9d3e6);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 html body #scr-garage .scr-head .hdbtn{border-radius:999px!important;padding:6px 14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important}
 /* catégories : une seule rangée de pastilles défilantes */
-html body #scr-garage .cats{flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;padding-bottom:4px!important;scrollbar-width:none;position:sticky;top:0;z-index:3;background:linear-gradient(#0b0f18ee,#0b0f1800)}
+html body #scr-garage .cats{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(64px,1fr))!important;flex-wrap:wrap!important;overflow:visible!important;gap:5px!important;padding-bottom:6px!important;position:sticky;top:0;z-index:3;background:linear-gradient(#0b0f18f2 70%,#0b0f1800)}   /* V329 — toutes les catégories visibles (grille, plus de défilement caché) */
 html body #scr-garage .cats::-webkit-scrollbar{display:none}
-html body #scr-garage .cats button{flex:0 0 auto!important;border-radius:999px!important;min-height:30px!important;padding:5px 12px!important;font-size:12px!important;letter-spacing:.03em;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;color:#aab3c5!important}
+html body #scr-garage .cats button{flex:0 0 auto!important;border-radius:999px!important;min-height:28px!important;padding:4px 6px!important;font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03em;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;color:#aab3c5!important}
 html body #scr-garage .cats button.on{background:linear-gradient(135deg,#ff9a2f,#e0621a)!important;border-color:#ffc06b!important;color:#1a0d03!important}
 /* cartes véhicule */
 html body #scr-garage .ccard{border-radius:12px!important;padding:8px 10px!important;min-height:0!important;background:linear-gradient(135deg,rgba(28,34,48,.82),rgba(12,15,23,.82))!important;border:1px solid rgba(255,255,255,.08)!important;border-inline-start:3px solid transparent!important;grid-template-columns:28px 1fr!important;gap:0 10px!important;box-shadow:none!important}

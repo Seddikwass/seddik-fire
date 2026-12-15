@@ -402,3 +402,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Garage : box de F1 — sol époxy gris brillant, emplacement marqué aux couleurs de l'écurie avec repères de roues, ligne de sécurité pointillée, murs blancs à soubassement graphite et bandeau orange + filet LED, grand panneau d'écurie à chevrons, plafond à dalles lumineuses, portique de 4 écrans de chronométrage, racks de pneus (bandes de mélange rouge/jaune/blanc/vert, couvertures chauffantes), servantes à outils, enrouleurs d'air et pistolets de roue, cric avant ; exposition adaptée
 - Stabilité : un peu moins d'angle de braquage à haute vitesse, correcteur de trajectoire plus fort, moins de rebond contre les murs et caisse remise dans l'axe de la piste après un frottement
 - Rendu : légères traînées lumineuses horizontales sur les sources très vives (phares, feux, lampadaires), réglage qualité haute
+
+## V329 — Catégories du garage toutes visibles, véhicules plus stables
+- Garage : les 7 catégories (Voitures, Motos, Quads, Vélos, 4x4, Poids lourds, Rétro) sont affichées en grille, plus aucune cachée hors de l'écran ; les 108 véhicules restent accessibles
+- Flèches tactiles / clavier : à haute vitesse, braquage plus progressif et angle maxi réduit (−34 % au lieu de −19 %)
+- Contact flanc contre flanc : poussée proportionnelle à l'enfoncement (plus de vibration quand on frôle une voiture), le joueur est moins bousculé
+- Roulis de caisse plus posé (−37 % d'à-coups)
+- Mesures (pilote automatique aux flèches, 24 s) : glisse latérale moyenne −20 à −52 %, glisse maxi au Kef 14,4 → 4,2 m/s

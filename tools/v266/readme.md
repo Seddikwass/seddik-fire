@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.48 — Plages vivantes
+- Parasols rayés sur les plages, avec leur ombre au sol, qui bougent au vent et sont repliés la nuit.
+- Serviettes, transats et postes de maître-nageur avec drapeau.
+- Ballons de plage : on les pousse en marchant ou en voiture.
+
 ## v3.47 — Lisibilité moderne
 - Bâtiments ancrés au sol : ombre de contact douce au pied des murs.
 - Toits nets : arête éclairée côté soleil, arête sombre côté ombre, contour fin.

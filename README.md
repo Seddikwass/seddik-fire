@@ -368,3 +368,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Les 8 quads (sport, cross, dune, utilitaire, mini, électrique, raid, course) : pilote Mixamo assis, mains au guidon, pieds sur les repose-pieds
 - Les 9 vélos : buste Mixamo (combinaison et casque aux couleurs du pilote) penché selon le vélo ; les jambes continuent de pédaler en temps réel
 - Joueur et adversaires, version allégée (models/joueur_x.json)
+
+## V323 — Commissaire réaliste
+- Le commissaire au drapeau est désormais un personnage Mixamo (Remy) en gilet orange haute visibilité à bandes réfléchissantes
+- Il lève le bras et agite le drapeau (vert, blanc au dernier tour, damier) tenu dans sa main ; bras le long du corps entre-temps
+- En ville, sa plateforme et les mécaniciens s'écartent des palmiers de l'avenue (plus de tronc qui traverse le décor)

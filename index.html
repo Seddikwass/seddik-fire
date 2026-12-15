@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V322</span>
+    <span id="build-tag" aria-label="Version">V323</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9598,7 +9598,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V322';
+const GAME_VERSION = 'V323';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14552,10 +14552,27 @@ body.final-lap #h-lap{color:#ffd24a}
    DAMIER à l'arrivée. Comme en vrai : on sait que c'est le dernier tour sans aucun texte.
    ===================================================================== */
 (() => {
-  const S = { mesh: null, flags: {}, M: new Float32Array(16), M2: new Float32Array(16), cars: null, belled: false };
+  const S = { mesh: null, flags: {}, M: new Float32Array(16), M2: new Float32Array(16), M3: new Float32Array(16), mx: {}, cars: null, belled: false };
+  function mixMesh(pose) {
+    if (S.mx[pose]) return S.mx[pose];
+    const D = window.SJFans && SJFans.data && SJFans.data(); if (!D) return null;
+    const b64 = (q) => { const bin = atob(q), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+    const d = D.chars[0], P = new Int16Array(b64(d.poses[pose])), I = new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n, N = new Float32Array(n * 3);
+    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const k of [a, b, c]) { N[k] += nx; N[k + 1] += ny; N[k + 2] += nz; } }
+    const mb = new MB(), A = mb.a;
+    for (let t = 0; t < I.length; t++) { const k = I[t] * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1, py = P[k + 1];
+      let r = C[k] / 255, g = C[k + 1] / 255, b = C[k + 2] / 255;
+      const grey = Math.abs(r - g) < 0.1 && Math.abs(g - b) < 0.1;
+      if (grey && py > 900 && py < 1470 && Math.abs(P[k]) < 260) { const band = Math.abs(py - 1130) < 35 || Math.abs(py - 1250) < 30; if (band) { r = 0.82; g = 0.84; b = 0.86; } else { r = 1.0; g = 0.42; b = 0.04; } }   // gilet orange à bandes réfléchissantes
+      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, r, g, b, 0, 0); }
+    return (S.mx[pose] = R.upload(mb));
+  }
   function build() {
-    const mb = new MB();
-    fanFigure(mb, 0, 0.9, 0, false, [0.98, 0.45, 0.05], [0.72, 0.5, 0.36], [0.1, 0.08, 0.06], true, 5);   // gilet orange
+    const mb = new MB(), fb = new MB();
+    fanFigure(fb, 0, 0.9, 0, false, [0.98, 0.45, 0.05], [0.72, 0.5, 0.36], [0.1, 0.08, 0.06], true, 5);   // gilet orange (repli si le modèle 3D n'est pas chargé)
+    S.fig = R.upload(fb);
     mb.box(0, 0, 0, 1.4, 0.9, 1.4, [0.82, 0.82, 0.8], 18); mb.box(0, 0.9, 0, 1.5, 0.06, 1.5, [0.3, 0.3, 0.32], 4);   // plateforme
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) bar(mb, [sx * 0.7, 0.96, sz * 0.7], [sx * 0.7, 1.95, sz * 0.7], 0.025, [0.85, 0.85, 0.85], 4, 0.025, 5);
     for (const sz of [-1, 1]) bar(mb, [-0.7, 1.95, sz * 0.7], [0.7, 1.95, sz * 0.7], 0.025, [0.85, 0.85, 0.85], 4, 0.025, 5);
@@ -14576,19 +14593,26 @@ body.final-lap #h-lap{color:#ffd24a}
     if (laps > 1 && done === laps - 1) return 'white';
     return null;
   }
+  // V323 — écarte un emplacement des palmiers de l'avenue (un tous les 16 pas, à W + 3.2 de chaque côté, en ville)
+  window.SJClear = (s, minD) => { const T = G.T; if (!T || T.theme !== 'city' || !T.ds) return T ? T.wrap(s) : s; const ds = T.ds, i = Math.round(T.wrap(s) / ds), m = ((i - 8) % 16 + 16) % 16, d = Math.min(m, 16 - m) * ds;
+    if (d >= minD) return T.wrap(s); const dir = m < 8 ? 1 : -1; return T.wrap(s + dir * (minD - d + 0.3)); };
   window.SJMarshal = {
     draw() {
       if (!G.T || !G.cfg || (G.state !== 'race' && G.state !== 'countdown' && G.state !== 'finish')) return;
       if (G.T.def && G.T.def.piste) return;
-      const e = G.cam && G.cam.eye, a = G.T.at(G.T.wrap(-14)), W = G.T.W || 6, lat = W + 3.2;
+      const e = G.cam && G.cam.eye, a = G.T.at(SJClear(-14, 3)), W = G.T.W || 6, lat = W + 3.2;
       const x = a.x + a.rx * lat, z = a.z + a.rz * lat, y = G.T.groundY ? Math.max(a.y, G.T.groundY(x, z)) - 0.05 : a.y;
       if (e && (x - e[0]) ** 2 + (z - e[2]) ** 2 > 320 * 320) return;
       if (!S.mesh) build();
       const tx = Math.sin(a.h), tz = Math.cos(a.h);
       M4.basisTo(S.M, x, y, z, -a.rx, 0, -a.rz, 0, 1, 0); R.draw(S.mesh, S.M);
-      const ph = phase(); if (!ph) return;
+      const ph = phase(), mx = mixMesh(ph ? 'wave' : 'stand');
+      let hx = x - a.rx * 0.0 + tx * 0.34, hy = y + 0.9 + 1.25, hz = z + tz * 0.34;
+      if (mx) { M4.basisTo(S.M3, x, y + 0.93, z, -a.rx, 0, -a.rz, 0, 1, 0); R.draw(mx, S.M3);   // V323 — commissaire réaliste (modèle Mixamo, gilet haute visibilité)
+        hx = x + S.M3[0] * 0.36 - a.rx * 0.1; hy = y + 0.93 + 1.72; hz = z + S.M3[2] * 0.36 - a.rz * 0.1; }
+      else R.draw(S.fig, S.M);
+      if (!ph) return;
       const t = G.time || 0, sw = Math.sin(t * (ph === 'chk' ? 7 : 5)) * 0.75;   // grands mouvements de bras
-      const hx = x - a.rx * 0.0 + tx * 0.34, hy = y + 0.9 + 1.25, hz = z + tz * 0.34;
       const ux = Math.sin(sw), uy = Math.cos(sw);   // le drapeau balaie de part et d'autre, face à la piste
       M4.basisTo(S.M2, hx, hy, hz, tx, 0, tz, -a.rx * ux, uy, -a.rz * ux); R.draw(S.flags[ph], S.M2);
     },
@@ -14672,7 +14696,7 @@ body.final-lap #h-lap{color:#ffd24a}
     const T = G.T, W = T.W || 6, L = [], cars = G.cars || [];
     const teams = cars.filter(c => c.kind !== 'traffic').map(c => (DRIVERS[c.drv] && DRIVERS[c.drv].suit) || '#d81e1e');
     let k = 0;
-    for (const s0 of [-44, -38, -32, -26, -20, 12, 18, 24, 30]) { const s = T.wrap(s0 + (Math.random() - 0.5) * 1.5), a = T.at(s), lat = -(W + 3.1 + Math.random() * 0.6);
+    for (const s0 of [-44, -38, -32, -26, -20, 12, 18, 24, 30]) { const s = window.SJClear ? SJClear(s0 + (Math.random() - 0.5) * 1.5, 1.4) : T.wrap(s0), a = T.at(s), lat = -(W + 3.1 + Math.random() * 0.6);
       const x = a.x + a.rx * lat, z = a.z + a.rz * lat, y = T.groundY ? Math.max(a.y, T.groundY(x, z)) : a.y;
       L.push({ x, y, z, fx: a.rx, fz: a.rz, suit: teams[k % Math.max(1, teams.length)] || '#d81e1e', ph: Math.random() * 6, s }); k++; }
     return L;
@@ -14723,6 +14747,7 @@ body.final-lap #h-lap{color:#ffd24a}
       return { x: q.x, y, z: q.z, fx: q.fx, fz: q.fz, c: Math.floor(H(k) * nc) % nc, sc: 0.95 + H(k + 0.5) * 0.12, ph: H(k + 0.25) * 6.28, base: base[k % base.length], look: 0, ex: 0, jt: H(k * 3) * 0.6 }; });
   }
   window.SJFans = {
+    data: () => F.d,
     draw() {
       if (!F.d || !G.T || !G.cam || (G.state !== 'race' && G.state !== 'countdown' && G.state !== 'finish')) return;
       if (SAVE.settings.pjModel === false) return;

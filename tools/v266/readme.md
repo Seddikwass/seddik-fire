@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.39 — Brume du matin
+
+- Dans environ une partie sur trois, une brume basse couvre la campagne au début de la partie : des bancs de brouillard dérivent lentement avec le vent et le lointain se perd dans le blanc.
+- Elle se lève peu à peu (à partir de 1 min 10, disparue vers 2 min 50). Pas de brume dans le Sahara ni en ville.
+- Message d'alerte « Brume du matin : on y voit mal… » et bonus « Chasseur dans la brume » (+30 XP) pour la première élimination dans le brouillard.
+
 ## Nouveautés 3.38 — Bots plus humains et troupeau de chèvres
 
 - Quand ils sont au calme (sans cible, sans tirer), les bots balaient les alentours du regard en tournant la tête et le buste ; en marchant, ils jettent des coups d'œil sur les côtés.

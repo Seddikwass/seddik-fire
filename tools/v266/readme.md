@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.49 — Monde plus grand
+- Caméra rapprochée de 15 % en jeu : bâtiments, arbres, véhicules et joueurs paraissent plus grands.
+- Bâtiments et arbres 30 % plus hauts en perspective : façades, fenêtres et portes plus visibles.
+
 ## v3.48 — Plages vivantes
 - Parasols rayés sur les plages, avec leur ombre au sol, qui bougent au vent et sont repliés la nuit.
 - Serviettes, transats et postes de maître-nageur avec drapeau.

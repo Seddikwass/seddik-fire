@@ -380,3 +380,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Chacun est tourné vers la piste ; poses variées (debout, applaudit, salue, bras levés), drapeaux tunisiens tenus en main
 - Le t-shirt de Remy prend la couleur des supporters (rouge, blanc, jaune, vert…) pour varier la foule
 - La « ola » des tribunes fonctionne toujours
+
+## V325 — Mécaniciens en polo d'écurie
+- Les mécaniciens du départ ne sont plus des mannequins unis : ce sont des personnages Mixamo variés (visage, cheveux, pantalon, chaussures) en polo à la couleur de leur écurie, avec un liseré blanc
+- Chaque équipe n'exulte que quand SA voiture passe devant elle ; votre équipe vous acclame à chaque passage

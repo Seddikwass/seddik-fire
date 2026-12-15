@@ -351,3 +351,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Tous les pilotes adversaires (voitures et motos) utilisent maintenant le modèle 3D Mixamo, en version allégée (~7 700 triangles), chargée à part (models/joueur_lod.json)
 - Chaque pilote garde ses couleurs : la combinaison prend la couleur du pilote, le casque sa couleur de casque
 - Le pilote du joueur garde le modèle complet (combinaison rouge d'origine)
+
+## V320 — Équipes au mur des stands
+- 9 mécaniciens réalistes (modèle Mixamo allégé, ~4 300 triangles) de part et d'autre de la ligne de départ, en combinaison aux couleurs des écuries en course
+- Ils applaudissent, lèvent les bras et sautent de joie quand une voiture passe devant eux, et pendant l'arrivée
+- Hors circuits de rallye et hors mode en ligne

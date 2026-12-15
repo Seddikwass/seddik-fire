@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.44 — Vraies animations Mixamo
+
+- Les 8 animations Mixamo envoyées sont appliquées (retargeting) aux 10 personnages : marche en diagonale (et sa version miroir), pas chassés gauche et droite, pas en arrière, marche accroupie, réception après un saut, chute mortelle (et son miroir) et position couchée.
+- Pour les déplacements, le bas du corps et le buste suivent la vraie animation tandis que les bras gardent l'arme en main (animation par couches).
+- Les autres mouvements (course, sprint, tir, rechargement, victoire…) restent faits main en attendant d'autres fichiers.
+
 ## Nouveautés 3.43 — Galerie de 10 personnages 3D
 
 - Les 9 nouveaux fichiers Mixamo envoyés sont maintenant des personnages jouables, en plus de l'Opérateur SWAT : Agente SWAT, Héraklios, Erika l'Archère, Le Survivant, Ninja de l'ombre, Le Prisonnier, Karim, Yasmine et Salma.

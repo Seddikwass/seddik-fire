@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V327</span>
+    <span id="build-tag" aria-label="Version">V328</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2507,6 +2507,9 @@ void main(){ vec2 uv=vUv;
  if (ca > 0.0002) { c.r = texture2D(uScene, uv + dc0*ca).r; c.b = texture2D(uScene, uv - dc0*ca).b; }
  if (uBlur>0.0005) { vec2 dd=uv-vec2(0.5,0.55); vec2 dir=dd*uBlur*smoothstep(0.08,0.55,length(dd)); float j=hh(uv); vec3 acc=vec3(0.0); for(int i=0;i<8;i++){ acc+=texture2D(uScene,uv-dir*(float(i)+j)).rgb; } c=acc/8.0; }
  c += texture2D(uBloom,uv).rgb*uBloomAmt;
+ // V328 — traînées « anamorphiques » horizontales sur les sources très lumineuses (phares, feux, lampadaires, reflets) : rendu de jeu de course moderne
+ if (uAA > 0.5 && uBloomAmt > 0.0) { vec3 st = vec3(0.0); for (int i = 1; i <= 6; i++) { float o = float(i)*0.014, w = 1.0 - float(i)/7.0; st += (max(texture2D(uBloom, uv+vec2(o,0.0)).rgb - 0.12, 0.0) + max(texture2D(uBloom, uv-vec2(o,0.0)).rgb - 0.12, 0.0))*w; }
+   c += st*vec3(0.5,0.68,1.0)*0.16*uBloomAmt; }
  // soleil : visibilité estimée sur le bright-pass (le relief ou un immeuble le masque), rayons, halo, traînée et reflets d'objectif
  if (uSun.z > 0.0) {
    vec2 sp = uSun.xy, asp = vec2(uRes.x/uRes.y, 1.0);
@@ -7042,43 +7045,70 @@ function simulateLap(T, vmax, acc, lat) {
 // Showroom « médina de nuit » : arcades en fer à cheval éclairées par l'arrière, sol poli (reflet réel de la voiture),
 // bandeaux lumineux au plafond. Palette : neutres sombres (60 %), plâtre chaud (30 %), ambre/bleu Sidi Bou en accent (10 %).
 function buildGarage() {
-  const mb = new MB(), fl = new MB(), seg = 64, TAU = Math.PI * 2;
-  // plateau tournant (réfléchissant, dessiné avec le sol) + anneau ambre
-  for (let s = 0; s < seg; s++) {
-    const a0 = s / seg * TAU, a1 = (s + 1) / seg * TAU, P = (r, a, y = 0) => [Math.cos(a) * r, y, Math.sin(a) * r];
-    fl.tri(P(0, 0, 0.005), P(4.2, a0, 0.005), P(4.2, a1, 0.005), [0.19, 0.19, 0.21], 4);
-    fl.quad(P(2.6, a0, 0.007), P(2.6, a1, 0.007), P(2.64, a1, 0.007), P(2.64, a0, 0.007), [0.3, 0.3, 0.32], 4);
-    mb.quad(P(4.2, a0, 0.012), P(4.2, a1, 0.012), P(4.3, a1, 0.012), P(4.3, a0, 0.012), [1.0, 0.5, 0.12], 2); mb.quad(P(4.3, a0, 0.012), P(4.3, a1, 0.012), P(4.38, a1, 0.012), P(4.38, a0, 0.012), [0.08, 0.08, 0.09], 4);
-    if (s % 8 < 5) mb.quad(P(3.55, a0, 0.011), P(3.55, a1, 0.011), P(3.58, a1, 0.011), P(3.58, a0, 0.011), [0.3, 0.8, 1.0], 2);   // V327 — repères LED cyan en pointillés
-    fl.quad(P(4.38, a0, 0), P(4.38, a1, 0), P(40, a1, 0), P(40, a0, 0), [0.105, 0.105, 0.12], 18, [0.105, 0.105, 0.12], [0.055, 0.055, 0.065], [0.055, 0.055, 0.065]);
-  }
-  // V327 — SHOWROOM MODERNE : panneaux anthracite, bandes LED verticales, plinthe lumineuse, anneau lumineux au plafond
-  const NP = 28, RW = 12.5, HW = 8.6;
-  for (let k = 0; k < NP; k++) {
-    const a0 = k / NP * TAU, a1 = (k + 1) / NP * TAU, am = (a0 + a1) / 2, g = 0.012;
-    const W = (a, y, r = RW) => [Math.cos(a) * r, y, Math.sin(a) * r];
-    const accent = k % 7 === 3, base = accent ? [0.16, 0.085, 0.04] : (k % 2 ? [0.075, 0.08, 0.095] : [0.09, 0.095, 0.11]);
-    // panneau mural (dégradé : plus clair en bas, sombre vers le plafond)
-    mb.quad(W(a0 + g, 0.32), W(a1 - g, 0.32), W(a1 - g, HW), W(a0 + g, HW), V3.sc(base, 1.35), 18, V3.sc(base, 1.35), V3.sc(base, 0.45), V3.sc(base, 0.45));
-    // joint creux entre panneaux, avec bande LED verticale une fois sur deux
-    if (k % 2 === 0) mb.quad(W(a0 - 0.006, 0.32, RW - 0.02), W(a0 + 0.006, 0.32, RW - 0.02), W(a0 + 0.006, HW - 0.5, RW - 0.02), W(a0 - 0.006, HW - 0.5, RW - 0.02), [0.85, 0.9, 1.0], 2, [0.85, 0.9, 1.0], [0.25, 0.3, 0.4], [0.25, 0.3, 0.4]);
-    // plinthe lumineuse (lumière rasante vers le sol)
-    mb.quad(W(a0, 0.02, RW - 0.04), W(a1, 0.02, RW - 0.04), W(a1, 0.3, RW - 0.04), W(a0, 0.3, RW - 0.04), [0.02, 0.02, 0.025], 0);
-    mb.quad(W(a0, 0.3, RW - 0.05), W(a1, 0.3, RW - 0.05), W(a1, 0.34, RW - 0.05), W(a0, 0.34, RW - 0.05), accent ? [1.0, 0.55, 0.15] : [0.55, 0.75, 1.0], 2);
-    // panneau d'accent : fines lignes horizontales orange (signature de l'écurie)
-    if (accent) for (const yy of [2.2, 2.5, 2.8]) mb.quad(W(a0 + 0.03, yy, RW - 0.03), W(a1 - 0.03, yy, RW - 0.03), W(a1 - 0.03, yy + 0.05, RW - 0.03), W(a0 + 0.03, yy + 0.05, RW - 0.03), [1.0, 0.5, 0.12], 2);
-    // présentoir de jante / casier technique en pied de mur (relief)
-    if (k % 4 === 1) { const p = W(am, 0, RW - 0.9); mb.box(p[0], 0, p[2], 1.1, 0.9, 0.5, [0.06, 0.065, 0.075], 4, Math.PI / 2 - am, 1, 1, [0.11, 0.12, 0.14]); mb.box(p[0], 0.9, p[2], 1.12, 0.03, 0.52, [0.75, 0.8, 0.9], 2, Math.PI / 2 - am); }
-  }
-  // plafond sombre + grand anneau lumineux au-dessus du plateau + couronne extérieure
-  for (let s = 0; s < seg; s++) { const a0 = s / seg * TAU, a1 = (s + 1) / seg * TAU, C = (r, a, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
-    mb.quad(C(14, a0, HW), C(14, a1, HW), C(0, a1, HW), C(0, a0, HW), [0.02, 0.022, 0.026], 0);
-    mb.quad(C(4.3, a0, 7.6), C(4.3, a1, 7.6), C(4.75, a1, 7.6), C(4.75, a0, 7.6), [1, 0.98, 0.94], 2);
-    mb.quad(C(4.25, a0, 7.65), C(4.25, a1, 7.65), C(4.3, a1, 7.6), C(4.3, a0, 7.6), [0.3, 0.3, 0.32], 4);
-    mb.quad(C(9.6, a0, 8.3), C(9.6, a1, 8.3), C(9.75, a1, 8.3), C(9.75, a0, 8.3), [0.5, 0.65, 0.95], 2);
-  }
-  const env = { sky: [0.16, 0.15, 0.17], hor: [0.24, 0.19, 0.16], gnd: [0.11, 0.11, 0.13], fog: [0.12, 0.105, 0.10], fogDen: 0.009, sunDir: nrm([0.3, 1, 0.2]), sunCol: [0.85, 0.78, 0.68], wet: 0, night: false, clouds: 0, bake: [0.12, 0.11, 0.10], studio: 1, grade: GR([0.035, 0.025, 0.018], [1.08, 1.04, 1.0], 0.12) };
-  const lights = [[0, 7.2, 2.2, 1.0, 0.97, 0.92], [0, 7.2, -2.2, 1.0, 0.97, 0.92], [-5, 3.2, 5, 0.5, 0.55, 0.62], [5, 3.2, -5, 0.5, 0.55, 0.62], [8, 1.4, 4, 0.9, 0.48, 0.14], [-8, 1.4, -4, 0.35, 0.55, 0.95], [4, 1.4, 8, 0.35, 0.55, 0.95], [-4, 1.4, -8, 0.9, 0.48, 0.14]];   // V327 — éclairage de studio : douches blanches, contre-jours froids, accents ambre
+  // V328 — STAND DE FORMULE 1 : box rectangulaire, sol époxy gris clair brillant, marquage de l'emplacement,
+  // murs aux couleurs de l'écurie, plafond à dalles lumineuses, portique d'écrans de chronométrage,
+  // racks de pneus sous couvertures chauffantes, servantes à outils, enrouleurs d'air comprimé.
+  const mb = new MB(), fl = new MB(), TAU = Math.PI * 2;
+  const X0 = -8.6, X1 = 12, Z0 = -8.6, Z1 = 12, HH = 6.2;
+  const TEAM = [0.92, 0.26, 0.04], TEAM2 = [0.05, 0.055, 0.07], WHITE = [0.6, 0.62, 0.66], GRAPH = [0.1, 0.105, 0.12], LED = [1, 1, 0.98];
+  // sol époxy (dessiné semi-opaque au-dessus du reflet de la voiture)
+  fl.quad([X0, 0, Z0], [X1, 0, Z0], [X1, 0, Z1], [X0, 0, Z1], [0.24, 0.25, 0.27], 18, [0.21, 0.22, 0.24], [0.18, 0.19, 0.21], [0.21, 0.22, 0.24]);
+  // plaque tournante affleurante, discrète
+  for (let k = 0; k < 64; k++) { const a0 = k / 64 * TAU, a1 = (k + 1) / 64 * TAU, P = (r, a) => [Math.cos(a) * r, 0.004, Math.sin(a) * r];
+    fl.tri(P(0, 0), P(3.9, a0), P(3.9, a1), [0.17, 0.18, 0.2], 4); fl.quad(P(3.9, a0), P(3.9, a1), P(3.95, a1), P(3.95, a0), [0.16, 0.16, 0.17], 4); }
+  // marquage de l'emplacement (cadre couleur écurie) + repères de roues blancs, comme dans la voie des stands
+  const line = (x0, z0, x1, z1, w, c) => { const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; mb.quad([x0 + nx, 0.012, z0 + nz], [x1 + nx, 0.012, z1 + nz], [x1 - nx, 0.012, z1 - nz], [x0 - nx, 0.012, z0 - nz], c, 0); };
+  const bx = 4.4, bz = 6.4;
+  line(-bx, -bz, bx, -bz, 0.16, TEAM); line(bx, -bz, bx, bz, 0.16, TEAM); line(bx, bz, -bx, bz, 0.16, TEAM); line(-bx, bz, -bx, -bz, 0.16, TEAM);
+  for (const [x, z] of [[-1.05, -1.6], [1.05, -1.6], [-1.05, 1.6], [1.05, 1.6]]) { line(x - 0.25, z - 0.18, x + 0.25, z - 0.18, 0.05, WHITE); line(x - 0.25, z + 0.18, x + 0.25, z + 0.18, 0.05, WHITE); }
+  for (let k = 0; k < 9; k++) line(-bx + 0.5 + k * 0.95, -bz - 0.6, -bx + 0.95 + k * 0.95, -bz - 0.6, 0.12, k % 2 ? WHITE : TEAM);   // ligne pointillée de sécurité
+  // murs : soubassement graphite, bandeau écurie, filet LED, panneaux blancs à joints creux
+  const wall = (ax, az, bx2, bz2) => {
+    const L = Math.hypot(bx2 - ax, bz2 - az), n = Math.max(1, Math.round(L / 2.4)), W = (t, y) => [ax + (bx2 - ax) * t, y, az + (bz2 - az) * t];
+    for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, e = 0.012 / L * 2.4;
+      mb.quad(W(t0, 0), W(t1, 0), W(t1, 1.1), W(t0, 1.1), GRAPH, 0, GRAPH, V3.sc(GRAPH, 1.4), V3.sc(GRAPH, 1.4));
+      mb.quad(W(t0, 1.1), W(t1, 1.1), W(t1, 1.42), W(t0, 1.42), TEAM, 0);
+      mb.quad(W(t0, 1.42), W(t1, 1.42), W(t1, 1.47), W(t0, 1.47), LED, 2);
+      mb.quad(W(t0 + e, 1.5), W(t1 - e, 1.5), W(t1 - e, HH), W(t0 + e, HH), WHITE, 18, WHITE, V3.sc(WHITE, 0.7), V3.sc(WHITE, 0.7));
+      mb.quad(W(t0, 1.47), W(t1, 1.47), W(t1, 1.5), W(t0, 1.5), [0.2, 0.2, 0.22], 4); } };
+  wall(X0, Z0, X1, Z0); wall(X0, Z1, X0, Z0); wall(X1, Z0, X1, Z1); wall(X1, Z1, X0, Z1);
+  // grand panneau d'écurie sur le mur du fond : chevrons et bandes (sans texte)
+  { const z = Z0 + 0.03, cx = -1.2;
+    mb.quad([cx - 4.2, 2.0, z], [cx + 4.2, 2.0, z], [cx + 4.2, 5.2, z], [cx - 4.2, 5.2, z], TEAM2, 0);
+    for (let k = 0; k < 5; k++) { const x = cx - 3.2 + k * 0.62; mb.quad([x, 2.4, z + 0.01], [x + 0.32, 2.4, z + 0.01], [x + 0.72, 3.6, z + 0.01], [x + 0.4, 3.6, z + 0.01], k % 2 ? WHITE : TEAM, 2); mb.quad([x + 0.4, 3.6, z + 0.01], [x + 0.72, 3.6, z + 0.01], [x + 0.32, 4.8, z + 0.01], [x, 4.8, z + 0.01], k % 2 ? WHITE : TEAM, 2); }
+    mb.quad([cx + 0.4, 3.35, z + 0.01], [cx + 3.8, 3.35, z + 0.01], [cx + 3.8, 3.85, z + 0.01], [cx + 0.4, 3.85, z + 0.01], TEAM, 2);
+    mb.quad([cx + 0.4, 2.7, z + 0.01], [cx + 3.0, 2.7, z + 0.01], [cx + 3.0, 2.9, z + 0.01], [cx + 0.4, 2.9, z + 0.01], WHITE, 2);
+    mb.quad([cx + 0.4, 4.3, z + 0.01], [cx + 2.4, 4.3, z + 0.01], [cx + 2.4, 4.5, z + 0.01], [cx + 0.4, 4.5, z + 0.01], WHITE, 2); }
+  // plafond : dalles lumineuses en grille
+  mb.quad([X0, HH, Z0], [X1, HH, Z0], [X1, HH, Z1], [X0, HH, Z1], [0.16, 0.165, 0.18], 0);
+  for (let gx = X0 + 2; gx < X1 - 1; gx += 3.4) for (let gz = Z0 + 2; gz < Z1 - 1; gz += 3.2) mb.quad([gx, HH - 0.02, gz], [gx + 2.2, HH - 0.02, gz], [gx + 2.2, HH - 0.02, gz + 0.7], [gx, HH - 0.02, gz + 0.7], LED, 2);
+  // portique suspendu avec écrans de chronométrage
+  { const y = 4.7, zg = -4.2;
+    mb.box(-1.5, y, zg, 9.5, 0.14, 0.14, [0.6, 0.62, 0.66], 4); mb.box(-1.5, y - 0.3, zg, 9.5, 0.06, 0.06, [0.6, 0.62, 0.66], 4);
+    for (const x of [-6, -1.5, 3]) mb.box(x, y + 0.14, zg, 0.06, HH - y - 0.14, 0.06, [0.5, 0.5, 0.54], 4);
+    for (let k = 0; k < 4; k++) { const x = -5.0 + k * 2.3, sy = 3.3;
+      mb.box(x, sy, zg + 0.05, 1.7, 1.0, 0.1, [0.04, 0.04, 0.05], 4); mb.box(x, sy + 1.0, zg + 0.05, 0.05, y - sy - 1.0 - 0.3, 0.05, [0.4, 0.4, 0.44], 4);
+      const zf = zg + 0.105; mb.quad([x - 0.78, sy + 0.08, zf], [x + 0.78, sy + 0.08, zf], [x + 0.78, sy + 0.92, zf], [x - 0.78, sy + 0.92, zf], [0.03, 0.06, 0.12], 2);
+      for (let r2 = 0; r2 < 6; r2++) { const yy = sy + 0.16 + r2 * 0.12, w = 0.3 + ((k * 7 + r2 * 3) % 9) * 0.12, col = r2 === 0 ? [1, 0.85, 0.2] : r2 % 3 === 1 ? [0.2, 0.95, 0.5] : [0.4, 0.75, 1];
+        mb.quad([x - 0.7, yy, zf + 0.005], [x - 0.7 + w, yy, zf + 0.005], [x - 0.7 + w, yy + 0.05, zf + 0.005], [x - 0.7, yy + 0.05, zf + 0.005], col, 2); } } }
+  // racks de pneus : piles de 4, bande de couleur du mélange, certains sous couvertures chauffantes
+  const COMP = [[0.95, 0.12, 0.1], [1, 0.82, 0.1], [0.92, 0.92, 0.92], [0.15, 0.75, 0.25]];
+  for (let k = 0; k < 6; k++) { const x = -7.4 + k * 0.85, z = Z0 + 0.75, comp = COMP[k % 4], blanket = k % 3 === 1;
+    for (let q = 0; q < 4; q++) { const y = q * 0.36;
+      if (blanket) { mb.cyl(x, y, z, 0.385, 0.35, 16, [0.12, 0.12, 0.14], 0); mb.cyl(x, y + 0.13, z, 0.388, 0.06, 16, TEAM, 0); }
+      else { mb.cyl(x, y, z, 0.36, 0.34, 16, [0.03, 0.03, 0.035], 0); mb.cyl(x, y + 0.15, z, 0.362, 0.035, 16, comp, 0); mb.cyl(x, y + 0.34, z, 0.2, 0.004, 12, [0.25, 0.26, 0.28], 4); } } }
+  // servantes à outils le long du mur latéral
+  for (let k = 0; k < 4; k++) { const x = X0 + 0.45, z = -6.4 + k * 1.25;
+    mb.box(x, 0.08, z, 0.6, 1.0, 1.05, k % 2 ? TEAM : GRAPH, 0, Math.PI / 2, 1, 1, [0.55, 0.57, 0.6]);
+    for (let d = 0; d < 4; d++) mb.box(x + 0.305, 0.25 + d * 0.22, z, 0.01, 0.02, 0.9, [0.75, 0.77, 0.8], 4, Math.PI / 2);
+    for (const sz of [-0.4, 0.4]) mb.cyl(x, 0, z + sz, 0.06, 0.08, 8, [0.05, 0.05, 0.05], 0); }
+  // enrouleurs d'air comprimé et pistolets de roue suspendus
+  for (const x of [-3.5, 1.5]) { mb.cyl(x, HH - 0.6, 3.5, 0.22, 0.25, 14, TEAM, 0); mb.box(x, 1.8, 3.5, 0.025, HH - 2.4, 0.025, [0.08, 0.08, 0.09], 0); mb.box(x, 1.55, 3.5, 0.14, 0.26, 0.2, [0.55, 0.57, 0.6], 4); }
+  // cric avant et support de capot sur le sol, côté mur
+  mb.box(-6.6, 0, 3.0, 1.6, 0.14, 0.24, TEAM, 0); mb.box(-5.9, 0.14, 3.0, 0.12, 0.6, 0.12, [0.6, 0.62, 0.66], 4);
+  const env = { sky: [0.42, 0.43, 0.46], hor: [0.4, 0.41, 0.44], gnd: [0.26, 0.27, 0.29], fog: [0.3, 0.31, 0.33], fogDen: 0.004, sunDir: nrm([0.2, 1, 0.15]), sunCol: [0.82, 0.82, 0.84], wet: 0, night: false, clouds: 0, bake: [0.14, 0.14, 0.16], studio: 1, grade: GR([0.012, 0.014, 0.02], [1.04, 1.04, 1.05], 0.14) };
+  const lights = [[0, 5.9, 1.8, 0.85, 0.85, 0.84], [0, 5.9, -1.8, 0.85, 0.85, 0.84], [-4.5, 5.6, -4.5, 0.4, 0.41, 0.44], [4.5, 5.6, 4.5, 0.4, 0.41, 0.44], [-6, 1.3, -6, 0.75, 0.3, 0.08], [3, 5.6, -6, 0.35, 0.36, 0.4], [-6, 5.6, 3, 0.35, 0.36, 0.4], [6, 2, 6, 0.28, 0.3, 0.34]];
+  env.expo = 1.35;
   return { mesh: R.upload(mb), floor: R.upload(fl), env, lights };
 }
 
@@ -8516,7 +8546,7 @@ function physPlayer(c, dt, inp) {
   // Progressivité de direction : pleine agilité à basse vitesse, angle mieux dosé
   // à haute vitesse pour éviter les coups de volant et garder la trajectoire.
   const speedSteer = clamp(spd / 58, 0, 1);
-  yawMax *= 1 - 0.16 * speedSteer;
+  yawMax *= 1 - 0.22 * speedSteer;   // V328 — un peu moins d'angle à haute vitesse : trajectoire plus posée
   if (spd < 1.2) yawMax *= 0.78 + 0.22 * (spd / 1.2);
   // Même convention de direction pour motos et voitures : gauche braque à gauche, droite à droite.
   let target = -inp.steer * yawMax * (vf >= 0 ? 1 : -1);
@@ -8558,7 +8588,7 @@ function physPlayer(c, dt, inp) {
   if (handActive) grip = lerp(grip, handGrip, clamp(inp.hand * 1.18, 0, 1));
   else if (c.sliding) grip = lerp(grip * 0.72, Math.min(grip, driftGrip), c.driftK);
   // correcteur de trajectoire (type ESP) : hors dérive voulue, la caisse se réaligne doucement sur sa vitesse
-  if (!handActive && c.driftK < 0.5 && spd > 6 && vf > 0) { const slip = Math.atan2(vl, Math.max(vf, 1)), esp = (SAVE.settings.esp === false ? 0 : 2.4) * (1 - c.driftK * 2) * (1 - 0.3 * surfaceWet); vl -= vl * Math.min(1, esp * 0.12 * dt * Math.min(1, Math.abs(slip) * 4)); }
+  if (!handActive && c.driftK < 0.5 && spd > 6 && vf > 0) { const slip = Math.atan2(vl, Math.max(vf, 1)), esp = (SAVE.settings.esp === false ? 0 : 2.4) * (1 - c.driftK * 2) * (1 - 0.3 * surfaceWet); vl -= vl * Math.min(1, esp * 0.3 * dt * Math.min(1, Math.abs(slip) * 4)); }
   const driftYaw = handActive ? inp.steer * inp.hand * Math.min(1.8, spd * 0.022) : 0;
   if (handActive) vl += driftYaw * dt * 5.5;
   const q = 1 - Math.exp(-grip * dt), rem = vl * q; vl -= rem;
@@ -8577,10 +8607,10 @@ function physPlayer(c, dt, inp) {
     const vn = c.vx * A.rx + c.vz * A.rz;
     if (vn * sg > 0) {
       const imp = Math.abs(vn);
-      c.vx -= A.rx * vn * 1.3; c.vz -= A.rz * vn * 1.3;
+      c.vx -= A.rx * vn * 1.12; c.vz -= A.rz * vn * 1.12;   // V328 — moins de rebond contre le mur (plus de « ping-pong »)
       const loss = clamp(1 - imp * 0.022, 0.55, 0.995); c.vx *= loss; c.vz *= loss;
       let dh = wrapPi(A.h - c.h); if (Math.abs(dh) > Math.PI / 2) dh = wrapPi(dh + Math.PI);
-      c.h += dh * clamp(imp * 0.02, 0, 0.3);
+      c.h += dh * clamp(0.08 + imp * 0.025, 0, 0.4); if (c === G.player) c.yaw *= 0.5;   // la caisse se remet dans l'axe de la piste après un frottement
       if (imp > 0.8 && imp <= 2.5 && c.v > 8 && Math.random() < 0.6) { const px = c.x + A.rx * sg * c.W / 2, pz = c.z + A.rz * sg * c.W / 2; for (let k = 0; k < 3; k++) G.glow.emit(px, c.y + 0.35, pz, c.vx * 0.6 + rnd(-1.5, 1.5), rnd(0.5, 2.5), c.vz * 0.6 + rnd(-1.5, 1.5), rnd(0.15, 0.3), 0.09, 0, 1, 0.66, 0.25, 1, 1.5, 9); }   // frottement : quelques étincelles
       if (imp > 2.5) {
         const px = c.x + A.rx * sg * c.W / 2, pz = c.z + A.rz * sg * c.W / 2;
@@ -9408,7 +9438,7 @@ function renderGarage(dt) {
     // lumières et ambiance du garage préparées une fois, puis réutilisées à chaque image (zéro allocation)
     const lp = new Float32Array(24), lc = new Float32Array(24);
     sc.lights.forEach((l, k) => { lp.set([l[0], l[1], l[2]], k * 3); lc.set([l[3], l[4], l[5]], k * 3); });
-    GAR.env = Object.assign({}, sc.env, { time: 0, lp, lc, head: 0, expo: 1.9 });
+    GAR.env = Object.assign({}, sc.env, { time: 0, lp, lc, head: 0, expo: sc.env.expo || 1.9 });
     GAR.cam = { eye: [0, 0, 0], target: [0, 0, 0], fov: 42, fwd: [0, 0, 1] };
     GAR.M = new Float32Array(16);
     GAR.fake = { model: m, paint: null, brake: 0.3, under: null, kind: 'ai', dv: 0, spin: 0, rimS: null, rimC: null, wm: null, key: '', drv: 0, camD: 0 };
@@ -9637,7 +9667,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V327';
+const GAME_VERSION = 'V328';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

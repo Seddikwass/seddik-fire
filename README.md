@@ -397,3 +397,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Interface du garage : barre du haut épurée (argent seul), catégories en pastilles, cartes compactes, fiche technique en verre fumé avec prix ou « sélectionnée », onglets segmentés, bouton d'achat toujours en bas
 - Bug corrigé : le sélecteur de langue recouvrait le bouton « Pilotes » dans le garage
 - Stabilité : une glisse involontaire est rattrapée en 0,2 s (au lieu de 0,56 s) ; en slalom à 120 km/h la dérive latérale maximale passe de 20,7 à 7,6 m/s ; correcteur de trajectoire type ESP ; le drift au frein à main reste identique
+
+## V328 — Garage façon stand de Formule 1, stabilité en course
+- Garage : box de F1 — sol époxy gris brillant, emplacement marqué aux couleurs de l'écurie avec repères de roues, ligne de sécurité pointillée, murs blancs à soubassement graphite et bandeau orange + filet LED, grand panneau d'écurie à chevrons, plafond à dalles lumineuses, portique de 4 écrans de chronométrage, racks de pneus (bandes de mélange rouge/jaune/blanc/vert, couvertures chauffantes), servantes à outils, enrouleurs d'air et pistolets de roue, cric avant ; exposition adaptée
+- Stabilité : un peu moins d'angle de braquage à haute vitesse, correcteur de trajectoire plus fort, moins de rebond contre les murs et caisse remise dans l'axe de la piste après un frottement
+- Rendu : légères traînées lumineuses horizontales sur les sources très vives (phares, feux, lampadaires), réglage qualité haute

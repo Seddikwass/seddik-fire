@@ -384,3 +384,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V325 — Mécaniciens en polo d'écurie
 - Les mécaniciens du départ ne sont plus des mannequins unis : ce sont des personnages Mixamo variés (visage, cheveux, pantalon, chaussures) en polo à la couleur de leur écurie, avec un liseré blanc
 - Chaque équipe n'exulte que quand SA voiture passe devant elle ; votre équipe vous acclame à chaque passage
+
+## V326 — Carrosseries plus réalistes + contrôle des bugs
+- Bug corrigé : l'interpolation des profils de carrosserie aplatissait la pente à chaque point-clé → « vagues » sur capots et toits. Remplacée par une interpolation cubique monotone (Fritsch-Carlson) : lignes continues
+- Lissage automatique des normales de la peinture (angle < 48°) : reflets continus au lieu de bandes à facettes ; les arêtes vives restent nettes
+- Peinture : reflet diffus plus doux et liseré de contour réduit → teintes plus profondes, moins « plastique rose »
+- Contrôle complet : 46 circuits, 6 modes, 30 familles de véhicules (voitures, motos, quads, vélos, camions, bus, louage, police…) — aucune erreur

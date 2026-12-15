@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V325</span>
+    <span id="build-tag" aria-label="Version">V326</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2141,8 +2141,8 @@ void main(){
   float spec=0.06, shin=10.0, refl=0.0, emis=0.0, trans=0.0, coat=0.0, ga=1.0, wglit=0.0;
   vec3 W = vW;
   if (mi == 0) { }
-  else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.6; shin=60.0; coat=1.0;
-    { float pl = dot(base, vec3(0.3,0.59,0.11)); base = mix(base, vec3(pl), 0.28)*0.9; }
+  else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.22; shin=38.0; coat=1.0;   // V326 — reflet diffus plus doux : plus de bandes blanches « plastique » sur les capots
+    { float pl = dot(base, vec3(0.3,0.59,0.11)); base = mix(base, vec3(pl), 0.14)*0.86; }
     if (uDmg > 0.01 && uDetail > 0.5) {   // V316 — carrosserie abîmée : bosses (reflets cassés), rayures jusqu'au métal, peinture éraflée et ternie
       vec3 q = vW*0.06; float bn = texture2D(uNoise, q.xz + q.y*0.37).r, bm = texture2D(uNoise, q.zy*0.8 + 0.31).g;
       float dz = smoothstep(1.0 - uDmg*0.9, 1.05 - uDmg*0.7, texture2D(uNoise, vW.xz*0.35 + vW.y*0.21 + 0.13).b);   // zones touchées
@@ -2387,7 +2387,7 @@ void main(){
   if (uDyn > 0.5 && emis <= 0.0) {
     // les voitures se détachent du décor : liseré de ciel sur les contours et brume allégée
     float ndr = max(dot(n,v),0.0);
-    col += (lin(uSkyCol)*0.55 + lin(uHorCol)*0.45) * pow(1.0-ndr, 3.0) * (coat > 0.0 ? 0.5 : 0.22) * (1.0 - uNight*0.4) * (1.0 - 0.75*max(n.y, 0.0));
+    col += (lin(uSkyCol)*0.55 + lin(uHorCol)*0.45) * pow(1.0-ndr, 3.0) * (coat > 0.0 ? 0.26 : 0.22) * (1.0 - uNight*0.4) * (1.0 - 0.75*max(n.y, 0.0));
     fogF *= 0.55;
   }
   col = mix(col, fogC, clamp(fogF,0.0,1.0));
@@ -3002,10 +3002,24 @@ const STYLES = {
 const RIM_STYLES = [['five', '5 branches'], ['ten', '10 branches'], ['mesh', 'Multibranches'], ['disc', 'Turbine'], ['dish', 'Creuse']];
 const RIM_COLORS = ['#c9ccd2', '#1b1c1f', '#c9a24a', '#4a4e55', '#f2f2f2', '#b3201c'];
 
+// V326 — interpolation cubique monotone (Fritsch-Carlson) : profils de carrosserie continus.
+// L'ancienne interpolation aplatissait la pente à chaque point-clé, d'où des « vagues » sur les capots et les toits.
+const PWL_M = new WeakMap();
 function pwl(keys, z) {
+  const n = keys.length;
   if (z <= keys[0][0]) return keys[0][1];
-  for (let i = 0; i < keys.length - 1; i++) { const a = keys[i], b = keys[i + 1]; if (z <= b[0]) { let t = (z - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t) * 0.5 + t * 0.5; return a[1] + (b[1] - a[1]) * t; } }
-  return keys[keys.length - 1][1];
+  if (z >= keys[n - 1][0]) return keys[n - 1][1];
+  let m = PWL_M.get(keys);
+  if (!m) {
+    const d = []; for (let i = 0; i < n - 1; i++) d.push((keys[i + 1][1] - keys[i][1]) / ((keys[i + 1][0] - keys[i][0]) || 1e-6));
+    m = new Float64Array(n); m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], h = a * a + b * b; if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
+    PWL_M.set(keys, m);
+  }
+  for (let i = 0; i < n - 1; i++) { const a = keys[i], b = keys[i + 1]; if (z <= b[0]) { const h = b[0] - a[0], t = (z - a[0]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * b[1] + (t3 - t2) * h * m[i + 1]; } }
+  return keys[n - 1][1];
 }
 function ringBody(s) {
   const { w, yb, ym, yt, tw } = s, yl = yb + (ym - yb) * 0.45, sx = (w * 0.965 + tw) / 2 + 0.015, sy = (ym + yt) / 2 + 0.02;
@@ -3639,7 +3653,18 @@ function buildTruck(kind = 'box') {
   return finishModel(mb, { style: kind === 'box' ? 'truck' : 'truck_' + kind, L, W, H: kind === 'benne' ? 3.4 : 3.85, wr: r, ww: 0.32, wheels: [[wx, r, hL - 1.1, 1], [-wx, r, hL - 1.1, 1], [wx, r, -hL + 1.4, 0], [-wx, r, -hL + 1.4, 0], [wx, r, -hL + 2.5, 0], [-wx, r, -hL + 2.5, 0], [wx2, r, -hL + 1.4, 0], [-wx2, r, -hL + 1.4, 0], [wx2, r, -hL + 2.5, 0], [-wx2, r, -hL + 2.5, 0]], exhaust: [[-hW + 0.25, 3.75, zc0 - 0.12]], heads: [[hW * 0.72, 0.85, hL + 0.1], [-hW * 0.72, 0.85, hL + 0.1]], roofY: 3.8, roofZ: 0, tailY: 0.7, rim: 'disc' });
 }
 
+// V326 — lissage automatique des normales de la carrosserie (angle < 48°) : reflets continus sur capots et ailes au lieu de bandes à facettes
+function autoSmoothPaint(a) {
+  const G2 = new Map(), n = a.length / STRIDE, N0 = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const o = i * STRIDE; N0[i * 3] = a[o + 3]; N0[i * 3 + 1] = a[o + 4]; N0[i * 3 + 2] = a[o + 5];
+    if (a[o + 9] !== 1) continue; const k = Math.round(a[o] * 400) + ',' + Math.round(a[o + 1] * 400) + ',' + Math.round(a[o + 2] * 400); let L = G2.get(k); if (!L) G2.set(k, L = []); L.push(i); }
+  for (const L of G2.values()) { if (L.length < 2) continue;
+    for (const i of L) { let sx = 0, sy = 0, sz = 0; const ix = N0[i * 3], iy = N0[i * 3 + 1], iz = N0[i * 3 + 2];
+      for (const j of L) { const jx = N0[j * 3], jy = N0[j * 3 + 1], jz = N0[j * 3 + 2]; if (ix * jx + iy * jy + iz * jz > 0.67) { sx += jx; sy += jy; sz += jz; } }
+      const l = Math.hypot(sx, sy, sz); if (l > 1e-6) { const o = i * STRIDE; a[o + 3] = sx / l; a[o + 4] = sy / l; a[o + 5] = sz / l; } } }
+}
 function finishModel(mb, o) {
+  try { autoSmoothPaint(mb.a); } catch (e) { }
   if (!o.noHub) { const hub = hubMB(o.wr, o.ww); for (const w of o.wheels) appendAt(mb, hub, w[0], w[1], w[2]); }
   o.body = R.upload(mb);
   if (o.interior) {
@@ -9604,7 +9629,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V325';
+const GAME_VERSION = 'V326';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

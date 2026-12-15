@@ -373,3 +373,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Le commissaire au drapeau est désormais un personnage Mixamo (Remy) en gilet orange haute visibilité à bandes réfléchissantes
 - Il lève le bras et agite le drapeau (vert, blanc au dernier tour, damier) tenu dans sa main ; bras le long du corps entre-temps
 - En ville, sa plateforme et les mécaniciens s'écartent des palmiers de l'avenue (plus de tronc qui traverse le décor)
+
+## V324 — Tout le public en Mixamo
+- Les supporters des gradins (tribunes le long du circuit et tribunes du départ) sont maintenant les personnages Mixamo du joueur (Remy, Ch02, Ch08, Ch22, Ch42)
+- Simplification maison par « quadriques d'erreur » (outil C hors ligne) : ~480 triangles par personne, moins que l'ancienne silhouette — chargement et mémoire inchangés ou meilleurs
+- Chacun est tourné vers la piste ; poses variées (debout, applaudit, salue, bras levés), drapeaux tunisiens tenus en main
+- Le t-shirt de Remy prend la couleur des supporters (rouge, blanc, jaune, vert…) pour varier la foule
+- La « ola » des tribunes fonctionne toujours

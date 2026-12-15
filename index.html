@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V323</span>
+    <span id="build-tag" aria-label="Version">V324</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5493,11 +5493,14 @@ function buildTrack(def, quality) {
         const female = (n + row + Math.floor(i / 7)) % 2 === 0;
         const tnFan = (i + n * 7 + row * 3) % 5 < 2, shirt = tnFan ? ((n + row) % 2 ? [0.86, 0.06, 0.08] : [0.95, 0.94, 0.92]) : shirts[(i + n * 3 + row * 2) % shirts.length], tone = skin[(n + i + row) % skin.length];
         const hc = hair[(n * 2 + row + i) % hair.length];
-        const waving = (n + row + i) % 3 !== 1, handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.36, y + 0.48, z + 0.02];
+        const waving = (n + row + i) % 3 !== 1, i0 = ((i % N) + N) % N;
+        let handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.36, y + 0.48, z + 0.02];
+        const mh = window.mixFan ? mixFan(mb, x, y, z, -rx[i0] * side, -rz[i0] * side, i * 31 + n * 7 + row * 3, waving, shirt) : null;   // V324 — public Mixamo allégé
+        if (mh) handL = mh; else {
         // V242 — le corps est un gabarit construit une fois par apparence, puis recopié : chargement bien plus rapide
         const vr = (i * 7 + n * 13 + row * 5) % 24, tk = (female ? 1 : 0) + '|' + shirt + '|' + tone + '|' + hc + '|' + (waving ? 1 : 0) + '|' + vr;
         let tpl = FAN_TPL.get(tk); if (!tpl) { const tb = new MB(); fanBody(tb, 0, 0, 0, female, shirt, tone, hc, waving, vr); tpl = tb.a; FAN_TPL.set(tk, tpl); }
-        const A = mb.a; for (let v = 0; v < tpl.length; v += STRIDE) A.push(tpl[v] + x, tpl[v + 1] + y, tpl[v + 2] + z, tpl[v + 3], tpl[v + 4], tpl[v + 5], tpl[v + 6], tpl[v + 7], tpl[v + 8], tpl[v + 9], tpl[v + 10]);
+        const A = mb.a; for (let v = 0; v < tpl.length; v += STRIDE) A.push(tpl[v] + x, tpl[v + 1] + y, tpl[v + 2] + z, tpl[v + 3], tpl[v + 4], tpl[v + 5], tpl[v + 6], tpl[v + 7], tpl[v + 8], tpl[v + 9], tpl[v + 10]); }
         if (waving && (n + row + i) % 2 === 0) {
           const ii = ((i % N) + N) % N, tg = [tx[ii], 0, tz[ii]], nr = [-rx[ii] * side, 0, -rz[ii] * side], top = [handL[0], handL[1] + 0.62, handL[2]];
           bar(mb, handL, top, 0.012, [0.75, 0.75, 0.78], 4, 0.012, 4);
@@ -6156,10 +6159,13 @@ function buildTrack(def, quality) {
   }
   function crowdFan(mb, x, y, z, i, n, row, side, skin, shirts, hair) {
     const female = (n + row) % 2 === 0, shirt = shirts[(i + n * 3 + row * 2) % shirts.length], tone = skin[(n + i + row) % skin.length], hc = hair[(n * 2 + row + i) % hair.length];
-    const up = (n + row) % 3 !== 1, hL = up ? [x - 0.34, y + 1.28, z] : [x - 0.33, y + 0.42, z], vr = (i * 7 + n * 13 + row * 5) % 24;
+    const up = (n + row) % 3 !== 1, vr = (i * 7 + n * 13 + row * 5) % 24, i0 = ((i % N) + N) % N;
+    let hL = up ? [x - 0.34, y + 1.28, z] : [x - 0.33, y + 0.42, z];
+    const mh = window.mixFan ? mixFan(mb, x, y, z, -rx[i0] * side, -rz[i0] * side, i * 29 + n * 11 + row * 5, up, shirt) : null;   // V324 — public Mixamo allégé
+    if (mh) hL = mh; else {
     const tk = 'c' + (female ? 1 : 0) + '|' + shirt + '|' + tone + '|' + hc + '|' + (up ? 1 : 0) + '|' + vr;   // V297 — même silhouette réaliste que les tribunes
     let tpl = FAN_TPL.get(tk); if (!tpl) { const tb = new MB(); fanFigure(tb, 0, 0, 0, female, shirt, tone, hc, up, vr); tpl = tb.a; FAN_TPL.set(tk, tpl); }
-    const A = mb.a; for (let v = 0; v < tpl.length; v += STRIDE) A.push(tpl[v] + x, tpl[v + 1] + y, tpl[v + 2] + z, tpl[v + 3], tpl[v + 4], tpl[v + 5], tpl[v + 6], tpl[v + 7], tpl[v + 8], tpl[v + 9], tpl[v + 10]);
+    const A = mb.a; for (let v = 0; v < tpl.length; v += STRIDE) A.push(tpl[v] + x, tpl[v + 1] + y, tpl[v + 2] + z, tpl[v + 3], tpl[v + 4], tpl[v + 5], tpl[v + 6], tpl[v + 7], tpl[v + 8], tpl[v + 9], tpl[v + 10]); }
     if (up && (n + row) % 2 === 0) { const ii = ((i % N) + N) % N, tg = [tx[ii], 0, tz[ii]], nr = [-rx[ii] * side, 0, -rz[ii] * side], top = [hL[0], hL[1] + 0.6, hL[2]]; bar(mb, hL, top, 0.012, [0.75, 0.75, 0.78], 4, 0.012, 4); crowdFlag(mb, [top[0] + tg[0] * 0.27, top[1] - 0.17, top[2] + tg[2] * 0.27], 0.52, 0.34, tg, nr); }
   }
   function windowsOnFace(mb, P, hx, hz, h, face, prob, warm, yaw = 0) {
@@ -9598,7 +9604,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V323';
+const GAME_VERSION = 'V324';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14782,6 +14788,48 @@ body.final-lap #h-lap{color:#ffd24a}
       F.cheerT -= dt;
       if (plNear >= 3 && F.cheerT <= 0 && G.state === 'race') { F.cheerT = 5; try { if (AU.on && AU.ctx && AU.nb) { const t0 = AU.ctx.currentTime; AU.noise(t0, 'bandpass', 1100, 0.05, 1.3); AU.noise(t0 + 0.08, 'bandpass', 2300, 0.025, 1.0); } } catch (e) { } }
     },
+  };
+})();
+</script>
+<script>
+/* =====================================================================
+   V324 — PUBLIC DES TRIBUNES EN MIXAMO : chaque supporter des gradins est l'un des
+   personnages Mixamo du joueur, simplifié (~480 triangles, moins que l'ancienne
+   silhouette), tourné vers la piste ; un sur deux agite un drapeau tunisien.
+   Certains maillots sont aux couleurs des supporters (rouge, blanc...).
+   ===================================================================== */
+(() => {
+  try { fetch('models/fans_lod.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.chars) window.FAN_LOD = d; }).catch(() => { }); } catch (e) { }
+  const TPL = new Map();
+  const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+  function tpl(ci, pose, shirt) {
+    const key = ci + pose + (shirt ? shirt.join() : ''); let t = TPL.get(key); if (t) return t;
+    const d = window.FAN_LOD.chars[ci], P = new Int16Array(b64(d.poses[pose])), I = new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n;
+    const out = new Float32Array(I.length * 9);   // x y z nx ny nz r g b (normales plates : facettes nettes)
+    for (let t3 = 0; t3 < I.length; t3 += 3) {
+      const a = I[t3] * 3, b = I[t3 + 1] * 3, c = I[t3 + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      for (let k = 0; k < 3; k++) { const v = I[t3 + k] * 3, o = (t3 + k) * 9; let r = C[v] / 255, g = C[v + 1] / 255, bb = C[v + 2] / 255;
+        if (shirt && P[v + 1] > 1010 && P[v + 1] < 1450 && Math.abs(P[v]) < 230 && Math.abs(r - g) < 0.12 && Math.abs(g - bb) < 0.12) { const f = 0.75 + (r + g + bb) * 0.35; r = shirt[0] * f; g = shirt[1] * f; bb = shirt[2] * f; }
+        out[o] = P[v] / 1000; out[o + 1] = P[v + 1] / 1000; out[o + 2] = P[v + 2] / 1000; out[o + 3] = nx; out[o + 4] = ny; out[o + 5] = nz; out[o + 6] = Math.min(1, r); out[o + 7] = Math.min(1, g); out[o + 8] = Math.min(1, bb); } }
+    TPL.set(key, out); return out;
+  }
+  const H = (k) => { const v = Math.sin(k * 78.233 + 1.7) * 43758.5453; return v - Math.floor(v); };
+  // ajoute un supporter au maillage du décor ; renvoie la position de la main levée (pour le drapeau)
+  window.mixFan = function (mb, x, y, z, fx, fz, k, up, shirt) {
+    const D = window.FAN_LOD; if (!D || (window.SAVE && SAVE.settings && SAVE.settings.pjModel === false)) return null;
+    const nc = D.chars.length, ci = Math.floor(H(k) * nc) % nc, h2 = H(k + 0.37);
+    const pose = up ? (h2 < 0.75 ? 'wave' : 'cheer') : (h2 < 0.55 ? 'stand' : 'clap');
+    const recol = ci === 0 && shirt && H(k + 0.71) < 0.7 ? shirt : null;   // le t-shirt sombre de Remy prend la couleur du supporter
+    const T = tpl(ci, pose, recol), sc = 0.93 + H(k + 0.13) * 0.1, l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
+    const Xx = fz, Xz = -fx, A = mb.a;   // axe local X = haut × avant
+    for (let o = 0; o < T.length; o += 9) {
+      const lx = T[o] * sc, ly = T[o + 1] * sc, lz = T[o + 2] * sc;
+      A.push(x + Xx * lx + fx * lz, y + ly, z + Xz * lx + fz * lz, Xx * T[o + 3] + fx * T[o + 5], T[o + 4], Xz * T[o + 3] + fz * T[o + 5], T[o + 6], T[o + 7], T[o + 8], 31, 0);
+    }
+    const hx = (up ? 0.36 : 0.22) * sc, hy = (up ? 1.92 : 0.84) * sc, hz = 0.1 * sc;
+    return [x + Xx * hx + fx * hz, y + hy, z + Xz * hx + fz * hz];
   };
 })();
 </script>

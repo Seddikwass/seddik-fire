@@ -1,0 +1,17 @@
+/* ===== v3.46 — Étalonnage façon GTA ===== */
+#sfGrade{display:none}
+.sfG{position:fixed;inset:0;pointer-events:none;z-index:1;display:none;transition:opacity 2s,background 2s}
+body[data-sfg^="on"] .sfG{display:block}
+.sfGa{mix-blend-mode:soft-light;background:linear-gradient(160deg,rgba(255,200,130,.42) 0%,rgba(255,170,120,.12) 45%,rgba(0,90,130,.3) 100%)}
+.sfGb{mix-blend-mode:multiply;background:radial-gradient(ellipse 85% 75% at 50% 48%,rgba(255,255,255,1) 55%,rgba(185,185,200,1) 100%)}
+.sfGc{mix-blend-mode:overlay;opacity:0}
+body[data-sfg~="day"] .sfGc{opacity:.22;background:linear-gradient(180deg,rgba(80,170,255,.6),rgba(255,210,150,.5))}
+body[data-sfg~="gold"] .sfGa{background:linear-gradient(150deg,rgba(255,170,80,.75) 0%,rgba(255,120,90,.4) 45%,rgba(60,60,140,.45) 100%)}
+body[data-sfg~="gold"] .sfGc{opacity:.35;background:linear-gradient(180deg,rgba(255,120,60,.7),rgba(255,60,120,.35) 60%,rgba(70,40,140,.5))}
+body[data-sfg~="night"] .sfGa{background:linear-gradient(160deg,rgba(255,60,170,.35) 0%,rgba(90,60,220,.3) 50%,rgba(0,200,220,.35) 100%)}
+body[data-sfg~="night"] .sfGc{opacity:.3;background:radial-gradient(ellipse at 30% 0%,rgba(255,60,200,.55),rgba(40,30,120,.2) 60%,rgba(0,0,0,0))}
+body[data-sfg~="rain"] .sfGa{background:linear-gradient(160deg,rgba(150,180,200,.35),rgba(40,80,110,.45))}
+body[data-sfg~="rain"] .sfGc{opacity:.15}
+body[data-sfg^="on"] #game{filter:saturate(1.38) contrast(1.16) brightness(1.03)}
+#sfCineB{display:block;margin:6px auto 0;padding:5px 12px;border-radius:999px;background:rgba(20,16,30,.7);border:1px solid rgba(255,120,200,.4);color:#ffd9f0;font:700 11px/1.2 system-ui,sans-serif;cursor:pointer}
+#sfCineB.on{border-color:rgba(255,150,220,.8);box-shadow:0 0 12px rgba(255,80,180,.25)}

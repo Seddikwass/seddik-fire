@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.46 — Rendu cinéma façon GTA
+
+- Étalonnage des couleurs comme dans les jeux modernes : lumières chaudes et dorées, ombres bleu-vert, couleurs plus vives et plus contrastées, vignette douce.
+- Ambiance selon l'heure : ciel bleu et soleil chaud le jour, orange et rose au coucher du soleil, ambiance néon rose et violette la nuit (façon Vice City), tons froids sous la pluie.
+- Halo lumineux (bloom) autour des zones claires : lampadaires, néons, écume, feu, reflets ; reflet du soleil et petits reflets de lentille quand le soleil est bas.
+- Bouton « Rendu cinéma » au lobby pour l'activer ou le couper (actif en qualité Moyenne, Haute et Ultra).
+
 ## Nouveautés 3.45 — Parties plus longues, images plus nettes, corrections
 
 - Parties environ 50 % plus longues : chaque phase de zone attend 1,5 fois plus longtemps et se resserre 1,4 fois plus lentement (environ 12 minutes au lieu de 8). Le soleil se couche au même rythme.

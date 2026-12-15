@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.38 — Bots plus humains et troupeau de chèvres
+
+- Quand ils sont au calme (sans cible, sans tirer), les bots balaient les alentours du regard en tournant la tête et le buste ; en marchant, ils jettent des coups d'œil sur les côtés.
+- À la campagne, un troupeau de 6 à 9 chèvres (blanches, noires, brunes, pie, avec des chevreaux) broute en avançant avec son berger en djellaba, bâton à la main. Elles bêlent de temps en temps.
+- Au premier coup de feu ou si on s'approche, le troupeau détale en bêlant, le berger court derrière, la poussière se soulève.
+
 ## Nouveautés 3.37 — Ombres portées des soldats et des véhicules
 
 - Chaque soldat projette une ombre (jambes, buste, bras, tête) dans la direction du soleil : courte à midi, très longue au coucher ; les jambes de l'ombre bougent quand il marche.

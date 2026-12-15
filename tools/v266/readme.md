@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.50 — Mer réaliste
+- Eau peu profonde turquoise près du bord, avec le sable visible sous l’eau.
+- Reflets de lumière qui dansent au fond (caustiques), le jour.
+- Sillage d’écume en V derrière les bateaux de la côte.
+
 ## v3.49 — Monde plus grand
 - Caméra rapprochée de 15 % en jeu : bâtiments, arbres, véhicules et joueurs paraissent plus grands.
 - Bâtiments et arbres 30 % plus hauts en perspective : façades, fenêtres et portes plus visibles.

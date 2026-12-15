@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.47 — Lisibilité moderne
+- Bâtiments ancrés au sol : ombre de contact douce au pied des murs.
+- Toits nets : arête éclairée côté soleil, arête sombre côté ombre, contour fin.
+- Arbres en volume : lumière en haut à gauche, ombre en bas à droite, ombre au sol.
+- Brume et voiles d’ambiance allégés pour mieux lire la carte.
+
 ## Nouveautés 3.46 — Rendu cinéma façon GTA
 
 - Étalonnage des couleurs comme dans les jeux modernes : lumières chaudes et dorées, ombres bleu-vert, couleurs plus vives et plus contrastées, vignette douce.

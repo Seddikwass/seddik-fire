@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.40 — Toits de la ville et pigeons
+
+- Sur les toits des immeubles, boutiques et marchés : climatiseurs avec ventilateur qui tourne, chauffe-eau solaires (panneau bleu et réservoir blanc, typiques en Tunisie), antennes TV avec leur ombre, cages d'escalier avec leur porte.
+- Des volées de 8 à 15 pigeons picorent sur les places et les trottoirs (gris, bisets, blancs).
+- Quand on approche, qu'un véhicule arrive ou qu'on tire, ils s'envolent d'un coup dans un bruit d'ailes, prennent de la hauteur avec leurs ombres au sol et disparaissent. Pas de pigeons dans le désert.
+
 ## Nouveautés 3.39 — Brume du matin
 
 - Dans environ une partie sur trois, une brume basse couvre la campagne au début de la partie : des bancs de brouillard dérivent lentement avec le vent et le lointain se perd dans le blanc.

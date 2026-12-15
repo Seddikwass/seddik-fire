@@ -390,3 +390,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Lissage automatique des normales de la peinture (angle < 48°) : reflets continus au lieu de bandes à facettes ; les arêtes vives restent nettes
 - Peinture : reflet diffus plus doux et liseré de contour réduit → teintes plus profondes, moins « plastique rose »
 - Contrôle complet : 46 circuits, 6 modes, 30 familles de véhicules (voitures, motos, quads, vélos, camions, bus, louage, police…) — aucune erreur
+
+## V327 — Chargements plus rapides, garage showroom, stabilité
+- Chargement d'une course : les façades n'ont plus d'ornements lourds (grilles, arcs, volets) sur les faces cachées des immeubles ; vitres et volets en un seul quadrilatère ; public des tribunes en 300 triangles (150 pour les rangs du fond) ; lissage des normales en tables typées. Tunis : 6,9 → 2,6 millions de sommets, 4,7 s → 1,9 s ; autres circuits −10 à −27 %
+- Garage « showroom » : murs à panneaux anthracite et bandes LED, plinthe lumineuse, anneau lumineux au plafond, plateau à liseré ambre et repères cyan, éclairage de studio
+- Interface du garage : barre du haut épurée (argent seul), catégories en pastilles, cartes compactes, fiche technique en verre fumé avec prix ou « sélectionnée », onglets segmentés, bouton d'achat toujours en bas
+- Bug corrigé : le sélecteur de langue recouvrait le bouton « Pilotes » dans le garage
+- Stabilité : une glisse involontaire est rattrapée en 0,2 s (au lieu de 0,56 s) ; en slalom à 120 km/h la dérive latérale maximale passe de 20,7 à 7,6 m/s ; correcteur de trajectoire type ESP ; le drift au frein à main reste identique

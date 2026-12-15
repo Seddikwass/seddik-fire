@@ -363,3 +363,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Ils suivent du regard la voiture la plus proche, puis applaudissent, saluent et sautent quand elle passe
 - Clameur du public quand le joueur longe un groupe de supporters ; la nuit, flashs de téléphones dans la foule
 - Affichage limité aux 115 m autour de la caméra (60 personnes max, 24 en qualité basse)
+
+## V322 — Pilote Mixamo sur les quads et les vélos
+- Les 8 quads (sport, cross, dune, utilitaire, mini, électrique, raid, course) : pilote Mixamo assis, mains au guidon, pieds sur les repose-pieds
+- Les 9 vélos : buste Mixamo (combinaison et casque aux couleurs du pilote) penché selon le vélo ; les jambes continuent de pédaler en temps réel
+- Joueur et adversaires, version allégée (models/joueur_x.json)

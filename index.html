@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V321</span>
+    <span id="build-tag" aria-label="Version">V322</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9598,7 +9598,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V321';
+const GAME_VERSION = 'V322';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14636,12 +14636,14 @@ body.final-lap #h-lap{color:#ffd24a}
   }
   window.SJPilot = { ready: () => !!PJ.data, get: (pose) => { if (!PJ.data || !PJ.data.poses[pose]) return null; return PJ.mesh[pose] || (PJ.mesh[pose] = build(pose)); },
     // V319 — pilotes adversaires : même modèle (version allégée ~7 700 triangles), combinaison et casque aux couleurs de chaque pilote
-    getAI: (pose, idx) => { if (!PJ.lod || !PJ.lod.poses[pose]) return null; const k = pose + '_' + idx; return PJ.ai[k] || (PJ.ai[k] = build(pose, PJ.lod, DRIVERS[idx])); } };
+    getAI: (pose, idx) => { if (pose === 'cyc_gravel') pose = 'cyc_route'; const src = PJ.x && typeof pose === 'string' && pose.startsWith('cyc_') ? PJ.x.cyc : PJ.x && typeof pose === 'string' && pose.startsWith('quad_') ? PJ.x.quad : PJ.lod;   // V322 — quads et vélos (buste seul pour les cyclistes : leurs jambes pédalent à part)
+      if (!src || !src.poses[pose]) return null; const k = pose + '_' + idx; return PJ.ai[k] || (PJ.ai[k] = build(pose, src, DRIVERS[idx])); } };
   PJ.ai = {};
+  try { setTimeout(() => fetch('models/joueur_x.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.quad && d.cyc) PJ.x = d; }).catch(() => { }), 2200); } catch (e) { }
   try { setTimeout(() => fetch('models/joueur_lod.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.lod = d; }).catch(() => { }), 1500); } catch (e) { }
   let forPlayer = false;
   const _dc = drawCar; drawCar = function (c, M, far) { forPlayer = !!(G.player && c === G.player && SAVE.settings.pjModel !== false); try { return _dc.apply(this, arguments); } finally { forPlayer = false; } };
-  const _dm = driverMesh; driverMesh = function (idx, pose) { if (forPlayer) { const m = SJPilot.get(pose); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
+  const _dm = driverMesh; driverMesh = function (idx, pose) { if (forPlayer) { const m = SJPilot.get(pose) || (idx < 1000 && DRIVERS[idx] ? SJPilot.getAI(pose, idx) : null); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
 })();
 </script>
 <script>

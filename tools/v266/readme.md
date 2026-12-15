@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.35 — SWAT 3D au lobby, portrait de fin et récap
+
+- Au lobby, l'opérateur SWAT tourne lentement sur lui-même en 3D (24 angles rendus depuis le FBX) ; glisse le doigt pour le faire tourner.
+- Sur l'écran de fin, son portrait remplace l'ancien soldat ; en cas de victoire (Top 1), il lève les deux bras avec un halo doré.
+- Quand tu es éliminé, une carte « ÉLIMINÉ PAR » montre le tueur, son arme, la distance, ses éliminations et ses PV restants ; s'il lui restait 35 PV ou moins : « tu y étais presque ! ».
+
 ## Nouveautés 3.34 — Ton personnage Mixamo (SWAT Police)
 
 - Le personnage Mixamo envoyé (Ch35, opérateur SWAT avec masque à gaz) est maintenant ton soldat en jeu, vu de dessus avec ses vraies textures.

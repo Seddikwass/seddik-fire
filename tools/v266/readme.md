@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.41 — Devantures des boutiques et pharmacie de garde
+
+- Les boutiques ont un store rayé à leurs couleurs avec son ombre sur le trottoir et une enseigne : PHARMACIE (croix verte), CAFÉ, BOULANGERIE, TAXIPHONE, BOUCHERIE, ÉPICERIE (en arabe si le jeu est en arabe).
+- Au crépuscule et la nuit, les enseignes s'allument en néon, la croix de la pharmacie clignote, la vitrine éclaire le trottoir, et certaines enseignes grésillent.
+- Pharmacie de garde : en passant devant avec moins de 80 PV, tu reçois les premiers soins (+20 PV, une fois par pharmacie et par partie).
+
 ## Nouveautés 3.40 — Toits de la ville et pigeons
 
 - Sur les toits des immeubles, boutiques et marchés : climatiseurs avec ventilateur qui tourne, chauffe-eau solaires (panneau bleu et réservoir blanc, typiques en Tunisie), antennes TV avec leur ombre, cages d'escalier avec leur porte.

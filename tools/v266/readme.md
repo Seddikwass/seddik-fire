@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.42 — Louages et klaxons
+
+- Des louages (minibus blancs à bande rouge ou bleue, galerie chargée de valises colorées) circulent avec les voitures, les taxis jaunes et les scooters.
+- Quand un soldat bloque la route, le conducteur klaxonne (son différent pour louage, voiture et scooter) avec des ondes devant le véhicule.
+- Un klaxon trahit la présence de quelqu'un : message si c'est toi qui bloques (« tout le quartier t'entend ! ») ou si un klaxon retentit au loin.
+
 ## Nouveautés 3.41 — Devantures des boutiques et pharmacie de garde
 
 - Les boutiques ont un store rayé à leurs couleurs avec son ombre sur le trottoir et une enseigne : PHARMACIE (croix verte), CAFÉ, BOULANGERIE, TAXIPHONE, BOUCHERIE, ÉPICERIE (en arabe si le jeu est en arabe).

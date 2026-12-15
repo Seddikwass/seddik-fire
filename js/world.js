@@ -107,7 +107,7 @@ export function buildWorld(scene) {
   const palms = [], trees = [], lamps = [], bougain = [];
   const awnings = [[], [], []];
   const AWN = [T.stripes('#c8281f', '#f4efe3'), T.stripes('#1f6e46', '#f4efe3'), T.stripes('#1d58a8', '#f4efe3')].map((t) => std({ map: t, roughness: 0.8, side: THREE.DoubleSide }));
-  const mapBld = [];
+  const mapBld = [], kilims = [];
 
   // ---------- helpers ----------
   function facadePlane(len, h, bays, floors) {
@@ -385,7 +385,6 @@ export function buildWorld(scene) {
     const k = new THREE.PlaneGeometry(1.6, 2.2); k.rotateY(ry + Math.PI); const [kx, kz] = loc(0.6, -1.12); k.translate(kx, 1.4, kz); kilims.push(k);
     C.add(x - 1.7, x + 1.7, z - 1.4, z + 1.4, 'p');
   }
-  const kilims = [];
   function buildSouk(cx, cz) {
     fillLot(cx, cz, 'res', -30, 30, -30, -18);
     fillLot(cx, cz, 'res', -30, 30, 18, 30);

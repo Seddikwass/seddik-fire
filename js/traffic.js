@@ -87,9 +87,9 @@ export class Traffic {
 // ---------------- Police ----------------
 const COP_LINES = [['Wa9ef ! Police !', 'Arrête-toi ! Police !'], ['Ma tharebch ya Seddik !', 'Ne t’enfuis pas, Seddik !'], ['Arka7 3al jnab !', 'Range-toi sur le côté !']];
 export class Police {
-  constructor(scene, W) { this.scene = scene; this.W = W; this.cars = []; this.level = 0; this.calm = 0; this.bust = 0; this.r = rng(99); this.talk = 0; }
+  constructor(scene, W) { this.scene = scene; this.W = W; this.cars = []; this.level = 0; this.calm = 0; this.bust = 0; this.r = rng(99); this.talk = 0; this.cool = 0; }
   raise(n, reason) {
-    const old = this.level; this.level = clamp(Math.max(this.level, n), 0, 3); this.calm = 0;
+    const old = this.level; if (!this.level) this.cool = 0; this.level = clamp(Math.max(this.level, n), 0, 3); this.calm = 0;
     if (this.level > old && G.hud) G.hud.toast(`Police : niveau de recherche ${this.level}`, reason || '', 'alert');
   }
   add(n) { this.raise(this.level + n); }
@@ -98,7 +98,7 @@ export class Police {
     for (let k = 0; k < 20; k++) {
       const [a, b] = pick(this.W.edges, this.r); const t = 0.3 + this.r() * 0.4;
       const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, d = Math.hypot(x - focus.x, z - focus.z);
-      if (d < 70 || d > 160) continue;
+      if (d < 100 || d > 180) continue;
       const v = new Vehicle(this.scene, 'police', x, z, Math.atan2(focus.x - x, focus.z - z));
       v.cop = { stuck: 0, rev: 0 }; v.sirenOn = true; this.cars.push(v); return v;
     }
@@ -120,13 +120,17 @@ export class Police {
     const W = this.W, focus = player.vehicle ? player.vehicle.pos : player.pos;
     this.talk -= dt;
     if (this.level > 0) {
-      while (this.cars.length < this.level + (this.level > 2 ? 1 : 0)) if (!this.spawnCar(focus)) break;
-      let nearest = 1e9;
-      for (const c of this.cars) nearest = Math.min(nearest, Math.hypot(c.pos.x - focus.x, c.pos.z - focus.z));
-      if (nearest > 115) { this.calm += dt; if (this.calm > 9 + this.level * 2) { this.clear(); if (G.hud) G.hud.toast('Tu as semé la police', 'Plus personne ne te recherche.', 'ok'); if (G.events) G.events.emit('lostCops'); } }
+      this.cool -= dt;
+      if (this.cars.length < this.level + (this.level > 2 ? 1 : 0) && this.cool <= 0) { this.spawnCar(focus); this.cool = this.cars.length ? 4 : 1; }
+      let nearest = 1e9, seen = false;
+      for (const c of this.cars) {
+        const d = Math.hypot(c.pos.x - focus.x, c.pos.z - focus.z); nearest = Math.min(nearest, d);
+        if (d < 90 && this.W.colliders.rayFrac(c.pos.x, c.pos.z, focus.x, focus.z, 1.5, 1.5) >= 1) seen = true;
+      }
+      if (nearest > 90 || (!seen && nearest > 40)) { this.calm += dt; if (this.calm > 9 + this.level * 2) { this.clear(); if (G.hud) G.hud.toast('Tu as semé la police', 'Plus personne ne te recherche.', 'ok'); if (G.events) G.events.emit('lostCops'); } }
       else this.calm = Math.max(0, this.calm - dt * 2);
-      const ps = player.vehicle ? player.vehicle.speed : 0;
-      if (nearest < 7 && ps < 2.5) { this.bust += dt; if (this.bust > 2.2) { this.bust = 0; if (G.events) G.events.emit('busted'); } }
+      const foot = !player.vehicle, ps = foot ? player.moveSpeed : player.vehicle.speed;
+      if (nearest < (foot ? 9 : 7) && ps < (foot ? 5 : 2.5)) { this.bust += dt; if (this.bust > 2.2) { this.bust = 0; if (G.events) G.events.emit('busted'); } }
       else this.bust = Math.max(0, this.bust - dt);
       if (nearest < 30 && this.talk <= 0 && G.hud) { const c = this.cars[0]; this.talk = 6; G.hud.bubble(c.root, ...pick(COP_LINES, this.r), 2.5); }
     }
@@ -138,14 +142,15 @@ export class Police {
       const los = W.colliders.rayFrac(c.pos.x, c.pos.z, focus.x, focus.z, 1, 1) >= 1;
       if (!los || dist > 60) { const n = this.route(this.nearestNode(c.pos.x, c.pos.z), this.nearestNode(focus.x, focus.z)); if (Math.hypot(n.x - c.pos.x, n.z - c.pos.z) > 8 || !los) { tx = n.x; tz = n.z; } }
       const want = Math.atan2(tx - c.pos.x, tz - c.pos.z), diff = wrapAngle(want - c.h);
-      if (c.cop.rev > 0) { c.cop.rev -= dt; c.drive(-1, -Math.sign(diff), false, dt); }
+      if (dist < (player.vehicle ? 7 : 9) && c.cop.rev <= 0) { c.drive(0, 0, true, dt); c.vel.multiplyScalar(Math.exp(-4 * dt)); }
+      else if (c.cop.rev > 0) { c.cop.rev -= dt; c.drive(-1, -Math.sign(diff), false, dt); }
       else {
         const st = clamp(diff * 2.2, -1, 1), slow = dist < 12 ? 0.4 : Math.abs(diff) > 1.2 ? 0.5 : 1;
         c.drive(slow, st, Math.abs(diff) > 1.6 && c.speed > 12, dt);
         if (c.speed < 1.5) { c.cop.stuck += dt; if (c.cop.stuck > 1.4) { c.cop.stuck = 0; c.cop.rev = 1.1; } } else c.cop.stuck = 0;
       }
       c.physics(dt, W); c.sync(dt, W);
-      if (dist > 260) { c.remove(this.scene); this.cars.splice(i, 1); }
+      if (dist > 230) { c.remove(this.scene); this.cars.splice(i, 1); }
     }
   }
 }

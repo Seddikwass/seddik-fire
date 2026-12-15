@@ -108,7 +108,7 @@ export class Missions {
         if (input.hit('KeyE')) { if (avail) this.start(nx); else this.chat(k); }
       }
     }
-    if (!this.active && !G.hud.dlg) {
+    if (!this.active && !G.hud.dlg && !this.taxi) {
       G.hud.blips = Object.entries(this.givers).filter(([k]) => nx && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
       if (nx && !this._hint) { this._hint = nx.id; }
       G.hud.objective(nx ? `Va voir <b>${{ zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage' }[nx.giver]}</b> (point bleu)` + (this.taxi ? '' : '') : 'Histoire terminée pour cette version. Ramasse les jasmins, fais le taxi (<kbd>T</kbd> dans un taxi) !');
@@ -129,7 +129,7 @@ export class Missions {
     G.hud.banner('Arrêté !', 'Amende de 20 DT au poste de police', '#4d7cff');
     addMoney(-20); G.police.clear();
     if (this.player.vehicle) { const v = this.player.vehicle; this.player.vehicle.vel.set(0, 0, 0); this.player.exit(); v.vel.set(0, 0, 0); }
-    this.player.pos.set(167.5, 0.15, -76); this.player.heading = -Math.PI / 2;
+    this.player.pos.set(163.5, 0, -74); this.player.heading = -Math.PI / 2;
     if (this.active) this.fail('La police t’a arrêté.');
     G.camSnap = true;
   }

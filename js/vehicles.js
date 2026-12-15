@@ -131,10 +131,10 @@ export class Vehicle {
   drive(thr, st, hb, dt) {
     const d = this.def;
     let vf = this.forwardSpeed();
-    const target = st * d.steer / (1 + Math.abs(vf) * 0.05);
+    const target = st * d.steer / (1 + Math.abs(vf) * 0.12);
     this.steer += (target - this.steer) * Math.min(1, dt * 7);
-    const wb = d.len * 0.62;
-    this.h += (vf / wb) * Math.tan(this.steer) * (hb ? 1.4 : 1) * dt;
+    const wb = Math.max(1.3, d.len * 0.62), cap = (d.bike ? 2.6 : 2.1) * (hb ? 1.35 : 1);
+    this.h += clamp((vf / wb) * Math.tan(this.steer) * (hb ? 1.4 : 1), -cap, cap) * dt;
     const fx = Math.sin(this.h), fz = Math.cos(this.h), rx = -fz, rz = fx;
     vf = this.vel.x * fx + this.vel.z * fz; let vl = this.vel.x * rx + this.vel.z * rz;
     if (thr > 0) vf += vf < -0.5 ? d.accel * 2.4 * dt * thr : d.accel * thr * dt * (1 - Math.max(0, vf) / d.maxSpeed);

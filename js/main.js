@@ -70,7 +70,7 @@ async function boot() {
   G.player = new Player(scene, W, -6, 272.5, Math.PI);
   G.traffic = new Traffic(scene, W, hi ? 26 : 16);
   G.police = new Police(scene, W);
-  G.peds = new Peds(scene, W, hi ? 44 : 22);
+  G.peds = new Peds(scene, W, hi ? 32 : 16);
   G.missions = new Missions(scene, W, G.player);
   loading('Prêt', 1);
   initInput(canvas);

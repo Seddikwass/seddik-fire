@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## Nouveautés 3.36 — Faune et vautours
+
+- Dans le désert : des fennecs (grandes oreilles, queue touffue à bout noir, yeux qui brillent la nuit) et des scorpions qui avancent par à-coups, queue recourbée.
+- Sur toutes les cartes : des lézards qui prennent le soleil sur les rochers et au pied des murs (ils font des pompes) et filent quand on approche.
+- Les animaux fuient les soldats, les véhicules et les coups de feu.
+- Au-dessus des combats terminés, des vautours tournent avec leur ombre au sol, de plus en plus nombreux avec le temps : un indice sur l'endroit où des soldats sont tombés.
+
 ## Nouveautés 3.35 — SWAT 3D au lobby, portrait de fin et récap
 
 - Au lobby, l'opérateur SWAT tourne lentement sur lui-même en 3D (24 angles rendus depuis le FBX) ; glisse le doigt pour le faire tourner.

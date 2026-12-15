@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V320</span>
+    <span id="build-tag" aria-label="Version">V321</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5330,6 +5330,7 @@ function buildTrack(def, quality) {
   const ch = key => { let c = chunks.get(key); if (!c) { c = new MB(); chunks.set(key, c); MBKEY.set(c, key); } return c; }; LODCH = ch;
   const rk = i => 'r' + Math.floor(((i % N) + N) % N / 40);
   const ok = (x, z) => { const i = T.nearest(x, z, 140); if (i >= 0) return rk(i); return 'g' + Math.floor(x / 300) + '_' + Math.floor(z / 300); };
+  const hr = (k) => { const v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
   const pos = (i, d, dy = 0) => { i = ((i % N) + N) % N; return [px[i] + rx[i] * d, py[i] + dy, pz[i] + rz[i] * d]; };
   const cols = def.cols, road = def.road;
   // tunnel (ville)
@@ -5516,6 +5517,8 @@ function buildTrack(def, quality) {
       if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;   // V278 — pas de public debout dans la mer
       const mb = ch(rk(i)), stadium = theme === 'circuit', baseD = stadium ? W + 12 : W + 7.5;
       const count = stadium ? 12 : 9, rows = stadium ? 3 : 2;
+      { const ms = T.mspots || (T.mspots = []), dd = side * (baseD - 1.9);   // V321 — spectateurs Mixamo debout devant la tribune
+        for (let n = 0; n < (stadium ? 6 : 5); n++) { const along = (n - (stadium ? 2.5 : 2)) * (stadium ? 2.3 : 2.1) + (hr(i * 7 + n + side) - 0.5) * 0.7, pp = pos(i, dd + side * (hr(i * 3 + n * 11 + side) - 0.5) * 0.5, 0); ms.push({ x: pp[0] + tx[i] * along, y: pp[1], z: pp[2] + tz[i] * along, fx: -rx[i] * side, fz: -rz[i] * side }); } }
       if (stadium) {
         for (let row = 0; row < rows; row++) {
           const d = side * (baseD + row * 1.65), p = pos(i, d, 0.55 + row * 0.62);
@@ -5555,6 +5558,8 @@ function buildTrack(def, quality) {
     void crowdStep;
     for (const side of [-1, 1]) for (const i of [N - 9, 9]) { if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;
       const mb = ch(rk(i)), baseD = W + 9;
+      { const ms = T.mspots || (T.mspots = []), dd = side * (baseD - 1.9);
+        for (let n = 0; n < 7; n++) { const along = (n - 3) * 1.9 + (hr(i * 7 + n + side) - 0.5) * 0.6, pp = pos(i, dd + side * (hr(i * 3 + n * 11 + side) - 0.5) * 0.4, 0); ms.push({ x: pp[0] + tx[i] * along, y: pp[1], z: pp[2] + tz[i] * along, fx: -rx[i] * side, fz: -rz[i] * side }); } }
       for (let row = 0; row < 5; row++) { const p = pos(i, side * (baseD + row * 1.6), 0.5 + row * 0.6); mb.box(p[0], p[1], p[2], 2.0, 0.46, 15, [0.86, 0.86, 0.84], 18, hd[i]); }
       for (let row = 0; row < 5; row++) for (let n = 0; n < 11; n++) {
         const along = (n - 5) * 1.3 + (row % 2) * 0.35, pp = pos(i, side * (baseD + row * 1.6), 0.93 + row * 0.6), x = pp[0] + tx[i] * along, z = pp[2] + tz[i] * along, y = pp[1];
@@ -9328,6 +9333,7 @@ function renderWorld(dtv) {
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
   if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
   if (window.SJCrew) try { SJCrew.draw(); } catch (e) { }
+  if (window.SJFans) try { SJFans.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (c.camD < 90) R.draw(c.model.shadow, c.M); }
   R.blendAdd();
@@ -9592,7 +9598,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V320';
+const GAME_VERSION = 'V321';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14682,6 +14688,72 @@ body.final-lap #h-lap{color:#ffd24a}
         M4.basisTo(K.M, q.x, q.y + (near ? Math.max(0, Math.sin(t * 8 + q.ph)) * 0.08 : 0), q.z, q.fx, 0, q.fz, 0, 1, 0);   // face à la piste, petits sauts de joie
         R.draw(mesh(pose, q.suit), K.M);
       }
+    },
+  };
+})();
+</script>
+<script>
+/* =====================================================================
+   V321 — SPECTATEURS RÉALISTES (6 personnages Mixamo fournis par le joueur :
+   Remy et Ch02, Ch08, Ch22, Ch26, Ch42). Debout au pied des tribunes, ils suivent
+   les voitures du regard, applaudissent, saluent et bondissent quand elles passent ;
+   la nuit, des flashs de téléphones crépitent dans le public.
+   ===================================================================== */
+(() => {
+  const F = { d: null, m: {}, M: new Float32Array(16), T: null, L: null, lt: 0, cheerT: 0 };
+  try { setTimeout(() => fetch('models/fans.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.chars) F.d = d; }).catch(() => { }), 3000); } catch (e) { }
+  const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+  function mesh(ci, pose) {
+    const key = ci + pose; if (F.m[key]) return F.m[key];
+    const d = F.d.chars[ci], P = new Int16Array(b64(d.poses[pose])), I = new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n, N = new Float32Array(n * 3);
+    for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const k of [a, b, c]) { N[k] += nx; N[k + 1] += ny; N[k + 2] += nz; } }
+    const mb = new MB(), A = mb.a;
+    for (let t = 0; t < I.length; t++) { const k = I[t] * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
+      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, C[k] / 255, C[k + 1] / 255, C[k + 2] / 255, 0, 0); }
+    return (F.m[key] = R.upload(mb));
+  }
+  const H = (k) => { const v = Math.sin(k * 91.17 + 7.3) * 43758.5453; return v - Math.floor(v); };
+  function layout(T) {
+    const nc = F.d.chars.length, base = ['stand', 'clap', 'stand', 'wave', 'stand'];
+    return (T.mspots || []).map((q, k) => { let y = q.y; try { if (T.groundY) { const g = T.groundY(q.x, q.z); if (g > y - 1.5 && g < y + 1.5) y = g; } } catch (e) { }
+      return { x: q.x, y, z: q.z, fx: q.fx, fz: q.fz, c: Math.floor(H(k) * nc) % nc, sc: 0.95 + H(k + 0.5) * 0.12, ph: H(k + 0.25) * 6.28, base: base[k % base.length], look: 0, ex: 0, jt: H(k * 3) * 0.6 }; });
+  }
+  window.SJFans = {
+    draw() {
+      if (!F.d || !G.T || !G.cam || (G.state !== 'race' && G.state !== 'countdown' && G.state !== 'finish')) return;
+      if (SAVE.settings.pjModel === false) return;
+      if (F.T !== G.T) { F.T = G.T; F.L = layout(G.T); }
+      const t = G.time || 0, dt = Math.min(0.1, Math.max(0, t - F.lt)); F.lt = t;
+      const e = G.cam.eye, cars = G.cars || [], fin = G.state === 'finish', M = F.M;
+      const night = (G.cfg && G.cfg.weather === 'night') || !!(G.T.def && G.T.def.env && G.T.def.env.night);
+      let drawn = 0, pl = G.player, plNear = 0; const cap = SAVE.settings.quality === 'low' ? 24 : 60;
+      for (const q of F.L) {
+        const dx = q.x - e[0], dz = q.z - e[2], d2 = dx * dx + dz * dz;
+        if (d2 > 115 * 115 || drawn > cap) continue;
+        // voiture la plus proche : on la suit du regard
+        let best = null, bd = 55 * 55;
+        for (const c of cars) { const cx = c.x - q.x, cz = c.z - q.z, cd = cx * cx + cz * cz; if (cd < bd) { bd = cd; best = c; } }
+        let tl = 0;
+        if (best) { const cx = best.x - q.x, cz = best.z - q.z, l = Math.sqrt(bd) || 1, cr = q.fx * cz - q.fz * cx, dt2 = (q.fx * cx + q.fz * cz) / l;
+          tl = Math.max(-1.05, Math.min(1.05, Math.atan2(cr / l, dt2))); if (bd < 30 * 30) q.ex = 2.2 + q.jt; if (best === pl && bd < 22 * 22) plNear++; }
+        q.look += (tl - q.look) * Math.min(1, dt * (best ? 3.5 : 1.2));
+        q.ex = Math.max(0, q.ex - dt); const ex = q.ex > 0 || fin;
+        let pose = q.base;
+        if (ex) { const k = Math.sin(t * 6.5 + q.ph); pose = q.base === 'wave' ? (k > -0.4 ? 'wave' : 'cheer') : q.base === 'clap' ? (k > 0 ? 'clap' : 'cheer') : (k > -0.2 ? 'cheer' : 'clap'); }
+        else if (q.base === 'clap' && Math.sin(t * 9 + q.ph) < -0.2) pose = 'stand';
+        else if (q.base === 'wave' && Math.sin(t * 0.7 + q.ph) < 0.3) pose = 'stand';
+        const cs = Math.cos(q.look), sn = Math.sin(q.look), fx = q.fx * cs - q.fz * sn, fz = q.fz * cs + q.fx * sn;
+        const hop = ex ? Math.max(0, Math.sin(t * 8.5 + q.ph)) * 0.1 : 0;
+        M4.basisTo(M, q.x, q.y + hop, q.z, fx, 0, fz, 0, 1, 0);
+        for (const k of [0, 1, 2, 4, 5, 6, 8, 9, 10]) M[k] *= q.sc;
+        R.draw(mesh(q.c, pose), M); drawn++;
+        if (night && ex && Math.random() < dt * 0.35 && G.glow) G.glow.emit(q.x + fx * 0.35, q.y + 1.55 * q.sc, q.z + fz * 0.35, 0, 0, 0, 0.07, 0.45, 0, 1, 1, 1, 1, 1, 0);   // flash de téléphone
+      }
+      // clameur quand le joueur passe devant un groupe de supporters
+      F.cheerT -= dt;
+      if (plNear >= 3 && F.cheerT <= 0 && G.state === 'race') { F.cheerT = 5; try { if (AU.on && AU.ctx && AU.nb) { const t0 = AU.ctx.currentTime; AU.noise(t0, 'bandpass', 1100, 0.05, 1.3); AU.noise(t0 + 0.08, 'bandpass', 2300, 0.025, 1.0); } } catch (e) { } }
     },
   };
 })();

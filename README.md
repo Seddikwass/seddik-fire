@@ -356,3 +356,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - 9 mécaniciens réalistes (modèle Mixamo allégé, ~4 300 triangles) de part et d'autre de la ligne de départ, en combinaison aux couleurs des écuries en course
 - Ils applaudissent, lèvent les bras et sautent de joie quand une voiture passe devant eux, et pendant l'arrivée
 - Hors circuits de rallye et hors mode en ligne
+
+## V321 — Spectateurs réalistes (6 personnages Mixamo)
+- Remy, Ch02, Ch08, Ch22, Ch26 et Ch42 (fournis par le joueur) convertis hors ligne : ~1 300 sommets chacun, couleurs tirées de leurs textures, 4 poses (debout, applaudit, salue, bras levés)
+- Debout au pied de chaque tribune et devant les gradins du départ, tournés vers la piste
+- Ils suivent du regard la voiture la plus proche, puis applaudissent, saluent et sautent quand elle passe
+- Clameur du public quand le joueur longe un groupe de supporters ; la nuit, flashs de téléphones dans la foule
+- Affichage limité aux 115 m autour de la caméra (60 personnes max, 24 en qualité basse)

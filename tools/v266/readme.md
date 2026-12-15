@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## Nouveautés 3.45 — Parties plus longues, images plus nettes, corrections
+
+- Parties environ 50 % plus longues : chaque phase de zone attend 1,5 fois plus longtemps et se resserre 1,4 fois plus lentement (environ 12 minutes au lieu de 8). Le soleil se couche au même rythme.
+- Images plus nettes : la résolution de rendu passe de 1,6 à 2 en qualité Haute et de 2,5 à 3 en Ultra (la qualité baisse toute seule si le téléphone rame).
+- Routes plus réalistes : fissures, rapiéçages d'asphalte, taches d'huile irisées et traces de freinage.
+- Correction : le préchargement des tuiles du décor autour du joueur (v3.03) ne fonctionnait pas à cause d'une variable introuvable ; il marche maintenant, ce qui évite des à-coups en se déplaçant.
+- Audit : 16 cartes parcourues (jour et nuit, à différents moments de la partie) sans aucune erreur.
+
 ## Nouveautés 3.44 — Vraies animations Mixamo
 
 - Les 8 animations Mixamo envoyées sont appliquées (retargeting) aux 10 personnages : marche en diagonale (et sa version miroir), pas chassés gauche et droite, pas en arrière, marche accroupie, réception après un saut, chute mortelle (et son miroir) et position couchée.

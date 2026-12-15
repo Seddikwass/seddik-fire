@@ -5,5 +5,5 @@
 /* 2. les tuiles de détail du sol autour de la vue sont préparées à l'avance : plus de carrés vides en arrivant dans une zone */
 let LZ=0;const DUM=document.createElement('canvas');DUM.width=DUM.height=1;const DX=DUM.getContext('2d');
 {const _d=drawDetailCached;drawDetailCached=function(x0,y0,x1,y1,z){LZ=z;return _d.apply(this,arguments)};
-  setInterval(()=>{try{if(game.mode!=='play'||P3S||!LZ||!player||player.inPlane)return;const m=MOBF?220:320,s=ctx;ctx=DX;try{_d(V.x0-m,V.y0-m,V.x1+m,V.y1+m,LZ)}finally{ctx=s}}catch(e){}},90)}
+  setInterval(()=>{try{if(game.mode!=='play'||(typeof P3!=='undefined'&&P3.on)||!LZ||!player||player.inPlane)return;const m=MOBF?220:320,s=ctx;ctx=DX;try{_d(V.x0-m,V.y0-m,V.x1+m,V.y1+m,LZ)}finally{ctx=s}}catch(e){}},90)}
 }

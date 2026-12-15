@@ -37,7 +37,7 @@ def lean(spec,deg,twist=0,side=0):
 def legs(spec,lf,rf,pole=(0,0,1)):
     ik(spec,'LeftUpLeg','LeftLeg','LeftFoot',lf,pole,LEN['LU'],LEN['LL'])
     ik(spec,'RightUpLeg','RightLeg','RightFoot',rf,pole,LEN['RU'],LEN['RL'])
-FOOT_Y=12.;HIPX=9.8
+FOOT_Y=float(jpos(BIND[IDX['LeftFoot']])[1]);HIPX=9.8
 def stance(spec,root=(0,0,0)):
     spec['root']=np.array(root,float)
 def cycle(ph,stride,lift,dirv=(0,1),width=11,bob=3,drop=4):

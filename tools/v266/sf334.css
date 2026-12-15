@@ -1,6 +1,13 @@
-/* ===== v3.34 — Carte du personnage Mixamo ===== */
+/* ===== v3.34 (+3.43) — Carte et galerie des personnages 3D ===== */
 #sfCh35{display:flex;align-items:center;gap:9px;margin:0 auto 8px;padding:4px 14px 4px 4px;border-radius:14px;width:max-content;max-width:92%;background:linear-gradient(180deg,rgba(20,26,40,.85),rgba(10,12,20,.82));border:1px solid rgba(120,160,255,.35);color:#e6ecff;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);text-align:left}
-#sfCh35 img{height:54px;width:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+#sfCh35 img{height:54px;width:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}#sfCh35 em{font-style:normal;font-size:30px;width:40px;text-align:center}
 #sfCh35 span{display:flex;flex-direction:column;gap:2px}#sfCh35 small{opacity:.75;font-weight:600}
-#sfCh35 i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#7dffa0;font-weight:900}
+#sfCh35 i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:#9fc0ff;font-weight:900}
 #sfCh35.on{border-color:rgba(125,255,160,.55)}
+#sfPick{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+#sfPick .box{position:relative;width:min(760px,96vw);max-height:94vh;overflow:auto;padding:12px 14px;border-radius:16px;background:radial-gradient(120% 90% at 50% 0%,#1d2740,#0b0f18);border:1px solid rgba(120,160,255,.4);color:#e6ecff;font:600 12px/1.3 system-ui,sans-serif}
+#sfPick h3{margin:0;font-size:17px}#sfPick p{margin:2px 0 10px;opacity:.7;font-size:11px}#sfPick .x{position:absolute;top:8px;right:10px;background:none;border:0;color:#e6ecff;font-size:18px;cursor:pointer}
+#sfPick .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#sfPick .g button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.25));border:1px solid rgba(255,255,255,.12);color:inherit;font:inherit;cursor:pointer}
+#sfPick .g img{height:110px;width:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.6))}#sfPick .g em{font-style:normal;font-size:56px;line-height:110px}
+#sfPick .g b{font-size:11px;text-align:center}#sfPick .g button.sel{border-color:#7dffa0;box-shadow:0 0 14px rgba(125,255,160,.3) inset}

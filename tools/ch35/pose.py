@@ -2,7 +2,7 @@ import pickle,numpy as np,ctypes,math
 from PIL import Image
 R=pickle.load(open('rig.pkl','rb'));globals().update(R)
 TEX=np.ascontiguousarray(np.load('tex.npy'))
-lib=ctypes.CDLL('./rast.so')
+import os;lib=ctypes.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)),'rast.so'))
 fp=ctypes.POINTER(ctypes.c_float)
 BIND=[bind[b] for b in order];PAR=[order.index(parent[b]) if b in parent else -1 for b in order]
 NM=[name[b] for b in order];IDX={n:i for i,n in enumerate(NM)}
@@ -56,8 +56,8 @@ def skin(P):
     return out,nm
 def render(P,view='top',size=160,span=.76,ss=3,center=(0,0),light=(.35,1,-.25),yaw=0):
     vs,nm=skin(P);Mm=H/1.8
-    k=tri_k.reshape(-1);cpi=tri_cp.reshape(-1)
-    pv=vs[cpi];nn=np.einsum('nij,nj->ni',nm[cpi],NRM[k]);uv=UV[UVI[k]]
+    cpi=tri_cp.reshape(-1)
+    pv=vs[cpi];nn=np.einsum('nij,nj->ni',nm[cpi],NRM[NI.reshape(-1)]);uv=UV[UVI.reshape(-1)]
     S=size*ss;sc=S/2/(span*Mm)
     if view=='top':
         sx=S/2+(pv[:,2]-center[1])*sc;sy=S/2-(pv[:,0]-center[0])*sc;z=pv[:,1];hg=np.clip(pv[:,1]/H,0,1)
@@ -68,7 +68,7 @@ def render(P,view='top',size=160,span=.76,ss=3,center=(0,0),light=(.35,1,-.25),y
     C=np.c_[sx,sy,z,uv,nn,hg].astype(np.float32);C=np.ascontiguousarray(C)
     zb=np.zeros(S*S,np.float32);out=np.zeros(S*S*4,np.float32)
     L=np.array(light,float);L/=np.linalg.norm(L)
-    lib.render(len(tri_m),C.ctypes.data_as(fp),np.ascontiguousarray(tri_m).ctypes.data_as(ctypes.POINTER(ctypes.c_int)),TEX.ctypes.data_as(ctypes.POINTER(ctypes.c_ubyte)),1024,3,S,S,zb.ctypes.data_as(fp),out.ctypes.data_as(fp),ctypes.c_float(L[0]),ctypes.c_float(L[1]),ctypes.c_float(L[2]))
+    lib.render(len(tri_m),C.ctypes.data_as(fp),np.ascontiguousarray(tri_m).ctypes.data_as(ctypes.POINTER(ctypes.c_int)),TEX.ctypes.data_as(ctypes.POINTER(ctypes.c_ubyte)),1024,TEX.shape[0],S,S,zb.ctypes.data_as(fp),out.ctypes.data_as(fp),ctypes.c_float(L[0]),ctypes.c_float(L[1]),ctypes.c_float(L[2]))
     o=out.reshape(S,S,4);o=o.reshape(size,ss,size,ss,4).mean((1,3))
     a=o[...,3:4];rgb=np.where(a>0,o[...,:3]/np.maximum(a,1e-6),0)
     img=np.concatenate([np.clip(rgb,0,1),a],-1)

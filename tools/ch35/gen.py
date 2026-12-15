@@ -1,7 +1,7 @@
 import json,sys,math,numpy as np
 from anims import *
 from PIL import ImageFilter
-meta=json.load(open('mxmeta.json'))
+meta=json.load(open('../mxmeta.json'))
 def body_rot(spec,Rm,pivot):
     def f(P,i):
         M=P.cur[i];A=np.eye(4);A[:3,:3]=Rm;T1=np.eye(4);T1[:3,3]=pivot;T2=np.eye(4);T2[:3,3]=-np.asarray(pivot);P.cur[i]=T1@A@T2@M

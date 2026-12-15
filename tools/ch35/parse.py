@@ -1,5 +1,5 @@
 import struct,zlib,sys,pickle
-data=open('/mnt/user-data/uploads/Ch35_nonPBR.fbx','rb').read()
+import sys;data=open(sys.argv[1],'rb').read()
 ver=struct.unpack_from('<I',data,23)[0]
 big=ver>=7500
 def rd_node(o):
@@ -38,16 +38,4 @@ while o<len(data)-200:
     n,o2=rd_node(o)
     if n is None:break
     top.append(n);o=o2
-pickle.dump(top,open('/home/claude/fbx/tree.pkl','wb'))
-def show(n,d=0,maxd=2):
-    name,props,kids=n
-    ps=[ (type(p).__name__+str(getattr(p,'shape',''))) if not isinstance(p,(int,float,str)) else (p if not isinstance(p,str) else p[:40]) for p in props[:4]]
-    print('  '*d+name,ps,len(kids))
-    if d<maxd:
-        from collections import Counter
-        c=Counter(k[0] for k in kids)
-        shown=set()
-        for k in kids:
-            if c[k[0]]>3 and k[0] in shown:continue
-            shown.add(k[0]);show(k,d+1,maxd)
-for n in top:show(n,0,1 if n[0]!='Objects' else 1)
+pickle.dump(top,open(sys.argv[2],'wb'))

@@ -3,11 +3,11 @@
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 const on=()=>self.SFCH&&self.SFCH.ok&&stats.ch35!==0;
 /* ---------- 1. PLATEAU TOURNANT AU LOBBY ---------- */
-const TT={img:null,ok:0,f:0,drag:null,last:0,auto:1};
-{const im=new Image();im.onload=()=>{TT.img=im;TT.ok=1};im.src='assets/mixamo/ch35_turn.webp'}
-function turn(){const st=document.querySelector('#lobby .stage');if(!st)return;let w=document.getElementById('sfTurn');const cv=document.getElementById('skinCv');
+const TT={img:null,ok:0,f:0,drag:null,last:0,auto:1,id:''};
+function ttLoad(){const id=self.SFCH&&self.SFCH.id;if(!id||TT.id===id)return;TT.id=id;TT.ok=0;const im=new Image();im.onload=()=>{if(TT.id===id){TT.img=im;TT.ok=1}};im.src='assets/mixamo/'+id+'_turn.webp'}
+function turn(){ttLoad();const st=document.querySelector('#lobby .stage');if(!st)return;let w=document.getElementById('sfTurn');const cv=document.getElementById('skinCv');
   if(!on()||!TT.ok||game.mode!=='lobby'){if(w)w.hidden=true;if(cv)cv.style.visibility='';return}
-  if(!w){w=document.createElement('div');w.id='sfTurn';w.innerHTML='<canvas width="200" height="300"></canvas><span>'+SL('Opérateur SWAT · glisse pour tourner','SWAT operator · swipe to turn','عنصر SWAT · اسحب باش تدوّر')+'</span>';st.appendChild(w);
+  if(!w){w=document.createElement('div');w.id='sfTurn';w.innerHTML='<canvas width="200" height="300"></canvas><span>'+SL('Glisse pour tourner','Swipe to turn','اسحب باش تدوّر')+'</span>';st.appendChild(w);
     const c=w.querySelector('canvas');const pt=e=>(e.touches?e.touches[0]:e).clientX;
     c.addEventListener('pointerdown',e=>{TT.drag=pt(e);TT.auto=0;c.setPointerCapture&&c.setPointerCapture(e.pointerId)});
     c.addEventListener('pointermove',e=>{if(TT.drag==null)return;const x=pt(e),d=x-TT.drag;if(Math.abs(d)>8){TT.f=(TT.f+(d>0?-1:1)+24)%24;TT.drag=x;draw()}});
@@ -22,7 +22,7 @@ function endp(){const end=document.getElementById('end'),cv=document.getElementB
   if(end.hidden||!on()){if(im)im.hidden=true;if(cv)cv.style.visibility='';return}
   const r=(document.getElementById('endRank')||{}).textContent||'',win=/^#1$/.test(r.trim());
   if(!im){im=document.createElement('img');im.id='sfEndP';im.alt='';cv.parentNode.insertBefore(im,cv)}
-  const src=win?EI.win.src:EI.end.src;if(im.getAttribute('src')!==src)im.src=src;im.className=win?'win':'';im.hidden=false;cv.style.visibility='hidden'}
+  const id=self.SFCH.id||'ch35',src='assets/mixamo/'+id+(win?'_win':'_end')+'.webp';if(im.getAttribute('src')!==src)im.setAttribute('src',src);im.className=win?'win':'';im.hidden=false;cv.style.visibility='hidden'}
 setInterval(()=>{try{endp()}catch(e){}},300);
 /* ---------- 3. RÉCAP « ÉLIMINÉ PAR » ---------- */
 function recap(src,wn){let el=document.getElementById('sfKC');if(!el){el=document.createElement('div');el.id='sfKC';document.body.appendChild(el)}

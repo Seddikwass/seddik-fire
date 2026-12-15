@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## Nouveautés 3.43 — Galerie de 10 personnages 3D
+
+- Les 9 nouveaux fichiers Mixamo envoyés sont maintenant des personnages jouables, en plus de l'Opérateur SWAT : Agente SWAT, Héraklios, Erika l'Archère, Le Survivant, Ninja de l'ombre, Le Prisonnier, Karim, Yasmine et Salma.
+- Chacun a ses 31 animations vues de dessus, son plateau tournant au lobby (24 angles), son portrait de fin et sa pose de victoire, rendus depuis son FBX avec ses vraies textures.
+- Au lobby, la carte « Personnage 3D » ouvre une galerie : chaque joueur choisit son personnage (ou « Classique »). Le choix est gardé et seules les images du personnage choisi sont téléchargées.
+
 ## Nouveautés 3.42 — Louages et klaxons
 
 - Des louages (minibus blancs à bande rouge ou bleue, galerie chargée de valises colorées) circulent avec les voitures, les taxis jaunes et les scooters.

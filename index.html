@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V318</span>
+    <span id="build-tag" aria-label="Version">V319</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9591,7 +9591,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V318';
+const GAME_VERSION = 'V319';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14608,22 +14608,33 @@ body.final-lap #h-lap{color:#ffd24a}
   const PJ = { data: null, mesh: {}, on: true };
   try { fetch('models/joueur.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.data = d; }).catch(() => { }); } catch (e) { }
   const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-  function build(pose) {
-    const d = PJ.data, P = new Int16Array(b64(d.poses[pose])), I = d.i32 ? new Uint32Array(b64(d.idx)) : new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n;
+  function build(pose, dd, drv) {
+    const d = dd || PJ.data, P = new Int16Array(b64(d.poses[pose])), I = d.i32 ? new Uint32Array(b64(d.idx)) : new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n;
     const N = new Float32Array(n * 3);
     for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
       const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       for (const k of [a, b, c]) { N[k] += nx; N[k + 1] += ny; N[k + 2] += nz; } }
+    let CC = C;
+    if (drv) {   // recoloration : rouge de la combinaison -> couleur du pilote ; casque noir -> couleur de casque
+      CC = new Uint8Array(C); const su = hexToRgb(drv.suit || '#d81e1e'), he = hexToRgb(drv.helmet || '#111111'), shY = ((POSES[pose] && POSES[pose].sh) || [0, 0.5, 0])[1] * 1000 + 70;
+      for (let i = 0; i < n; i++) { const k = i * 3, r = C[k], g = C[k + 1], b = C[k + 2];
+        if (r > 60 && r > g * 1.7 && r > b * 1.7) { const f = r / 190; CC[k] = Math.min(255, su[0] * 255 * f); CC[k + 1] = Math.min(255, su[1] * 255 * f); CC[k + 2] = Math.min(255, su[2] * 255 * f); }
+        else if (r + g + b < 70 && P[k + 1] > shY && he[0] + he[1] + he[2] > 0.5) { const f = 0.55 + (r + g + b) / 140; CC[k] = he[0] * 255 * f; CC[k + 1] = he[1] * 255 * f; CC[k + 2] = he[2] * 255 * f; } }
+    }
     const mb = new MB(), A = mb.a;
     for (let t = 0; t < I.length; t++) { const i = I[t], k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
-      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, C[k] / 255, C[k + 1] / 255, C[k + 2] / 255, 0, 0); }
+      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, CC[k] / 255, CC[k + 1] / 255, CC[k + 2] / 255, 0, 0); }
     return R.upload(mb);
   }
-  window.SJPilot = { ready: () => !!PJ.data, get: (pose) => { if (!PJ.data || !PJ.data.poses[pose]) return null; return PJ.mesh[pose] || (PJ.mesh[pose] = build(pose)); } };
+  window.SJPilot = { ready: () => !!PJ.data, get: (pose) => { if (!PJ.data || !PJ.data.poses[pose]) return null; return PJ.mesh[pose] || (PJ.mesh[pose] = build(pose)); },
+    // V319 — pilotes adversaires : même modèle (version allégée ~7 700 triangles), combinaison et casque aux couleurs de chaque pilote
+    getAI: (pose, idx) => { if (!PJ.lod || !PJ.lod.poses[pose]) return null; const k = pose + '_' + idx; return PJ.ai[k] || (PJ.ai[k] = build(pose, PJ.lod, DRIVERS[idx])); } };
+  PJ.ai = {};
+  try { setTimeout(() => fetch('models/joueur_lod.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.lod = d; }).catch(() => { }), 1500); } catch (e) { }
   let forPlayer = false;
   const _dc = drawCar; drawCar = function (c, M, far) { forPlayer = !!(G.player && c === G.player && SAVE.settings.pjModel !== false); try { return _dc.apply(this, arguments); } finally { forPlayer = false; } };
-  const _dm = driverMesh; driverMesh = function (idx, pose) { if (forPlayer) { const m = SJPilot.get(pose); if (m) return m; } return _dm.apply(this, arguments); };
+  const _dm = driverMesh; driverMesh = function (idx, pose) { if (forPlayer) { const m = SJPilot.get(pose); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
 })();
 </script>
 </body>

@@ -346,3 +346,8 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Posé hors ligne sur son squelette Mixamo (cinématique inverse) : assis au volant (mains sur le volant, pieds aux pédales) et penché sur chaque type de moto (sportive, trail, roadster, custom, scooter, supermotard, rallye, enduro)
 - Texture 4K convertie en couleurs de sommets, modèle simplifié (~20 000 triangles), chargé à part (models/joueur.json)
 - Quads et vélos : pilote d'origine (postures non encore converties)
+
+## V319 — Pilotes adversaires réalistes
+- Tous les pilotes adversaires (voitures et motos) utilisent maintenant le modèle 3D Mixamo, en version allégée (~7 700 triangles), chargée à part (models/joueur_lod.json)
+- Chaque pilote garde ses couleurs : la combinaison prend la couleur du pilote, le casque sa couleur de casque
+- Le pilote du joueur garde le modèle complet (combinaison rouge d'origine)

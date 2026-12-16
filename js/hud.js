@@ -35,6 +35,13 @@ export class Hud {
     const d = document.createElement('div'); d.className = 'toast ' + kind; d.innerHTML = `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}`;
     this.el.toast.appendChild(d); setTimeout(() => d.classList.add('out'), 3600); setTimeout(() => d.remove(), 4200);
   }
+  chapter(num, title, sub = '', ms = 4200) {
+    const el = document.getElementById('chapter'); if (!el) return Promise.resolve();
+    el.innerHTML = `<small>${num}</small><h2>${title}</h2>${sub ? `<p>${sub}</p>` : ''}<i></i>`;
+    el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
+    if (G.sfx && G.sfx.ok) G.sfx.ok();
+    return new Promise((res) => { setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('in', 'out'); res(); }, 700); }, ms); });
+  }
   banner(big, small = '', color = '#f2c21b') {
     const b = this.el.banner; b.innerHTML = `<h2 style="color:${color}">${big}</h2><p>${small}</p>`; b.hidden = false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
     clearTimeout(this._bt); this._bt = setTimeout(() => { b.hidden = true; }, 4200);
@@ -46,12 +53,17 @@ export class Hud {
     if (this.bubblesList.length > 5) { const o = this.bubblesList.shift(); o.d.remove(); }
   }
   // Dialog: lines = [[speaker, derja, french], ...]. Resolves when finished.
-  dialog(lines) {
+  dialog(lines, onLine) {
     return new Promise((res) => {
       let i = 0; const box = this.el.dialog;
-      const show = () => { const [who, ar, fr] = lines[i]; box.innerHTML = `<h4>${who}</h4><p class="ar">${ar}</p><p class="fr">${fr}</p><small>${input.touch ? 'Touche pour continuer' : 'E / Espace pour continuer'}</small>`; };
-      box.hidden = false; show();
-      this.dlg = () => { i++; if (i >= lines.length) { box.hidden = true; this.dlg = null; res(); } else show(); };
+      const show = () => {
+        const [who, ar, fr] = lines[i];
+        box.innerHTML = `<h4>${who}</h4>${ar ? `<p class="ar">${ar}</p>` : ''}<p class="fr">${fr}</p><small>${input.touch ? 'Touche pour continuer' : 'E / Espace pour continuer'} · ${i + 1}/${lines.length}</small>`;
+        box.classList.remove('line'); void box.offsetWidth; box.classList.add('line');
+        if (onLine) onLine(who);
+      };
+      box.hidden = false; document.body.classList.add('cine'); show();
+      this.dlg = () => { i++; if (i >= lines.length) { box.hidden = true; this.dlg = null; document.body.classList.remove('cine'); if (onLine) onLine(null); res(); } else show(); };
       box.onclick = () => this.dlg && this.dlg();
     });
   }

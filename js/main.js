@@ -6,10 +6,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { DayNight } from './daynight.js';
+import { Phone } from './phone.js';
+import { Weather } from './weather.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
-import { loadCharacters, Peds } from './people.js';
+import { loadCharacters, loadMixamoPeople, Peds } from './people.js';
 import { loadMixamo, Habitants } from './mixamo.js';
 import { Vehicle, collideVehicles } from './vehicles.js';
 import { Traffic, Police } from './traffic.js';
@@ -71,6 +73,7 @@ async function boot() {
   W.water.material.uniforms.uSun.value.copy(sunDir);
   if (params.has('heure')) G.save.hour = clamp(parseFloat(params.get('heure')) || 0, 0, 23.99);
   G.daynight = new DayNight({ scene, sky, sun, hemi, W, hi, fogDay: scene.fog.color.getHex() });
+  G.weather = new Weather({ scene, sky, sun, hemi, zone: V.zone, hi, force: params.get('meteo') });
   // post-processing (high quality): light bloom on lamps, windows, headlights and the sun
   let composer = null;
   if (hi && renderer.capabilities.isWebGL2) {
@@ -86,6 +89,7 @@ async function boot() {
   loading(`Habitants de ${V.name} (personnages Mixamo)…`, 0.6);
   const mixP = loadMixamo();
   try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
+  try { const m = await loadMixamoPeople(); if (m.length) console.info('Mixamo :', m.length, 'personnes animées'); } catch (e) { console.warn('Mixamo', e); }
   const mixGeos = await mixP;
 
   // vehicles
@@ -93,7 +97,7 @@ async function boot() {
   new Vehicle(scene, 'mobylette', 15, 277, Math.PI / 2, { color: '#1d5fb0' });
   new Vehicle(scene, 'taxi', -30, 277.5, -Math.PI / 2);
   if (!zarga) new Vehicle(scene, 'mobylette', 93, -205, Math.PI / 2, { color: '#c8102e' });
-  G.hud = new Hud(W);
+  G.hud = new Hud(W); G.phone = new Phone();
   G.sfx = new Sfx();
   G.player = zarga ? new Player(scene, W, -6, 272.5, Math.PI) : new Player(scene, W, 84, -205, 0);
   if (!zarga) { G.save.visited[V.id] = true; (await import('./game.js')).writeSave(); }
@@ -111,7 +115,50 @@ async function boot() {
   const cam = { yaw: Math.PI, pitch: 0.28, dist: 5.2, lastMouse: -10, pos: new THREE.Vector3() };
   G.camSnap = true;
   const tgt = new THREE.Vector3(), want = new THREE.Vector3();
+  // dialogue shot: over the shoulder, on whoever is talking
+  const cineLook = new THREE.Vector3(), cineHead = new THREE.Vector3();
+  function cineShot(dt, v) {
+    const c = G.cine, o = c && c.obj; if (!o) { cam.cineT = 0; return false; }
+    const pl = G.player, P = v ? v.pos : pl.pos, py = v ? v.root.position.y : pl.pos.y;
+    const S = o.position, dx = S.x - P.x, dz = S.z - P.z, d = Math.hypot(dx, dz);
+    if (d > 26 || d < 0.3) return false;
+    const ux = dx / d, uz = dz / d, px = -uz, pz = ux;
+    o.rotation.y += wrapAngle(Math.atan2(-dx, -dz) - o.rotation.y) * Math.min(1, dt * 6);
+    if (!v) pl.heading += wrapAngle(Math.atan2(dx, dz) - pl.heading) * Math.min(1, dt * 6);
+    const back = v ? 4.5 : 2.3, side = v ? 1.6 : 0.85;
+    if (c.seddik) { // reverse shot: behind the listener, looking at Seddik
+      want.set(S.x + ux * back + px * side, S.y + 1.75, S.z + uz * back + pz * side);
+      cineHead.set(P.x, py + (v ? 1.6 : 1.5), P.z);
+    } else {
+      want.set(P.x - ux * back - px * side, py + (v ? 2.4 : 1.75), P.z - uz * back - pz * side);
+      cineHead.set(S.x, S.y + 1.55, S.z);
+    }
+    want.y = Math.max(want.y, W.heightAt(want.x, want.z) + 0.4);
+    const k = cam.cineT ? Math.min(1, dt * 4) : 1; cam.cineT = 1;
+    cam.pos.lerp(want, k); cineLook.lerp(cineHead, k);
+    camera.position.copy(cam.pos); camera.lookAt(cineLook);
+    if (Math.abs(camera.fov - 42) > 0.05) { camera.fov = lerp(camera.fov, 42, Math.min(1, dt * 4 || 1)); camera.updateProjectionMatrix(); }
+    G.camYaw = cam.yaw;
+    return true;
+  }
+  // opening shot: from high over the corniche down to Seddik
+  const introFrom = new THREE.Vector3(), introAt = new THREE.Vector3();
+  function introShot(dt) {
+    const it = G.intro; if (!it) return false;
+    const pl = G.player;
+    it.t += dt; if (input.hit('KeyE', 'Space', 'Enter') && it.t > 1) it.t = it.dur;
+    const u = Math.min(1, it.t / it.dur), e = u * u * (3 - 2 * u), a = 2.4 - e * 2.1;
+    const r = 90 - e * 84, hgt = 62 - e * 59.6;
+    introFrom.set(pl.pos.x + Math.sin(a) * r, pl.pos.y + hgt, pl.pos.z + Math.cos(a) * r);
+    introFrom.y = Math.max(introFrom.y, W.heightAt(introFrom.x, introFrom.z) + 1);
+    introAt.set(pl.pos.x, pl.pos.y + 1.4 + (1 - e) * 6, pl.pos.z);
+    camera.position.copy(introFrom); camera.lookAt(introAt); cam.pos.copy(introFrom);
+    cam.yaw = Math.atan2(pl.pos.x - introFrom.x, pl.pos.z - introFrom.z);
+    if (u >= 1) { G.intro = null; document.body.classList.remove('cine'); G.camSnap = true; }
+    return true;
+  }
   function updateCamera(dt) {
+    if (introShot(dt)) return;
     const pl = G.player, v = pl.vehicle;
     const sens = 0.0026 * (G.settings.sens || 1);
     const mdx = input.mdx + input.look.x, mdy = input.mdy + input.look.y;
@@ -129,6 +176,7 @@ async function boot() {
       tgt.set(pl.pos.x, pl.pos.y + height, pl.pos.z);
       if (G.time - cam.lastMouse > 2.5 && pl.moveSpeed > 3) cam.yaw += wrapAngle(pl.heading - cam.yaw) * Math.min(1, dt * 0.8);
     }
+    if (cineShot(dt, v)) return;
     const cp = Math.cos(cam.pitch), sp2 = Math.sin(cam.pitch);
     want.set(tgt.x - Math.sin(cam.yaw) * cp * dist, tgt.y + sp2 * dist, tgt.z - Math.cos(cam.yaw) * cp * dist);
     const f = W.colliders.rayFrac(tgt.x, tgt.z, want.x, want.z, tgt.y, want.y);
@@ -158,7 +206,10 @@ async function boot() {
       setTimeout(() => G.hud.toast(`Le savais-tu ? ${V.fr}`, V.fait), 2600);
       setTimeout(() => G.hud.toast('À voir dans la région', V.lieux), 7000);
     } else if (!G.save.intro) {
-      await G.hud.dialog([
+      G.intro = { t: 0, dur: 7.5 }; document.body.classList.add('cine');
+      await G.hud.chapter('Chapitre 1', 'Le retour à Zarga', 'Seddik descend du louage, après des années loin du quartier.', 5200);
+      await new Promise((r) => { const k = () => (G.intro ? requestAnimationFrame(k) : r()); k(); });
+      await G.missions.say([
         ['Hédi', 'Seddik ! Ya Gladiateur ! Ba3d el sinin hedhom, wallit l Zarga !', 'Seddik ! Le Gladiateur ! Après toutes ces années, tu es revenu à Zarga !'],
         ['Seddik', 'Wallit ya Hédi. Sma3t elli el 7ouma tbaddlet.', 'Je suis revenu, Hédi. On m’a dit que le quartier avait changé.'],
         ['Hédi', 'El Hadj Mansour wallé y7akkem fi kol chay… w 5tha karhbet bouk.', 'El Hadj Mansour contrôle tout maintenant… et il a pris la voiture de ton père.'],
@@ -194,13 +245,15 @@ async function boot() {
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
-    if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else if ($('fin').hidden) { G.paused = !G.paused; $('pause').hidden = !G.paused; if (G.paused && document.exitPointerLock) document.exitPointerLock(); } }
+    if (input.hit('Tab') && G.started && $('fin').hidden && $('pause').hidden && !G.intro && !G.hud.dlg) G.phone.toggle();
+    else if (input.hit('KeyP', 'Escape') && G.started && G.phone.open) G.phone.toggle(false);
+    else if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else if ($('fin').hidden) { G.paused = !G.paused; $('pause').hidden = !G.paused; if (G.paused && document.exitPointerLock) document.exitPointerLock(); } }
     const live = G.started && !G.paused;
     const pl = G.player;
     if (live) {
       G.time += dt;
       const focus = pl.vehicle ? pl.vehicle.pos : pl.pos;
-      if (!G.hud.dlg) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); }
+      if (!G.hud.dlg && !G.intro) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); } else { pl.moveSpeed = 0; pl.c.play('Idle', 0.3); pl.c.root.rotation.y = pl.heading; pl.c.update(dt); }
       if (pl.vehicle) { pl.vehicle.physics(dt, W); pl.vehicle.sync(dt, W); }
       G.traffic.update(dt, focus);
       G.police.update(dt, pl);
@@ -226,7 +279,8 @@ async function boot() {
       updateCamera(live ? dt : 0);
       const fp = pl.vehicle ? pl.vehicle.pos : pl.pos;
       G.daynight.update(live ? dt : 0, fp, pl.vehicle);
-      clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = G.daynight.label(); }
+      G.weather.update(live ? dt : 0, camera.position);
+      clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.hud.update(live ? dt : 0, camera, pl);
       if (live) G.missions.update(dt);
     } else { // title: slow orbit over the corniche
@@ -234,6 +288,7 @@ async function boot() {
       camera.position.set(Math.sin(t) * 120, 46, 220 + Math.cos(t) * 60); camera.lookAt(0, 4, 160);
       W.update(dt, performance.now() / 1000);
       G.daynight.update(0, { x: 0, z: 200 }, null);
+      G.weather.update(dt, camera.position);
     }
     if (composer) composer.render(dt); else renderer.render(scene, camera);
     input.endFrame();

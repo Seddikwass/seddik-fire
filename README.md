@@ -23,3 +23,11 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - 40 habitants (20 en qualité basse) sur les trottoirs près des lieux de Zarga : ce sont tes personnages Mixamo (Remy, Ch02, Ch08, Ch22, Ch26, Ch42), repris de SUPER SEDDIK & JOUD
 - Ils discutent et saluent de temps en temps, se tournent vers toi et te font signe quand tu passes à pied, applaudissent ou lèvent les bras quand une voiture passe vite, et s'écartent si elle frôle le trottoir
 - Les passants qui marchent et ton héros restent les personnages animés libres de droits : les fichiers Mixamo de marche et de course ne sont pas encore dans le dépôt
+
+## Étape 7 : rendu cinéma, téléphone, météo, vraies personnes
+
+- **Dialogues en mode cinéma** : bandes noires, l'interface s'efface, la caméra passe au-dessus de l'épaule et suit celui qui parle (champ, contrechamp). Les personnages se tournent l'un vers l'autre.
+- **Ouverture de l'histoire** : survol de Zarga jusqu'à Seddik, puis le titre « Chapitre 1 · Le retour à Zarga ». Les chapitres 2 et 3 ont aussi leur titre.
+- **Téléphone de Seddik** (touche Tab, bouton 📱) : messages des personnages selon l'avancée de l'histoire, liste des missions, passeport des 24 gouvernorats, carte, réglages.
+- **Météo selon la région** : grand soleil, nuages, pluie fréquente au nord-ouest (Béja, Jendouba, Le Kef, Siliana), vent de sable au sud (Tozeur, Kébili, Tataouine…). Pluie avec orage, sable avec voile ocre, et le son qui va avec. Elle change toutes les quelques heures du jeu. Pour la forcer : `?meteo=pluie`, `?meteo=sable`, `?meteo=nuages`, `?meteo=soleil`.
+- **Vraies personnes Mixamo** : le jeu sait charger des personnes Mixamo animées (marche, course, repos) directement en FBX. Il suffit de déposer les fichiers dans `models/mixamo/` comme l'explique `models/mixamo/LISEZMOI.md`.

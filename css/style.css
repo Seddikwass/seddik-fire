@@ -110,3 +110,42 @@ body.is-touch #prompt { bottom: 190px; }
 #pause .settings input[type=range] { width: 50%; accent-color: #c8102e; }
 #pause .settings select { font: 600 14px Cairo, sans-serif; padding: 4px; border-radius: 8px; }
 #pause button.go { padding: 10px 14px; border: 0; border-radius: 10px; background: #1d5fb0; color: #fff; font: 700 15px Cairo, sans-serif; cursor: pointer; }
+/* dialogues en mode cinéma : bandes noires, HUD discret */
+body::before, body::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 30; pointer-events: none; transition: height .45s ease; }
+body::before { top: 0; } body::after { bottom: 0; }
+body.cine::before, body.cine::after { height: 11vh; }
+body.cine #minimap, body.cine #topright, body.cine #objective, body.cine #prompt, body.cine #speed, body.cine #radio, body.cine #touch, body.cine #timer, body.cine #meter { opacity: 0; transition: opacity .3s; pointer-events: none; }
+body.cine #dialog { z-index: 31; bottom: calc(11vh + 14px); background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.72)); border: 0; border-left: 4px solid var(--gold); border-radius: 6px; text-align: left; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+#dialog.line .fr, #dialog.line .ar { animation: tin .35s; }
+/* titres de chapitre */
+#chapter { position: fixed; inset: 0; z-index: 32; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,.75)); opacity: 0; transition: opacity .7s; text-align: center; padding: 0 6vw; }
+#chapter.in { opacity: 1; } #chapter.out { opacity: 0; }
+#chapter small { font: 800 clamp(13px, 1.6vw, 18px) Cairo, sans-serif; letter-spacing: .5em; text-transform: uppercase; color: var(--gold); opacity: .9; }
+#chapter h2 { margin: 8px 0 6px; font: 400 clamp(40px, 8vw, 96px) Lalezar, Cairo, sans-serif; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.7); }
+#chapter p { margin: 0; max-width: 640px; font: 600 clamp(15px, 1.9vw, 20px) Cairo, sans-serif; opacity: .85; }
+#chapter i { display: block; width: 0; height: 2px; margin-top: 18px; background: var(--gold); transition: width 1.6s ease .3s; }
+#chapter.in i { width: min(320px, 50vw); }
+/* téléphone de Seddik */
+#phone { position: fixed; right: max(24px, 4vw); bottom: 4vh; z-index: 40; width: min(330px, 86vw); height: min(640px, 86vh); border-radius: 38px; padding: 12px; background: #0c0c0e; box-shadow: 0 0 0 2px #2a2a30, 0 30px 80px rgba(0,0,0,.7); animation: phoneUp .35s ease; pointer-events: auto; }
+@keyframes phoneUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+#phone .screen { height: 100%; border-radius: 28px; overflow: auto; background: linear-gradient(170deg, #12324a 0%, #1d5a6b 40%, #c8742c 100%); color: #fff; padding: 10px 16px 18px; font-family: Cairo, sans-serif; }
+#phone header { display: flex; justify-content: space-between; font-size: 12px; opacity: .85; padding: 2px 6px 10px; }
+#phone .wall { text-align: center; margin: 18px 0 22px; } #phone .hour { font: 400 64px/1 Lalezar, Cairo, sans-serif; margin: 0; } #phone .place { margin: 4px 0 0; opacity: .8; letter-spacing: .2em; text-transform: uppercase; font-size: 12px; }
+#phone .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; }
+#phone .apps button { position: relative; background: none; border: 0; color: #fff; font: 700 12px Cairo, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+#phone .apps i { font-style: normal; font-size: 28px; width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; background: rgba(255,255,255,.16); backdrop-filter: blur(8px); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+#phone .apps button:hover i { background: rgba(255,255,255,.3); }
+#phone .apps em { position: absolute; top: -4px; right: 14px; min-width: 20px; height: 20px; border-radius: 10px; background: #d6402c; font: 800 12px/20px Cairo, sans-serif; font-style: normal; }
+#phone .close, #phone .back { background: rgba(0,0,0,.3); color: #fff; border: 0; border-radius: 14px; padding: 8px 14px; font: 700 13px Cairo, sans-serif; cursor: pointer; }
+#phone .close { display: block; margin: 26px auto 0; }
+#phone h3 { margin: 12px 0 10px; font: 400 30px Lalezar, Cairo, sans-serif; }
+#phone .sms { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#phone .sms li { background: rgba(255,255,255,.92); color: #1b1b1b; border-radius: 16px 16px 16px 4px; padding: 8px 12px; } #phone .sms b { color: #1d5a6b; font-size: 13px; } #phone .sms p { margin: 2px 0 0; font-size: 14px; }
+#phone .now { background: rgba(0,0,0,.3); border-left: 3px solid var(--gold); padding: 8px 10px; border-radius: 6px; font-size: 14px; }
+#phone .ms { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } #phone .ms li { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.2); opacity: .7; }
+#phone .ms li.ok { opacity: 1; } #phone .ms li.ok span { color: #6fe39a; } #phone .ms li.cur { opacity: 1; background: rgba(242,194,27,.25); } #phone .ms li.cur span { color: var(--gold); }
+#phone .money { margin-top: 14px; font-size: 14px; opacity: .9; }
+#phone .stamps { display: flex; flex-wrap: wrap; gap: 6px; } #phone .stamps span { font-size: 11px; padding: 4px 8px; border-radius: 8px; border: 1px dashed rgba(255,255,255,.35); opacity: .55; }
+#phone .stamps span.v { opacity: 1; border-style: solid; border-color: #9fd3ff; } #phone .stamps span.f { opacity: 1; border: 2px solid var(--gold); background: rgba(242,194,27,.2); transform: rotate(-3deg); }
+/* météo : voile ocre du vent de sable */
+#tint { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at center, rgba(214,150,80,calc(var(--sable, 0) * .6)), rgba(170,105,50,var(--sable, 0))); mix-blend-mode: multiply; }

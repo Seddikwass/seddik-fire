@@ -66,7 +66,13 @@ export class Missions {
       return ok;
     });
   }
-  say(lines) { return G.hud.dialog(lines); }
+  say(lines) { return G.hud.dialog(lines, (who) => { G.cine = who ? { obj: this.speaker(who), seddik: who === 'Seddik' } : null; }); }
+  speaker(who) {
+    const K = { 'Zohra': 'zohra', 'La marchande': 'zohra', 'Hédi': 'hedi', 'Le cafetier': 'hedi', 'Moncef': 'moncef', 'Le chauffeur': 'moncef', 'Lamine': 'lamine', 'Le mécanicien': 'lamine' };
+    const o = (this.cast && this.cast[who]) || (K[who] && this.givers[K[who]] && this.givers[K[who]].c.root) || (who === 'Seddik' && this.cast && this.cast.last) || null;
+    if (o && who !== 'Seddik') { if (!this.cast) this.cast = {}; this.cast.last = o; }
+    return o;
+  }
   fail(msg) {
     if (!this.active) return;
     const w = this.waits; this.waits = [];
@@ -75,15 +81,17 @@ export class Missions {
   cleanup() {
     this.marker.visible = false; G.hud.setTarget(null); G.hud.objective(null); G.hud.timer(null); G.hud.meter(null); this.timeLeft = null;
     for (const o of this.extra) { if (o.remove) o.remove(this.scene); else this.scene.remove(o.root || o); }
-    this.extra = []; G.missionPrompt = false;
+    this.extra = []; this.cast = null; G.missionPrompt = false;
   }
   async start(m) {
     this.active = m; G.hud.blips = [];
+    if (m.id === 'filature') { G.hud.chapter('Chapitre 3', 'La vérité sur Mansour', 'Hédi a une piste. Suis-la sans te faire voir.'); await this.wait(5); }
     G.hud.banner(m.title, 'Mission');
     try {
       await m.run();
       G.save.done[m.id] = true; writeSave();
       G.sfx.ok();
+      if (m.id === 'cavale') setTimeout(() => G.hud.chapter('Chapitre 2', 'Les 24 gouvernorats', 'Prends le louage, livre la spécialité de 3 gouvernorats, puis reviens à Zarga.'), 3500);
     } catch (e) {
       if (!(e instanceof Abort)) console.error(e);
       G.sfx.bad(); G.hud.banner('Mission ratée', e.message || '', '#d6402c');
@@ -381,7 +389,7 @@ export class Missions {
     const mansour = new Character({ shirt: '#f4f1ea', shirt2: '#3a2f25', pants: '#3a2f25', skin: '#b07a52', hair: '#d8d4cc', shoes: '#111', hat: 'chechia' });
     mansour.root.position.set(p.x + sh * 7, 0.15, p.z + ch * 7); mansour.root.rotation.y = van.h + Math.PI; this.scene.add(mansour.root); this.extra.push(mansour);
     const cops = [-1.6, 1.6].map((o) => { const c = new Character(LOOKS.police); c.root.position.set(p.x + sh * 8.5 + ch * o, 0.15, p.z + ch * 8.5 - sh * o); c.root.rotation.y = van.h + Math.PI; this.scene.add(c.root); this.extra.push(c); return c; });
-    void cops;
+    this.cast = { 'El Hadj Mansour': mansour.root, 'Le commissaire': cops[0].root };
     await this.say([
       ['El Hadj Mansour', 'Seddik ! Ched lsanek ! Kol chay fi Zarga mte3i !', 'Seddik ! Tais-toi ! Tout, à Zarga, m’appartient !'],
       ['Lamine', 'Hedha el wasl : bou Seddik 5allas kol chay.', 'Voici le reçu : le père de Seddik avait tout remboursé.'],

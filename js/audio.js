@@ -26,7 +26,19 @@ export class Sfx {
     // sea ambience
     this.sea = ctx.createGain(); this.sea.gain.value = 0; const ss = ctx.createBufferSource(); ss.buffer = n; ss.loop = true;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; ss.connect(lp); lp.connect(this.sea); this.sea.connect(this.master); ss.start();
+    // weather: rain hiss and sand wind
+    this.wet = ctx.createGain(); this.wet.gain.value = 0; const rs = ctx.createBufferSource(); rs.buffer = n; rs.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800; rs.connect(hp); hp.connect(this.wet); this.wet.connect(this.master); rs.start();
+    this.gust = ctx.createGain(); this.gust.gain.value = 0; const ws = ctx.createBufferSource(); ws.buffer = n; ws.loop = true; ws.playbackRate.value = 0.6;
+    this.gustF = ctx.createBiquadFilter(); this.gustF.type = 'bandpass'; this.gustF.frequency.value = 420; this.gustF.Q.value = 1.4; ws.connect(this.gustF); this.gustF.connect(this.gust); this.gust.connect(this.master); ws.start();
   }
+  weather(rain, sand) {
+    if (!this.ctx || !this.wet) return;
+    this.wet.gain.setTargetAtTime(rain * 0.06, this.t(), 0.6);
+    this.gust.gain.setTargetAtTime(sand * (0.07 + 0.04 * Math.sin(G.time * 0.9)), this.t(), 0.4);
+    this.gustF.frequency.setTargetAtTime(380 + 160 * Math.sin(G.time * 0.37), this.t(), 0.5);
+  }
+  thunder() { if (!this.ctx) return; this.noiseHit(1.4, 0.35, 120); this.noiseHit(0.6, 0.18, 400, 0.05); }
   t() { return this.ctx.currentTime; }
   engine(on, rpm, bike) {
     if (!this.ctx) return; const t = this.t();

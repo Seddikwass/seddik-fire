@@ -17,6 +17,50 @@ export async function loadCharacters() {
   return BASE;
 }
 
+// Real people from Mixamo, when their converted files are in models/mixamo/ (see tools/mixamo/LISEZMOI.md).
+// Each person: one model with skin, plus animations (walk, run, idle...) that share its skeleton.
+export const MIX = [];
+const KEYS = { Walk: 'Walk', Run: 'Run', Idle: 'Idle', Talking: 'Talking', Sitting: 'Sitting', Clapping: 'Clapping', Wave: 'Wave', Jump: 'Jump', Death: 'Death', Standing: 'Standing' };
+export async function loadMixamoPeople(base = 'models/mixamo/') {
+  let man;
+  try { const r = await fetch(base + 'personnages.json'); if (!r.ok) return MIX; man = await r.json(); } catch (e) { return MIX; }
+  const gl = new GLTFLoader(); let fbx = null;
+  const load = async (file) => {
+    if (!/\.fbx$/i.test(file)) return gl.loadAsync(base + file);
+    if (!fbx) { const { FBXLoader } = await import('three/addons/loaders/FBXLoader.js'); fbx = new FBXLoader(); }
+    const o = await fbx.loadAsync(base + file); return { scene: o, animations: o.animations || [] };
+  };
+  for (const p of (man.personnages || []).slice(0, 12)) {
+    try {
+      const g = await load(p.modele);
+      g.scene.traverse((o) => { // Mixamo FBX comes with Phong materials: switch to the game's lighting model
+        if (!o.isMesh || !o.material) return;
+        const one = (m) => (m.isMeshStandardMaterial ? m : new THREE.MeshStandardMaterial({ name: m.name, color: m.color, map: m.map, normalMap: m.normalMap || null, transparent: m.transparent, opacity: m.opacity, alphaTest: m.alphaTest, roughness: 0.78, metalness: 0 }));
+        o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material);
+      });
+      const s = g.scene; s.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(s, true), h = box.max.y - box.min.y || 1;
+      const clips = {};
+      for (const c of g.animations) { const n = c.name.replace(/^.*[|:]/, '').replace(/^Man_/, ''); if (KEYS[n]) clips[n] = c; }
+      for (const [k, file] of Object.entries(p.animations || {})) {
+        if (!KEYS[k]) continue;
+        const a = await load(file); if (a.animations[0]) { const c = a.animations[0].clone(); c.name = k; inPlace(c); clips[k] = c; }
+      }
+      if (!clips.Idle && !clips.Walk) continue;
+      MIX.push({ id: p.id, nom: p.nom || p.id, scene: s, scale: (p.taille || 1.75) / h, minY: box.min.y, clips });
+    } catch (e) { console.warn('Mixamo :', p.id, e); }
+  }
+  return MIX;
+}
+// keep walk and run cycles on the spot: the game moves the character itself
+function inPlace(clip) {
+  for (const t of clip.tracks) {
+    if (!/hips\.position$/i.test(t.name)) continue;
+    const v = t.values, x0 = v[0], z0 = v[2];
+    for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; }
+  }
+}
+
 const SKINS = ['#c68d64', '#a8714b', '#d9a57c', '#8a5a3a', '#e0b48f', '#b57d55'];
 const HAIR = ['#141110', '#2a1c12', '#3b2a1a', '#6b6b6b', '#c9c4bb'];
 const SHIRTS = ['#c8102e', '#f2efe7', '#1d5fb0', '#2c7a4b', '#e2b21c', '#7a2f1f', '#3a3a3f', '#8b5fbf', '#d9481c', '#5a8fbf', '#efe0c0'];
@@ -44,6 +88,18 @@ export class Character {
     this.root = new THREE.Group();
     this.look = look;
     this.anim = null; this.actions = {};
+    const M = look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
+    if (M) {
+      const model = SkeletonUtils.clone(M.scene);
+      model.scale.multiplyScalar(M.scale); model.position.y = -M.minY * M.scale;
+      model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+      this.model = model; this.root.add(model); this.mixamo = M.id;
+      this.mixer = new THREE.AnimationMixer(model);
+      for (const [k, c] of Object.entries(M.clips)) this.actions[k] = this.mixer.clipAction(c);
+      if (!this.actions.Run && this.actions.Walk) this.actions.Run = this.actions.Walk;
+      this.play(this.actions.Idle ? 'Idle' : 'Walk');
+      return;
+    }
     if (BASE) {
       const model = SkeletonUtils.clone(BASE.scene);
       model.scale.multiplyScalar(BASE.scale); model.position.y = -BASE.minY * BASE.scale;
@@ -99,7 +155,8 @@ export class Peds {
   constructor(scene, world, count) {
     this.scene = scene; this.world = world; this.list = []; this.r = rng(777);
     for (let i = 0; i < count; i++) {
-      const c = new Character(randomLook(this.r));
+      const look = randomLook(this.r); if (MIX.length && i % 2 === 0) look.mixamo = i >> 1;
+      const c = new Character(look);
       scene.add(c.root);
       const p = { c, block: null, t: 0, dir: 1, speed: 1.3, state: 'walk', timer: 0, vel: new THREE.Vector3(), talk: 0, active: false };
       c.root.visible = false;

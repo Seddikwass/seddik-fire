@@ -1,0 +1,11 @@
+{
+  "personnages": [
+    {
+      "id": "amel",
+      "nom": "Amel",
+      "modele": "amel.fbx",
+      "taille": 1.68,
+      "animations": { "Walk": "amel-marche.fbx", "Run": "amel-course.fbx", "Idle": "amel-repos.fbx", "Talking": "amel-parle.fbx" }
+    }
+  ]
+}

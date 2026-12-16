@@ -4,6 +4,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { loadCharacters, Peds } from './people.js';
+import { loadMixamo, Habitants } from './mixamo.js';
 import { Vehicle, collideVehicles } from './vehicles.js';
 import { Traffic, Police } from './traffic.js';
 import { Player } from './player.js';
@@ -58,8 +59,10 @@ async function boot() {
   await new Promise((r) => setTimeout(r, 30));
   const W = buildWorld(scene);
   W.water.material.uniforms.uSun.value.copy(sunDir);
-  loading('Habitants (animations rigged)…', 0.6);
+  loading('Habitants de Zarga (personnages Mixamo)…', 0.6);
+  const mixP = loadMixamo();
   try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
+  const mixGeos = await mixP;
 
   // vehicles
   for (const p of W.parked) new Vehicle(scene, p.type, p.x, p.z, p.h);
@@ -71,6 +74,8 @@ async function boot() {
   G.traffic = new Traffic(scene, W, hi ? 26 : 16);
   G.police = new Police(scene, W);
   G.peds = new Peds(scene, W, hi ? 32 : 16);
+  G.camera = camera;
+  G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : 20);
   G.missions = new Missions(scene, W, G.player);
   loading('Prêt', 1);
   initInput(canvas);
@@ -155,6 +160,7 @@ async function boot() {
       }
       collideVehicles(G.vehicles);
       G.peds.update(dt, focus);
+      G.habitants.update(dt, G.time);
       W.update(dt, G.time);
       // audio
       const v = pl.vehicle;

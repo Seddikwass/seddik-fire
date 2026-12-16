@@ -34,7 +34,7 @@ export class DayNight {
     const elev = s * THREE.MathUtils.degToRad(64), az = THREE.MathUtils.degToRad(100 + ((this.hour - 6) / 12) * 160);
     this.dir.setFromSphericalCoords(1, Math.PI / 2 - elev, az);
     const day = sm(-0.08, 0.22, s), night = 1 - sm(-0.14, 0.04, s), dusk = Math.exp(-(((s - 0.04) / 0.13) ** 2));
-    this.day = day; this.night = night;
+    this.day = day; this.night = night; this.dusk = dusk;
     const su = this.sky.material.uniforms; su.sunPosition.value.copy(this.dir);
     // the shadow-casting light is the sun by day, the moon by night
     if (s > -0.02) { this.lightDir.copy(this.dir); this.lightDir.y = Math.max(this.lightDir.y, 0.16); this.lightDir.normalize(); this.sun.intensity = 2.9 * day; this.sun.color.copy(this.sunLow).lerp(this.sunDay, sm(0.02, 0.4, s)); }

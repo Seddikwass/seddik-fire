@@ -20,8 +20,8 @@ const ODDS = { // chance of each weather by zone
 const ALIAS = { soleil: 'soleil', sun: 'soleil', nuages: 'nuages', clouds: 'nuages', pluie: 'pluie', rain: 'pluie', sable: 'sable', sand: 'sable' };
 
 export class Weather {
-  constructor({ scene, sky, sun, hemi, zone, hi, force }) {
-    Object.assign(this, { scene, sky, sun, hemi, hi });
+  constructor({ scene, sky, sun, hemi, zone, hi, force, W }) {
+    Object.assign(this, { scene, sky, sun, hemi, hi, W });
     this.odds = ODDS[zone] || ODDS.sahel; this.force = ALIAS[force] || null;
     this.kind = this.force || this.pick(); this.next = this.kind; this.k = { nuages: 0, pluie: 0, sable: 0 };
     this.k.nuages = this.kind === 'nuages' ? 1 : this.kind === 'pluie' ? 0.8 : 0; this.k.pluie = this.kind === 'pluie' ? 1 : 0; this.k.sable = this.kind === 'sable' ? 1 : 0;
@@ -43,6 +43,29 @@ export class Weather {
     this.sand = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xe0b27a, size: 0.16, transparent: true, opacity: 0, depthWrite: false }));
     this.sand.frustumCulled = false; this.sand.visible = false; scene.add(this.sand);
     this.wind = new THREE.Vector2(1, 0.35).normalize(); this.t = 0; this.flash = 0;
+    // wet ground: the road, pavements and cobbles get darker and shinier in the rain, then dry slowly
+    this.wet = this.k.pluie; this.wetMats = W && W.M ? ['road', 'side', 'cobble'].map((k) => W.M[k]).filter(Boolean).map((m) => ({ m, r: m.roughness, c: m.color.clone(), e: m.envMapIntensity ?? 1 })) : [];
+    // cloud layer: a wide sheet of drifting noise high above the town
+    this.clouds = new THREE.Mesh(new THREE.PlaneGeometry(5200, 5200, 1, 1), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+      uniforms: { uT: { value: 0 }, uCover: { value: 0.3 }, uDark: { value: 0 }, uLight: { value: new THREE.Color(1, 1, 1) }, uShade: { value: new THREE.Color(0.55, 0.6, 0.68) }, uOff: { value: new THREE.Vector2() } },
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
+        uniform float uT, uCover, uDark; uniform vec3 uLight, uShade; uniform vec2 uOff; varying vec2 vP;
+        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+          return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+        float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * n(p); p = p * 2.03 + 17.0; a *= 0.5; } return v; }
+        void main(){
+          vec2 p = (vP + uOff) * 0.0016;
+          float d = fbm(p + vec2(uT * 0.004, 0.0)), d2 = fbm(p * 2.2 - vec2(uT * 0.006, 0.0));
+          float c = smoothstep(1.0 - uCover, 1.0 - uCover + 0.32, d * 0.7 + d2 * 0.3);
+          float edge = 1.0 - smoothstep(1500.0, 2550.0, length(vP));
+          vec3 col = mix(uLight, uShade, smoothstep(0.3, 1.0, c) * 0.7 + uDark * 0.5);
+          gl_FragColor = vec4(col, c * edge * 0.92);
+        }` }));
+    this.clouds.rotation.x = -Math.PI / 2; this.clouds.position.y = 420; this.clouds.renderOrder = -0.5; this.clouds.frustumCulled = false;
+    scene.add(this.clouds);
   }
   pick(avoid) {
     let r = Math.random(), last = 'soleil';
@@ -69,6 +92,15 @@ export class Weather {
     f.far = this.base.far * (1 - 0.5 * p - 0.72 * s); f.near = this.base.near * (1 - 0.6 * p - 0.85 * s);
     this.scene.environmentIntensity *= 1 - 0.3 * c;
     if (G.bloom) G.bloom.strength *= 1 - 0.3 * s;
+    // cloud sheet follows the camera; its pattern stays put in the world and drifts with the wind
+    const cu = this.clouds.material.uniforms, dn = G.daynight;
+    this.clouds.position.x = cam.x; this.clouds.position.z = cam.z; cu.uOff.value.set(cam.x, -cam.z);
+    cu.uT.value = this.t * 60; cu.uCover.value = 0.22 + 0.55 * c + 0.1 * p; cu.uDark.value = 0.6 * p + 0.25 * c;
+    const day = dn ? dn.day : 1, dusk = dn ? dn.dusk || 0 : 0;
+    cu.uLight.value.setRGB(0.12 + 0.88 * day, 0.13 + 0.85 * day - 0.12 * dusk, 0.18 + 0.82 * day - 0.3 * dusk).lerp(this.ochre, 0.6 * s);
+    cu.uShade.value.setRGB(0.06 + 0.5 * day, 0.07 + 0.53 * day, 0.1 + 0.58 * day).lerp(this.ochre, 0.4 * s);
+    this.wet += ((p > 0.3 ? 1 : 0) - this.wet) * Math.min(1, dt * (p > 0.3 ? 0.08 : 0.02));
+    for (const w of this.wetMats) { w.m.roughness = w.r - (w.r - 0.28) * this.wet; w.m.color.copy(w.c).multiplyScalar(1 - 0.35 * this.wet); w.m.envMapIntensity = w.e * (1 + 1.6 * this.wet); }
     // lightning, now and then, in heavy rain
     if (p > 0.8 && Math.random() < dt * 0.04) { this.flash = 1; if (G.sfx && G.sfx.thunder) setTimeout(() => G.sfx.thunder(), 900 + Math.random() * 1500); }
     if (this.flash > 0) { this.hemi.intensity += this.flash * 2.5; this.flash = Math.max(0, this.flash - dt * 4); }

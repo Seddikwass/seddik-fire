@@ -98,7 +98,9 @@ export class Hud {
     c.translate(S / 2, S / 2); c.scale(zoom, zoom); c.rotate(yaw); // camera-up
     c.drawImage(m.canvas, -m.X(p.x), -m.Y(p.z));
     const dot = (x, z, col, r = 3.5) => { c.fillStyle = col; c.beginPath(); c.arc(m.X(x) - m.X(p.x), m.Y(z) - m.Y(p.z), r / zoom * 1.4, 0, Math.PI * 2); c.fill(); };
+    if (G.gps) G.gps.draw(c, (x) => m.X(x) - m.X(p.x), (z) => m.Y(z) - m.Y(p.z), 3.2 / zoom);
     for (const b of this.blips) dot(b.x, b.z, b.color, b.r || 3.5);
+    if (G.gps && G.gps.waypoint && !this.target) dot(G.gps.waypoint.x, G.gps.waypoint.z, '#b05cff', 5);
     for (const v of G.police ? G.police.cars : []) dot(v.pos.x, v.pos.z, Math.floor(G.time * 4) % 2 ? '#2a5cff' : '#ff3030', 3);
     if (this.target) dot(this.target.x, this.target.z, '#f2c21b', 5);
     c.restore();
@@ -121,11 +123,23 @@ export class Hud {
   }
   drawBig(p) {
     const cv = this.big.querySelector('canvas'), c = cv.getContext('2d'), m = this.W.map;
-    if (!this._bigInit) { this._bigInit = true; cv.width = m.canvas.width; cv.height = m.canvas.height; }
+    if (!this._bigInit) {
+      this._bigInit = true; cv.width = m.canvas.width; cv.height = m.canvas.height;
+      // click (or tap) the map to set a waypoint; click it again to remove it
+      cv.addEventListener('click', (e) => {
+        if (!G.gps) return;
+        const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * cv.width / m.s - m.ox, z = (e.clientY - r.top) / r.height * cv.height / m.s - m.oz;
+        const w = G.gps.waypoint;
+        if (w && Math.hypot(w.x - x, w.z - z) < 14) { G.gps.waypoint = null; this.toast('Repère retiré', ''); }
+        else { G.gps.waypoint = { x, z }; G.gps.t = 0; this.toast('Repère placé', this.target ? 'Le GPS suit d’abord la mission en cours.' : 'Suis la ligne violette.'); }
+      });
+    }
     c.drawImage(m.canvas, 0, 0);
     c.font = 'bold 11px Cairo, sans-serif'; c.textAlign = 'center';
     for (const k in PLACES) { const q = PLACES[k]; c.fillStyle = 'rgba(0,0,0,.55)'; const tw = c.measureText(q.name).width + 8; c.fillRect(m.X(q.x) - tw / 2, m.Y(q.z) - 9, tw, 14); c.fillStyle = '#fff'; c.fillText(q.name, m.X(q.x), m.Y(q.z) + 2); }
+    if (G.gps) G.gps.draw(c, m.X, m.Y, 4);
     for (const b of this.blips) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
+    if (G.gps && G.gps.waypoint) { const w = G.gps.waypoint; c.fillStyle = '#b05cff'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(m.X(w.x), m.Y(w.z)); c.lineTo(m.X(w.x) - 7, m.Y(w.z) - 16); c.lineTo(m.X(w.x) + 7, m.Y(w.z) - 16); c.closePath(); c.fill(); c.stroke(); }
     if (this.target) { c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(m.X(this.target.x), m.Y(this.target.z), 7, 0, 7); c.fill(); }
     c.fillStyle = '#c8102e'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(m.X(p.x), m.Y(p.z), 6, 0, 7); c.fill(); c.stroke();
   }

@@ -5,9 +5,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { GradeShader } from './grade.js';
 import { DayNight } from './daynight.js';
 import { Phone } from './phone.js';
 import { Weather } from './weather.js';
+import { Gps } from './gps.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
@@ -73,7 +76,7 @@ async function boot() {
   W.water.material.uniforms.uSun.value.copy(sunDir);
   if (params.has('heure')) G.save.hour = clamp(parseFloat(params.get('heure')) || 0, 0, 23.99);
   G.daynight = new DayNight({ scene, sky, sun, hemi, W, hi, fogDay: scene.fog.color.getHex() });
-  G.weather = new Weather({ scene, sky, sun, hemi, zone: V.zone, hi, force: params.get('meteo') });
+  G.weather = new Weather({ scene, sky, sun, hemi, zone: V.zone, hi, force: params.get('meteo'), W });
   // post-processing (high quality): light bloom on lamps, windows, headlights and the sun
   let composer = null;
   if (hi && renderer.capabilities.isWebGL2) {
@@ -84,6 +87,7 @@ async function boot() {
       G.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.45, 0.9);
       composer.addPass(G.bloom);
       composer.addPass(new OutputPass());
+      G.grade = new ShaderPass(GradeShader); composer.addPass(G.grade); document.body.classList.add('fx');
     } catch (e) { console.warn('Effets désactivés', e); composer = null; G.bloom = null; }
   }
   loading(`Habitants de ${V.name} (personnages Mixamo)…`, 0.6);
@@ -97,7 +101,7 @@ async function boot() {
   new Vehicle(scene, 'mobylette', 15, 277, Math.PI / 2, { color: '#1d5fb0' });
   new Vehicle(scene, 'taxi', -30, 277.5, -Math.PI / 2);
   if (!zarga) new Vehicle(scene, 'mobylette', 93, -205, Math.PI / 2, { color: '#c8102e' });
-  G.hud = new Hud(W); G.phone = new Phone();
+  G.hud = new Hud(W); G.phone = new Phone(); G.gps = new Gps(W);
   G.sfx = new Sfx();
   G.player = zarga ? new Player(scene, W, -6, 272.5, Math.PI) : new Player(scene, W, 84, -205, 0);
   if (!zarga) { G.save.visited[V.id] = true; (await import('./game.js')).writeSave(); }
@@ -280,7 +284,9 @@ async function boot() {
       const fp = pl.vehicle ? pl.vehicle.pos : pl.pos;
       G.daynight.update(live ? dt : 0, fp, pl.vehicle);
       G.weather.update(live ? dt : 0, camera.position);
+      if (G.grade) { const u = G.grade.uniforms, dn = G.daynight; u.uTime.value = G.time; u.uWarm.value = clamp(0.35 + dn.dusk * 0.65 - dn.night * 0.35, 0, 1); u.uVig.value = document.body.classList.contains('cine') ? 0.5 : 0.32; u.uSat.value = 1.08 - 0.25 * G.weather.k.pluie - 0.1 * G.weather.k.nuages; }
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
+      G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
       if (live) G.missions.update(dt);
     } else { // title: slow orbit over the corniche

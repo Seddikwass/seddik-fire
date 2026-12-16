@@ -31,3 +31,10 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **Téléphone de Seddik** (touche Tab, bouton 📱) : messages des personnages selon l'avancée de l'histoire, liste des missions, passeport des 24 gouvernorats, carte, réglages.
 - **Météo selon la région** : grand soleil, nuages, pluie fréquente au nord-ouest (Béja, Jendouba, Le Kef, Siliana), vent de sable au sud (Tozeur, Kébili, Tataouine…). Pluie avec orage, sable avec voile ocre, et le son qui va avec. Elle change toutes les quelques heures du jeu. Pour la forcer : `?meteo=pluie`, `?meteo=sable`, `?meteo=nuages`, `?meteo=soleil`.
 - **Vraies personnes Mixamo** : le jeu sait charger des personnes Mixamo animées (marche, course, repos) directement en FBX. Il suffit de déposer les fichiers dans `models/mixamo/` comme l'explique `models/mixamo/LISEZMOI.md`.
+
+## Étape 8 : rendu cinéma et GPS
+
+- **Étalonnage cinéma** (qualité haute) : lumière plus chaude au coucher du soleil, ombres légèrement bleutées, contraste doux, vignette, léger grain. En qualité basse, une vignette simple.
+- **Nuages** qui avancent avec le vent, plus nombreux quand il fait gris ou qu'il pleut, teintés d'ocre dans le vent de sable.
+- **Routes mouillées** : sous la pluie, la chaussée, les trottoirs et les pavés deviennent plus sombres et brillants, puis sèchent doucement.
+- **GPS** : une ligne violette suit les rues jusqu'à l'objectif, sur la mini-carte et la grande carte. Sur la grande carte (M), un clic place un repère ; un second clic dessus l'enlève.

@@ -149,3 +149,6 @@ body.cine #dialog { z-index: 31; bottom: calc(11vh + 14px); background: linear-g
 #phone .stamps span.v { opacity: 1; border-style: solid; border-color: #9fd3ff; } #phone .stamps span.f { opacity: 1; border: 2px solid var(--gold); background: rgba(242,194,27,.2); transform: rotate(-3deg); }
 /* météo : voile ocre du vent de sable */
 #tint { position: fixed; inset: 0; pointer-events: none; z-index: 2; background: radial-gradient(ellipse at center, rgba(214,150,80,calc(var(--sable, 0) * .6)), rgba(170,105,50,var(--sable, 0))); mix-blend-mode: multiply; }
+/* vignette légère quand les effets 3D sont coupés (qualité basse) */
+#tint::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.38) 100%); }
+body.fx #tint::after { display: none; }

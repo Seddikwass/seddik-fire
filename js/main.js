@@ -113,7 +113,7 @@ async function boot() {
   const tgt = new THREE.Vector3(), want = new THREE.Vector3();
   function updateCamera(dt) {
     const pl = G.player, v = pl.vehicle;
-    const sens = 0.0026;
+    const sens = 0.0026 * (G.settings.sens || 1);
     const mdx = input.mdx + input.look.x, mdy = input.mdy + input.look.y;
     if (mdx || mdy) { cam.yaw -= mdx * sens; cam.pitch = clamp(cam.pitch + mdy * sens, -0.25, 1.1); cam.lastMouse = G.time; }
     if (input.down('KeyJ')) cam.yaw += dt * 2; if (input.down('KeyL')) cam.yaw -= dt * 2;
@@ -151,7 +151,7 @@ async function boot() {
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
   $('play').onclick = async () => {
-    title.hidden = true; G.started = true; G.sfx.start(); $('hud').hidden = false;
+    title.hidden = true; G.started = true; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;
     if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock();
     if (!zarga) {
       G.hud.banner(`Bienvenue à ${V.fr}`, `${V.ar} · Gouvernorat de ${V.fr} · ${V.region}`);
@@ -168,6 +168,23 @@ async function boot() {
       G.save.intro = true; (await import('./game.js')).writeSave();
     }
   };
+  // ---------- settings (pause menu), kept in this browser ----------
+  const SK = 'seddik-gladiator-reglages';
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(SK) || '{}') || {}; } catch (e) { saved = {}; }
+  G.settings = Object.assign({ vol: 0.7, sens: 1, day: 60 }, saved);
+  const applySettings = () => {
+    localStorage.setItem(SK, JSON.stringify(G.settings));
+    if (G.sfx.master) G.sfx.master.gain.value = G.settings.vol;
+    G.daynight.speed = G.settings.day;
+  };
+  $('set-vol').value = G.settings.vol; $('set-sens').value = G.settings.sens; $('set-day').value = String(G.settings.day);
+  $('set-vol').oninput = (e) => { G.settings.vol = +e.target.value; applySettings(); };
+  $('set-sens').oninput = (e) => { G.settings.sens = +e.target.value; applySettings(); };
+  $('set-day').onchange = (e) => { G.settings.day = +e.target.value; applySettings(); };
+  $('set-q').textContent = G.quality === 'haut' ? 'Passer en graphismes économie (recharge)' : 'Passer en graphismes haut (recharge)';
+  $('set-q').onclick = () => { localStorage.setItem('seddik-gladiator-q', G.quality === 'haut' ? 'bas' : 'haut'); if (G.daynight) G.save.hour = G.daynight.hour; import('./game.js').then((m) => { m.writeSave(); location.reload(); }); };
+  applySettings();
+  G.onSfxStart = applySettings;
   $('help-btn').onclick = () => { $('help').hidden = !$('help').hidden; };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
@@ -177,7 +194,7 @@ async function boot() {
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
-    if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else { G.paused = !G.paused; $('pause').hidden = !G.paused; } }
+    if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else if ($('fin').hidden) { G.paused = !G.paused; $('pause').hidden = !G.paused; if (G.paused && document.exitPointerLock) document.exitPointerLock(); } }
     const live = G.started && !G.paused;
     const pl = G.player;
     if (live) {

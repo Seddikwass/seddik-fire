@@ -67,12 +67,19 @@
     <ul id="fin-stats"></ul>
     <p class="credits">Un jeu 100 % tunisien. Personnages Mixamo · moteur three.js · musique et sons faits maison.<br>Merci d'avoir joué !</p>
     <button id="fin-ok" class="go">Continuer à explorer la Tunisie</button></div></div>
-  <div id="pause" hidden><div class="panel"><h2>Pause</h2><p>Appuie sur <kbd>P</kbd> ou <kbd>Échap</kbd> pour reprendre.</p></div></div>
+  <div id="pause" hidden><div class="panel"><h2>Pause</h2>
+    <div class="settings">
+      <label>Volume <input id="set-vol" type="range" min="0" max="1" step="0.05"></label>
+      <label>Sensibilité de la caméra <input id="set-sens" type="range" min="0.4" max="2.2" step="0.1"></label>
+      <label>Vitesse du jour <select id="set-day"><option value="60">Normale (1 h = 1 min)</option><option value="120">Lente</option><option value="30">Rapide</option><option value="0">Heure arrêtée</option></select></label>
+      <button id="set-q" class="go"></button>
+    </div>
+    <p>Appuie sur <kbd>P</kbd> ou <kbd>Échap</kbd> pour reprendre.</p></div></div>
   <div id="touch" hidden>
     <div id="stick"><i></i></div>
     <div class="btns">
       <button data-key="KeyF">🚗</button><button data-key="KeyE">💬</button><button data-key="Space">⤒</button>
-      <button data-key="ShiftLeft">🏃</button><button data-key="KeyH">📯</button><button data-key="KeyM">🗺</button><button data-key="KeyN">🇹🇳</button><button data-key="KeyT">🚕</button><button data-key="KeyV">🚐</button>
+      <button data-key="ShiftLeft">🏃</button><button data-key="KeyH">📯</button><button data-key="KeyM">🗺</button><button data-key="KeyN">🇹🇳</button><button data-key="KeyT">🚕</button><button data-key="KeyV">🚐</button><button data-key="KeyP">⏸</button>
     </div>
   </div>
 </div>

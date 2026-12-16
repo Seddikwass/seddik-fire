@@ -104,3 +104,9 @@ body.is-touch #prompt { bottom: 190px; }
 #fin .credits { opacity: .75; font-size: 13px; }
 #fin button.go { margin-top: 14px; padding: 12px 20px; border: 0; border-radius: 12px; background: #c8102e; color: #fff; font: 700 16px Cairo, sans-serif; cursor: pointer; }
 #tun-prog { font: 700 14px Cairo, sans-serif; color: #2f6e4f; margin: 0 0 8px; }
+
+#pause .settings { display: grid; gap: 10px; margin: 10px 0 6px; text-align: left; font: 600 15px Cairo, sans-serif; min-width: min(380px, 84vw); }
+#pause .settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#pause .settings input[type=range] { width: 50%; accent-color: #c8102e; }
+#pause .settings select { font: 600 14px Cairo, sans-serif; padding: 4px; border-radius: 8px; }
+#pause button.go { padding: 10px 14px; border: 0; border-radius: 10px; background: #1d5fb0; color: #fff; font: 700 15px Cairo, sans-serif; cursor: pointer; }

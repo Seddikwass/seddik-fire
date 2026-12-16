@@ -29,7 +29,7 @@ export class DayNight {
   }
   label() { const h = Math.floor(this.hour), m = Math.floor((this.hour - h) * 60); return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; }
   update(dt, focus, vehicle) {
-    this.hour = (this.hour + dt / HOUR_SECONDS * (this.night > 0.5 ? 2 : 1)) % 24; G.hour = this.hour;
+    const spd = this.speed ?? HOUR_SECONDS; if (spd > 0) this.hour = (this.hour + dt / spd * (this.night > 0.5 ? 2 : 1)) % 24; G.hour = this.hour;
     const a = (this.hour - 6) / 24 * TAU, s = Math.sin(a);
     const elev = s * THREE.MathUtils.degToRad(64), az = THREE.MathUtils.degToRad(100 + ((this.hour - 6) / 12) * 160);
     this.dir.setFromSphericalCoords(1, Math.PI / 2 - elev, az);

@@ -770,19 +770,23 @@ export function buildWorld(scene, V = ZARGA) {
     }
     return hit;
   };
+  const HAYS = ['Hay Ennasr', 'Cité El Amal', 'Hay Ennour', 'Cité Ennozha', 'Hay El Wafa', 'Cité El Khadra', 'Hay Errimel', 'Hay El Bassatine', 'Cité Ezzouhour', 'Hay Essalem', 'Cité Ennakhil', 'Hay El Manar'];
+  let hh = 0; for (const ch of V.id) hh = (hh * 31 + ch.charCodeAt(0)) >>> 0;
+  const ZN = zarga ? { a: 'Hay Ezzitoun', b: 'Hay El Fell', souk: 'Souk El Blat', garage: 'Garage Lamine', sidi: 'Sidi Bahri' }
+    : { a: HAYS[hh % 12], b: HAYS[(hh >>> 4) % 12 === hh % 12 ? (hh + 5) % 12 : (hh >>> 4) % 12], souk: `Souk de ${V.name}`, garage: 'Garage du quartier', sidi: HAYS[(hh + 7) % 12] === HAYS[hh % 12] ? 'Hay El Marsa' : HAYS[(hh + 7) % 12] };
   W.zoneName = (x, z) => {
     if (x > MEDINA.x0 && x < MEDINA.x1 && z > MEDINA.z0 && z < MEDINA.z1) return 'La Médina';
     if (z > 286) return x < -120 ? PLACES.port.name : coast ? 'La Corniche' : 'La Promenade';
     const near = (b, r = 40) => Math.abs(x - b[0]) < r && Math.abs(z - b[1]) < r;
-    if (near([-80, -160])) return 'Souk El Blat';
+    if (near([-80, -160])) return ZN.souk;
     if (near([80, -240])) return 'Station Louage';
-    if (near([160, -80])) return 'Garage Lamine';
+    if (near([160, -80])) return ZN.garage;
     if (near([0, 0])) return PLACES.place.name;
     if (near([-80, 80])) return 'Jardin El Yasmine';
-    if (x > 120 && z > 120) return 'Sidi Bahri';
+    if (x > 120 && z > 120) return ZN.sidi;
     if (z > 200) return x < -120 ? PLACES.port.name : coast ? 'La Corniche' : 'La Promenade';
     if (Math.abs(x) <= 120 && Math.abs(z) <= 120) return 'Centre-ville';
-    return x < 0 ? 'Hay Ezzitoun' : 'Hay El Fell';
+    return x < 0 ? ZN.a : ZN.b;
   };
   // nearest point on a road lane (used for spawning)
   W.randomRoadPoint = (r = R) => { const [a, b] = W.edges[Math.floor(r() * W.edges.length)]; const t = 0.2 + r() * 0.6; return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, a, b }; };

@@ -146,7 +146,8 @@ async function boot() {
   const title = $('title');
   $('loading').hidden = true; title.hidden = false;
   if (!zarga) $('chap').textContent = `Monde ouvert · 100 % tunisien · Chapitre 2 : ${V.fr}`;
-  else if (G.save.done.cavale) $('chap').textContent = 'Monde ouvert · 100 % tunisien · Chapitre 2 : la route des gouvernorats';
+  else if (G.save.done.verite) $('chap').textContent = 'Monde ouvert · 100 % tunisien · Histoire terminée : explore les 24 gouvernorats';
+  else if (G.save.done.cavale) $('chap').textContent = Object.keys(G.save.local || {}).length >= 3 ? 'Monde ouvert · 100 % tunisien · Chapitre 3 : la chute d’El Hadj Mansour' : 'Monde ouvert · 100 % tunisien · Chapitre 2 : la route des gouvernorats';
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
   $('play').onclick = async () => {

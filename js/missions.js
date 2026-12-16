@@ -41,6 +41,9 @@ export class Missions {
       { id: 'brik', giver: 'zohra', title: 'Brik chaud', run: () => this.mBrik() },
       { id: 'louage', giver: 'moncef', title: 'Le louage de Moncef', run: () => this.mLouage() },
       { id: 'cavale', giver: 'lamine', title: 'La cavale de La Rouge', run: () => this.mCavale() },
+      { id: 'filature', giver: 'hedi', title: 'Dans l’ombre de Mansour', need: 3, run: () => this.mFilature() },
+      { id: 'course', giver: 'lamine', title: 'La course de la Corniche', run: () => this.mCourse() },
+      { id: 'verite', giver: 'zohra', title: 'Le jour de vérité', run: () => this.mVerite() },
     ] : [{ id: 'local-' + this.V.id, giver: 'zohra', title: `Spécialité de ${this.V.fr}`, run: () => this.mLocal() }];
     // La Rouge waits, locked, in Mansour's yard (in Zarga); after chapter 1 she follows Seddik
     if (this.zarga || G.save.done.cavale) this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
@@ -88,6 +91,8 @@ export class Missions {
     this.cleanup(); this.active = null;
   }
   next() { return this.STORY.find((m) => !G.save.done[m.id]); }
+  locals() { return Object.keys(G.save.local || {}).length; }
+  ready(m) { return !!m && (!m.need || this.locals() >= m.need); }
   // ---------- per-frame ----------
   update(dt) {
     const pl = this.player, p = pl.vehicle ? pl.vehicle.pos : pl.pos;
@@ -99,7 +104,7 @@ export class Missions {
     G.missionPrompt = false;
     for (const [k, g] of Object.entries(this.givers)) {
       g.c.update(dt);
-      const avail = !this.active && nx && nx.giver === k;
+      const avail = !this.active && this.ready(nx) && nx.giver === k;
       g.icon.visible = avail || (k === 'hedi' && !this.active);
       g.icon.arrow.position.y = 2.6 + Math.sin(G.time * 3 + g.gv.x) * 0.15; g.icon.rotation.y += dt;
       const d2 = (p.x - g.gv.x) ** 2 + (p.z - g.gv.z) ** 2;
@@ -113,13 +118,16 @@ export class Missions {
       }
     }
     if (!this.active && !G.hud.dlg && !this.taxi) {
-      G.hud.blips = Object.entries(this.givers).filter(([k]) => nx && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
+      G.hud.blips = Object.entries(this.givers).filter(([k]) => this.ready(nx) && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
       if (nx && !this._hint) { this._hint = nx.id; }
-      const where = this.zarga ? { zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage' } : { zohra: 'la marchande du souk' };
-      if (!nx) G.hud.blips.push({ x: this.givers.moncef.gv.x, z: this.givers.moncef.gv.z, color: '#3fa9f5', r: 5 });
-      G.hud.objective(nx ? `Va voir <b>${where[nx.giver]}</b> (point bleu)`
-        : this.zarga ? 'Chapitre 2 : va à pied à la <b>Station Louage</b> et appuie sur <kbd>V</kbd> pour visiter les 24 gouvernorats.'
-          : `Spécialité livrée ! Ramasse les jasmins, ou reprends un louage à la <b>station</b> (<kbd>V</kbd>).`);
+      const where = this.zarga ? { zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage', hedi: 'Hédi au Café El Bahja' } : { zohra: 'la marchande du souk' };
+      const waiting = nx && !this.ready(nx);
+      if (!nx || waiting) G.hud.blips.push({ x: this.givers.moncef.gv.x, z: this.givers.moncef.gv.z, color: '#3fa9f5', r: 5 });
+      const n = this.locals();
+      G.hud.objective(waiting ? `Chapitre 2 : livre la spécialité de <b>${nx.need} gouvernorats</b> (${n}/${nx.need}). À la <b>Station Louage</b>, à pied, appuie sur <kbd>V</kbd>.`
+        : nx ? `Va voir <b>${where[nx.giver]}</b> (point bleu)`
+          : this.zarga ? `Histoire terminée ! Continue la route : ${n}/24 spécialités livrées. Station Louage, touche <kbd>V</kbd>.`
+            : `Spécialité livrée ! Ramasse les jasmins, ou reprends un louage à la <b>station</b> (<kbd>V</kbd>).`);
     }
     this.updateTaxi(dt);
     this.updateJasmins(dt, p);
@@ -292,6 +300,101 @@ export class Missions {
     if (this.taxi) { this.scene.remove(this.taxi.c.root); this.taxi = null; }
     G.hud.toast(msg); G.hud.timer(null); G.hud.setTarget(null); G.hud.objective(null);
   }
+  // ---------- CHAPITRE 3 : la chute d'El Hadj Mansour ----------
+  async mFilature() {
+    await this.say([
+      ['Hédi', 'Ya Seddik, ness l blayed lkol t7ki 3lik. Tawa wa9t Mansour.', 'Seddik, on parle de toi dans tout le pays. C’est le moment de s’occuper de Mansour.'],
+      ['Hédi', 'Kamel, ra9el mte3ou, yhez wra9 mzawra fil camionnette.', 'Kamel, son homme de main, transporte de faux papiers dans sa camionnette bleue.'],
+      ['Hédi', 'Tab3ou men b3id. Ken y9arreb barcha, yfi9 bik !', 'Suis-le de loin. Si tu t’approches trop, il te repère !'],
+    ]);
+    const tr = G.traffic, W = this.W;
+    let best = null, bd = 1e9;
+    for (const [a, b] of W.edges) { const d = Math.hypot((a.x + b.x) / 2 - this.player.pos.x, (a.z + b.z) / 2 - this.player.pos.z); if (d > 30 && d < bd) { bd = d; best = [a, b]; } }
+    const van = new Vehicle(this.scene, 'camionnette', 0, 0, 0, { color: '#2f5d8a' });
+    van.ai = { from: best[0], to: best[1], next: null, speed: 0, cruise: 10.5, honk: 0, bump: 0 };
+    tr.place(van, best[0], best[1], 0.15); tr.list.push(van);
+    this.extra.push({ remove: (sc) => { van.remove(sc); const i = tr.list.indexOf(van); if (i >= 0) tr.list.splice(i, 1); } });
+    G.hud.setTarget(van.pos); G.hud.objective('Suis la <b>camionnette bleue de Kamel</b> sans te faire repérer');
+    let sus = 0, t = 0;
+    await this.until((dt) => {
+      const p = this.player.vehicle ? this.player.vehicle.pos : this.player.pos, d = Math.hypot(p.x - van.pos.x, p.z - van.pos.z);
+      t += dt; if (d < 12) sus += dt * 0.32; else sus = Math.max(0, sus - dt * 0.08);
+      G.hud.meter('Discrétion', Math.max(0, 1 - sus)); G.hud.blips = [{ x: van.pos.x, z: van.pos.z, color: '#d6402c', r: 5 }];
+      if (sus >= 1) this.fail('Kamel t’a repéré.');
+      if (d > 95) this.fail('Tu as perdu la camionnette.');
+      return t > 70;
+    });
+    van.ai.cruise = 0; G.hud.meter(null); G.hud.blips = [];
+    G.hud.bubble(van.root, 'Hna nest7a…', 'Bon, je m’arrête ici…', 3);
+    await this.until(() => van.ai.speed < 0.3);
+    await this.goTo(van.pos.x, van.pos.z, 'Kamel s’est arrêté. Approche-toi <b>à pied</b> de la camionnette', 4.5, true);
+    await this.say([
+      ['Seddik', 'Wra9 mte3 karhbet baba… w esm Mansour 3lihom.', 'Les papiers de la voiture de mon père… avec le nom de Mansour dessus.'],
+      ['Seddik', 'Sawwartou lkol. Lamine lazmou ychouf hedha.', 'Je prends tout en photo. Lamine doit voir ça.'],
+    ]);
+    addMoney(120); G.sfx.coin();
+  }
+  async mCourse() {
+    await this.say([
+      ['Lamine', 'Slim, weld Mansour, y9oul elli La Rouge ma3adch tejri.', 'Slim, le fils de Mansour, dit que La Rouge ne roule plus comme avant.'],
+      ['Lamine', 'Dar el Corniche fi d9i9a w 45 tsenya. Warrih chkoun Seddik !', 'Il a fait le tour de la Corniche en 1 min 45. Montre-lui qui est Seddik !'],
+    ]);
+    if (this.player.vehicle !== this.rouge) {
+      await this.goTo(this.rouge.pos.x, this.rouge.pos.z, 'Monte dans <b>La Rouge</b>', 4);
+      await this.until(() => this.player.vehicle === this.rouge);
+    }
+    const cps = [[120, -40], [40, -40], [40, 120], [-40, 200], [-40, 280], [120, 280], [200, 200], [200, 40], [160, -40]];
+    G.hud.banner('3… 2… 1… Yalla !', 'La course de la Corniche', '#c8102e');
+    await this.wait(1.5);
+    this.timeLeft = 105;
+    for (let i = 0; i < cps.length; i++) {
+      G.hud.blips = cps.slice(i + 1, i + 3).map(([x, z]) => ({ x, z, color: '#f2c21b', r: 4 }));
+      await this.goTo(cps[i][0], cps[i][1], `Course : point ${i + 1}/${cps.length}`, 10);
+      G.sfx.coin();
+    }
+    const left = this.timeLeft; this.timeLeft = null; G.hud.timer(null); G.hud.blips = [];
+    await this.say([
+      ['Lamine', 'Ya3ychek ! Slim yebki tawa !', `Bravo ! Il te restait ${Math.round(left)} secondes. Slim n’en revient pas !`],
+      ['Lamine', 'Zohra t7eb t7allik. 9alet "el youm youm el 7a9".', 'Zohra veut te voir. Elle a dit : « Aujourd’hui, c’est le jour de vérité. »'],
+    ]);
+    addMoney(150 + Math.round(left)); G.sfx.coin();
+  }
+  async mVerite() {
+    await this.say([
+      ['Zohra', 'Ya wlidi, el 7ouma lkol ma3ak. Lamine 3andou el wasl, w enti 3andek el tsawer.', 'Mon fils, tout le quartier est avec toi. Lamine a le reçu, et toi tu as les photos.'],
+      ['Zohra', 'Lem el chouhoud fil louage, w ija l blasset el Magana.', 'Rassemble les témoins dans le louage et viens à la Place de l’Horloge.'],
+      ['Zohra', 'El commissaire j7dhid. Ma y7ebbech Mansour.', 'Le nouveau commissaire est honnête. Il n’aime pas Mansour.'],
+    ]);
+    const van = new Vehicle(this.scene, 'louage', -122.5, -152, Math.PI, {}); this.extra.push(van);
+    await this.goTo(-122.5, -152, 'Monte dans le <b>louage</b>', 3.5);
+    await this.until(() => this.player.vehicle === van);
+    const stops = [['Lamine', PLACES.garage.x, PLACES.garage.z], ['Moncef', PLACES.station.x, PLACES.station.z], ['Hédi', PLACES.cafe.x, PLACES.cafe.z - 4]];
+    let n = 0;
+    for (const [who, x, z] of stops) {
+      await this.goTo(x, z, `Témoin ${n + 1}/3 : va chercher <b>${who}</b>`, 12);
+      await this.until(() => van.speed < 1.5 || this.player.vehicle !== van);
+      n++; G.sfx.door(); G.hud.toast(`${who} est monté dans le louage`, `${n}/3 témoins`);
+    }
+    await this.goTo(PLACES.place.x, PLACES.place.z, 'Direction la <b>Place de l’Horloge</b>', 18);
+    await this.until(() => van.speed < 1.5 || this.player.vehicle !== van);
+    const p = van.pos, sh = Math.sin(van.h), ch = Math.cos(van.h);
+    const mansour = new Character({ shirt: '#f4f1ea', shirt2: '#3a2f25', pants: '#3a2f25', skin: '#b07a52', hair: '#d8d4cc', shoes: '#111', hat: 'chechia' });
+    mansour.root.position.set(p.x + sh * 7, 0.15, p.z + ch * 7); mansour.root.rotation.y = van.h + Math.PI; this.scene.add(mansour.root); this.extra.push(mansour);
+    const cops = [-1.6, 1.6].map((o) => { const c = new Character(LOOKS.police); c.root.position.set(p.x + sh * 8.5 + ch * o, 0.15, p.z + ch * 8.5 - sh * o); c.root.rotation.y = van.h + Math.PI; this.scene.add(c.root); this.extra.push(c); return c; });
+    void cops;
+    await this.say([
+      ['El Hadj Mansour', 'Seddik ! Ched lsanek ! Kol chay fi Zarga mte3i !', 'Seddik ! Tais-toi ! Tout, à Zarga, m’appartient !'],
+      ['Lamine', 'Hedha el wasl : bou Seddik 5allas kol chay.', 'Voici le reçu : le père de Seddik avait tout remboursé.'],
+      ['Seddik', 'W hedhom tsawer el wra9 el mzawra.', 'Et voici les photos des faux papiers.'],
+      ['Le commissaire', 'Ya Hadj Mansour, et3adda m3ana lel markaz.', 'Hadj Mansour, vous nous suivez au poste.'],
+      ['Zohra', 'Zarga rja3et l wledha. Ya3ychek ya Gladiateur !', 'Zarga est rendue à ses enfants. Merci, Gladiateur !'],
+    ]);
+    addMoney(300); G.sfx.coin();
+    G.hud.banner('El Hadj Mansour est arrêté', '+300 DT · Fin de l’histoire de Seddik Gladiator', '#f2c21b');
+    await this.wait(3);
+    G.save.done.verite = true; writeSave();
+    G.hud.ending();
+  }
   // ---------- CHAPITRE 2: la spécialité de chaque gouvernorat ----------
   async mLocal() {
     const V = this.V, plat = (V.plat || 'la spécialité').split(/[,(·;]/)[0].trim();
@@ -321,6 +424,8 @@ export class Missions {
     G.save.local = G.save.local || {}; G.save.local[V.id] = true;
     const n = Object.keys(G.save.local).length;
     G.hud.banner(`${V.fr} : spécialité livrée`, `+${gain} DT · ${n} gouvernorat${n > 1 ? 's' : ''} sur 24`, '#f2c21b');
+    if (n >= 24 && !G.save.ambassadeur) { G.save.ambassadeur = true; writeSave(); await this.wait(3.5); addMoney(500); G.hud.banner('Ambassadeur des 24 gouvernorats', '+500 DT · Tu as goûté toute la Tunisie !', '#c8102e'); }
+    else if (n === 3 && !G.save.done.filature) { await this.wait(3.5); G.hud.toast('Chapitre 3 débloqué', 'Rentre à Zarga : Hédi t’attend au Café El Bahja.'); }
   }
   // ---------- jasmine (machmoum) collectibles ----------
   buildJasmins() {

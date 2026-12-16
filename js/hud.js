@@ -162,9 +162,21 @@ export class Hud {
       this.travel = travel;
       const h = this.tun.querySelector('h2'); if (h) h.innerHTML = travel ? 'Voyager en louage <span>اللواج</span>' : 'Les 24 gouvernorats <span>الولايات الأربع والعشرون</span>';
       for (const li of this.tunList.children) { const g = GOVS[+li.dataset.i]; li.classList.toggle('vu', !!(G.save.visited && G.save.visited[g.id])); }
+      const pr = $('tun-prog'); if (pr) pr.textContent = this.progress();
       const on = [...this.tunList.children].find((li) => li.classList.contains('on'));
       this.tunSelect(on ? +on.dataset.i : 0);
     }
+  }
+  progress() {
+    const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = Object.keys(G.save.local || {}).length;
+    return `Passeport : ${vis}/24 gouvernorats visités · ${loc}/24 spécialités livrées · ${G.save.jasmins.length} jasmins`;
+  }
+  ending() {
+    const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = Object.keys(G.save.local || {}).length;
+    const rows = [['Gouvernorats visités', `${vis}/24`], ['Spécialités livrées', `${loc}/24`], ['Jasmins ramassés', G.save.jasmins.length], ['Argent', `${G.save.money} DT`], ['Heure à Zarga', G.daynight ? G.daynight.label() : '']];
+    $('fin-stats').innerHTML = rows.map(([a, b]) => `<li>${a}</li><li><b>${b}</b></li>`).join('');
+    $('fin').hidden = false; G.paused = true; if (document.exitPointerLock) document.exitPointerLock();
+    $('fin-ok').onclick = () => { $('fin').hidden = true; G.paused = false; };
   }
   voyage(id) {
     if (id !== 'zarga' && G.save.money < FARE) { this.toast('Pas assez d’argent', `Le louage coûte ${FARE} DT. Fais le taxi ou ramasse des jasmins.`, 'alert'); return; }

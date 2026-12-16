@@ -24,9 +24,10 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - Ils discutent et saluent de temps en temps, se tournent vers toi et te font signe quand tu passes à pied, applaudissent ou lèvent les bras quand une voiture passe vite, et s'écartent si elle frôle le trottoir
 - Les passants qui marchent et ton héros restent les personnages animés libres de droits : les fichiers Mixamo de marche et de course ne sont pas encore dans le dépôt
 
-## Étape 4 — Graphisme moderne : jour et nuit
+## Étape 5 — Chapitre 3 : la chute d'El Hadj Mansour, passeport et fin
 
-- Cycle jour et nuit : le soleil se lève et se couche (une heure du jeu = une minute, la nuit passe deux fois plus vite), horloge en haut à droite.
-- La nuit : étoiles, clair de lune, fenêtres et enseignes allumées, lampadaires qui éclairent vraiment la rue autour de toi, phares et feux arrière des voitures, phares de ton véhicule.
-- En graphismes « haut » : effet de lumière (bloom) et anti-crénelage. Essai direct : `?heure=21`.
-- Téléphone : nouveau bouton 🚐 pour voyager en louage.
+- Le chapitre 3 se débloque à Zarga quand tu as livré la spécialité de 3 gouvernorats.
+- « Dans l'ombre de Mansour » (Hédi) : suis la camionnette de Kamel sans te faire repérer.
+- « La course de la Corniche » (Lamine) : bats le temps de Slim au volant de La Rouge.
+- « Le jour de vérité » (Zohra) : rassemble les témoins dans le louage, direction la Place de l'Horloge. Écran de fin avec ton bilan.
+- Passeport des 24 gouvernorats dans la carte (N) : villes visitées, spécialités livrées, jasmins. Bonus « Ambassadeur » à 24/24.

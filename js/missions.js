@@ -10,7 +10,7 @@ import { pick, rng } from './util.js';
 class Abort extends Error {}
 
 // Glowing checkpoint marker
-function makeMarker(color = 0xf2c21b) {
+export function makeMarker(color = 0xf2c21b) {
   const g = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
   const cyl = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 3.2, 32, 1, true), mat); cyl.position.y = 1.6;
@@ -84,6 +84,7 @@ export class Missions {
     this.extra = []; this.cast = null; G.missionPrompt = false;
   }
   async start(m) {
+    if (G.jobs && G.jobs.active) G.jobs.stop(null);
     this.active = m; G.hud.blips = [];
     if (m.id === 'filature') { G.hud.chapter('Chapitre 3', 'La vérité sur Mansour', 'Hédi a une piste. Suis-la sans te faire voir.'); await this.wait(5); }
     G.hud.banner(m.title, 'Mission');
@@ -125,7 +126,7 @@ export class Missions {
         if (input.hit('KeyE')) { if (avail) this.start(nx); else this.chat(k); } else if (travel && input.hit('KeyV')) G.hud.toggleTunisia(true, true);
       }
     }
-    if (!this.active && !G.hud.dlg && !this.taxi) {
+    if (!this.active && !G.hud.dlg && !this.taxi && !(G.jobs && G.jobs.active)) {
       G.hud.blips = Object.entries(this.givers).filter(([k]) => this.ready(nx) && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
       if (nx && !this._hint) { this._hint = nx.id; }
       const where = this.zarga ? { zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage', hedi: 'Hédi au Café El Bahja' } : { zohra: 'la marchande du souk' };
@@ -281,7 +282,7 @@ export class Missions {
   updateTaxi(dt) {
     const pl = this.player, v = pl.vehicle;
     if (!v || v.type !== 'taxi' || this.active) { if (this.taxi) this.endTaxi('Course annulée'); return; }
-    if (!this.taxi) { if (input.hit('KeyT')) this.startTaxi(); else if (!this._taxiTip) { this._taxiTip = true; G.hud.toast('Tu conduis un taxi', 'Appuie sur T pour chercher des clients.'); } return; }
+    if (!this.taxi) { if (input.hit('KeyT') && !(G.jobs && G.jobs.active)) this.startTaxi(); else if (!this._taxiTip) { this._taxiTip = true; G.hud.toast('Tu conduis un taxi', 'Appuie sur T pour chercher des clients.'); } return; }
     if (input.hit('KeyT')) return this.endTaxi('Service terminé');
     const t = this.taxi;
     t.left -= dt; G.hud.timer(t.left);

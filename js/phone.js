@@ -29,6 +29,12 @@ export class Phone {
       this.note = { ok: 'Lamine l’a garée dans la rue la plus proche. Le point bleu clair sur la carte te montre où.', money: 'Il te faut 10 DT pour la livraison.', driving: 'Tu es déjà au volant de celle-ci.', nowhere: 'Aucune rue libre près de toi. Essaie un peu plus loin.', none: 'Cette voiture est introuvable.' }[r];
       this.app = 'garage'; this.render(); return;
     }
+    if (app === 'job') {
+      const r = val === 'stop' ? (G.jobs.stop('Boulot arrêté'), 'stop') : G.jobs.start(val);
+      if (r === 'ok' || r === 'stop') { this.toggle(false); return; }
+      this.note = { busy: 'Finis d’abord ta mission ou ton service de taxi.', car: 'Monte d’abord sur un scooter ou dans une voiture.' }[r];
+      this.app = 'jobs'; this.render(); return;
+    }
     if (app === 'map') { this.toggle(false); G.hud.toggleBig(true); return; }
     if (app === 'tunisie') { this.toggle(false); G.hud.toggleTunisia(true); return; }
     if (app === 'settings') { this.toggle(false); G.paused = true; $('pause').hidden = false; return; }
@@ -52,6 +58,7 @@ export class Phone {
           <button data-app="tunisie"><i>🇹🇳</i>Tunisie</button>
           <button data-app="radio"><i>📻</i>Radio</button>
           <button data-app="garage"><i>🔧</i>Garage</button>
+          <button data-app="jobs"><i>💼</i>Boulots</button>
           <button data-app="settings"><i>⚙️</i>Réglages</button>
         </nav>
         <button class="close" data-app="close">Fermer (Tab)</button>`;
@@ -75,6 +82,15 @@ export class Phone {
       const on = G.sfx && G.sfx.radioOn, cur = G.sfx ? G.sfx.station ?? 0 : 0;
       body = `${back}<h3>Radio</h3><ul class="radio">${STATIONS.map((st, i) => `<li class="${on && cur === i ? 'on' : ''}"><button data-app="station" data-v="${i}"><b>${esc(st.name)}</b><span>${esc(st.genre)}</span>${on && cur === i ? `<em>« ${esc(G.sfx.track()[0])} » · ${esc(G.sfx.track()[1])}</em>` : ''}</button></li>`).join('')}</ul>
         <p class="money">La radio joue quand tu es au volant. Dans la voiture, <b>R</b> change de station.</p>`;
+    } else if (this.app === 'jobs') {
+      const a = G.jobs && G.jobs.active, key = G.ville ? G.ville.id : 'zarga', rec = G.save.chrono && G.save.chrono[key];
+      body = `${back}<h3>Boulots</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}
+        <ul class="radio">
+          <li><button data-app="job" data-v="livraison"><b>🛵 Livreur de quartier</b><span>5 commandes à livrer avant qu’elles refroidissent. Pourboire si tu es rapide.</span><em>Tournées finies : ${G.save.livraisons || 0}</em></button></li>
+          <li><button data-app="job" data-v="chrono"><b>⏱️ Contre-la-montre</b><span>Un circuit de portes vertes dans les rues de ${esc((G.ville && G.ville.fr) || 'Zarga')}. Médaille d’or, d’argent ou de bronze.</span><em>${rec ? `Ton record ici : ${rec} s` : 'Pas encore de record ici'}</em></button></li>
+        </ul>${a ? '<button class="close" data-app="job" data-v="stop">Arrêter le boulot en cours</button>' : ''}
+        <p class="money">Il faut être sur un scooter ou dans une voiture pour commencer.</p>`;
+      this.note = null;
     } else if (this.app === 'garage') {
       const cars = G.save.garage || [];
       body = `${back}<h3>Garage</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}${cars.length ? `<ul class="ms cars">${cars.map((c, i) => `<li class="ok"><span style="color:${c.color || '#fff'}">●</span>${esc((VEHICLES[c.type] || {}).name || c.type)}<button data-app="deliver" data-v="${i}">Faire livrer · 10 DT</button></li>`).join('')}</ul>`

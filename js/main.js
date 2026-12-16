@@ -13,6 +13,7 @@ import { Weather } from './weather.js';
 import { Gps } from './gps.js';
 import { Fx } from './fx.js';
 import { Garage } from './garage.js';
+import { Jobs } from './jobs.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
@@ -114,6 +115,7 @@ async function boot() {
   G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : 20);
   G.missions = new Missions(scene, W, G.player);
   G.garage = new Garage(scene, W);
+  G.jobs = new Jobs(scene, W);
   G.fx = new Fx(scene, hi ? 700 : 350);
   G.onTravel = () => { const u = new URL(location.href); u.searchParams.delete('ville'); setTimeout(() => location.replace(u.href), 400); };
   loading('Prêt', 1);
@@ -296,7 +298,7 @@ async function boot() {
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
-      if (live) { G.missions.update(dt); G.garage.update(dt); }
+      if (live) { G.missions.update(dt); G.jobs.update(dt); G.garage.update(dt); }
       G.fx.update(live ? dt : 0, camera, 1 - 0.75 * G.daynight.night);
     } else { // title: slow orbit over the corniche
       const t = performance.now() / 1000 * 0.05;

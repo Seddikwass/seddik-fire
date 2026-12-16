@@ -45,3 +45,10 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **Voitures abîmées** : chaque choc use la voiture. Une jauge sous le compteur montre son état ; le capot fume quand elle souffre, puis le moteur tombe en panne avec de petites flammes. Les dérapages laissent de la fumée de pneus.
 - **Garage** (cercle bleu dans le Garage Lamine, point bleu vif sur la carte, touche **E**) : réparer, repeindre en 8 couleurs (Blanc jasmin, Bleu Sidi Bou, Rouge harissa…) et acheter des voitures avec l’argent des missions, dont deux nouveaux modèles originaux : *La Gazelle* (coupé sport) et *Le Sahara* (4x4).
 - **Téléphone** : nouvelles apps *Radio* (choisir une station) et *Garage* (faire livrer une de tes voitures dans la rue la plus proche, 10 DT). Tes voitures t’attendent dans le garage de chaque ville.
+
+## Étape 10 : petits boulots
+
+- Nouvelle app **Boulots** dans le téléphone (il faut être sur un scooter ou dans une voiture) :
+  - **Livreur de quartier** : 5 commandes à livrer (lablabi, fricassé, bambalouni…) avant qu’elles refroidissent, avec le GPS. Plus tu es rapide, plus le pourboire est gros, et la tournée complète rapporte un bonus.
+  - **Contre-la-montre** : un circuit de 10 portes vertes tiré au hasard dans les rues de la ville. Médaille d’or, d’argent ou de bronze, et un record gardé pour chaque ville.
+- Un boulot s’arrête tout seul si une mission de l’histoire commence.

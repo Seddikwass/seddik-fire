@@ -13,6 +13,7 @@ import { Weather } from './weather.js';
 import { Gps } from './gps.js';
 import { Fx } from './fx.js';
 import { Stunts } from './stunts.js';
+import { Photo } from './photo.js';
 import { Garage } from './garage.js';
 import { Jobs } from './jobs.js';
 import { G, loadSave } from './game.js';
@@ -117,6 +118,7 @@ async function boot() {
   G.missions = new Missions(scene, W, G.player);
   G.garage = new Garage(scene, W);
   G.stunts = new Stunts(scene, W);
+  G.photo = new Photo(camera, renderer, W);
   G.jobs = new Jobs(scene, W);
   G.fx = new Fx(scene, hi ? 700 : 350);
   G.onTravel = () => { const u = new URL(location.href); u.searchParams.delete('ville'); setTimeout(() => location.replace(u.href), 400); };
@@ -257,12 +259,15 @@ async function boot() {
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
-    if (G.garage.open && input.hit('KeyP', 'Escape', 'KeyE')) G.garage.show(false);
+    if (G.photo.on && input.hit('KeyK', 'Escape', 'KeyP')) G.photo.toggle(false);
+    else if (G.photo.on) { /* photo mode */ }
+    else if (G.garage.open && input.hit('KeyP', 'Escape', 'KeyE')) G.garage.show(false);
     else if (G.garage.open) { /* garage menu is open */ }
+    else if (input.hit('KeyK') && G.started) G.photo.toggle(true);
     else if (input.hit('Tab') && G.started && $('fin').hidden && $('pause').hidden && !G.intro && !G.hud.dlg) G.phone.toggle();
     else if (input.hit('KeyP', 'Escape') && G.started && G.phone.open) G.phone.toggle(false);
     else if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else if ($('fin').hidden) { G.paused = !G.paused; $('pause').hidden = !G.paused; if (G.paused && document.exitPointerLock) document.exitPointerLock(); } }
-    const live = G.started && !G.paused;
+    const live = G.started && !G.paused && !G.photo.on;
     if (live && G.slow > 0) { G.slow -= dt; dt *= 0.35; } // slow motion during a jump
     const pl = G.player;
     if (live) {
@@ -293,7 +298,7 @@ async function boot() {
       G.hud.wanted(G.police.level);
     }
     if (G.started) {
-      updateCamera(live ? dt : 0);
+      if (G.photo.on) G.photo.update(dt); else updateCamera(live ? dt : 0);
       const fp = pl.vehicle ? pl.vehicle.pos : pl.pos;
       G.daynight.update(live ? dt : 0, fp, pl.vehicle);
       G.weather.update(live ? dt : 0, camera.position);
@@ -311,6 +316,7 @@ async function boot() {
       G.weather.update(dt, camera.position);
     }
     if (composer) composer.render(dt); else renderer.render(scene, camera);
+    if (G.photo.on) G.photo.afterRender();
     input.endFrame();
     frames++; fpsT += dt; if (fpsT > 1) { G.fps = frames / fpsT; frames = 0; fpsT = 0; if (params.has('debug')) $('zone').title = Math.round(G.fps) + ' fps · ' + renderer.info.render.calls + ' draws'; }
   }

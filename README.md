@@ -58,3 +58,9 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **6 rampes orange par ville**, posées au milieu de rues droites (la circulation passe à côté). Elles sont en orange sur la mini-carte tant que tu ne les as pas sautées.
 - Fonce dessus en voiture ou à scooter : la voiture décolle, le temps ralentit un instant, puis elle retombe. Un atterrissage trop dur abîme la voiture.
 - Premier saut réussi sur une rampe : **30 DT** et une bannière « Saut réussi k/6 ». Les 6 rampes d’une ville : **150 DT** de plus. Le total de sauts est dans le passeport.
+
+## Étape 12 : mode photo
+
+- Touche **K** (ou 📸 sur écran tactile) : le jeu se fige, l’interface disparaît et la caméra devient libre autour de Seddik (souris pour regarder, ZQSD pour bouger, Espace et Maj pour monter et descendre, molette ou + / − pour zoomer).
+- 5 filtres avec les touches **1 à 5** : Naturel, Pellicule chaude, Noir et blanc, Bleu Sidi Bou, Couchant de Tozeur.
+- **Entrée** ou le bouton « Enregistrer la photo » télécharge l’image en PNG, avec le filtre et la signature « SEDDIK GLADIATOR · ville ».

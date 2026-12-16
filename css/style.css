@@ -190,3 +190,16 @@ body.fx #tint::after { display: none; }
 #phone .radio b { display: block; font-size: 16px; } #phone .radio span { display: block; font-size: 12px; opacity: .8; } #phone .radio em { display: block; font-size: 12px; margin-top: 3px; color: var(--gold); }
 #phone .cars li { justify-content: space-between; } #phone .cars button { margin-left: auto; border: 0; border-radius: 10px; padding: 5px 9px; background: #3aa0ff; color: #fff; font: 700 12px Cairo, sans-serif; cursor: pointer; }
 body.cine #radio { opacity: 0; }
+
+/* photo mode */
+body.photo #hud > :not(#photo):not(#touch) { display: none !important; }
+body.photo #touch > :not(#stick):not(.btns) { display: none; }
+#photo { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: min(94vw, 760px); background: rgba(12, 14, 20, 0.62); backdrop-filter: blur(8px); color: #f4efe4; border-radius: 14px; padding: 10px 14px; font-size: 13px; display: grid; gap: 6px; pointer-events: auto; text-align: center; }
+#photo[hidden] { display: none; }
+#photo b { font-size: 14px; letter-spacing: 0.04em; }
+#photo .pf { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+#photo .pf i { font-style: normal; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+#photo .pf i.on { background: #f2c21b; color: #1b1b1b; font-weight: 700; }
+#photo small { opacity: 0.8; }
+#photo button { justify-self: center; border: 0; border-radius: 999px; padding: 7px 16px; background: #f2c21b; color: #1b1b1b; font-weight: 700; cursor: pointer; }
+#photo em { font-style: normal; color: #9fe3b0; min-height: 1em; }

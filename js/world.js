@@ -1,8 +1,9 @@
 // Zarga: a fictional Tunisian coastal city, built procedurally.
 import * as THREE from 'three';
 import { G } from './game.js';
-import { R, box, cyl, sph, cone, paint, merge, planarUV, pick, range, clamp, TAU } from './util.js';
+import { R, reseed, box, cyl, sph, cone, paint, merge, planarUV, pick, range, clamp, TAU } from './util.js';
 import * as T from './textures.js';
+import { ZARGA, MONUMENTS } from './governorates.js';
 
 export const LINES = [-280, -200, -120, -40, 40, 120, 200, 280];
 export const HALF_ROAD = 6;
@@ -78,8 +79,12 @@ class Colliders {
   }
 }
 
-export function buildWorld(scene) {
-  const W = { colliders: new Colliders(), nodes: new Map(), edges: [], blocks: [], parked: [], givers: {}, jasmins: [], flags: [], boats: [], mapRects: [], pedBlocks: [] };
+export function buildWorld(scene, V = ZARGA) {
+  reseed(V.id === 'zarga' ? 216216 : [...V.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
+  const zarga = V.id === 'zarga', coast = V.water === 'mer';
+  PLACES.port.name = coast ? `Port de ${V.name}` : V.water === 'chott' ? 'Bord du chott' : 'Bord du lac';
+  PLACES.place.name = zarga ? "Place de l'Horloge" : MONUMENTS[V.lm];
+  const W = { ville: V, colliders: new Colliders(), nodes: new Map(), edges: [], blocks: [], parked: [], givers: {}, jasmins: [], flags: [], boats: [], mapRects: [], pedBlocks: [] };
   const C = W.colliders;
   const aniso = Math.min(8, G.maxAniso);
   const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -176,6 +181,8 @@ export function buildWorld(scene) {
     const m = new THREE.Mesh(g, M.sand); m.receiveShadow = true; scene.add(m);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3000).rotateX(-Math.PI / 2).translate(0, -0.7, SEA_Z + 1490), makeWater());
     scene.add(sea); W.water = sea;
+    const WC = { lac: ['#24525a', '#3f8a86', '#c9dbd6'], chott: ['#cbbba6', '#efe6d7', '#fbf6ee'] }[V.water];
+    if (WC) { const u = sea.material.uniforms; u.uDeep.value.set(WC[0]); u.uShallow.value.set(WC[1]); u.uSky.value.set(WC[2]); }
     // quay + promenade
     stoneBox(620, 1.6, 1.2, 0, -0.65, SEA_Z + 0.4);
     A.side.push(planarUV(box(620, 0.15, 8.6, 0, 0.075, 290.2, '#fff'), 1 / 8).deleteAttribute('color'));
@@ -188,9 +195,9 @@ export function buildWorld(scene) {
     stoneBox(8, 1.2, PIER.z1 - SEA_Z + 2, -200, -0.45, (PIER.z1 + SEA_Z) / 2);
     { const g2 = new THREE.BoxGeometry(8, 0.1, PIER.z1 - SEA_Z + 2); g2.translate(-200, 0.2, (PIER.z1 + SEA_Z) / 2); A.wood.push(planarUV(g2, 1 / 3)); }
     const lx = -200, lz = PIER.z1 - 4;
-    A.trim.push(cyl(1.6, 2.0, 12, 16, lx, 6, lz, '#f4f2ec'), cyl(1.62, 1.82, 1.6, 16, lx, 4, lz, '#c9302c'), cyl(1.52, 1.62, 1.6, 16, lx, 9, lz, '#c9302c'),
+    if (coast) A.trim.push(cyl(1.6, 2.0, 12, 16, lx, 6, lz, '#f4f2ec'), cyl(1.62, 1.82, 1.6, 16, lx, 4, lz, '#c9302c'), cyl(1.52, 1.62, 1.6, 16, lx, 9, lz, '#c9302c'),
       cyl(2.3, 2.3, 0.3, 16, lx, 12.2, lz, '#2a2a2a'), cyl(1.0, 1.0, 1.8, 12, lx, 13.2, lz, '#ffeeaa'), cone(1.3, 1.4, 12, lx, 14.8, lz, '#c9302c'));
-    C.add(lx - 2, lx + 2, lz - 2, lz + 2, 'b').h = 14;
+    if (coast) C.add(lx - 2, lx + 2, lz - 2, lz + 2, 'b').h = 14;
     W.lighthouse = new THREE.PointLight(0xffe2a0, 0, 60); W.lighthouse.position.set(lx, 13.2, lz); scene.add(W.lighthouse);
     flag(-196.8, PIER.z1 - 9, 7);
     // boats
@@ -200,7 +207,7 @@ export function buildWorld(scene) {
       return e;
     })();
     const boatCols = ['#1d5fb0', '#e0e0dc', '#2c7a4b', '#c9302c', '#e2b21c'];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < (coast ? 8 : 0); i++) {
       const side = i % 2 ? 1 : -1, bz = SEA_Z + 9 + Math.floor(i / 2) * 9;
       const hg = paint(hull.clone(), boatCols[i % 5]);
       const parts = [hg, box(2.2, 0.15, 5.2, 0, 0.62, 0, '#f4efe2'), box(1.2, 1.0, 1.4, 0, 1.2, -0.8, '#ffffff'), cyl(0.05, 0.05, 4, 6, 0, 2.6, 0.8, '#6b5a43')];
@@ -211,9 +218,10 @@ export function buildWorld(scene) {
     // mountains (Djebel Zarga) and an island offshore
     const mg = [];
     const mtn = (x, z, r, h, c) => { const g3 = new THREE.ConeGeometry(r, h, 9, 3); const p = g3.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < h / 2 - 0.1) { p.setX(i, p.getX(i) * range(0.85, 1.15)); p.setZ(i, p.getZ(i) * range(0.85, 1.15)); p.setY(i, p.getY(i) + range(-h * 0.06, h * 0.06)); } g3.translate(x, h / 2 - 4, z); mg.push(paint(g3, c)); };
-    for (let i = 0; i < 26; i++) { const a = -Math.PI + (i / 25) * Math.PI; const r = range(620, 900); mtn(Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.9 - 120, range(120, 220), range(60, 150), pick(['#8d8a62', '#7b7a55', '#9a8f68', '#6f7350'])); }
-    mtn(-420, -760, 200, 230, '#7d7b58'); mtn(-300, -790, 170, 200, '#86835e');
-    mtn(520, 1300, 160, 110, '#7d7b58'); mtn(620, 1350, 90, 70, '#86835e');
+    const MP = { sud: ['#d9a35f', '#c98f4e', '#e2b46f', '#cf9a58'], nordouest: ['#5f7a45', '#6b8550', '#587240', '#74895a'], centre: ['#a58a5e', '#9b8257', '#b09566', '#8f7b55'] }[V.zone] || ['#8d8a62', '#7b7a55', '#9a8f68', '#6f7350'];
+    for (let i = 0; i < 26; i++) { const a = -Math.PI + (i / 25) * Math.PI; const r = range(620, 900); mtn(Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.9 - 120, range(120, 220), V.zone === 'sud' ? range(35, 80) : range(60, 150), pick(MP)); }
+    mtn(-420, -760, 200, V.zone === 'sud' ? 90 : 230, MP[0]); mtn(-300, -790, 170, V.zone === 'sud' ? 70 : 200, MP[1]);
+    if (coast) { mtn(520, 1300, 160, 110, '#7d7b58'); mtn(620, 1350, 90, 70, '#86835e'); }
     const mm = new THREE.Mesh(merge(mg), std({ vertexColors: true, flatShading: true, roughness: 1 }));
     scene.add(mm);
   }
@@ -283,6 +291,14 @@ export function buildWorld(scene) {
     downtown: [['mo', 0.65], ['wb', 0.35]], sidi: [['wb', 0.85], ['wg', 0.15]], res: [['wb', 0.45], ['wg', 0.25], ['oc', 0.3]],
     port: [['oc', 0.7], ['wb', 0.3]], medina: [['oc', 0.45], ['wg', 0.33], ['wb', 0.22]],
   };
+  const ZK = {
+    nord: { res: [['wb', 0.55], ['wg', 0.3], ['oc', 0.15]], sidi: [['wb', 0.7], ['wg', 0.3]] },
+    nordouest: { res: [['oc', 0.4], ['wb', 0.35], ['mo', 0.25]], downtown: [['mo', 0.5], ['oc', 0.3], ['wb', 0.2]] },
+    sahel: { res: [['wb', 0.75], ['oc', 0.25]], downtown: [['wb', 0.55], ['mo', 0.45]] },
+    centre: { res: [['oc', 0.55], ['wb', 0.3], ['mo', 0.15]], medina: [['oc', 0.6], ['wb', 0.4]] },
+    sud: { res: [['oc', 0.65], ['mo', 0.35]], downtown: [['mo', 0.6], ['oc', 0.4]], sidi: [['oc', 0.6], ['wb', 0.4]], port: [['oc', 0.8], ['mo', 0.2]], medina: [['oc', 0.8], ['mo', 0.2]] },
+  };
+  Object.assign(KINDS, ZK[V.zone] || {});
   const kindFor = (st) => { const l = KINDS[st] || KINDS.res; let r = R(); for (const [k, p] of l) { if ((r -= p) <= 0) return k; } return l[0][0]; };
   const FLOORS = { downtown: [3, 7], sidi: [1, 2], res: [2, 4], port: [2, 3] };
 
@@ -345,6 +361,7 @@ export function buildWorld(scene) {
   for (let x = -284; x <= 284; x += 12) { if ((x > -214 && x < -186) || (x > -16 && x < 16)) continue; palm(x, 288.6, 1.05); }
 
   function buildPlace(cx, cz) {
+    if (!zarga) return buildLandmark(V.lm, cx, cz);
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       const g = new THREE.BoxGeometry(18, 0.12, 18); g.translate(cx + sx * 17, 0.2, cz + sz * 17); A.grass.push(planarUV(g, 1 / 6));
       palm(cx + sx * 17, cz + sz * 17, 1.1); tree(cx + sx * 22, cz + sz * 12, 1);
@@ -362,6 +379,152 @@ export function buildWorld(scene) {
     A.trim.push(cyl(3.6, 3.8, 0.8, 20, x, 0.55, z, '#d8cdb5'), cyl(0.5, 0.7, 2.2, 10, x, 1.2, z, '#d8cdb5'), cyl(1.2, 0.6, 0.4, 14, x, 2.3, z, '#d8cdb5'));
     const w = new THREE.Mesh(new THREE.CircleGeometry(3.3, 20).rotateX(-Math.PI / 2), std({ color: 0x2f8fb0, roughness: 0.15, metalness: 0.1 })); w.position.set(x, 0.85, z); scene.add(w);
     C.add(x - 3.4, x + 3.4, z - 3.4, z + 3.4, 'p');
+  }
+  // ---------- Chapitre 2 : le monument de chaque gouvernorat ----------
+  function merlons(x, y, z, w, d, col, step = 1.4) {
+    for (let t = -w / 2 + 0.4; t <= w / 2 - 0.3; t += step) { A.trim.push(box(0.6, 0.7, 0.6, x + t, y + 0.35, z - d / 2 + 0.3, col), box(0.6, 0.7, 0.6, x + t, y + 0.35, z + d / 2 - 0.3, col)); }
+    for (let t = -d / 2 + 0.4 + step; t <= d / 2 - 0.4 - step; t += step) { A.trim.push(box(0.6, 0.7, 0.6, x - w / 2 + 0.3, y + 0.35, z + t, col), box(0.6, 0.7, 0.6, x + w / 2 - 0.3, y + 0.35, z + t, col)); }
+  }
+  function solid(x0, x1, z0, z1, h, tag = 'b') { const b = C.add(x0, x1, z0, z1, tag); b.h = h; return b; }
+  function grassCorners(cx, cz, palms = true) {
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const g = new THREE.BoxGeometry(14, 0.12, 14); g.translate(cx + sx * 25, 0.2, cz + sz * 25); A.grass.push(planarUV(g, 1 / 6));
+      if (palms) palm(cx + sx * 25, cz + sz * 25, 1.05);
+    }
+  }
+  function buildLandmark(lm, cx, cz) {
+    flag(cx + 30, cz + 30, 11);
+    for (const [bx, bz, r] of [[-30, 10, Math.PI / 2], [30, -10, Math.PI / 2], [10, -30, 0], [-10, 30, 0]]) A.trim.push(box(2.4, 0.45, 0.7, cx + bx, 0.4, cz + bz, '#8b6b45', r));
+    const LM = {
+      minaret() { // minaret carré à trois étages, façon Grande Mosquée de Kairouan / Zitouna
+        const col = '#d7bf93';
+        stoneBox(7, 14, 7, cx, 7, cz); A.trim.push(box(7.6, 0.6, 7.6, cx, 14.3, cz, col)); merlons(cx, 14.6, cz, 7.6, 7.6, col);
+        stoneBox(5.2, 6, 5.2, cx, 17.6, cz); A.trim.push(box(5.6, 0.5, 5.6, cx, 20.8, cz, col)); merlons(cx, 21, cz, 5.6, 5.6, col, 1.3);
+        stoneBox(3.6, 3.6, 3.6, cx, 22.8, cz);
+        const dg = new THREE.SphereGeometry(1.9, 16, 8, 0, TAU, 0, Math.PI / 2); dg.translate(cx, 24.6, cz); A.trim.push(paint(dg, '#ece3cd'), sph(0.3, cx, 26.7, cz, '#e4c45a'));
+        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, s = Math.sin(a), c = Math.cos(a); for (const y of [5, 10]) A.trim.push(box(1.1, 2.2, 0.12, cx + s * 3.52, y, cz + c * 3.52, '#3a2c1e', a)); A.trim.push(box(0.9, 1.8, 0.12, cx + s * 2.62, 18, cz + c * 2.62, '#3a2c1e', a)); }
+        solid(cx - 3.6, cx + 3.6, cz - 3.6, cz + 3.6, 27);
+        // cour à arcades
+        for (const s of [-1, 1]) for (let t = -12; t <= 12; t += 3) {
+          if (Math.abs(t) < 4) continue;
+          for (const [x, z] of [[cx + t, cz + s * 13], [cx + s * 13, cz + t]]) { A.trim.push(cyl(0.3, 0.32, 4, 8, x, 2, z, '#efe7d6'), box(0.8, 0.3, 0.8, x, 4.1, z, '#d9c49a')); C.add(x - 0.35, x + 0.35, z - 0.35, z + 0.35, 'p'); }
+          A.trim.push(box(3.1, 0.7, 0.9, cx + t, 4.6, cz + s * 13, '#efe7d6'), box(0.9, 0.7, 3.1, cx + s * 13, 4.6, cz + t, '#efe7d6'));
+        }
+        mapBld.push([cx - 3.5, cz - 3.5, 7, 7, '#e9dcc0']);
+        grassCorners(cx, cz);
+      },
+      ribat() { // forteresse carrée et sa tour de guet (Ribat de Sousse / Monastir, forts du Nord)
+        const col = '#cdb282', h = 8, th = 1.6, L = 26, x0 = cx - L / 2, x1 = cx + L / 2, z0 = cz - L / 2, z1 = cz + L / 2;
+        const wall = (ax, bx, az, bz) => { stoneBox(bx - ax, h, bz - az, (ax + bx) / 2, h / 2, (az + bz) / 2); solid(ax, bx, az, bz, h); };
+        wall(x0, x1, z0, z0 + th); wall(x0, x0 + th, z0, z1); wall(x1 - th, x1, z0, z1); wall(x0, cx - 2.6, z1 - th, z1); wall(cx + 2.6, x1, z1 - th, z1);
+        stoneBox(5.2, 2.4, th, cx, h - 1.2, z1 - th / 2); A.trim.push(box(4.4, 0.4, th + 0.2, cx, h - 2.6, z1 - th / 2, '#8a6a42'));
+        merlons(cx, h, cz, L, L, col);
+        for (const [tx, tz] of [[x0, z1], [x1, z0], [x1, z1]]) { A.trim.push(cyl(2.4, 2.6, h + 2, 14, tx, (h + 2) / 2, tz, '#c9ac7c'), cyl(2.7, 2.7, 0.6, 14, tx, h + 2.3, tz, col)); solid(tx - 2.5, tx + 2.5, tz - 2.5, tz + 2.5, h + 2); }
+        A.trim.push(cyl(3.2, 3.5, 20, 16, x0, 10, z0, '#c9ac7c'), cyl(3.6, 3.6, 0.6, 16, x0, 20.3, z0, col), cyl(1.4, 1.4, 2.2, 10, x0, 21.7, z0, '#efe7d6'));
+        const dg = new THREE.SphereGeometry(1.45, 12, 6, 0, TAU, 0, Math.PI / 2); dg.translate(x0, 22.8, z0); A.trim.push(paint(dg, '#efe7d6'));
+        solid(x0 - 3.4, x0 + 3.4, z0 - 3.4, z0 + 3.4, 23);
+        A.sand.push(planarUV(box(L - 2 * th, 0.1, L - 2 * th, cx, 0.2, cz, '#fff'), 1 / 8).deleteAttribute('color'));
+        mapBld.push([x0, z0, L, L, '#bfa36f']);
+        W.jasmins.push([cx + 6, cz + 4]);
+        grassCorners(cx, cz);
+      },
+      amphi() { // amphithéâtre romain, comme celui d'El Jem : arcades sur trois étages
+        const col = '#c7a574', N = 44;
+        const rings = [[26, 21, 16, 3], [23, 18, 11, 3], [20, 15, 7, 3], [17, 12, 3, 2.6]];
+        for (let i = 0; i < N; i++) {
+          const a = (i + 0.5) / N * TAU, ca = Math.cos(a), sa = Math.sin(a);
+          if (Math.abs(ca) > 0.94) continue; // les deux portes, le long de l'axe x
+          for (const [rx, rz, h, t] of rings) {
+            const mx = cx + ca * (rx - t / 2), mz = cz + sa * (rz - t / 2);
+            const seg = TAU / N * Math.hypot(rx * sa, rz * ca) + 0.25;
+            A.trim.push(box(seg, h, t, mx, h / 2, mz, col, Math.atan2(-sa * rx, ca * rz) + Math.PI / 2));
+            C.add(mx - 1.8, mx + 1.8, mz - 1.8, mz + 1.8, 'b').h = h;
+            if (h === 16) for (const y of [3, 8, 13]) A.trim.push(box(seg * 0.55, 3, 0.3, cx + ca * (rx + 0.05), y, cz + sa * (rz + 0.05), '#4a3a28', Math.atan2(-sa * rx, ca * rz) + Math.PI / 2));
+          }
+        }
+        A.sand.push(planarUV(box(26, 0.1, 18, cx, 0.2, cz, '#fff'), 1 / 8).deleteAttribute('color'));
+        mapBld.push([cx - 26, cz - 21, 52, 42, '#b89463']);
+        W.jasmins.push([cx, cz]);
+      },
+      temple() { // temple romain sur son podium (Dougga, Temple des Eaux, Sbeïtla, Makthar)
+        const col = '#e3d7bd', ph = 2.4;
+        stoneBox(15, ph, 21, cx, ph / 2, cz - 1);
+        for (let k = 0; k < 4; k++) stoneBox(9, ph - k * 0.6, 1, cx, (ph - k * 0.6) / 2, cz + 10 + k);
+        const top = ph + 9;
+        for (let x = -6; x <= 6; x += 2.4) A.trim.push(cyl(0.5, 0.58, 9, 12, cx + x, ph + 4.5, cz + 8.4, col), box(1.3, 0.5, 1.3, cx + x, top - 0.25, cz + 8.4, '#d6c7a6'));
+        for (const s of [-1, 1]) for (let z = 4.8; z >= -10; z -= 3.6) A.trim.push(cyl(0.5, 0.58, 9, 12, cx + s * 6.6, ph + 4.5, cz + z, col));
+        A.trim.push(box(9, 8, 11, cx, ph + 4, cz - 4.6, '#d9c8a5'));
+        A.trim.push(box(15, 1.4, 21, cx, top + 0.7, cz - 1, '#d6c7a6'));
+        const pd = new THREE.CylinderGeometry(1, 1, 21, 3); pd.rotateX(-Math.PI / 2); pd.scale(15 / 1.732, 3 / 1.5, 1); pd.translate(cx, top + 1.4 + 1.0, cz - 1); A.trim.push(paint(pd, '#cdbb96'));
+        solid(cx - 7.5, cx + 7.5, cz - 11.5, cz + 9.5, top + 4);
+        mapBld.push([cx - 7.5, cz - 11.5, 15, 21, '#e3d7bd']);
+        for (let k = 0; k < 6; k++) A.trim.push(cyl(0.5, 0.58, range(1.2, 4), 10, cx + range(-24, -12) * (k % 2 ? 1 : -1), 1.2, cz + range(14, 26), col));
+        grassCorners(cx, cz, false); tree(cx - 24, cz - 24, 0); tree(cx + 24, cz - 24, 0);
+      },
+      oasis() { // oasis : source, palmeraie et marabout blanc
+        A.sand.push(planarUV(box(60, 0.1, 60, cx, 0.17, cz, '#fff'), 1 / 8).deleteAttribute('color'));
+        A.trim.push(cyl(8.6, 8.8, 0.7, 28, cx, 0.45, cz, '#cbb089'));
+        const w = new THREE.Mesh(new THREE.CircleGeometry(8, 28).rotateX(-Math.PI / 2), std({ color: 0x2c8c9a, roughness: 0.12, metalness: 0.1 })); w.position.set(cx, 0.75, cz); scene.add(w);
+        C.add(cx - 8, cx + 8, cz - 8, cz + 8, 'p');
+        for (let k = 0; k < 26; k++) { const a = R() * TAU, r = range(11, 27); const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (x > cx + 9 && z < cz - 9) continue; palm(x, z, range(1, 1.35)); }
+        addBuilding(cx + 17, cz - 17, 6, 6, 1, 'wb', { noClutter: true, mapColor: '#f4f2ec' });
+        const dg = new THREE.SphereGeometry(2.6, 16, 8, 0, TAU, 0, Math.PI / 2); dg.translate(cx + 17, 3.5, cz - 17); A.trim.push(paint(dg, '#f7f6f2'), sph(0.22, cx + 17, 6.2, cz - 17, '#e4c45a'));
+        addDoor(cx + 14, cz - 17, -1, 0, 1);
+        W.mapRects.push([cx - 30, cz - 30, 60, 60, '#9fb36a']);
+        W.jasmins.push([cx - 18, cz + 16]);
+      },
+      ksar() { // ksar de greniers voûtés (ghorfas) sur trois niveaux, autour d'une cour
+        const col = '#d4a76a', h = 2.7, F = 3;
+        const wing = (x0, x1, z0, z1, nx, nz) => {
+          const w = x1 - x0, d = z1 - z0, along = w > d, n = Math.round((along ? w : d) / 3);
+          A.trim.push(box(w, h * F, d, (x0 + x1) / 2, h * F / 2, (z0 + z1) / 2, col)); solid(x0, x1, z0, z1, h * F + 1.4);
+          for (let i = 0; i < n; i++) {
+            const t = (i + 0.5) / n, x = along ? x0 + t * w : (nx > 0 ? x1 : x0), z = along ? (nz > 0 ? z1 : z0) : z0 + t * d;
+            const vg = new THREE.CylinderGeometry(1.45, 1.45, along ? d : w, 10, 1, false, Math.PI / 2, Math.PI); vg.rotateX(Math.PI / 2); if (!along) vg.rotateY(Math.PI / 2); vg.translate(along ? x : (x0 + x1) / 2, h * F, along ? (z0 + z1) / 2 : z); A.trim.push(paint(vg, '#caa065'));
+            for (let f = 0; f < F; f++) A.trim.push(box(1.0, 1.5, 0.15, x + nx * 0.06, f * h + 1.0, z + nz * 0.06, '#3b2a1c', Math.atan2(nx, nz)));
+            if (i % 3 === 1) for (let f = 1; f < F; f++) A.trim.push(box(1.2, 0.18, 0.5, x + nx * 0.3 + (along ? 0.9 : 0), f * h - 0.1, z + nz * 0.3 + (along ? 0 : 0.9), '#8a6a42', Math.atan2(nx, nz)));
+          }
+          mapBld.push([x0, z0, w, d, '#c79a5c']);
+        };
+        wing(cx - 15, cx + 15, cz - 17, cz - 12, 0, 1);
+        wing(cx - 15, cx - 10, cz - 12, cz + 12, 1, 0);
+        wing(cx + 10, cx + 15, cz - 12, cz + 12, -1, 0);
+        A.sand.push(planarUV(box(20, 0.1, 24, cx, 0.2, cz, '#fff'), 1 / 8).deleteAttribute('color'));
+        A.trim.push(cyl(0.9, 1.0, 0.9, 12, cx, 0.6, cz - 4, '#a88452'));
+        W.jasmins.push([cx + 4, cz - 8]);
+        palm(cx - 24, cz + 24); palm(cx + 24, cz + 24);
+      },
+      jarre() { // la grande jarre de Nabeul et son oranger
+        const g = new THREE.CylinderGeometry(9, 9.2, 0.45, 32); g.translate(cx, 0.3, cz); A.grass.push(planarUV(g, 1 / 6));
+        const prof = [[0.01, 0], [1.6, 0.2], [2.8, 1.6], [3.4, 3.6], [3.1, 5.6], [2.0, 7.2], [1.4, 7.9], [1.7, 8.4], [1.8, 8.8]].map(([r, y]) => new THREE.Vector2(r, y));
+        const jg = new THREE.LatheGeometry(prof, 28); jg.translate(cx, 0.5, cz); A.trim.push(paint(jg, '#c46a3c'));
+        A.trim.push(cyl(3.45, 3.45, 0.35, 28, cx, 4.1, cz, '#f2e3c2'), cyl(3.3, 3.3, 0.25, 28, cx, 5.0, cz, '#2a6fb0'), cyl(2.9, 2.9, 0.25, 28, cx, 2.3, cz, '#2f7a4d'));
+        A.trim.push(sph(2.2, cx, 11.2, cz, '#3e7a35', 12, 8), cyl(0.25, 0.3, 2.2, 6, cx, 9.6, cz, '#6e5a44'));
+        for (let k = 0; k < 14; k++) { const a = k * 2.4, y = 10.5 + (k % 4) * 0.5; A.trim.push(sph(0.24, cx + Math.cos(a) * 2.0, y, cz + Math.sin(a) * 2.0, '#f28c1a', 6, 5)); }
+        solid(cx - 3.4, cx + 3.4, cz - 3.4, cz + 3.4, 12);
+        for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { tree(cx + sx * 16, cz + sz * 16, 1); A.trim.push(cyl(0.8, 0.6, 1.2, 12, cx + sx * 12, 0.75, cz + sz * 12, '#c46a3c'), cyl(0.82, 0.82, 0.2, 12, cx + sx * 12, 1.0, cz + sz * 12, '#2a6fb0')); C.add(cx + sx * 12 - 0.8, cx + sx * 12 + 0.8, cz + sz * 12 - 0.8, cz + sz * 12 + 0.8, 'p'); }
+        mapBld.push([cx - 3.4, cz - 3.4, 6.8, 6.8, '#c46a3c']);
+        grassCorners(cx, cz);
+      },
+      roses() { // jardin des roses de l'Ariana
+        fountain(cx, cz);
+        for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const g = new THREE.BoxGeometry(18, 0.12, 18); g.translate(cx + sx * 17, 0.2, cz + sz * 17); A.grass.push(planarUV(g, 1 / 6));
+          for (let k = 0; k < 18; k++) { const x = cx + sx * 17 + range(-7.5, 7.5), z = cz + sz * 17 + range(-7.5, 7.5); A.trim.push(sph(0.45, x, 0.55, z, '#3d6b2f', 8, 6)); for (let f = 0; f < 3; f++) A.trim.push(sph(0.16, x + range(-0.3, 0.3), 0.85 + range(0, 0.2), z + range(-0.3, 0.3), pick(['#e0245e', '#f06292', '#c2185b', '#fbe3ea', '#d81b60']), 6, 5)); }
+          A.trim.push(box(0.2, 2.6, 0.2, cx + sx * 9, 1.3, cz + sz * 9, '#f4f2ec'), box(0.2, 2.6, 0.2, cx + sx * 9, 1.3, cz + sz * 25, '#f4f2ec'), box(0.3, 0.2, 16, cx + sx * 9, 2.6, cz + sz * 17, '#f4f2ec'));
+        }
+        W.jasmins.push([cx + 12, cz + 4]);
+      },
+      charrette() { // place du 17-Décembre : la charrette, symbole de la révolution
+        grassCorners(cx, cz);
+        stoneBox(6, 1.4, 4, cx, 0.7, cz); solid(cx - 3, cx + 3, cz - 2, cz + 2, 3);
+        A.trim.push(box(3.0, 0.25, 1.6, cx, 2.0, cz, '#6b4f33'), box(3.0, 0.5, 0.1, cx, 2.35, cz - 0.8, '#6b4f33'), box(3.0, 0.5, 0.1, cx, 2.35, cz + 0.8, '#6b4f33'));
+        for (const s of [-1, 1]) { const wg = new THREE.TorusGeometry(0.55, 0.08, 6, 16); wg.translate(cx - 0.2, 1.95, cz + s * 0.95); A.trim.push(paint(wg, '#3b2a1c')); A.trim.push(box(1.8, 0.08, 0.08, cx + 2.3, 1.9, cz + s * 0.6, '#6b4f33', 0, 0, -0.25)); }
+        for (let k = 0; k < 8; k++) A.trim.push(sph(0.22, cx + range(-1.2, 1.2), 2.35, cz + range(-0.6, 0.6), pick(['#f28c1a', '#e43b2c', '#7fa83a']), 6, 5));
+        flag(cx - 9, cz - 9, 11); flag(cx + 9, cz - 9, 11);
+      },
+    };
+    (LM[lm] || LM.minaret)();
   }
   function buildPark(cx, cz) {
     for (const [px, pz, w, d] of [[-17, -17, 26, 26], [17, -17, 26, 26], [-17, 17, 26, 26], [17, 17, 26, 26]]) {
@@ -601,15 +764,15 @@ export function buildWorld(scene) {
   };
   W.zoneName = (x, z) => {
     if (x > MEDINA.x0 && x < MEDINA.x1 && z > MEDINA.z0 && z < MEDINA.z1) return 'La Médina';
-    if (z > 286) return x < -120 ? 'Port de Zarga' : 'La Corniche';
+    if (z > 286) return x < -120 ? PLACES.port.name : coast ? 'La Corniche' : 'La Promenade';
     const near = (b, r = 40) => Math.abs(x - b[0]) < r && Math.abs(z - b[1]) < r;
     if (near([-80, -160])) return 'Souk El Blat';
     if (near([80, -240])) return 'Station Louage';
     if (near([160, -80])) return 'Garage Lamine';
-    if (near([0, 0])) return "Place de l'Horloge";
+    if (near([0, 0])) return PLACES.place.name;
     if (near([-80, 80])) return 'Jardin El Yasmine';
     if (x > 120 && z > 120) return 'Sidi Bahri';
-    if (z > 200) return x < -120 ? 'Port de Zarga' : 'La Corniche';
+    if (z > 200) return x < -120 ? PLACES.port.name : coast ? 'La Corniche' : 'La Promenade';
     if (Math.abs(x) <= 120 && Math.abs(z) <= 120) return 'Centre-ville';
     return x < 0 ? 'Hay Ezzitoun' : 'Hay El Fell';
   };
@@ -630,7 +793,7 @@ export function buildWorld(scene) {
   W.map = { canvas: mc, s, ox: 320, oz: 320, X: (x) => (x + 320) * s, Y: (z) => (z + 320) * s };
   const x = mc.getContext('2d');
   x.fillStyle = '#c9b48a'; x.fillRect(0, 0, 512, 560);
-  x.fillStyle = '#2f7fb0'; x.fillRect(0, W.map.Y(SEA_Z), 512, 560);
+  x.fillStyle = { lac: '#3f8a86', chott: '#e8dfcf' }[V.water] || '#2f7fb0'; x.fillRect(0, W.map.Y(SEA_Z), 512, 560);
   for (const [a, b, w, d, c] of W.mapRects.filter((r) => r[4] !== '#5a5b61')) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }
   x.fillStyle = '#e3d8c2'; x.fillRect(W.map.X(-300), W.map.Y(286), 600 * s, 8 * s);
   for (const [a, b, w, d, c] of mapBld) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }

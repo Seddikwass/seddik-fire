@@ -31,3 +31,20 @@ export const OUTLINE = [
   [33.88, 10.12], [33.6, 10.45], [33.18, 11.15], [32.92, 11.55], [32.4, 11.5], [31.75, 10.35], [30.9, 10.25], [30.24, 9.55], [31.4, 9.05], [32.15, 8.35],
   [32.9, 7.85], [33.4, 7.55], [34.15, 7.8], [34.85, 8.25], [35.6, 8.3], [36.35, 8.25], [36.95, 8.6], [37.15, 9.2],
 ];
+
+// Chapitre 2 : chaque gouvernorat devient une ville jouable, construite comme Zarga
+// mais avec son style (zone), sa mer, son lac ou son chott, et son monument.
+const V = {
+  Tunis: ['tunis', 'nord', 'mer', 'minaret'], Ariana: ['ariana', 'nord', 'mer', 'roses'], 'Ben Arous': ['ben-arous', 'nord', 'mer', 'minaret'],
+  Manouba: ['manouba', 'nord', 'lac', 'minaret'], Nabeul: ['nabeul', 'nord', 'mer', 'jarre'], Zaghouan: ['zaghouan', 'nord', 'lac', 'temple'],
+  Bizerte: ['bizerte', 'nord', 'mer', 'ribat'], 'Béja': ['beja', 'nordouest', 'lac', 'temple'], Jendouba: ['jendouba', 'nordouest', 'mer', 'ribat'],
+  'Le Kef': ['le-kef', 'nordouest', 'lac', 'ribat'], Siliana: ['siliana', 'nordouest', 'lac', 'temple'], Sousse: ['sousse', 'sahel', 'mer', 'ribat'],
+  Monastir: ['monastir', 'sahel', 'mer', 'ribat'], Mahdia: ['mahdia', 'sahel', 'mer', 'amphi'], Sfax: ['sfax', 'sahel', 'mer', 'ribat'],
+  Kairouan: ['kairouan', 'centre', 'lac', 'minaret'], Kasserine: ['kasserine', 'centre', 'lac', 'temple'], 'Sidi Bouzid': ['sidi-bouzid', 'centre', 'lac', 'charrette'],
+  'Gabès': ['gabes', 'sud', 'mer', 'oasis'], 'Médenine': ['medenine', 'sud', 'mer', 'ksar'], Tataouine: ['tataouine', 'sud', 'chott', 'ksar'],
+  Gafsa: ['gafsa', 'sud', 'chott', 'oasis'], Tozeur: ['tozeur', 'sud', 'chott', 'oasis'], 'Kébili': ['kebili', 'sud', 'chott', 'oasis'],
+};
+for (const g of GOVS) { const [id, zone, water, lm] = V[g.fr]; Object.assign(g, { id, zone, water, lm, name: g.fr }); }
+export const ZARGA = { id: 'zarga', fr: 'Zarga', name: 'Zarga', ar: 'الزرقاء', zone: 'zarga', water: 'mer', lm: 'clock' };
+export const villeById = (id) => (id && id !== 'zarga' && GOVS.find((g) => g.id === id)) || ZARGA;
+export const MONUMENTS = { minaret: 'Grand minaret', roses: 'Jardin des roses', jarre: 'La grande jarre', temple: 'Temple romain', ribat: 'Le Ribat', amphi: 'L’amphithéâtre', oasis: 'L’oasis', ksar: 'Le ksar', charrette: 'Place du 17-Décembre' };

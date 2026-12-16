@@ -23,3 +23,10 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - 40 habitants (20 en qualité basse) sur les trottoirs près des lieux de Zarga : ce sont tes personnages Mixamo (Remy, Ch02, Ch08, Ch22, Ch26, Ch42), repris de SUPER SEDDIK & JOUD
 - Ils discutent et saluent de temps en temps, se tournent vers toi et te font signe quand tu passes à pied, applaudissent ou lèvent les bras quand une voiture passe vite, et s'écartent si elle frôle le trottoir
 - Les passants qui marchent et ton héros restent les personnages animés libres de droits : les fichiers Mixamo de marche et de course ne sont pas encore dans le dépôt
+
+## Étape 3 — Chapitre 2 : la route des 24 gouvernorats
+
+- Après le chapitre 1, va à pied à la **Station Louage** et appuie sur **V** : la carte des 24 gouvernorats s'ouvre en mode voyage (billet : 10 DT du jeu, retour à Zarga gratuit).
+- Chaque gouvernorat a sa ville jouable : ambiance de sa région (nord vert, nord-ouest montagneux, Sahel, centre, sud saharien), mer, lac ou chott, et un monument (grand minaret, ribat, amphithéâtre, temple romain, oasis, ksar, jarre de Nabeul, jardin des roses d'Ariana, place du 17-Décembre à Sidi Bouzid).
+- Mission locale dans chaque ville : livrer la spécialité du gouvernorat au café avant qu'elle ne refroidisse.
+- Jasmins à ramasser dans chaque ville. Test direct d'une ville : `?ville=tozeur`, `?ville=sfax`, etc.

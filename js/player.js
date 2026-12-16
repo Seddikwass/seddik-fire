@@ -98,7 +98,7 @@ export class Player {
     v.drive(thr, st, hb, dt);
     if (input.hit('KeyH')) { G.sfx.horn(null, v.type === 'louage'); G.events.emit('horn', v); }
     if (input.hit('KeyF')) this.exit();
-    if (input.hit('KeyR')) { G.sfx.radio(!G.sfx.radioOn); G.hud.toast(G.sfx.radioOn ? 'Radio Zarga FM' : 'Radio éteinte', G.sfx.radioOn ? 'Malouf et darbouka, en direct de la médina' : ''); }
+    if (input.hit('KeyR')) { G.sfx.radio(!G.sfx.radioOn); G.hud.toast(G.sfx.radioOn ? `Radio ${G.ville ? G.ville.name : 'Zarga'} FM` : 'Radio éteinte', G.sfx.radioOn ? 'Malouf et darbouka, en direct de la médina' : ''); }
     this.pos.copy(v.pos); this.heading = v.h;
     if (v.def.bike) { this.c.root.position.set(v.pos.x, v.root.position.y + 0.05, v.pos.z); this.c.root.position.addScaledVector(new THREE.Vector3(Math.sin(v.h), 0, Math.cos(v.h)), -0.25); this.c.root.rotation.set(0, v.h, 0); this.c.root.rotation.z = v.lean; this.c.update(dt); }
     if (!G.missionPrompt) G.hud.prompt(input.touch ? null : '<kbd>F</kbd> Descendre · <kbd>H</kbd> Klaxon · <kbd>R</kbd> Radio');

@@ -34,14 +34,17 @@ export class Missions {
       icon.position.set(gv.x, 0, gv.z); scene.add(icon);
       this.givers[k] = { c, gv, icon };
     }
-    this.STORY = [
+    this.V = G.ville || { id: 'zarga', fr: 'Zarga', name: 'Zarga' };
+    this.zarga = this.V.id === 'zarga';
+    this.NAMES = this.zarga ? { zohra: 'à Zohra', lamine: 'à Lamine', moncef: 'à Moncef', hedi: 'à Hédi' } : { zohra: 'à la marchande du souk', lamine: 'au mécanicien', moncef: 'au chauffeur de louage', hedi: 'au cafetier' };
+    this.STORY = this.zarga ? [
       { id: 'brik', giver: 'zohra', title: 'Brik chaud', run: () => this.mBrik() },
       { id: 'louage', giver: 'moncef', title: 'Le louage de Moncef', run: () => this.mLouage() },
       { id: 'cavale', giver: 'lamine', title: 'La cavale de La Rouge', run: () => this.mCavale() },
-    ];
-    // La Rouge waits, locked, in Mansour's yard
-    this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
-    if (G.save.done.cavale) { this.rouge.locked = false; this.rouge.pos.set(140, 0, -86); this.rouge.h = Math.PI / 2; this.rouge.root.position.copy(this.rouge.pos); this.rouge.root.rotation.y = this.rouge.h; }
+    ] : [{ id: 'local-' + this.V.id, giver: 'zohra', title: `Spécialité de ${this.V.fr}`, run: () => this.mLocal() }];
+    // La Rouge waits, locked, in Mansour's yard (in Zarga); after chapter 1 she follows Seddik
+    if (this.zarga || G.save.done.cavale) this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
+    if (this.rouge && G.save.done.cavale) { this.rouge.locked = false; this.rouge.pos.set(140, 0, -86); this.rouge.h = Math.PI / 2; this.rouge.root.position.copy(this.rouge.pos); this.rouge.root.rotation.y = this.rouge.h; }
     this.buildJasmins();
     G.events.on('busted', () => this.busted());
     G.events.on('pedHit', () => { if (G.police.level < 1) G.police.raise(1, 'Un piéton a été renversé'); });
@@ -104,19 +107,34 @@ export class Missions {
         // face the player
         g.c.root.rotation.y = Math.atan2(p.x - g.gv.x, p.z - g.gv.z);
         G.missionPrompt = true;
-        G.hud.prompt(`<kbd>E</kbd> Parler à ${{ zohra: 'Zohra', lamine: 'Lamine', moncef: 'Moncef', hedi: 'Hédi' }[k]}`);
-        if (input.hit('KeyE')) { if (avail) this.start(nx); else this.chat(k); }
+        const travel = k === 'moncef' && (!this.zarga || G.save.done.cavale);
+        G.hud.prompt(`<kbd>E</kbd> Parler ${this.NAMES[k]}` + (travel ? ' · <kbd>V</kbd> Voyager en louage' : ''));
+        if (input.hit('KeyE')) { if (avail) this.start(nx); else this.chat(k); } else if (travel && input.hit('KeyV')) G.hud.toggleTunisia(true, true);
       }
     }
     if (!this.active && !G.hud.dlg && !this.taxi) {
       G.hud.blips = Object.entries(this.givers).filter(([k]) => nx && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
       if (nx && !this._hint) { this._hint = nx.id; }
-      G.hud.objective(nx ? `Va voir <b>${{ zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage' }[nx.giver]}</b> (point bleu)` + (this.taxi ? '' : '') : 'Histoire terminée pour cette version. Ramasse les jasmins, fais le taxi (<kbd>T</kbd> dans un taxi) !');
+      const where = this.zarga ? { zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage' } : { zohra: 'la marchande du souk' };
+      if (!nx) G.hud.blips.push({ x: this.givers.moncef.gv.x, z: this.givers.moncef.gv.z, color: '#3fa9f5', r: 5 });
+      G.hud.objective(nx ? `Va voir <b>${where[nx.giver]}</b> (point bleu)`
+        : this.zarga ? 'Chapitre 2 : va à pied à la <b>Station Louage</b> et appuie sur <kbd>V</kbd> pour visiter les 24 gouvernorats.'
+          : `Spécialité livrée ! Ramasse les jasmins, ou reprends un louage à la <b>station</b> (<kbd>V</kbd>).`);
     }
     this.updateTaxi(dt);
     this.updateJasmins(dt, p);
   }
   chat(k) {
+    if (!this.zarga) {
+      const V = this.V;
+      const L = {
+        hedi: [['Le cafetier', `Marhba bik fi ${V.fr} !`, `Bienvenue à ${V.fr} ! ${V.fait || ''}`]],
+        zohra: [['La marchande', 'Ahla bik ya Seddik !', 'Reviens quand tu veux, la spécialité est toujours fraîche.']],
+        moncef: [['Le chauffeur', 'El louage yestanna. Appuie sur V.', 'Le louage attend. Appuie sur V pour choisir ta destination.']],
+        lamine: [['Le mécanicien', 'Ya 3ammi, el karhba labes ?', 'Alors cousin, la voiture tient le coup ?']],
+      };
+      this.say(L[k]); return;
+    }
     const L = {
       hedi: [['Hédi', 'Ya Seddik, ahla bik fi Zarga !', 'Seddik, bienvenue à Zarga !'], ['Hédi', 'El mobylette mte3i 9odem el 9ahwa, 5outhha.', 'Ma mobylette est devant le café, prends-la.'], ['Hédi', 'Appuie sur N pour voir la carte des 24 gouvernorats.', '']],
       zohra: [['Zohra', 'El brik mte3i a7la brik fi Zarga !', 'Mes briks sont les meilleurs de Zarga !']],
@@ -274,13 +292,44 @@ export class Missions {
     if (this.taxi) { this.scene.remove(this.taxi.c.root); this.taxi = null; }
     G.hud.toast(msg); G.hud.timer(null); G.hud.setTarget(null); G.hud.objective(null);
   }
+  // ---------- CHAPITRE 2: la spécialité de chaque gouvernorat ----------
+  async mLocal() {
+    const V = this.V, plat = (V.plat || 'la spécialité').split(/[,(·;]/)[0].trim();
+    await this.say([
+      ['La marchande', `Marhba ya Seddik ! Ahla bik fi ${V.fr}.`, `Bienvenue à ${V.fr}, Seddik !`],
+      ['La marchande', 'Hez hedhi l el 9ahwa, fisa3 !', `Porte vite « ${plat} » au café, au bout de la promenade. Ça doit arriver frais !`],
+      ['La marchande', 'El mobylette 9oddem el 7anout.', 'La mobylette est devant la boutique.'],
+    ]);
+    const bike = new Vehicle(this.scene, 'mobylette', -122.5, -152, Math.PI, { color: '#1d5fb0' }); this.extra.push(bike);
+    let fresh = 1; this.timeLeft = 100;
+    G.hud.meter('Fraîcheur', fresh);
+    const onCrash = (e) => { if (this.active && e.impact > 5) { fresh -= 0.2; G.hud.toast('Doucement !', 'Encore un choc et tout est gâché.', 'alert'); } };
+    G.events.on('crash', onCrash);
+    const cool = this.until((dt) => { fresh -= dt * 0.004; G.hud.meter('Fraîcheur', Math.max(0, fresh)); if (fresh <= 0) this.fail('La spécialité est gâchée.'); return false; });
+    cool.catch(() => {});
+    try {
+      await this.goTo(4, 276, `Livre « ${plat} » au <b>café</b> (point jaune)`, 7);
+    } finally { G.events.off('crash', onCrash); }
+    this.waits = this.waits.filter((w) => w !== cool);
+    this.timeLeft = null; G.hud.timer(null); G.hud.meter(null);
+    await this.say([
+      ['Le cafetier', 'Bnin barcha ! Ya 3aychek.', 'Délicieux ! Merci beaucoup.'],
+      ['Le cafetier', '', `À ${V.fr}, on dit : ${V.fait || 'reviens nous voir !'}`],
+    ]);
+    const gain = 30 + Math.round(fresh * 15);
+    addMoney(gain); G.sfx.coin();
+    G.save.local = G.save.local || {}; G.save.local[V.id] = true;
+    const n = Object.keys(G.save.local).length;
+    G.hud.banner(`${V.fr} : spécialité livrée`, `+${gain} DT · ${n} gouvernorat${n > 1 ? 's' : ''} sur 24`, '#f2c21b');
+  }
   // ---------- jasmine (machmoum) collectibles ----------
   buildJasmins() {
     const geo = new THREE.Group();
     const petal = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 0.4, roughness: 0.6 });
     const stem = new THREE.MeshStandardMaterial({ color: 0x3c7a3a });
+    this.jkey = (i) => (this.zarga ? i : `${this.V.id}:${i}`);
     this.jas = this.W.jasmins.map(([x, z], i) => {
-      if (G.save.jasmins.includes(i)) return null;
+      if (G.save.jasmins.includes(this.jkey(i))) return null;
       const g = new THREE.Group();
       const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), petal); head.position.y = 0.32;
       for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), petal); s.position.set(Math.sin(k) * 0.3, 0.32 + Math.cos(k * 2) * 0.2, Math.cos(k) * 0.3); g.add(s); }
@@ -297,8 +346,9 @@ export class Missions {
       if (!j) continue;
       j.g.rotation.y += dt * 1.5; j.g.position.y = 1.1 + Math.sin(G.time * 2 + j.i) * 0.12;
       if ((p.x - j.g.position.x) ** 2 + (p.z - j.g.position.z) ** 2 < 4) {
-        this.scene.remove(j.g); G.save.jasmins.push(j.i); writeSave(); this.jas[this.jas.indexOf(j)] = null;
-        addMoney(5); G.sfx.coin(); G.hud.toast(`Machmoum de jasmin ${G.save.jasmins.length}/${this.W.jasmins.length}`, '+5 DT · Un parfum de Tunisie');
+        this.scene.remove(j.g); G.save.jasmins.push(this.jkey(j.i)); writeSave(); this.jas[this.jas.indexOf(j)] = null;
+        const got = this.W.jasmins.filter((_, i) => G.save.jasmins.includes(this.jkey(i))).length;
+        addMoney(5); G.sfx.coin(); G.hud.toast(`Machmoum de jasmin ${got}/${this.W.jasmins.length} à ${this.V.fr}`, '+5 DT · Un parfum de Tunisie');
       }
     }
   }

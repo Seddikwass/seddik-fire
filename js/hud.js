@@ -1,16 +1,18 @@
 // HUD: money, zone, objective, minimap, speedometer, dialogs, bubbles, maps
 import * as THREE from 'three';
-import { G } from './game.js';
+import { G, addMoney, writeSave } from './game.js';
 import { GOVS, OUTLINE } from './governorates.js';
 import { PLACES } from './world.js';
 import { input } from './input.js';
 
 const $ = (id) => document.getElementById(id);
+export const FARE = 10;
 const v3 = new THREE.Vector3();
 
 export class Hud {
   constructor(W) {
-    this.W = W;
+    this.W = W; this.travel = false;
+    { const V = W.ville || { name: 'Zarga', ar: 'الزرقاء' }, t = $('bigmap-title'); if (t) t.innerHTML = `${V.name} <span>${V.ar}</span>`; }
     this.el = { money: $('money'), zone: $('zone'), obj: $('objective'), timer: $('timer'), meter: $('meter'), prompt: $('prompt'), speed: $('speed'), toast: $('toasts'), banner: $('banner'), wanted: $('wanted'), dialog: $('dialog'), bubbles: $('bubbles'), radio: $('radio') };
     this.mini = $('minimap'); this.mctx = this.mini.getContext('2d');
     this.bubblesList = []; this.target = null; this.blips = []; this.lastMoney = -1; this.dlg = null;
@@ -136,15 +138,42 @@ export class Hud {
     const list = this.tun.querySelector('ul'), card = this.tun.querySelector('article');
     const select = (i) => {
       draw(i); const g = GOVS[i];
-      card.innerHTML = `<h3>${g.fr} <span>${g.ar}</span></h3><p class="reg">Gouvernorat n° ${i + 1} sur 24 · ${g.region}</p><p><b>À voir :</b> ${g.lieux}</p><p><b>À goûter :</b> ${g.plat}</p><p><b>Le savais-tu ?</b> ${g.fait}</p><p class="soon">Zone jouable prévue dans une prochaine étape. Pour l’instant, les louages de la station de Zarga affichent ces destinations.</p>`;
+      const here = G.ville && G.ville.id === g.id, vu = G.save.visited && G.save.visited[g.id], fait = G.save.local && G.save.local[g.id];
+      const etat = here ? 'Tu es ici.' : vu ? `Déjà visité${fait ? ', spécialité livrée' : ''}.` : 'Pas encore visité.';
+      const go = this.travel ? (here ? '' : `<button class="go" data-go="${g.id}">Partir en louage pour ${g.fr} · ${FARE} DT</button>`)
+        : `<p class="soon">Pour y aller : va à pied à la station louage et appuie sur <kbd>V</kbd>.</p>`;
+      const home = this.travel && G.ville && G.ville.id !== 'zarga' ? '<button class="go home" data-go="zarga">Rentrer à Zarga · gratuit</button>' : '';
+      card.innerHTML = `<h3>${g.fr} <span>${g.ar}</span></h3><p class="reg">Gouvernorat n° ${i + 1} sur 24 · ${g.region}</p><p><b>À voir :</b> ${g.lieux}</p><p><b>À goûter :</b> ${g.plat}</p><p><b>Le savais-tu ?</b> ${g.fait}</p><p class="etat">${etat}</p>${go}${home}`;
+      for (const b of card.querySelectorAll('[data-go]')) b.onclick = () => this.voyage(b.dataset.go);
       for (const li of list.children) li.classList.toggle('on', +li.dataset.i === i);
     };
     GOVS.forEach((g, i) => { const li = document.createElement('li'); li.dataset.i = i; li.innerHTML = `${g.fr} <span>${g.ar}</span>`; li.onclick = () => select(i); list.appendChild(li); });
+    this.tunSelect = select; this.tunList = list;
     cv.onclick = (e) => {
       const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width, my = (e.clientY - r.top) * H / r.height;
       let best = -1, bd = 400; GOVS.forEach((g, i) => { const d = (X(g.lon) - mx) ** 2 + (Y(g.lat) - my) ** 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) select(best);
     };
-    select(0);
+    const cur = G.ville ? GOVS.findIndex((g) => g.id === G.ville.id) : -1;
+    select(cur >= 0 ? cur : 0);
   }
-  toggleTunisia(force) { this.tun.hidden = force === undefined ? !this.tun.hidden : !force; this.big.hidden = true; G.paused = !this.tun.hidden; }
+  toggleTunisia(force, travel = false) {
+    this.tun.hidden = force === undefined ? !this.tun.hidden : !force; this.big.hidden = true; G.paused = !this.tun.hidden;
+    if (!this.tun.hidden) {
+      this.travel = travel;
+      const h = this.tun.querySelector('h2'); if (h) h.innerHTML = travel ? 'Voyager en louage <span>اللواج</span>' : 'Les 24 gouvernorats <span>الولايات الأربع والعشرون</span>';
+      for (const li of this.tunList.children) { const g = GOVS[+li.dataset.i]; li.classList.toggle('vu', !!(G.save.visited && G.save.visited[g.id])); }
+      const on = [...this.tunList.children].find((li) => li.classList.contains('on'));
+      this.tunSelect(on ? +on.dataset.i : 0);
+    }
+  }
+  voyage(id) {
+    if (id !== 'zarga' && G.save.money < FARE) { this.toast('Pas assez d’argent', `Le louage coûte ${FARE} DT. Fais le taxi ou ramasse des jasmins.`, 'alert'); return; }
+    if (G.missions && G.missions.active) { this.toast('Termine d’abord ta mission', '', 'alert'); return; }
+    if (id !== 'zarga') addMoney(-FARE);
+    G.save.ville = id; writeSave();
+    const name = id === 'zarga' ? 'Zarga' : (GOVS.find((g) => g.id === id) || {}).fr;
+    this.toggleTunisia(false); G.paused = true;
+    const ld = $('loading'); if (ld) { ld.hidden = false; $('load-text').textContent = `Voyage en louage vers ${name}…`; $('load-bar').style.width = '15%'; }
+    if (typeof G.onTravel === 'function') G.onTravel(id);
+  }
 }

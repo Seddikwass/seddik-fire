@@ -5,7 +5,7 @@ export const G = {
 };
 const KEY = 'seddik-gladiator-save-v1';
 export function loadSave() {
-  const def = { money: 20, done: {}, jasmins: [], best: {} };
+  const def = { money: 20, done: {}, jasmins: [], best: {}, ville: 'zarga', visited: {}, local: {} };
   try { G.save = Object.assign(def, JSON.parse(localStorage.getItem(KEY) || '{}')); }
   catch (e) { G.save = def; }
 }

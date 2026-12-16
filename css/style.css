@@ -89,3 +89,9 @@ body.is-touch #zone { bottom: auto; top: 205px; left: auto; right: 16px; font-si
 body.is-touch #speed { bottom: 250px; }
 body.is-touch #prompt { bottom: 190px; }
 @media (max-width: 720px) { .cols { flex-direction: column; align-items: center; } .cols canvas { width: 220px; height: 366px; } #objective { font-size: 13px; top: 8px; } #money { font-size: 26px; } }
+
+.side article .etat { font-weight: 700; color: #2f6e4f; }
+.side article button.go { display: block; width: 100%; margin-top: 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: #c8102e; color: #fff; font: 700 15px Cairo, sans-serif; cursor: pointer; }
+.side article button.go.home { background: #1d5fb0; }
+.side article button.go:hover { filter: brightness(1.1); }
+.side li.vu::before { content: '✓ '; color: #2f6e4f; font-weight: 700; }

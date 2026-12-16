@@ -18,7 +18,8 @@ export function rng(seed) {
   };
 }
 // Deterministic world generation
-export const R = rng(216216);
+export let R = rng(216216);
+export function reseed(seed) { R = rng(seed); }
 export const pick = (arr, r = R) => arr[Math.floor(r() * arr.length)];
 export const range = (a, b, r = R) => a + (b - a) * r();
 

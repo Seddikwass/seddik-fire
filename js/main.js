@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
+import { villeById } from './governorates.js';
 import { loadCharacters, Peds } from './people.js';
 import { loadMixamo, Habitants } from './mixamo.js';
 import { Vehicle, collideVehicles } from './vehicles.js';
@@ -55,11 +56,15 @@ async function boot() {
   sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 320 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
 
-  loading('Construction de Zarga…', 0.3);
+  const V = villeById(params.get('ville') || G.save.ville); G.ville = V;
+  const zarga = V.id === 'zarga';
+  if (V.zone === 'sud') { scene.fog.color.set(0xe6d6bd); hemi.color.set(0xf2e4cc); su.turbidity.value = 9; }
+  else if (V.zone === 'nordouest') { scene.fog.color.set(0xc9d6d8); }
+  loading(zarga ? 'Construction de Zarga…' : `Voyage en louage vers ${V.fr}…`, 0.3);
   await new Promise((r) => setTimeout(r, 30));
-  const W = buildWorld(scene);
+  const W = buildWorld(scene, V);
   W.water.material.uniforms.uSun.value.copy(sunDir);
-  loading('Habitants de Zarga (personnages Mixamo)…', 0.6);
+  loading(`Habitants de ${V.name} (personnages Mixamo)…`, 0.6);
   const mixP = loadMixamo();
   try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
   const mixGeos = await mixP;
@@ -68,15 +73,18 @@ async function boot() {
   for (const p of W.parked) new Vehicle(scene, p.type, p.x, p.z, p.h);
   new Vehicle(scene, 'mobylette', 15, 277, Math.PI / 2, { color: '#1d5fb0' });
   new Vehicle(scene, 'taxi', -30, 277.5, -Math.PI / 2);
+  if (!zarga) new Vehicle(scene, 'mobylette', 93, -205, Math.PI / 2, { color: '#c8102e' });
   G.hud = new Hud(W);
   G.sfx = new Sfx();
-  G.player = new Player(scene, W, -6, 272.5, Math.PI);
+  G.player = zarga ? new Player(scene, W, -6, 272.5, Math.PI) : new Player(scene, W, 84, -205, 0);
+  if (!zarga) { G.save.visited[V.id] = true; (await import('./game.js')).writeSave(); }
   G.traffic = new Traffic(scene, W, hi ? 26 : 16);
   G.police = new Police(scene, W);
   G.peds = new Peds(scene, W, hi ? 32 : 16);
   G.camera = camera;
   G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : 20);
   G.missions = new Missions(scene, W, G.player);
+  G.onTravel = () => { const u = new URL(location.href); u.searchParams.delete('ville'); setTimeout(() => location.replace(u.href), 400); };
   loading('Prêt', 1);
   initInput(canvas);
 
@@ -118,12 +126,18 @@ async function boot() {
   // ---------- title screen ----------
   const title = $('title');
   $('loading').hidden = true; title.hidden = false;
+  if (!zarga) $('chap').textContent = `Monde ouvert · 100 % tunisien · Chapitre 2 : ${V.fr}`;
+  else if (G.save.done.cavale) $('chap').textContent = 'Monde ouvert · 100 % tunisien · Chapitre 2 : la route des gouvernorats';
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
   $('play').onclick = async () => {
     title.hidden = true; G.started = true; G.sfx.start(); $('hud').hidden = false;
     if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock();
-    if (!G.save.intro) {
+    if (!zarga) {
+      G.hud.banner(`Bienvenue à ${V.fr}`, `${V.ar} · Gouvernorat de ${V.fr} · ${V.region}`);
+      setTimeout(() => G.hud.toast(`Le savais-tu ? ${V.fr}`, V.fait), 2600);
+      setTimeout(() => G.hud.toast('À voir dans la région', V.lieux), 7000);
+    } else if (!G.save.intro) {
       await G.hud.dialog([
         ['Hédi', 'Seddik ! Ya Gladiateur ! Ba3d el sinin hedhom, wallit l Zarga !', 'Seddik ! Le Gladiateur ! Après toutes ces années, tu es revenu à Zarga !'],
         ['Seddik', 'Wallit ya Hédi. Sma3t elli el 7ouma tbaddlet.', 'Je suis revenu, Hédi. On m’a dit que le quartier avait changé.'],

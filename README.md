@@ -23,8 +23,3 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - 40 habitants (20 en qualité basse) sur les trottoirs près des lieux de Zarga : ce sont tes personnages Mixamo (Remy, Ch02, Ch08, Ch22, Ch26, Ch42), repris de SUPER SEDDIK & JOUD
 - Ils discutent et saluent de temps en temps, se tournent vers toi et te font signe quand tu passes à pied, applaudissent ou lèvent les bras quand une voiture passe vite, et s'écartent si elle frôle le trottoir
 - Les passants qui marchent et ton héros restent les personnages animés libres de droits : les fichiers Mixamo de marche et de course ne sont pas encore dans le dépôt
-
-## Étape 6 — Menu pause et quartiers
-
-- Menu pause (P, Échap ou ⏸ sur téléphone) : volume, sensibilité de la caméra, vitesse du jour, qualité graphique. Les réglages restent dans ton navigateur.
-- Chaque ville a ses propres noms de quartiers et son souk.

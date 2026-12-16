@@ -151,7 +151,7 @@ async function boot() {
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
   $('play').onclick = async () => {
-    title.hidden = true; G.started = true; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;
+    title.hidden = true; G.started = true; G.paused = false; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;
     if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock();
     if (!zarga) {
       G.hud.banner(`Bienvenue à ${V.fr}`, `${V.ar} · Gouvernorat de ${V.fr} · ${V.region}`);

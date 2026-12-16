@@ -108,6 +108,13 @@ export function buildWorld(scene, V = ZARGA) {
   };
   W.M = M;
   for (const m of Object.values(M)) if (m.map) m.map.anisotropy = aniso;
+  for (const k of ['wb', 'wg', 'oc', 'mo']) { M[k].emissiveMap = T.facadeGlow(k); M[k].emissive.set(0xffffff); M[k].emissiveIntensity = 0; }
+  // day-night: windows, shop signs and street lamps light up after sunset
+  W.setNight = (n) => {
+    for (const k of ['wb', 'wg', 'oc', 'mo']) M[k].emissiveIntensity = n * 0.75;
+    M.signs.emissive.setScalar(0.13 + n * 0.5);
+    if (W.lampHeads) W.lampHeads.material.emissiveIntensity = 0.25 + n * 4;
+  };
   const A = { wb: [], wg: [], oc: [], mo: [], roof: [], trim: [], doors: [], signs: [], road: [], side: [], cobble: [], grass: [], stone: [], wood: [], marks: [], sand: [] };
   const palms = [], trees = [], lamps = [], bougain = [];
   const awnings = [[], [], []];
@@ -718,6 +725,7 @@ export function buildWorld(scene, V = ZARGA) {
     const pm = new THREE.InstancedMesh(pole, M.trim, lamps.length), hm = new THREE.InstancedMesh(head, std({ color: 0xfff1cf, emissive: 0xffd590, emissiveIntensity: 0.25 }), lamps.length);
     lamps.forEach(([x, z, ry], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, ry, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); pm.setMatrixAt(i, dummy.matrix); hm.setMatrixAt(i, dummy.matrix); });
     pm.castShadow = true; scene.add(pm, hm); W.lampHeads = hm;
+    W.lampPos = lamps.map(([x, z, ry]) => [x + Math.sin(ry) * 1.55, 6.2, z + Math.cos(ry) * 1.55]);
   }
   if (bougain.length) {
     const bm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), std({ color: 0xffffff, flatShading: true, roughness: 0.9 }), bougain.length);
@@ -806,14 +814,14 @@ function makeWater() {
   return new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
       uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 1) },
-      uDeep: { value: new THREE.Color('#0b4d73') }, uShallow: { value: new THREE.Color('#1f9fb4') }, uSky: { value: new THREE.Color('#b9d6e6') },
+      uDeep: { value: new THREE.Color('#0b4d73') }, uShallow: { value: new THREE.Color('#1f9fb4') }, uSky: { value: new THREE.Color('#b9d6e6') }, uLight: { value: 1 },
     }]),
     vertexShader: `varying vec3 vW;
 #include <fog_pars_vertex>
 void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader: `uniform float uTime; uniform vec3 uSun; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; varying vec3 vW;
+    fragmentShader: `uniform float uTime; uniform vec3 uSun; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform float uLight; varying vec3 vW;
 #include <fog_pars_fragment>
 float hh(vec2 p){ return sin(p.x*0.21+uTime*1.1)*0.5 + sin(p.y*0.17-uTime*0.9)*0.5 + sin((p.x+p.y)*0.43+uTime*1.7)*0.25 + sin((p.x*0.9-p.y*1.3)*0.9-uTime*2.3)*0.12 + sin((p.x*2.1+p.y*1.7)*1.3+uTime*3.1)*0.05; }
 void main(){
@@ -823,12 +831,12 @@ void main(){
   float fr = pow(1.0 - max(dot(n, V), 0.0), 3.0);
   float shore = smoothstep(340.0, 296.0, vW.z);
   vec3 base = mix(uDeep, uShallow, shore*0.7);
-  vec3 col = mix(base, uSky, 0.12 + fr*0.7);
+  vec3 col = mix(base, uSky, 0.12 + fr*0.7) * uLight;
   vec3 Rr = reflect(-V, n);
   float sp = pow(max(dot(Rr, normalize(uSun)), 0.0), 220.0);
-  col += vec3(1.0,0.86,0.62)*sp*3.0;
+  col += mix(vec3(0.55,0.65,1.0), vec3(1.0,0.86,0.62), uLight)*sp*3.0*(0.25+0.75*uLight);
   float foam = smoothstep(297.5, 294.6, vW.z) * (0.6 + 0.4*sin(uTime*2.0 + vW.x*0.3));
-  col = mix(col, vec3(0.92,0.95,0.96), foam*0.55);
+  col = mix(col, vec3(0.92,0.95,0.96)*(0.2+0.8*uLight), foam*0.55);
   gl_FragColor = vec4(col, 1.0);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

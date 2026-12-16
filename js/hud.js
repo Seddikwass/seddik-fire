@@ -170,7 +170,7 @@ export class Hud {
     if (id !== 'zarga' && G.save.money < FARE) { this.toast('Pas assez d’argent', `Le louage coûte ${FARE} DT. Fais le taxi ou ramasse des jasmins.`, 'alert'); return; }
     if (G.missions && G.missions.active) { this.toast('Termine d’abord ta mission', '', 'alert'); return; }
     if (id !== 'zarga') addMoney(-FARE);
-    G.save.ville = id; writeSave();
+    G.save.ville = id; if (G.hour != null) G.save.hour = G.hour; writeSave();
     const name = id === 'zarga' ? 'Zarga' : (GOVS.find((g) => g.id === id) || {}).fr;
     this.toggleTunisia(false); G.paused = true;
     const ld = $('loading'); if (ld) { ld.hidden = false; $('load-text').textContent = `Voyage en louage vers ${name}…`; $('load-bar').style.width = '15%'; }

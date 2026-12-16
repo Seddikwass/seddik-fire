@@ -91,6 +91,25 @@ export function facade(kind) {
   return toTex(c);
 }
 
+// Night: only the windows glow (warm interior light), same layout as facade()
+export function facadeGlow(kind) {
+  const W = 256, H = 224, c = cv(W, H), x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  const ww = 80, wh = 112, wx = (W - ww) / 2, wy = 56;
+  const g = x.createLinearGradient(0, wy, 0, wy + wh);
+  g.addColorStop(0, '#ffd99a'); g.addColorStop(1, '#c9782e');
+  x.fillStyle = g;
+  if (kind === 'mo') {
+    x.fillRect(wx, wy, ww, wh); x.fillStyle = '#000'; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + 40, ww, 4);
+  } else {
+    x.beginPath(); x.moveTo(wx, wy + wh); x.lineTo(wx, wy + ww / 2); x.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0); x.lineTo(wx + ww, wy + wh); x.closePath(); x.fill();
+    x.strokeStyle = '#000'; x.lineWidth = 3.2;
+    for (let k = wx + 8; k < wx + ww; k += 13) { x.beginPath(); x.moveTo(k, wy); x.lineTo(k, wy + wh); x.stroke(); }
+    for (let k = wy + 46; k < wy + wh; k += 17) { x.beginPath(); x.moveTo(wx, k); x.lineTo(wx + ww, k); x.stroke(); }
+  }
+  return toTex(c);
+}
+
 // Atlas of 3 Tunisian studded doors (blue, yellow, green)
 export function doors() {
   const W = 384, H = 256, c = cv(W, H), x = c.getContext('2d');

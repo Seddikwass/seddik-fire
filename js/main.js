@@ -1,6 +1,11 @@
 // SEDDIK GLADIATOR: entry point
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { DayNight } from './daynight.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
@@ -64,6 +69,20 @@ async function boot() {
   await new Promise((r) => setTimeout(r, 30));
   const W = buildWorld(scene, V);
   W.water.material.uniforms.uSun.value.copy(sunDir);
+  if (params.has('heure')) G.save.hour = clamp(parseFloat(params.get('heure')) || 0, 0, 23.99);
+  G.daynight = new DayNight({ scene, sky, sun, hemi, W, hi, fogDay: scene.fog.color.getHex() });
+  // post-processing (high quality): light bloom on lamps, windows, headlights and the sun
+  let composer = null;
+  if (hi && renderer.capabilities.isWebGL2) {
+    try {
+      const rt = new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 });
+      composer = new EffectComposer(renderer, rt);
+      composer.addPass(new RenderPass(scene, camera));
+      G.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.45, 0.9);
+      composer.addPass(G.bloom);
+      composer.addPass(new OutputPass());
+    } catch (e) { console.warn('Effets désactivés', e); composer = null; G.bloom = null; }
+  }
   loading(`Habitants de ${V.name} (personnages Mixamo)…`, 0.6);
   const mixP = loadMixamo();
   try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
@@ -149,11 +168,11 @@ async function boot() {
     }
   };
   $('help-btn').onclick = () => { $('help').hidden = !$('help').hidden; };
-  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
-  let frames = 0, fpsT = 0;
+  let frames = 0, fpsT = 0, clockT = 0;
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
@@ -188,15 +207,17 @@ async function boot() {
     if (G.started) {
       updateCamera(live ? dt : 0);
       const fp = pl.vehicle ? pl.vehicle.pos : pl.pos;
-      sun.position.set(fp.x + sunDir.x * 120, sunDir.y * 120, fp.z + sunDir.z * 120); sun.target.position.set(fp.x, 0, fp.z);
+      G.daynight.update(live ? dt : 0, fp, pl.vehicle);
+      clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = G.daynight.label(); }
       G.hud.update(live ? dt : 0, camera, pl);
       if (live) G.missions.update(dt);
     } else { // title: slow orbit over the corniche
       const t = performance.now() / 1000 * 0.05;
       camera.position.set(Math.sin(t) * 120, 46, 220 + Math.cos(t) * 60); camera.lookAt(0, 4, 160);
       W.update(dt, performance.now() / 1000);
+      G.daynight.update(0, { x: 0, z: 200 }, null);
     }
-    renderer.render(scene, camera);
+    if (composer) composer.render(dt); else renderer.render(scene, camera);
     input.endFrame();
     frames++; fpsT += dt; if (fpsT > 1) { G.fps = frames / fpsT; frames = 0; fpsT = 0; if (params.has('debug')) $('zone').title = Math.round(G.fps) + ' fps · ' + renderer.info.render.calls + ' draws'; }
   }

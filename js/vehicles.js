@@ -27,9 +27,16 @@ function wheel(r, w = 0.24) {
   return (wheelGeo[k] = g);
 }
 function lamps(p, L, Wd, y, front = '#fff4cf', back = '#c41e1e') {
-  const hw = Wd / 2;
-  for (const s of [-1, 1]) { p.push(box(0.36, 0.13, 0.05, s * (hw - 0.3), y, L / 2 + 0.005, front), box(0.36, 0.13, 0.05, s * (hw - 0.3), y, -L / 2 - 0.005, back)); }
+  const hw = Wd / 2; p.front = p.front || []; p.back = p.back || [];
+  for (const s of [-1, 1]) { p.front.push(box(0.36, 0.13, 0.05, s * (hw - 0.3), y, L / 2 + 0.01, front)); p.back.push(box(0.36, 0.13, 0.05, s * (hw - 0.3), y, -L / 2 - 0.01, back)); }
 }
+// Headlights / tail lights glow at night (driven by the day-night cycle)
+let lampMats = null;
+function lampMat() {
+  if (!lampMats) lampMats = { front: new THREE.MeshStandardMaterial({ color: 0xfff4cf, emissive: 0xfff0c8, emissiveIntensity: 0.05, roughness: 0.2 }), back: new THREE.MeshStandardMaterial({ color: 0xc41e1e, emissive: 0xff2a14, emissiveIntensity: 0.1, roughness: 0.3 }) };
+  return lampMats;
+}
+export function setCarLights(night) { const m = lampMat(); m.front.emissiveIntensity = 0.05 + night * 3.2; m.back.emissiveIntensity = 0.1 + night * 1.8; }
 function sedan(L, Wd, col, opt = {}) {
   const p = [], hw = Wd / 2;
   p.push(box(Wd, 0.52, L, 0, 0.62, 0, col));
@@ -105,6 +112,7 @@ export class Vehicle {
     else parts = sedan(L, Wd, opt.color || pick(CIVIL, Math.random));
     if (type === 'taxi' || type === 'police') parts.push(box(type === 'police' ? 1.2 : 0.7, 0.16, 0.28, 0, 1.47, -L * 0.04, type === 'police' ? '#222' : '#f6f1e1'));
     const m = new THREE.Mesh(merge(parts), bodyMat); m.castShadow = true; m.receiveShadow = true; this.body.add(m);
+    if (parts.front) { const lm = lampMat(); this.body.add(new THREE.Mesh(merge(parts.front), lm.front), new THREE.Mesh(merge(parts.back), lm.back)); }
     if (this.sign) {
       const sm = new THREE.MeshBasicMaterial({ map: this.sign });
       const w = type === 'louage' ? 1.4 : 0.66, hgt = type === 'louage' ? 0.5 : 0.24, y = type === 'louage' ? 2.0 : 1.47, z = type === 'louage' ? L * 0.26 : -L * 0.04;

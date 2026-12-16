@@ -25,6 +25,7 @@ h1, h2, .big, #money, #banner h2, #zone { font-family: Lalezar, Cairo, sans-seri
 
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
 #topright { position: absolute; top: 14px; right: 18px; text-align: right; }
+#clock { font: 700 18px Cairo, sans-serif; color: #fff; text-shadow: 0 2px 0 #000; text-align: right; opacity: .9; }
 #money { font-size: 36px; color: #7ee07e; text-shadow: 0 3px 0 #000, 0 0 12px rgba(0,0,0,.6); }
 .mdelta { font: 900 20px Cairo, sans-serif; animation: rise 1.8s forwards; text-shadow: 0 2px 0 #000; }
 .mdelta.pos { color: #8ef08e; } .mdelta.neg { color: #ff6b5b; }

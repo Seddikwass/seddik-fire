@@ -80,28 +80,86 @@ export class Sfx {
   ok() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.12, i * 0.1)); }
   bad() { this.tone(220, 0.4, 'sawtooth', 0.1, 0, -80); }
   door() { this.noiseHit(0.08, 0.2, 500); this.noiseHit(0.06, 0.15, 1500, 0.07); }
-  // ---- Radio Zarga FM: a little generated malouf-style loop (hijaz scale, darbouka) ----
-  radio(on) {
-    if (!this.ctx) return; this.radioOn = on;
-    if (!this.radioBus) { this.radioBus = this.ctx.createGain(); this.radioBus.gain.value = 0.55; const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; this.radioBus.connect(lp); lp.connect(this.master); }
-    if (on && !this.radioTimer) { this.beat = 0; this.radioTimer = setInterval(() => this.radioStep(), 150); }
-    if (!on && this.radioTimer) { clearInterval(this.radioTimer); this.radioTimer = null; }
+  // ---- Car radio: four made-up stations, all synthesised (scales and rhythms of Tunisian music) ----
+  radio(on, idx) {
+    if (!this.ctx) return;
+    if (idx != null) this.station = idx; if (this.station == null) this.station = 0;
+    this.radioOn = on;
+    if (!this.radioBus) { this.radioBus = this.ctx.createGain(); this.radioBus.gain.value = 0.55; const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; this.radioBus.connect(lp); lp.connect(this.master); }
+    if (this.radioTimer) { clearInterval(this.radioTimer); this.radioTimer = null; }
+    if (on) { this.beat = 0; this.bar = 0; this.radioTimer = setInterval(() => this.radioStep(), STATIONS[this.station].step); this.noiseHit(0.22, 0.05, 2600); }
   }
+  // R in the car: off -> station 1 -> 2 -> 3 -> 4 -> off
+  radioNext() {
+    if (!this.radioOn) this.radio(true, this.station ?? 0);
+    else if (this.station >= STATIONS.length - 1) { this.radio(false); this.station = 0; }
+    else this.radio(true, this.station + 1);
+    return this.radioOn ? STATIONS[this.station] : null;
+  }
+  track() { const st = STATIONS[this.station ?? 0]; return st.tracks[Math.floor((this.ctx ? this.ctx.currentTime : 0) / 95) % st.tracks.length]; }
   radioStep() {
-    if (!this.ctx || G.paused) return;
-    const b = this.beat++ % 32, out = this.radioBus;
-    // darbouka pattern (maqsum): D-T-T-D-T
-    const dum = [0, 6, 8], tek = [3, 5, 11, 13, 14];
-    const bb = b % 16;
+    if (!this.ctx || G.paused || !G.player || !G.player.vehicle) return;
+    const st = STATIONS[this.station ?? 0], b = this.beat++;
+    if (b % st.len === st.len - 1) this.bar++;
+    this.radioOut = this.radioBus;
+    try { this['st_' + st.id](b % st.len, this.bar, this.radioBus); } finally { this.radioOut = null; }
+  }
+  kick(out, at = 0) {
+    const t = this.t() + at, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.22);
+    g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.32);
+  }
+  // reedy zokra / flute voice: saw with vibrato through a nasal band-pass
+  reed(f, dur, vol, out, bright = 1300) {
+    const t = this.t(), o = this.ctx.createOscillator(), l = this.ctx.createOscillator(), lg = this.ctx.createGain(), bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; l.frequency.value = 5.6; lg.gain.value = f * 0.012; l.connect(lg); lg.connect(o.frequency);
+    bp.type = 'bandpass'; bp.frequency.value = bright; bp.Q.value = 1.6;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(bp); bp.connect(g); g.connect(out); o.start(t); l.start(t); o.stop(t + dur + 0.05); l.stop(t + dur + 0.05);
+  }
+  // Zarga FM: malouf, D hijaz, darbouka maqsum
+  st_malouf(b, bar, out) {
+    const dum = [0, 6, 8], tek = [3, 5, 11, 13, 14], bb = b % 16;
     if (dum.includes(bb)) this.noiseHit(0.18, 0.25, 140, 0, out);
     if (tek.includes(bb)) this.noiseHit(0.05, 0.12, 3200, 0, out);
-    // melody in D hijaz: D Eb F# G A Bb C D
     const scale = [293.7, 311.1, 370, 392, 440, 466.2, 523.3, 587.3];
     const mel = [0, -1, 2, 3, 4, 3, 2, 1, 2, -1, 4, 5, 4, 3, 2, -1, 3, 4, 5, 6, 5, 4, 3, 2, 1, 2, 3, 2, 1, 0, -1, 0];
-    const m = mel[b];
-    if (m >= 0 && b % 2 === 0) {
-      this.radioOut = out; this.tone(scale[m], 0.28, 'triangle', 0.07); this.tone(scale[m] * 2, 0.2, 'sine', 0.025); this.radioOut = null;
-    }
-    if (b % 8 === 0) { this.radioOut = out; this.tone(scale[[0, 3, 4, 0][(b / 8) | 0]] / 2, 1.1, 'sawtooth', 0.025); this.radioOut = null; }
+    const m = mel[(b + (bar % 2) * 16) % 32];
+    if (m >= 0 && b % 2 === 0) { this.tone(scale[m], 0.28, 'triangle', 0.07); this.tone(scale[m] * 2, 0.2, 'sine', 0.025); }
+    if (b % 8 === 0) this.tone(scale[[0, 3, 4, 0][(b / 8) | 0]] / 2, 1.1, 'sawtooth', 0.025);
+  }
+  // Mezoued 98: zokra over a heavy tbal, 6/8, D kurd
+  st_mezoued(b, bar, out) {
+    if (b % 6 === 0) this.kick(out); if (b % 6 === 3) this.noiseHit(0.12, 0.2, 180, 0, out);
+    if ([2, 4, 5].includes(b % 6)) this.noiseHit(0.04, 0.1, 3600, 0, out);
+    const sc = [587.3, 622.3, 698.5, 784, 880, 932.3, 1046.5, 1174.7];
+    const phr = [[4, 4, 3, 2, 3, 1, 2, 2, 1, 0, 1, -1], [3, 4, 5, 4, 3, 2, 3, 2, 1, 2, 0, -1], [6, 5, 4, 5, 4, 3, 4, 3, 2, 1, 0, -1], [2, 3, 4, 3, 2, 1, 2, 1, 0, 1, 0, -1]][bar % 4];
+    const m = phr[b]; if (m >= 0) this.reed(sc[m], 0.26, 0.05, out, 1500);
+    if (b === 0) this.tone(146.8, 1.4, 'sawtooth', 0.02);
+  }
+  // Rap Tounsi FM: slow boom-bap with an A hijaz hook
+  st_rap(b, bar, out) {
+    const k = [0, 7, 10], sn = [4, 12];
+    if (k.includes(b)) this.kick(out); if (sn.includes(b)) { this.noiseHit(0.16, 0.2, 1900, 0, out); this.tone(190, 0.08, 'triangle', 0.05); }
+    if (b % 2 === 0) this.noiseHit(0.03, b % 4 === 2 ? 0.07 : 0.04, 7500, 0, out);
+    const roots = [110, 87.3, 98, 82.4], r = roots[bar % 4];
+    if (k.includes(b)) this.tone(r, 0.45, 'sine', 0.16);
+    if (b === 0) [1, 1.2, 1.5].forEach((m) => this.tone(r * 2 * m, 0.9, 'triangle', 0.022));
+    const hook = [880, 932.3, 1108.7, 1174.7, 1318.5], hp = [0, -1, 1, -1, 2, -1, 1, 0, -1, -1, 3, -1, 2, 1, -1, -1];
+    if (bar % 2 === 1 && hp[b] >= 0) this.reed(hook[hp[b]], 0.22, 0.035, out, 2200);
+  }
+  // Stambeli Nuit: gumbri bass and chkacheks (iron castanets), 12/8 trance
+  st_stambeli(b, bar, out) {
+    const acc = [0.12, 0.05, 0.08][b % 3]; this.noiseHit(0.05, acc, 6200, 0, out); if (b % 3 === 0) this.noiseHit(0.04, 0.06, 4800, 0.02, out);
+    const pent = [55, 65.4, 73.4, 82.4, 98, 110], g = [[0, -1, 2, 0, -1, 3, 4, -1, 3, 2, -1, 1], [0, -1, 2, 0, -1, 3, 5, -1, 4, 3, -1, 2]][bar % 2];
+    const m = g[b]; if (m >= 0) { this.tone(pent[m], 0.32, 'triangle', 0.16); this.tone(pent[m] * 2, 0.12, 'sawtooth', 0.02); }
+    if (b === 0 || b === 6) this.noiseHit(0.1, 0.12, 1200, 0, out);
   }
 }
+
+export const STATIONS = [
+  { id: 'malouf', name: 'Zarga FM', genre: 'Malouf et darbouka, en direct de la médina', step: 150, len: 16, tracks: [['Nouba du soir', 'Orchestre de la Médina de Zarga'], ['Ya lella du Souk El Blat', 'Ensemble El Bahja'], ['Jasmin d’hiver', 'Les Fils du Port']] },
+  { id: 'mezoued', name: 'Mezoued 98', genre: 'Mezoued des fêtes de quartier', step: 125, len: 12, tracks: [['Lila fil 7ouma', 'Hamma Bendir'], ['Zokra w tbal', 'Les Cousins de Hay Ezzitoun'], ['Mariage à la Corniche', 'Orchestre Sidi Bahri']] },
+  { id: 'rap', name: 'Rap Tounsi FM', genre: 'Rap et beats de la Corniche', step: 175, len: 16, tracks: [['Wled Zarga', 'MC Corniche'], ['Louage de nuit', 'Lil Médina'], ['Gladiateur', 'Kahena Flow']] },
+  { id: 'stambeli', name: 'Stambeli Nuit', genre: 'Gumbri et chkacheks, transe de minuit', step: 140, len: 12, tracks: [['Bori de la lune', 'Gumbri Lab'], ['Sidi Saad', 'Ensemble des Chkacheks'], ['Nuit de Kerkennah', 'Maâlem Sahbi']] },
+];

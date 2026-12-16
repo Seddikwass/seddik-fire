@@ -1,6 +1,8 @@
 // Seddik's phone: Tab to open. Apps: messages, missions, passport, maps, settings.
 import { G } from './game.js';
 import { GOVS } from './governorates.js';
+import { STATIONS } from './audio.js';
+import { VEHICLES } from './vehicles.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -10,7 +12,7 @@ export class Phone {
     this.el = $('phone'); this.open = false; this.app = 'home';
     if (!this.el) return;
     this.el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-app]'); if (b) { e.stopPropagation(); this.go(b.dataset.app); }
+      const b = e.target.closest('[data-app]'); if (b) { e.stopPropagation(); this.go(b.dataset.app, b.dataset.v); }
     });
   }
   toggle(force) {
@@ -20,7 +22,13 @@ export class Phone {
     G.paused = this.open;
     if (this.open) { this.go('home'); if (document.exitPointerLock) document.exitPointerLock(); }
   }
-  go(app) {
+  go(app, val) {
+    if (app === 'station') { const i = +val; if (G.sfx.radioOn && G.sfx.station === i) G.sfx.radio(false); else G.sfx.radio(true, i); this.app = 'radio'; this.render(); return; }
+    if (app === 'deliver') {
+      const r = G.garage ? G.garage.deliver(+val) : 'none';
+      this.note = { ok: 'Lamine l’a garée dans la rue la plus proche. Le point bleu clair sur la carte te montre où.', money: 'Il te faut 10 DT pour la livraison.', driving: 'Tu es déjà au volant de celle-ci.', nowhere: 'Aucune rue libre près de toi. Essaie un peu plus loin.', none: 'Cette voiture est introuvable.' }[r];
+      this.app = 'garage'; this.render(); return;
+    }
     if (app === 'map') { this.toggle(false); G.hud.toggleBig(true); return; }
     if (app === 'tunisie') { this.toggle(false); G.hud.toggleTunisia(true); return; }
     if (app === 'settings') { this.toggle(false); G.paused = true; $('pause').hidden = false; return; }
@@ -42,6 +50,8 @@ export class Phone {
           <button data-app="passport"><i>🛂</i>Passeport</button>
           <button data-app="map"><i>🗺️</i>Carte</button>
           <button data-app="tunisie"><i>🇹🇳</i>Tunisie</button>
+          <button data-app="radio"><i>📻</i>Radio</button>
+          <button data-app="garage"><i>🔧</i>Garage</button>
           <button data-app="settings"><i>⚙️</i>Réglages</button>
         </nav>
         <button class="close" data-app="close">Fermer (Tab)</button>`;
@@ -61,6 +71,16 @@ export class Phone {
         const v = G.save.visited && G.save.visited[g.id], f = G.save.local && G.save.local[g.id];
         return `<span class="${f ? 'f' : v ? 'v' : ''}" title="${esc(g.fr)}">${esc(g.fr)}</span>`;
       }).join('')}</div><p class="money">${vis.length}/24 visités · ${loc}/24 spécialités · ${G.save.jasmins.length} jasmins</p>`;
+    } else if (this.app === 'radio') {
+      const on = G.sfx && G.sfx.radioOn, cur = G.sfx ? G.sfx.station ?? 0 : 0;
+      body = `${back}<h3>Radio</h3><ul class="radio">${STATIONS.map((st, i) => `<li class="${on && cur === i ? 'on' : ''}"><button data-app="station" data-v="${i}"><b>${esc(st.name)}</b><span>${esc(st.genre)}</span>${on && cur === i ? `<em>« ${esc(G.sfx.track()[0])} » · ${esc(G.sfx.track()[1])}</em>` : ''}</button></li>`).join('')}</ul>
+        <p class="money">La radio joue quand tu es au volant. Dans la voiture, <b>R</b> change de station.</p>`;
+    } else if (this.app === 'garage') {
+      const cars = G.save.garage || [];
+      body = `${back}<h3>Garage</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}${cars.length ? `<ul class="ms cars">${cars.map((c, i) => `<li class="ok"><span style="color:${c.color || '#fff'}">●</span>${esc((VEHICLES[c.type] || {}).name || c.type)}<button data-app="deliver" data-v="${i}">Faire livrer · 10 DT</button></li>`).join('')}</ul>`
+        : '<p class="now">Tu n’as pas encore de voiture à toi. Passe au garage (point bleu sur la carte) pour en acheter une.</p>'}
+        <p class="money">Porte-monnaie : <b>${G.save.money} DT</b></p>`;
+      this.note = null;
     }
     this.el.innerHTML = `<div class="screen">${top}${body}</div>`;
   }

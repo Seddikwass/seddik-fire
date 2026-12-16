@@ -38,3 +38,10 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **Nuages** qui avancent avec le vent, plus nombreux quand il fait gris ou qu'il pleut, teintés d'ocre dans le vent de sable.
 - **Routes mouillées** : sous la pluie, la chaussée, les trottoirs et les pavés deviennent plus sombres et brillants, puis sèchent doucement.
 - **GPS** : une ligne violette suit les rues jusqu'à l'objectif, sur la mini-carte et la grande carte. Sur la grande carte (M), un clic place un repère ; un second clic dessus l'enlève.
+
+## Étape 9 : radio, garage et voitures abîmées
+
+- **4 stations de radio**, toutes générées en direct (aucun fichier audio) : *Zarga FM* (malouf et darbouka), *Mezoued 98* (zokra et tbal en 6/8), *Rap Tounsi FM* (boom-bap avec un refrain en mode hijaz) et *Stambeli Nuit* (gumbri et chkacheks). Les noms de stations, de morceaux et d’artistes sont inventés. Dans une voiture, **R** passe d’une station à l’autre ; la radio se tait quand Seddik descend.
+- **Voitures abîmées** : chaque choc use la voiture. Une jauge sous le compteur montre son état ; le capot fume quand elle souffre, puis le moteur tombe en panne avec de petites flammes. Les dérapages laissent de la fumée de pneus.
+- **Garage** (cercle bleu dans le Garage Lamine, point bleu vif sur la carte, touche **E**) : réparer, repeindre en 8 couleurs (Blanc jasmin, Bleu Sidi Bou, Rouge harissa…) et acheter des voitures avec l’argent des missions, dont deux nouveaux modèles originaux : *La Gazelle* (coupé sport) et *Le Sahara* (4x4).
+- **Téléphone** : nouvelles apps *Radio* (choisir une station) et *Garage* (faire livrer une de tes voitures dans la rue la plus proche, 10 DT). Tes voitures t’attendent dans le garage de chaque ville.

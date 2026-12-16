@@ -11,6 +11,8 @@ import { DayNight } from './daynight.js';
 import { Phone } from './phone.js';
 import { Weather } from './weather.js';
 import { Gps } from './gps.js';
+import { Fx } from './fx.js';
+import { Garage } from './garage.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
@@ -111,6 +113,8 @@ async function boot() {
   G.camera = camera;
   G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : 20);
   G.missions = new Missions(scene, W, G.player);
+  G.garage = new Garage(scene, W);
+  G.fx = new Fx(scene, hi ? 700 : 350);
   G.onTravel = () => { const u = new URL(location.href); u.searchParams.delete('ville'); setTimeout(() => location.replace(u.href), 400); };
   loading('Prêt', 1);
   initInput(canvas);
@@ -249,7 +253,9 @@ async function boot() {
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
-    if (input.hit('Tab') && G.started && $('fin').hidden && $('pause').hidden && !G.intro && !G.hud.dlg) G.phone.toggle();
+    if (G.garage.open && input.hit('KeyP', 'Escape', 'KeyE')) G.garage.show(false);
+    else if (G.garage.open) { /* garage menu is open */ }
+    else if (input.hit('Tab') && G.started && $('fin').hidden && $('pause').hidden && !G.intro && !G.hud.dlg) G.phone.toggle();
     else if (input.hit('KeyP', 'Escape') && G.started && G.phone.open) G.phone.toggle(false);
     else if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else if ($('fin').hidden) { G.paused = !G.paused; $('pause').hidden = !G.paused; if (G.paused && document.exitPointerLock) document.exitPointerLock(); } }
     const live = G.started && !G.paused;
@@ -272,7 +278,9 @@ async function boot() {
       W.update(dt, G.time);
       // audio
       const v = pl.vehicle;
-      if (v) { const rpm = clamp(Math.abs(v.forwardSpeed()) / v.def.maxSpeed, 0, 1); G.sfx.engine(true, (rpm * 3.2) % 1 * 0.5 + rpm * 0.6 + Math.max(0, v.throttle) * 0.12, v.def.bike); G.sfx.screech(v.drift > 4 && v.speed > 8 ? (v.drift - 4) * 0.03 : 0); }
+      if (v) { if (v.drift > 4 && v.speed > 8) G.fx.tyres(v, clamp((v.drift - 4) * 0.25, 0.2, 1)); G.fx.engine(v, dt); }
+      for (const o of G.vehicles) if (o !== v && o.hp < 60 && o.root.visible) G.fx.engine(o, dt);
+      if (v) { const rpm = clamp(Math.abs(v.forwardSpeed()) / v.def.maxSpeed, 0, 1); G.sfx.engine(v.hp > 0, (rpm * 3.2) % 1 * 0.5 + rpm * 0.6 + Math.max(0, v.throttle) * 0.12, v.def.bike); G.sfx.screech(v.drift > 4 && v.speed > 8 ? (v.drift - 4) * 0.03 : 0); }
       else { G.sfx.engine(false, 0); G.sfx.screech(0); }
       let nearCop = 1e9; for (const c of G.police.cars) nearCop = Math.min(nearCop, Math.hypot(c.pos.x - focus.x, c.pos.z - focus.z));
       G.sfx.siren(G.police.level, nearCop);
@@ -288,7 +296,8 @@ async function boot() {
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
-      if (live) G.missions.update(dt);
+      if (live) { G.missions.update(dt); G.garage.update(dt); }
+      G.fx.update(live ? dt : 0, camera, 1 - 0.75 * G.daynight.night);
     } else { // title: slow orbit over the corniche
       const t = performance.now() / 1000 * 0.05;
       camera.position.set(Math.sin(t) * 120, 46, 220 + Math.cos(t) * 60); camera.lookAt(0, 4, 160);

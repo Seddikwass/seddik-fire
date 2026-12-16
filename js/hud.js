@@ -4,6 +4,7 @@ import { G, addMoney, writeSave } from './game.js';
 import { GOVS, OUTLINE } from './governorates.js';
 import { PLACES } from './world.js';
 import { input } from './input.js';
+import { STATIONS } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 export const FARE = 10;
@@ -34,6 +35,18 @@ export class Hud {
   toast(title, sub = '', kind = '') {
     const d = document.createElement('div'); d.className = 'toast ' + kind; d.innerHTML = `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}`;
     this.el.toast.appendChild(d); setTimeout(() => d.classList.add('out'), 3600); setTimeout(() => d.remove(), 4200);
+  }
+  // car radio banner: station name, genre and the (made-up) song playing
+  radio(st, again = false) {
+    const el = document.getElementById('radio'); if (!el) return;
+    if (typeof st === 'number') st = STATIONS[st];
+    clearTimeout(this._rt);
+    if (!st) { el.innerHTML = '<b>Radio éteinte</b>'; } else {
+      const tr = G.sfx && G.sfx.track ? G.sfx.track() : st.tracks[0];
+      el.innerHTML = `<small>${again ? 'Radio' : STATIONS.indexOf(st) + 1 + ' / ' + STATIONS.length}</small><b>${st.name}</b><span>${st.genre}</span><em>« ${tr[0]} » · ${tr[1]}</em>`;
+    }
+    el.hidden = false; el.classList.remove('out');
+    this._rt = setTimeout(() => { el.classList.add('out'); this._rt = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 500); }, st ? 4500 : 1500);
   }
   chapter(num, title, sub = '', ms = 4200) {
     const el = document.getElementById('chapter'); if (!el) return Promise.resolve();
@@ -72,7 +85,10 @@ export class Hud {
     if (this.dlg && input.hit('KeyE', 'KeyF', 'Space', 'Enter')) this.dlg();
     const p = player.vehicle ? player.vehicle.pos : player.pos;
     const z = this.W.zoneName(p.x, p.z); if (z !== this._z) { this._z = z; this.el.zone.textContent = z; this.el.zone.classList.remove('flash'); void this.el.zone.offsetWidth; this.el.zone.classList.add('flash'); }
-    if (player.vehicle) { this.el.speed.hidden = false; this.el.speed.innerHTML = `<b>${Math.round(player.vehicle.speed * 3.6)}</b><span>km/h</span><em>${player.vehicle.def.name}</em>`; } else this.el.speed.hidden = true;
+    if (player.vehicle) {
+      const v = player.vehicle, hp = Math.round(v.hp ?? 100);
+      this.el.speed.hidden = false; this.el.speed.innerHTML = `<b>${Math.round(v.speed * 3.6)}</b><span>km/h</span><em>${v.def.name}${v.owned != null ? ' · à toi' : ''}</em><i class="hp" title="État de la voiture"><u style="width:${hp}%;background:${hp > 60 ? '#3fbf6a' : hp > 25 ? '#e3b21c' : '#d6402c'}"></u></i>`;
+    } else this.el.speed.hidden = true;
     // bubbles
     const w = innerWidth, h = innerHeight;
     for (let i = this.bubblesList.length - 1; i >= 0; i--) {
@@ -99,7 +115,7 @@ export class Hud {
     c.drawImage(m.canvas, -m.X(p.x), -m.Y(p.z));
     const dot = (x, z, col, r = 3.5) => { c.fillStyle = col; c.beginPath(); c.arc(m.X(x) - m.X(p.x), m.Y(z) - m.Y(p.z), r / zoom * 1.4, 0, Math.PI * 2); c.fill(); };
     if (G.gps) G.gps.draw(c, (x) => m.X(x) - m.X(p.x), (z) => m.Y(z) - m.Y(p.z), 3.2 / zoom);
-    for (const b of this.blips) dot(b.x, b.z, b.color, b.r || 3.5);
+    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : [])]) dot(b.x, b.z, b.color, b.r || 3.5);
     if (G.gps && G.gps.waypoint && !this.target) dot(G.gps.waypoint.x, G.gps.waypoint.z, '#b05cff', 5);
     for (const v of G.police ? G.police.cars : []) dot(v.pos.x, v.pos.z, Math.floor(G.time * 4) % 2 ? '#2a5cff' : '#ff3030', 3);
     if (this.target) dot(this.target.x, this.target.z, '#f2c21b', 5);
@@ -138,7 +154,7 @@ export class Hud {
     c.font = 'bold 11px Cairo, sans-serif'; c.textAlign = 'center';
     for (const k in PLACES) { const q = PLACES[k]; c.fillStyle = 'rgba(0,0,0,.55)'; const tw = c.measureText(q.name).width + 8; c.fillRect(m.X(q.x) - tw / 2, m.Y(q.z) - 9, tw, 14); c.fillStyle = '#fff'; c.fillText(q.name, m.X(q.x), m.Y(q.z) + 2); }
     if (G.gps) G.gps.draw(c, m.X, m.Y, 4);
-    for (const b of this.blips) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
+    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : [])]) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
     if (G.gps && G.gps.waypoint) { const w = G.gps.waypoint; c.fillStyle = '#b05cff'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(m.X(w.x), m.Y(w.z)); c.lineTo(m.X(w.x) - 7, m.Y(w.z) - 16); c.lineTo(m.X(w.x) + 7, m.Y(w.z) - 16); c.closePath(); c.fill(); c.stroke(); }
     if (this.target) { c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(m.X(this.target.x), m.Y(this.target.z), 7, 0, 7); c.fill(); }
     c.fillStyle = '#c8102e'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(m.X(p.x), m.Y(p.z), 6, 0, 7); c.fill(); c.stroke();

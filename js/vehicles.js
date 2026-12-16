@@ -12,7 +12,12 @@ export const VEHICLES = {
   mobylette: { name: 'Mobylette', len: 1.8, wid: 0.7, maxSpeed: 21, accel: 6.5, grip: 9, steer: 0.75, wheelR: 0.3, bike: true },
   police: { name: 'Police', len: 4.4, wid: 1.85, maxSpeed: 44, accel: 12, grip: 8, steer: 0.62, wheelR: 0.34 },
   rouge: { name: 'La Rouge', len: 4.4, wid: 1.85, maxSpeed: 52, accel: 13.5, grip: 8.5, steer: 0.62, wheelR: 0.34 },
+  gazelle: { name: 'La Gazelle', len: 4.3, wid: 1.9, maxSpeed: 58, accel: 15.5, grip: 9, steer: 0.6, wheelR: 0.35 },
+  sahara: { name: 'Le Sahara', len: 4.6, wid: 1.95, maxSpeed: 42, accel: 10.5, grip: 7.8, steer: 0.55, wheelR: 0.43 },
 };
+// colours a car can be repainted in at the garage
+export const PAINTS = [['Blanc jasmin', '#f2f2ee'], ['Bleu Sidi Bou', '#1f6fb5'], ['Rouge harissa', '#a90f1a'], ['Vert olive', '#5a6b3a'], ['Sable du Sahara', '#c9a66c'], ['Noir nuit', '#1b1c20'], ['Ocre de Tozeur', '#c0662b'], ['Gris argent', '#a9adb3']];
+const PAINTABLE = new Set(['citadine', 'camionnette', 'mobylette', 'gazelle', 'sahara']);
 const CIVIL = ['#f2f2ee', '#c7c9cc', '#9aa0a6', '#2b2d31', '#8b1e2a', '#1d4f91', '#5a6b4a', '#b9a37c', '#e8e3d6'];
 
 let bodyMat, lightMat, wheelGeo = {};
@@ -91,6 +96,43 @@ function moby(col) {
   p.push(cyl(0.11, 0.11, 0.3, 10, 0.12, 0.4, -0.15, '#777', 0, Math.PI / 2));
   return p;
 }
+// La Gazelle: a low two-door sports coupe (original design)
+function coupe(L, Wd, col) {
+  const p = [], hw = Wd / 2;
+  p.push(box(Wd, 0.46, L, 0, 0.55, 0, col));
+  p.push(box(Wd - 0.04, 0.12, L * 0.34, 0, 0.84, L * 0.3, col, 0, 0.06));
+  p.push(box(Wd - 0.2, 0.36, L * 0.36, 0, 0.98, -L * 0.08, '#141c24'));
+  p.push(box(Wd - 0.3, 0.06, L * 0.28, 0, 1.18, -L * 0.1, col));
+  p.push(box(Wd - 0.1, 0.14, L * 0.2, 0, 0.84, -L * 0.36, col));
+  p.push(box(Wd - 0.1, 0.05, 0.32, 0, 1.1, -L / 2 + 0.2, '#16161a'), box(0.06, 0.24, 0.06, hw - 0.3, 0.97, -L / 2 + 0.22, '#16161a'), box(0.06, 0.24, 0.06, -hw + 0.3, 0.97, -L / 2 + 0.22, '#16161a'));
+  p.push(box(Wd + 0.06, 0.16, 0.22, 0, 0.36, L / 2 - 0.02, '#1c1c1e'), box(Wd + 0.04, 0.2, 0.2, 0, 0.38, -L / 2, '#1c1c1e'));
+  p.push(box(Wd * 0.5, 0.12, 0.05, 0, 0.5, L / 2 + 0.1, '#0e0e0e'), box(Wd + 0.02, 0.08, L * 0.6, 0, 0.32, 0, '#1a1a1a'));
+  p.push(box(0.3, 0.02, L * 0.98, 0.25, 0.79, 0, '#f4f1ea'), box(0.3, 0.02, L * 0.98, -0.25, 0.79, 0, '#f4f1ea'));
+  p.push(box(0.09, 0.08, 0.18, hw + 0.05, 0.9, L * 0.12, col), box(0.09, 0.08, 0.18, -hw - 0.05, 0.9, L * 0.12, col));
+  p.push(box(0.46, 0.1, 0.03, 0, 0.44, -L / 2 - 0.11, '#f4f4f4'));
+  lamps(p, L, Wd, 0.62);
+  return p;
+}
+// Le Sahara: a tall 4x4 with a roof rack and a spare wheel (original design)
+function suv(L, Wd, col) {
+  const p = [], hw = Wd / 2;
+  p.push(box(Wd, 0.72, L, 0, 0.92, 0, col));
+  p.push(box(Wd - 0.04, 0.78, L * 0.62, 0, 1.66, -L * 0.1, col));
+  p.push(box(Wd + 0.02, 0.46, L * 0.56, 0, 1.7, -L * 0.1, '#18222c'));
+  p.push(box(Wd - 0.14, 0.5, 0.1, 0, 1.68, L * 0.22, '#18222c', 0, -0.28));
+  p.push(box(Wd - 0.02, 0.1, L * 0.2, 0, 1.32, L * 0.38, col));
+  for (const s2 of [-1, 1]) p.push(box(0.06, 0.08, L * 0.56, s2 * (hw - 0.15), 2.11, -L * 0.1, '#2a2a2a'));
+  for (let k = 0; k < 4; k++) p.push(box(Wd - 0.3, 0.04, 0.06, 0, 2.12, -L * 0.34 + k * L * 0.16, '#2a2a2a'));
+  p.push(box(1.0, 0.36, 0.6, 0, 2.32, -L * 0.2, '#6b5a3c'));
+  p.push(box(Wd + 0.1, 0.18, L * 0.86, 0, 0.62, 0, '#2b2b2d'));
+  p.push(box(Wd + 0.08, 0.28, 0.24, 0, 0.62, L / 2 + 0.02, '#262628'), box(Wd + 0.08, 0.28, 0.24, 0, 0.62, -L / 2 - 0.02, '#262628'));
+  p.push(box(Wd * 0.55, 0.3, 0.06, 0, 1.0, L / 2 + 0.02, '#1a1a1a'));
+  p.push(cyl(0.4, 0.4, 0.26, 16, 0, 1.2, -L / 2 - 0.2, '#18181a', 0, Math.PI / 2), cyl(0.2, 0.2, 0.28, 10, 0, 1.2, -L / 2 - 0.2, col, 0, Math.PI / 2));
+  p.push(box(0.1, 0.1, 0.2, hw + 0.06, 1.5, L * 0.2, col), box(0.1, 0.1, 0.2, -hw - 0.06, 1.5, L * 0.2, col));
+  p.push(box(0.5, 0.11, 0.03, 0, 0.7, L / 2 + 0.15, '#f4f4f4'));
+  lamps(p, L, Wd, 1.05);
+  return p;
+}
 
 export class Vehicle {
   constructor(scene, type, x, z, h, opt = {}) {
@@ -98,7 +140,7 @@ export class Vehicle {
     this.type = type; this.def = VEHICLES[type];
     this.pos = new THREE.Vector3(x, 0, z); this.h = h; this.vel = new THREE.Vector3();
     this.vf = 0; this.steer = 0; this.driver = null; this.ai = null; this.spin = 0; this.lean = 0; this.pitch = 0; this.prevVf = 0; this.drift = 0;
-    this.locked = !!opt.locked; this.color = opt.color;
+    this.locked = !!opt.locked; this.hp = 100; this.owned = opt.owned ?? null;
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
     const d = this.def, L = d.len, Wd = d.wid;
     let parts, wpos;
@@ -107,11 +149,13 @@ export class Vehicle {
     else if (type === 'police') parts = sedan(L, Wd, '#f4f4f2', { stripe: '#1d3d8f' });
     else if (type === 'rouge') parts = sedan(L, Wd, '#a90f1a', { hoodStripe: '#f4f1ea' });
     else if (type === 'louage') { parts = van(L, Wd, '#f4f4f2', '#c8102e'); const g = opt.dest || pick(GOVS, Math.random); this.dest = g; this.sign = roofSignTex(g.fr.toUpperCase(), g.ar, '#c8102e', '#ffffff'); }
-    else if (type === 'camionnette') parts = pickup(L, Wd, opt.color || pick(['#2f5d8a', '#e8e3d6', '#5a6b4a'], Math.random));
-    else if (type === 'mobylette') parts = moby(opt.color || '#2a6fb5');
-    else parts = sedan(L, Wd, opt.color || pick(CIVIL, Math.random));
+    else {
+      const col = opt.color || { camionnette: pick(['#2f5d8a', '#e8e3d6', '#5a6b4a'], Math.random), mobylette: '#2a6fb5', gazelle: '#c0662b', sahara: '#c9a66c' }[type] || pick(CIVIL, Math.random);
+      parts = type === 'camionnette' ? pickup(L, Wd, col) : type === 'mobylette' ? moby(col) : type === 'gazelle' ? coupe(L, Wd, col) : type === 'sahara' ? suv(L, Wd, col) : sedan(L, Wd, col);
+      this.color = col;
+    }
     if (type === 'taxi' || type === 'police') parts.push(box(type === 'police' ? 1.2 : 0.7, 0.16, 0.28, 0, 1.47, -L * 0.04, type === 'police' ? '#222' : '#f6f1e1'));
-    const m = new THREE.Mesh(merge(parts), bodyMat); m.castShadow = true; m.receiveShadow = true; this.body.add(m);
+    const m = new THREE.Mesh(merge(parts), bodyMat); m.castShadow = true; m.receiveShadow = true; this.body.add(m); this.mesh = m;
     if (parts.front) { const lm = lampMat(); this.body.add(new THREE.Mesh(merge(parts.front), lm.front), new THREE.Mesh(merge(parts.back), lm.back)); }
     if (this.sign) {
       const sm = new THREE.MeshBasicMaterial({ map: this.sign });
@@ -139,6 +183,7 @@ export class Vehicle {
   drive(thr, st, hb, dt) {
     const d = this.def;
     let vf = this.forwardSpeed();
+    if (this.hp <= 0 && !(thr < 0 && vf > 0.5)) thr = 0;
     const target = st * d.steer / (1 + Math.abs(vf) * 0.12);
     this.steer += (target - this.steer) * Math.min(1, dt * 7);
     const wb = Math.max(1.3, d.len * 0.62), cap = (d.bike ? 2.6 : 2.1) * (hb ? 1.35 : 1);
@@ -174,8 +219,20 @@ export class Vehicle {
     }
     if (worst > 2.5) this.onHit(worst, null);
   }
+  get paintable() { return PAINTABLE.has(this.type); }
+  // swap the old body colour for a new one in the merged vertex colours
+  repaint(hex) {
+    if (!this.paintable || !this.mesh || !this.color) return false;
+    const from = new THREE.Color(this.color), to = new THREE.Color(hex), c = this.mesh.geometry.attributes.color;
+    for (let i = 0; i < c.count; i++) if (Math.abs(c.getX(i) - from.r) < 1e-4 && Math.abs(c.getY(i) - from.g) < 1e-4 && Math.abs(c.getZ(i) - from.b) < 1e-4) c.setXYZ(i, to.r, to.g, to.b);
+    c.needsUpdate = true; this.color = hex; return true;
+  }
   onHit(impact, other) {
     if (this.driver !== 'player') return;
+    if (impact > 2.5 && this.hp > 0) {
+      const was = this.hp; this.hp = Math.max(0, this.hp - (impact - 2.5) * (this.def.bike ? 2.4 : 1.8));
+      if (G.hud) { if (was >= 30 && this.hp < 30 && this.hp > 0) G.hud.toast('Le moteur fume', 'Passe au garage pour le réparer.'); if (this.hp <= 0) G.hud.toast('Moteur en panne', 'Cette voiture ne roule plus. Trouve-en une autre ou fais livrer la tienne.'); }
+    }
     if (G.sfx) G.sfx.crash(impact);
     if (G.events) G.events.emit('crash', { impact, other });
     G.shake = Math.max(G.shake || 0, Math.min(0.6, impact * 0.05));

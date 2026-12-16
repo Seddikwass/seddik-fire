@@ -52,3 +52,9 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
   - **Livreur de quartier** : 5 commandes à livrer (lablabi, fricassé, bambalouni…) avant qu’elles refroidissent, avec le GPS. Plus tu es rapide, plus le pourboire est gros, et la tournée complète rapporte un bonus.
   - **Contre-la-montre** : un circuit de 10 portes vertes tiré au hasard dans les rues de la ville. Médaille d’or, d’argent ou de bronze, et un record gardé pour chaque ville.
 - Un boulot s’arrête tout seul si une mission de l’histoire commence.
+
+## Étape 11 : sauts
+
+- **6 rampes orange par ville**, posées au milieu de rues droites (la circulation passe à côté). Elles sont en orange sur la mini-carte tant que tu ne les as pas sautées.
+- Fonce dessus en voiture ou à scooter : la voiture décolle, le temps ralentit un instant, puis elle retombe. Un atterrissage trop dur abîme la voiture.
+- Premier saut réussi sur une rampe : **30 DT** et une bannière « Saut réussi k/6 ». Les 6 rampes d’une ville : **150 DT** de plus. Le total de sauts est dans le passeport.

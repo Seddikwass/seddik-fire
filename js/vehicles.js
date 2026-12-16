@@ -182,6 +182,7 @@ export class Vehicle {
   // arcade physics with inertia: the heading turns first, then velocity is re-projected so slides appear naturally
   drive(thr, st, hb, dt) {
     const d = this.def;
+    if (this.air) { this.throttle = thr; return; } // flying off a ramp: no grip
     let vf = this.forwardSpeed();
     if (this.hp <= 0 && !(thr < 0 && vf > 0.5)) thr = 0;
     const target = st * d.steer / (1 + Math.abs(vf) * 0.12);
@@ -238,13 +239,14 @@ export class Vehicle {
     G.shake = Math.max(G.shake || 0, Math.min(0.6, impact * 0.05));
   }
   sync(dt, W) {
-    const gy = W.heightAt(this.pos.x, this.pos.z);
-    this.root.position.set(this.pos.x, lerp(this.root.position.y, gy, Math.min(1, dt * 10)), this.pos.z);
+    const ramp = !this.air && G.stunts ? G.stunts.lift(this.pos.x, this.pos.z) : 0;
+    const gy = this.air ? this.air.y : W.heightAt(this.pos.x, this.pos.z) + ramp;
+    this.root.position.set(this.pos.x, this.air || ramp ? gy : lerp(this.root.position.y, gy, Math.min(1, dt * 10)), this.pos.z);
     this.root.rotation.y = this.h;
     const vf = this.forwardSpeed();
     const acc = (vf - this.prevVf) / Math.max(dt, 1e-3); this.prevVf = vf;
     this.pitch = lerp(this.pitch, clamp(-acc * 0.004, -0.05, 0.05), Math.min(1, dt * 5));
-    this.body.rotation.x = this.pitch;
+    this.body.rotation.x = this.air ? this.air.pitch : ramp ? -0.17 : this.pitch;
     if (this.def.bike) { this.lean = lerp(this.lean, -this.steer * clamp(Math.abs(vf) / 10, 0, 1) * 0.6, Math.min(1, dt * 6)); this.body.rotation.z = this.lean; }
     else this.body.rotation.z = lerp(this.body.rotation.z, clamp(this.steer * vf * 0.004, -0.04, 0.04), Math.min(1, dt * 5));
     this.spin += (vf / this.def.wheelR) * dt;

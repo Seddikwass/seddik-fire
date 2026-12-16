@@ -115,7 +115,7 @@ export class Hud {
     c.drawImage(m.canvas, -m.X(p.x), -m.Y(p.z));
     const dot = (x, z, col, r = 3.5) => { c.fillStyle = col; c.beginPath(); c.arc(m.X(x) - m.X(p.x), m.Y(z) - m.Y(p.z), r / zoom * 1.4, 0, Math.PI * 2); c.fill(); };
     if (G.gps) G.gps.draw(c, (x) => m.X(x) - m.X(p.x), (z) => m.Y(z) - m.Y(p.z), 3.2 / zoom);
-    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : [])]) dot(b.x, b.z, b.color, b.r || 3.5);
+    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : []), ...(G.stunts ? G.stunts.blips() : [])]) dot(b.x, b.z, b.color, b.r || 3.5);
     if (G.gps && G.gps.waypoint && !this.target) dot(G.gps.waypoint.x, G.gps.waypoint.z, '#b05cff', 5);
     for (const v of G.police ? G.police.cars : []) dot(v.pos.x, v.pos.z, Math.floor(G.time * 4) % 2 ? '#2a5cff' : '#ff3030', 3);
     if (this.target) dot(this.target.x, this.target.z, '#f2c21b', 5);
@@ -154,7 +154,7 @@ export class Hud {
     c.font = 'bold 11px Cairo, sans-serif'; c.textAlign = 'center';
     for (const k in PLACES) { const q = PLACES[k]; c.fillStyle = 'rgba(0,0,0,.55)'; const tw = c.measureText(q.name).width + 8; c.fillRect(m.X(q.x) - tw / 2, m.Y(q.z) - 9, tw, 14); c.fillStyle = '#fff'; c.fillText(q.name, m.X(q.x), m.Y(q.z) + 2); }
     if (G.gps) G.gps.draw(c, m.X, m.Y, 4);
-    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : [])]) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
+    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : []), ...(G.stunts ? G.stunts.blips() : [])]) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
     if (G.gps && G.gps.waypoint) { const w = G.gps.waypoint; c.fillStyle = '#b05cff'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(m.X(w.x), m.Y(w.z)); c.lineTo(m.X(w.x) - 7, m.Y(w.z) - 16); c.lineTo(m.X(w.x) + 7, m.Y(w.z) - 16); c.closePath(); c.fill(); c.stroke(); }
     if (this.target) { c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(m.X(this.target.x), m.Y(this.target.z), 7, 0, 7); c.fill(); }
     c.fillStyle = '#c8102e'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(m.X(p.x), m.Y(p.z), 6, 0, 7); c.fill(); c.stroke();
@@ -211,11 +211,11 @@ export class Hud {
   }
   progress() {
     const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = Object.keys(G.save.local || {}).length;
-    return `Passeport : ${vis}/24 gouvernorats visités · ${loc}/24 spécialités livrées · ${G.save.jasmins.length} jasmins`;
+    return `Passeport : ${vis}/24 gouvernorats visités · ${loc}/24 spécialités livrées · ${G.save.jasmins.length} jasmins · ${sauts()} sauts`;
   }
   ending() {
     const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = Object.keys(G.save.local || {}).length;
-    const rows = [['Gouvernorats visités', `${vis}/24`], ['Spécialités livrées', `${loc}/24`], ['Jasmins ramassés', G.save.jasmins.length], ['Argent', `${G.save.money} DT`], ['Heure à Zarga', G.daynight ? G.daynight.label() : '']];
+    const rows = [['Gouvernorats visités', `${vis}/24`], ['Spécialités livrées', `${loc}/24`], ['Jasmins ramassés', G.save.jasmins.length], ['Sauts réussis', sauts()], ['Argent', `${G.save.money} DT`], ['Heure à Zarga', G.daynight ? G.daynight.label() : '']];
     $('fin-stats').innerHTML = rows.map(([a, b]) => `<li>${a}</li><li><b>${b}</b></li>`).join('');
     $('fin').hidden = false; G.paused = true; if (document.exitPointerLock) document.exitPointerLock();
     $('fin-ok').onclick = () => { $('fin').hidden = true; G.paused = false; };
@@ -231,3 +231,5 @@ export class Hud {
     if (typeof G.onTravel === 'function') G.onTravel(id);
   }
 }
+
+function sauts() { return Object.values(G.save.sauts || {}).reduce((n, l) => n + l.length, 0); }

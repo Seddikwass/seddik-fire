@@ -12,6 +12,7 @@ import { Phone } from './phone.js';
 import { Weather } from './weather.js';
 import { Gps } from './gps.js';
 import { Fx } from './fx.js';
+import { Stunts } from './stunts.js';
 import { Garage } from './garage.js';
 import { Jobs } from './jobs.js';
 import { G, loadSave } from './game.js';
@@ -115,6 +116,7 @@ async function boot() {
   G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : 20);
   G.missions = new Missions(scene, W, G.player);
   G.garage = new Garage(scene, W);
+  G.stunts = new Stunts(scene, W);
   G.jobs = new Jobs(scene, W);
   G.fx = new Fx(scene, hi ? 700 : 350);
   G.onTravel = () => { const u = new URL(location.href); u.searchParams.delete('ville'); setTimeout(() => location.replace(u.href), 400); };
@@ -261,12 +263,13 @@ async function boot() {
     else if (input.hit('KeyP', 'Escape') && G.started && G.phone.open) G.phone.toggle(false);
     else if (input.hit('KeyP', 'Escape') && G.started) { if (!$('bigmap').hidden || !$('tunisie').hidden) { G.hud.toggleBig(false); G.hud.toggleTunisia(false); } else if ($('fin').hidden) { G.paused = !G.paused; $('pause').hidden = !G.paused; if (G.paused && document.exitPointerLock) document.exitPointerLock(); } }
     const live = G.started && !G.paused;
+    if (live && G.slow > 0) { G.slow -= dt; dt *= 0.35; } // slow motion during a jump
     const pl = G.player;
     if (live) {
       G.time += dt;
       const focus = pl.vehicle ? pl.vehicle.pos : pl.pos;
       if (!G.hud.dlg && !G.intro) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); } else { pl.moveSpeed = 0; pl.c.play('Idle', 0.3); pl.c.root.rotation.y = pl.heading; pl.c.update(dt); }
-      if (pl.vehicle) { pl.vehicle.physics(dt, W); pl.vehicle.sync(dt, W); }
+      if (pl.vehicle) { pl.vehicle.physics(dt, W); G.stunts.step(pl.vehicle, dt); pl.vehicle.sync(dt, W); }
       G.traffic.update(dt, focus);
       G.police.update(dt, pl);
       for (const v of G.vehicles) {

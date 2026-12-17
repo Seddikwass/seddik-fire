@@ -74,3 +74,11 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **Les Berges de Zarga** : tours de verre modernes dans le centre-ville (aussi dans les villes du Nord et du Sahel), avec feux rouges clignotants sur les toits.
 - **Paysage** : vraies montagnes en relief tout autour de la ville (vertes au nord-ouest, ocre au sud) et oliveraies du Sahel en rangées (palmeraies dans le Sud).
 - **Voitures** : peinture vernie (clearcoat) en qualité haute.
+
+## Étape 14 : design nouvelle génération
+
+- **Écran de chargement** façon affiche : coucher de soleil sur Zarga (minaret, coupoles, palmiers, tours des Berges), logo en grand et anecdotes « Le savais-tu ? » qui défilent.
+- **Écran titre** : logo SEDDIK / GLADIATOR en dégradé coucher de soleil, menu vertical (Nouvelle partie / Continuer, Commandes, Graphismes) et carte de progression de ta partie (argent, missions, spécialités, gouvernorats).
+- **HUD** : radar rectangulaire arrondi, quartier en capitales, argent et vitesse en grands chiffres, objectif en sous-titre en bas de l’écran, aides en haut à gauche, bannières « Mission réussie » sur une bande sombre, chapitres, dialogues, cartes et téléphone aux couleurs du coucher de soleil.
+- **Nuit plus crédible** : seules certaines fenêtres sont allumées (lampes chaudes, néons, lueur bleue des télés), bloom plus doux.
+- **Polices hébergées avec le jeu** (Cairo, Lalezar, Bebas Neue) : plus besoin de Google Fonts, tout marche hors ligne.

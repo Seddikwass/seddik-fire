@@ -1,0 +1,2 @@
+Cairo, Lalezar et Bebas Neue : SIL Open Font License 1.1 (paquets @fontsource).
+Cairo © The Cairo Project Authors · Lalezar © Borna Izadpanah · Bebas Neue © Dharma Type.

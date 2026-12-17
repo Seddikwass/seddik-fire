@@ -106,32 +106,41 @@ export class Hud {
     if (!this.big.hidden) this.drawBig(p);
   }
   drawMini(camera, player, p) {
-    const c = this.mctx, S = this.mini.width, m = this.W.map, zoom = player.vehicle ? 1.0 : 1.6;
+    // GTA-style radar: rounded rectangle, north follows the camera, sunset rim
+    const c = this.mctx, S = this.mini.width, H = this.mini.height, m = this.W.map, k = S / 250, zoom = (player.vehicle ? 1.15 : 1.75) * k;
     const yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z); // camera looks along -yaw
-    c.save(); c.clearRect(0, 0, S, S);
-    c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); c.clip();
-    c.fillStyle = '#2f7fb0'; c.fillRect(0, 0, S, S);
-    c.translate(S / 2, S / 2); c.scale(zoom, zoom); c.rotate(yaw); // camera-up
+    const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+    const cx = S / 2, cy = H * 0.62; // the player sits low: more road ahead
+    c.save(); c.clearRect(0, 0, S, H);
+    rr(3, 3, S - 6, H - 6, 18 * k); c.clip();
+    c.fillStyle = '#1f6f99'; c.fillRect(0, 0, S, H);
+    c.translate(cx, cy); c.scale(zoom, zoom); c.rotate(yaw);
     c.drawImage(m.canvas, -m.X(p.x), -m.Y(p.z));
-    const dot = (x, z, col, r = 3.5) => { c.fillStyle = col; c.beginPath(); c.arc(m.X(x) - m.X(p.x), m.Y(z) - m.Y(p.z), r / zoom * 1.4, 0, Math.PI * 2); c.fill(); };
-    if (G.gps) G.gps.draw(c, (x) => m.X(x) - m.X(p.x), (z) => m.Y(z) - m.Y(p.z), 3.2 / zoom);
+    const dot = (x, z, col, r = 3.5) => { c.fillStyle = col; c.beginPath(); c.arc(m.X(x) - m.X(p.x), m.Y(z) - m.Y(p.z), r / zoom * 1.4 * k, 0, Math.PI * 2); c.fill(); };
+    if (G.gps) G.gps.draw(c, (x) => m.X(x) - m.X(p.x), (z) => m.Y(z) - m.Y(p.z), 3.2 / zoom * k);
     for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : []), ...(G.stunts ? G.stunts.blips() : [])]) dot(b.x, b.z, b.color, b.r || 3.5);
     if (G.gps && G.gps.waypoint && !this.target) dot(G.gps.waypoint.x, G.gps.waypoint.z, '#b05cff', 5);
     for (const v of G.police ? G.police.cars : []) dot(v.pos.x, v.pos.z, Math.floor(G.time * 4) % 2 ? '#2a5cff' : '#ff3030', 3);
-    if (this.target) dot(this.target.x, this.target.z, '#f2c21b', 5);
+    if (this.target) dot(this.target.x, this.target.z, '#ffd166', 5);
     c.restore();
-    // target arrow on the rim when off-screen
+    // soft inner shade + target arrow on the rim when off-screen
+    const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(8,5,16,.35)'); gr.addColorStop(0.3, 'rgba(8,5,16,0)'); gr.addColorStop(0.85, 'rgba(8,5,16,0)'); gr.addColorStop(1, 'rgba(8,5,16,.3)');
+    c.save(); rr(3, 3, S - 6, H - 6, 18 * k); c.clip(); c.fillStyle = gr; c.fillRect(0, 0, S, H); c.restore();
     if (this.target) {
       const dx = this.target.x - p.x, dz = this.target.z - p.z, a = Math.atan2(dx, dz) - Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
-      const d = Math.hypot(dx, dz) * m.s * zoom;
-      if (d > S / 2 - 8) { const r = S / 2 - 9; c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(S / 2 - Math.sin(a) * r, S / 2 - Math.cos(a) * r, 5, 0, Math.PI * 2); c.fill(); }
+      const d = Math.hypot(dx, dz) * m.s * zoom, ux = -Math.sin(a), uy = -Math.cos(a);
+      const tx = ux > 0 ? (S - 12 - cx) / ux : ux < 0 ? (12 - cx) / ux : 1e9, ty = uy > 0 ? (H - 12 - cy) / uy : uy < 0 ? (12 - cy) / uy : 1e9, t = Math.min(tx, ty);
+      if (d > t) { c.fillStyle = '#ffd166'; c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2; c.beginPath(); c.arc(cx + ux * t, cy + uy * t, 6 * k, 0, Math.PI * 2); c.fill(); c.stroke(); }
     }
     // player arrow
     const hd = player.vehicle ? player.vehicle.h : player.heading;
     const rel = hd - Math.atan2(p.x - camera.position.x, p.z - camera.position.z);
-    c.save(); c.translate(S / 2, S / 2); c.rotate(-rel); c.fillStyle = '#fff'; c.strokeStyle = '#c8102e'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(0, -8); c.lineTo(6, 6); c.lineTo(0, 3); c.lineTo(-6, 6); c.closePath(); c.fill(); c.stroke(); c.restore();
-    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.arc(S / 2, S / 2, S / 2 - 2, 0, Math.PI * 2); c.stroke();
+    c.save(); c.translate(cx, cy); c.scale(k, k); c.rotate(-rel); c.fillStyle = '#fff'; c.strokeStyle = '#ff3d6e'; c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(0, -9); c.lineTo(7, 7); c.lineTo(0, 3); c.lineTo(-7, 7); c.closePath(); c.fill(); c.stroke(); c.restore();
+    // rim: thin white line with a sunset accent at the bottom
+    c.lineWidth = 2.5 * k; c.strokeStyle = 'rgba(255,255,255,.75)'; rr(3, 3, S - 6, H - 6, 18 * k); c.stroke();
+    const rg = c.createLinearGradient(0, 0, S, 0); rg.addColorStop(0, '#ff3d6e'); rg.addColorStop(0.55, '#ff8a3d'); rg.addColorStop(1, '#ffd166');
+    c.fillStyle = rg; c.fillRect(22 * k, H - 6, S - 44 * k, 3.5 * k);
   }
   toggleBig(force) {
     this.big.hidden = force === undefined ? !this.big.hidden : !force; this.tun.hidden = true;

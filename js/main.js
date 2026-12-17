@@ -69,7 +69,9 @@ async function boot() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.2, 2600);
   // sky + sun
-  const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);
+  const sky = new Sky(); sky.scale.setScalar(2000); scene.add(sky); // follows the camera, drawn first and behind everything
+  sky.material.depthTest = false; sky.material.depthWrite = false; sky.renderOrder = -10; sky.frustumCulled = false; sky.userData.noAO = true;
+  sky.onBeforeRender = (r, s, cam) => { sky.position.copy(cam.position); sky.updateMatrixWorld(); };
   const su = sky.material.uniforms; su.turbidity.value = 3.4; su.rayleigh.value = 2.1; su.mieCoefficient.value = 0.0035; su.mieDirectionalG.value = 0.86; su.gain.value = 0.5;
   const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 34), THREE.MathUtils.degToRad(215));
   su.sunPosition.value.copy(sunDir);
@@ -243,11 +245,20 @@ async function boot() {
 
   // ---------- title screen ----------
   const title = $('title');
-  $('loading').hidden = true; title.hidden = false;
+  $('loading').hidden = true; title.hidden = false; clearInterval(window.__tipT);
   if (!zarga) $('chap').textContent = `Monde ouvert · 100 % tunisien · Chapitre 2 : ${V.fr}`;
   else if (G.save.done.verite) $('chap').textContent = 'Monde ouvert · 100 % tunisien · Histoire terminée : explore les 24 gouvernorats';
   else if (G.save.done.cavale) $('chap').textContent = Object.keys(G.save.local || {}).length >= 3 ? 'Monde ouvert · 100 % tunisien · Chapitre 3 : la chute d’El Hadj Mansour' : 'Monde ouvert · 100 % tunisien · Chapitre 2 : la route des gouvernorats';
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
+  // progress card on the title screen
+  {
+    const sv = G.save, nDone = Object.keys(sv.done || {}).filter((k) => sv.done[k]).length, nGov = Object.keys(sv.local || {}).length, nVis = Object.keys(sv.visited || {}).length;
+    const fresh = !sv.intro && !nDone;
+    $('play-label').textContent = fresh ? 'Nouvelle partie' : 'Continuer';
+    $('play-sub').textContent = fresh ? 'Chapitre 1 · Le retour à Zarga' : $('chap').textContent.replace('Monde ouvert · 100 % tunisien · ', '');
+    if (!fresh) $('tcard').innerHTML = `<small>Ta partie</small><h3>${V.fr || 'Zarga'}</h3><p>${$('play-sub').textContent}</p>`
+      + `<ul><li><b>${sv.money} DT</b><span>en poche</span></li><li><b>${nDone}</b><span>missions réussies</span></li><li><b>${nGov}/24</b><span>spécialités livrées</span></li><li><b>${nVis}</b><span>gouvernorats visités</span></li></ul>`;
+  }
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
   $('play').onclick = async () => {
     title.hidden = true; G.started = true; if (!params.has('heure')) G.daynight.hour = G.realHour; G.paused = false; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;

@@ -110,28 +110,35 @@ export function facade(kind) {
   return toTex(c);
 }
 
-// Night: only the windows glow (warm interior light), same layout as facade()
+// Night: only the windows glow. The map covers 4 x 4 bays so that only some flats are lit
+// (warm lamps, cool neon, the blue of a TV); it is used with repeat 0.25.
 export function facadeGlow(kind) {
-  const W = 256, H = 224, c = cv(W, H), x = c.getContext('2d');
-  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-  const ww = 80, wh = 112, wx = (W - ww) / 2, wy = 56;
-  const g = x.createLinearGradient(0, wy, 0, wy + wh);
-  g.addColorStop(0, '#ffd99a'); g.addColorStop(1, '#c9782e');
-  x.fillStyle = g;
-  if (kind === 'gl') { // offices: cool white light, blinds half closed
-    x.fillStyle = '#d8ecff'; x.fillRect(8, 38, W / 2 - 11, H - 38);
-    x.fillStyle = '#ffe1b0'; x.fillRect(W / 2 + 3, 120, W / 2 - 3, H - 120);
-    return toTex(c);
+  const W = 256, H = 224, N = 4, c = cv(W * N, H * N), x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W * N, H * N);
+  const ww = 80, wh = 112;
+  const tints = [['#ffd99a', '#c9782e'], ['#ffe6b8', '#d99a50'], ['#fff4dc', '#e8c08a'], ['#bcd6ff', '#5d7fc9'], ['#ffc27a', '#b0561f']];
+  for (let by = 0; by < N; by++) for (let bx = 0; bx < N; bx++) {
+    const ox = bx * W, oy = by * H, wx = ox + (W - ww) / 2, wy = oy + 56;
+    if (kind === 'gl') { // offices: some floors fully lit, others dark
+      if (Math.random() < 0.55) { x.fillStyle = Math.random() < 0.7 ? '#d8ecff' : '#ffe1b0'; x.globalAlpha = 0.55 + Math.random() * 0.45; x.fillRect(ox + 8, oy + 38, W - 8, H - 38); x.globalAlpha = 1; }
+      continue;
+    }
+    if (Math.random() > 0.48) continue;
+    const t = tints[Math.floor(Math.random() * tints.length)];
+    const g = x.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, t[0]); g.addColorStop(1, t[1]);
+    x.fillStyle = g; x.globalAlpha = 0.6 + Math.random() * 0.4;
+    if (kind === 'mo') {
+      x.fillRect(wx, wy, ww, wh); x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + 40, ww, 4);
+    } else {
+      x.beginPath(); x.moveTo(wx, wy + wh); x.lineTo(wx, wy + ww / 2); x.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0); x.lineTo(wx + ww, wy + wh); x.closePath(); x.fill();
+      x.globalAlpha = 1; x.strokeStyle = '#000'; x.lineWidth = 3.2;
+      for (let k = wx + 8; k < wx + ww; k += 13) { x.beginPath(); x.moveTo(k, wy); x.lineTo(k, wy + wh); x.stroke(); }
+      for (let k = wy + 46; k < wy + wh; k += 17) { x.beginPath(); x.moveTo(wx, k); x.lineTo(wx + ww, k); x.stroke(); }
+    }
+    x.globalAlpha = 1;
   }
-  if (kind === 'mo') {
-    x.fillRect(wx, wy, ww, wh); x.fillStyle = '#000'; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + 40, ww, 4);
-  } else {
-    x.beginPath(); x.moveTo(wx, wy + wh); x.lineTo(wx, wy + ww / 2); x.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, 0); x.lineTo(wx + ww, wy + wh); x.closePath(); x.fill();
-    x.strokeStyle = '#000'; x.lineWidth = 3.2;
-    for (let k = wx + 8; k < wx + ww; k += 13) { x.beginPath(); x.moveTo(k, wy); x.lineTo(k, wy + wh); x.stroke(); }
-    for (let k = wy + 46; k < wy + wh; k += 17) { x.beginPath(); x.moveTo(wx, k); x.lineTo(wx + ww, k); x.stroke(); }
-  }
-  return toTex(c);
+  const t = toTex(c); t.repeat.set(1 / N, 1 / N);
+  return t;
 }
 
 // Atlas of 3 Tunisian studded doors (blue, yellow, green)

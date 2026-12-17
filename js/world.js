@@ -115,8 +115,8 @@ export function buildWorld(scene, V = ZARGA) {
   for (const k of ['wb', 'wg', 'oc', 'mo', 'gl']) { M[k].emissiveMap = T.facadeGlow(k); M[k].emissive.set(0xffffff); M[k].emissiveIntensity = 0; }
   // day-night: windows, shop signs and street lamps light up after sunset
   W.setNight = (n) => {
-    for (const k of ['wb', 'wg', 'oc', 'mo']) M[k].emissiveIntensity = n * 0.75;
-    M.gl.emissiveIntensity = n * 0.9;
+    for (const k of ['wb', 'wg', 'oc', 'mo']) M[k].emissiveIntensity = n * 0.85;
+    M.gl.emissiveIntensity = n * 0.28;
     M.signs.emissive.setScalar(0.13 + n * 0.5);
     if (W.lampHeads) W.lampHeads.material.emissiveIntensity = 0.25 + n * 4;
   };
@@ -226,8 +226,10 @@ export function buildWorld(scene, V = ZARGA) {
 
   // ---------- ground, sea, mountains ----------
   {
-    const g = new THREE.PlaneGeometry(4400, 2400); g.rotateX(-Math.PI / 2); g.translate(0, 0, SEA_Z - 1200); planarUV(g, 1 / 10);
-    const m = new THREE.Mesh(g, M.sand); m.receiveShadow = true; scene.add(m);
+    const g = new THREE.PlaneGeometry(8000, 5000, 64, 40); g.rotateX(-Math.PI / 2); g.translate(0, 0, SEA_Z - 2500); planarUV(g, 1 / 10);
+    const sandFar = M.sand.clone(); // the plain keeps its colour in the distance (no white band on the horizon)
+    sandFar.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * 0.9, smoothstep(200.0, 2400.0, vFogDepth) * 0.45);\n#endif'); };
+    const m = new THREE.Mesh(g, sandFar); m.receiveShadow = true; scene.add(m);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3000).rotateX(-Math.PI / 2).translate(0, -0.7, SEA_Z + 1490), makeWater());
     scene.add(sea); W.water = sea;
     const WC = { lac: ['#24525a', '#3f8a86', '#c9dbd6'], chott: ['#cbbba6', '#efe6d7', '#fbf6ee'] }[V.water];
@@ -903,7 +905,7 @@ function buildRidges(V, coast) {
   const ridge = (x, y) => { let a = 0.5, s = 0; for (let o = 0; o < 5; o++) { s += a * (1 - Math.abs(vn(x, y) * 2 - 1)) ** 2; x = x * 2.1 + 1.3; y = y * 2.1 + 5.7; a *= 0.5; } return s; };
   const sud = V.zone === 'sud', nw = V.zone === 'nordouest';
   const peak = sud ? 110 : nw ? 260 : 210;
-  const NA = 240, NR = 44, a0 = coast ? -Math.PI - 0.3 : -Math.PI, a1 = coast ? 0.3 : Math.PI;
+  const NA = 240, NR = 44, a0 = coast ? -Math.PI - 0.06 : -Math.PI, a1 = coast ? 0.06 : Math.PI;
   const pos = [], col = [], idx = [];
   const low = new THREE.Color(sud ? '#b9874a' : nw ? '#3f5a2c' : '#5f6a3a'), mid = new THREE.Color(sud ? '#a8733e' : nw ? '#4d6438' : '#7a6a45'),
     rock = new THREE.Color(sud ? '#c99a62' : '#8a7a62'), haze = new THREE.Color(sud ? '#d9c2a0' : '#9fb3c4'), c = new THREE.Color();
@@ -911,10 +913,11 @@ function buildRidges(V, coast) {
     const t = j / NR, r = 430 + t * 1100;
     for (let i = 0; i <= NA; i++) {
       const a = a0 + (a1 - a0) * (i / NA), x = Math.cos(a) * r * 1.25, z = Math.sin(a) * r - 120;
-      const env = Math.max(0, Math.sin(Math.min(1, Math.max(0, t - 0.08) * 1.9) * Math.PI * 0.5)) * (1 - t * 0.3);
+      const fade = coast ? Math.min(1, (a - a0) / 0.45, (a1 - a) / 0.45) : 1;
+      const env = fade * fade * Math.max(0, Math.sin(Math.min(1, Math.max(0, t - 0.08) * 1.9) * Math.PI * 0.5)) * (1 - t * 0.3);
       const n = ridge(x * 0.0021, z * 0.0021) * 0.75 + fbm(x * 0.006, z * 0.006) * 0.35;
       let y = Math.max(0, n - 0.18) * peak * 1.6 * env + 0.3 - (env < 0.02 ? 0 : 0);
-      if (coast && z > 250) y = Math.min(y, (SEA_Z - 6 - z) * 0.35); // the ring dips into the sea at the shore
+      if (coast && z > SEA_Z - 30) y = Math.min(y, (SEA_Z + 2 - z) * 0.5); // the ring dips into the sea at the shore
       pos.push(x, y, z);
       const k = Math.min(1, Math.max(0, y / (peak * 0.9)));
       c.copy(low).lerp(mid, Math.min(1, k * 1.8)).lerp(rock, Math.max(0, k - 0.45) * 1.5);
@@ -956,7 +959,7 @@ void main(){
   float fr = pow(1.0 - max(dot(n, V), 0.0), 3.0);
   float shore = smoothstep(340.0, 296.0, vW.z);
   vec3 base = mix(uDeep, uShallow, shore*0.7);
-  vec3 col = mix(base, uSky, 0.12 + fr*0.7) * uLight;
+  vec3 col = mix(base, uSky, 0.1 + fr*0.5) * uLight;
   vec3 Rr = reflect(-V, n);
   float sp = pow(max(dot(Rr, normalize(uSun)), 0.0), 220.0);
   col += mix(vec3(0.55,0.65,1.0), vec3(1.0,0.86,0.62), uLight)*sp*3.0*(0.25+0.75*uLight);

@@ -46,7 +46,7 @@ export class DayNight {
     this.stars.material.opacity = night * 0.9; this.stars.position.set(focus.x, 0, focus.z);
     const wu = this.W.water.material.uniforms; wu.uSun.value.copy(this.lightDir); wu.uLight.value = 0.22 + 0.78 * day;
     this.W.setNight(night); setCarLights(night);
-    if (G.bloom) { G.bloom.strength = 0.16 + 0.5 * night; G.bloom.threshold = 0.92 - 0.25 * night; }
+    if (G.bloom) { G.bloom.strength = 0.14 + 0.32 * night; G.bloom.threshold = 0.9 - 0.12 * night; }
     // lamp lights near the player
     this.poolT -= dt;
     if (this.poolT <= 0) {

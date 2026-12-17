@@ -64,7 +64,7 @@ export class Weather {
           vec3 col = mix(uLight, uShade, smoothstep(0.3, 1.0, c) * 0.7 + uDark * 0.5);
           gl_FragColor = vec4(col, c * edge * 0.92);
         }` }));
-    this.clouds.rotation.x = -Math.PI / 2; this.clouds.position.y = 420; this.clouds.renderOrder = -0.5; this.clouds.frustumCulled = false;
+    this.clouds.userData.noAO = true; this.clouds.rotation.x = -Math.PI / 2; this.clouds.position.y = 420; this.clouds.renderOrder = -0.5; this.clouds.frustumCulled = false;
     scene.add(this.clouds);
   }
   pick(avoid) {

@@ -8,23 +8,53 @@
 <meta name="theme-color" content="#c8102e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/next.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 </head>
 <body>
 <canvas id="game"></canvas>
 
-<div id="loading"><h1>SEDDIK <span>GLADIATOR</span></h1><div class="bar"><i id="load-bar"></i></div><p id="load-text">Chargement…</p></div>
+<div id="loading">
+  <svg class="lart" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160c33"/><stop offset=".35" stop-color="#5b1a5e"/><stop offset=".58" stop-color="#e8366a"/><stop offset=".72" stop-color="#ff8a3d"/><stop offset=".8" stop-color="#ffd166"/></linearGradient>
+<linearGradient id="lsun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".55" stop-color="#ffb14a"/><stop offset="1" stop-color="#ff4d7a"/></linearGradient>
+<linearGradient id="lsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1747"/><stop offset="1" stop-color="#0d0a1c"/></linearGradient>
+<mask id="lcut"><rect width="1600" height="900" fill="#fff"/><rect x="0" y="583" width="1600" height="4.6" fill="#000"/><rect x="0" y="609" width="1600" height="6.2" fill="#000"/><rect x="0" y="637" width="1600" height="7.8" fill="#000"/><rect x="0" y="667" width="1600" height="9.4" fill="#000"/><rect x="0" y="700" width="1600" height="11.0" fill="#000"/><rect x="0" y="735" width="1600" height="12.6" fill="#000"/><rect x="0" y="773" width="1600" height="14.2" fill="#000"/><rect x="0" y="813" width="1600" height="15.8" fill="#000"/></mask>
+</defs>
+<rect width="1600" height="900" fill="url(#lsky)"/>
+<circle cx="1050" cy="520" r="250" fill="url(#lsun)" mask="url(#lcut)"/>
+<rect y="640" width="1600" height="260" fill="url(#lsea)"/>
+<g fill="#ffb14a" opacity=".55"><rect x="840" y="652" width="420" height="3" rx="1.5"/><rect x="870" y="670" width="360" height="3" rx="1.5"/><rect x="900" y="688" width="300" height="3" rx="1.5"/><rect x="925" y="706" width="250" height="3" rx="1.5"/><rect x="955" y="724" width="190" height="3" rx="1.5"/><rect x="980" y="742" width="140" height="3" rx="1.5"/><rect x="1005" y="760" width="90" height="3" rx="1.5"/><rect x="1025" y="778" width="50" height="3" rx="1.5"/><rect x="1038" y="796" width="24" height="3" rx="1.5"/></g>
+<path d="M-20,640V581H71V640ZM-1.8000000000000007,640V567H6.199999999999999V640ZM63,640V554H125V640ZM122,640V589H176V640ZM132.8,640V575H140.8V640ZM175,640V546H295V640ZM199.0,546A36.0,36.0 0 0 1 271.0,546ZM292,640V527H349V640ZM303.4,640V513H311.4V640ZM346,640V529H401V640ZM357.0,640V515H365.0V640ZM399,640V585H518V640ZM508,640V587H581V640ZM576,640V530H638V640ZM629,640V537H705V640ZM700,640V526H809V640ZM806,640V511H879V640ZM820.6,640V497H828.6V640ZM875,640V537H992V640ZM988,640V588H1047V640ZM1045,640V618H1157V640ZM1067.4,640V604H1075.4V640ZM1149,640V557H1239V640ZM1230,640V592H1338V640ZM1331,640V593H1389V640ZM1380,640V564H1487V640ZM1482,640V541H1534V640ZM1527,640V573H1584V640ZM1538.4,640V559H1546.4V640ZM1581,640V550H1681V640ZM420,640V340H476V640ZM414,340H482V328H414ZM430,328V288H466V328ZM428,288A20,20 0 0 1 468,288ZM447,268V248H449V268ZM470,580A90,90 0 0 1 650,580ZM470,640V580H650V640ZM1280,640V310H1350V640ZM1360,640V380H1450V640ZM1460,640V260H1520V640ZM116,640Q135.0,484.0 150,380L156,380Q143.0,484.0 124,640ZM153,380Q120.1107582724932,358 87,392Q120.1107582724932,370 153,384ZM153,380Q130.50243366097112,358 108,376Q130.50243366097112,370 153,384ZM153,380Q146.92231378165744,358 141,367Q146.92231378165744,370 153,384ZM153,380Q170.5,358 188,347Q170.5,370 153,384ZM153,380Q183.31088913245534,358 214,361Q183.31088913245534,370 153,384ZM153,380Q187.8668144332111,358 223,377Q187.8668144332111,370 153,384ZM153,380Q185.8892417275068,358 219,418Q185.8892417275068,370 153,384ZM196,640Q190.0,520.0 180,440L186,440Q198.0,520.0 204,640ZM183,440Q150.1107582724932,418 117,452Q150.1107582724932,430 183,444ZM183,440Q160.50243366097112,418 138,436Q160.50243366097112,430 183,444ZM183,440Q176.92231378165744,418 171,427Q176.92231378165744,430 183,444ZM183,440Q200.5,418 218,407Q200.5,430 183,444ZM183,440Q213.31088913245534,418 244,421Q213.31088913245534,430 183,444ZM183,440Q217.8668144332111,418 253,437Q217.8668144332111,430 183,444ZM183,440Q215.8892417275068,418 249,478Q215.8892417275068,430 183,444ZM756,640Q772.5,502.0 785,410L791,410Q780.5,502.0 764,640ZM788,410Q755.1107582724932,388 722,422Q755.1107582724932,400 788,414ZM788,410Q765.5024336609711,388 743,406Q765.5024336609711,400 788,414ZM788,410Q781.9223137816574,388 776,397Q781.9223137816574,400 788,414ZM788,410Q805.5,388 823,377Q805.5,400 788,414ZM788,410Q818.3108891324554,388 849,391Q818.3108891324554,400 788,414ZM788,410Q822.8668144332111,388 858,407Q822.8668144332111,400 788,414ZM788,410Q820.8892417275068,388 854,448Q820.8892417275068,400 788,414ZM1576,640Q1565.0,472.0 1550,360L1556,360Q1573.0,472.0 1584,640ZM1553,360Q1520.1107582724933,338 1487,372Q1520.1107582724933,350 1553,364ZM1553,360Q1530.502433660971,338 1508,356Q1530.502433660971,350 1553,364ZM1553,360Q1546.9223137816575,338 1541,347Q1546.9223137816575,350 1553,364ZM1553,360Q1570.5,338 1588,327Q1570.5,350 1553,364ZM1553,360Q1583.3108891324553,338 1614,341Q1583.3108891324553,350 1553,364ZM1553,360Q1587.8668144332112,338 1623,357Q1587.8668144332112,350 1553,364ZM1553,360Q1585.8892417275067,338 1619,398Q1585.8892417275067,350 1553,364ZM1176,640Q1189.0,514.0 1198,430L1204,430Q1197.0,514.0 1184,640ZM1201,430Q1168.1107582724933,408 1135,442Q1168.1107582724933,420 1201,434ZM1201,430Q1178.502433660971,408 1156,426Q1178.502433660971,420 1201,434ZM1201,430Q1194.9223137816575,408 1189,417Q1194.9223137816575,420 1201,434ZM1201,430Q1218.5,408 1236,397Q1218.5,420 1201,434ZM1201,430Q1231.3108891324553,408 1262,411Q1231.3108891324553,420 1201,434ZM1201,430Q1235.8668144332112,408 1271,427Q1235.8668144332112,420 1201,434ZM1201,430Q1233.8892417275067,408 1267,468Q1233.8892417275067,420 1201,434Z" fill="#1a0b22"/>
+</svg>
+  <div class="lbrand"><span class="l1">SEDDIK</span><span class="l2">GLADIATOR</span><span class="ar">صدّيق القلادياتور</span></div>
+  <div class="ltip"><small>Le savais-tu ?</small><p id="load-tip">Le Cap Blanc, à Bizerte, est la pointe la plus au nord de l’Afrique.</p></div>
+  <div class="lfoot"><div class="bar"><i id="load-bar"></i></div><p id="load-text">Chargement…</p></div>
+</div>
+<script>
+(function () { // astuces et anecdotes pendant le chargement
+  var T = ['Le Cap Blanc, à Bizerte, est la pointe la plus au nord de l’Afrique.', 'L’amphithéâtre d’El Jem pouvait accueillir 35 000 spectateurs : un vrai stade de gladiateurs.', 'Le louage part quand il est plein : huit places, pas une de plus.', 'Le Chambi, à Kasserine, est le plus haut sommet du pays (1 544 m).', 'Djerba est la plus grande île d’Afrique du Nord.', 'À Zarga, le brik se mange avec les doigts, et l’œuf doit couler.', 'Le malouf est arrivé avec les Andalous, il y a plus de quatre siècles.', 'Le jasmin se porte derrière l’oreille : à droite, on est libre ; à gauche, c’est pris.', 'Astuce : la touche K ouvre le mode photo, Tab le téléphone de Seddik.', 'Astuce : au garage Lamine, on répare, on repeint et on achète des voitures.'];
+  var i = Math.floor(Math.random() * T.length), el = document.getElementById('load-tip'); el.textContent = T[i];
+  window.__tipT = setInterval(function () { i = (i + 1) % T.length; el.classList.remove('in'); void el.offsetWidth; el.textContent = T[i]; el.classList.add('in'); }, 4200);
+})();
+</script>
 
 <div id="title" hidden>
-  <div class="logo"><small>صدّيق</small><h1>SEDDIK <span>GLADIATOR</span></h1><p id="chap">Monde ouvert · 100 % tunisien · Chapitre 1 : Zarga</p></div>
-  <div class="menu">
-    <button id="play" class="big">Jouer</button>
-    <button id="help-btn">Commandes</button>
-    <button id="q-toggle"><span id="q-label">Graphismes</span></button>
+  <div class="tside">
+    <div class="logo"><span class="l1">SEDDIK</span><span class="l2">GLADIATOR</span><span class="ar">صدّيق القلادياتور</span></div>
+    <p class="ttag">Zarga · Tunisie · <span id="tyear">2026</span></p>
+    <nav class="menu">
+      <button id="play" class="big"><span id="play-label">Jouer</span><em id="play-sub"></em></button>
+      <button id="help-btn">Commandes</button>
+      <button id="q-toggle"><span id="q-label">Graphismes</span></button>
+    </nav>
+    <p id="chap">Monde ouvert · 100 % tunisien · Chapitre 1 : Zarga</p>
   </div>
+  <aside class="tcard" id="tcard"></aside>
   <div id="help" hidden>
     <table>
       <tr><td><kbd>Z Q S D</kbd> / <kbd>W A S D</kbd> / flèches</td><td>Marcher, conduire</td></tr>
@@ -56,7 +86,7 @@
   <div id="objective" hidden></div>
   <div id="timer" hidden></div>
   <div id="meter" hidden></div>
-  <canvas id="minimap" width="200" height="200"></canvas>
+  <canvas id="minimap" width="375" height="249"></canvas>
   <div id="speed" hidden></div>
   <div id="radio" hidden></div>
   <div id="garage" hidden></div>

@@ -880,7 +880,7 @@ function buildGroves(V, coast, hi) {
     if (coast && z > 260) continue;
     const field = Math.floor((x + 1000) / 88) * 31 + Math.floor((z + 1000) / 88) * 17;
     if (((field * 2654435761) >>> 0) % 7 === 0) continue; // fallow fields between the groves
-    if (rr() < (hi ? 0.12 : 0.45)) continue;
+    if (rr() < (hi ? 0.12 : 0.7)) continue;
     pts.push([x + (rr() - 0.5) * 2, z + (rr() - 0.5) * 2, 0.8 + rr() * 0.5, rr() * TAU]);
   }
   const g = new THREE.Group();

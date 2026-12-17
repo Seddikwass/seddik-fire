@@ -65,7 +65,7 @@
 #zone { bottom: 214px; left: 24px; font: 400 30px/1 var(--cond); letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.7); }
 #zone::after { content: ''; display: block; width: 44px; height: 3px; margin-top: 4px; background: var(--sunset); }
 #minimap { left: 22px; bottom: 30px; width: 250px; height: 166px; filter: drop-shadow(0 6px 16px rgba(0,0,0,.55)); }
-#objective { top: auto; bottom: 26px; max-width: min(720px, 60vw); background: none; padding: 0 14px; border: 0; box-shadow: none; font: 700 19px/1.35 Cairo, sans-serif; text-shadow: 0 2px 4px #000, 0 0 16px rgba(0,0,0,.8); }
+#objective { top: auto; bottom: 26px; max-width: max(300px, min(720px, calc(100vw - 600px))); background: none; padding: 0 14px; border: 0; box-shadow: none; font: 700 19px/1.35 Cairo, sans-serif; text-shadow: 0 2px 4px #000, 0 0 16px rgba(0,0,0,.8); }
 #objective b { color: var(--s3); }
 #prompt { top: 22px; bottom: auto; left: 24px; transform: none; background: var(--glass); backdrop-filter: blur(10px); border-left: 3px solid var(--s2); border-radius: 6px; padding: 8px 14px; font-size: 15px; }
 #speed b { font: 400 72px/0.9 var(--cond); letter-spacing: .02em; } #speed span { font: 700 13px Cairo, sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
@@ -114,3 +114,19 @@ body.is-touch #minimap { width: 180px; height: 120px; left: auto; right: 14px; t
 body.is-touch #zone { top: 196px; font-size: 20px; }
 body.is-touch #prompt { top: auto; bottom: 190px; left: 50%; transform: translateX(-50%); }
 body.is-touch #objective { bottom: auto; top: 8px; font-size: 14px; max-width: 60vw; }
+
+/* ---------- duel de lutte (Chapitre 5) ---------- */
+#duel { position: absolute; left: 50%; bottom: calc(11vh + 20px); transform: translateX(-50%); width: min(680px, 94vw); z-index: 33; pointer-events: auto; text-align: center; }
+#duel .dq { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 14px; margin-bottom: 14px; }
+#duel .side { text-align: left; } #duel .side.op { text-align: right; }
+#duel .side b { display: block; font: 400 34px/1 var(--cond); letter-spacing: .05em; } #duel .side small { font: 700 12px Cairo, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--s3); }
+#duel .hp { display: block; height: 8px; margin-top: 6px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+#duel .me .hp u { display: block; height: 100%; background: linear-gradient(90deg, #3fbf6a, #9be36b); transition: width .3s; }
+#duel .op .hp u { display: block; height: 100%; margin-left: auto; background: var(--sunset); transition: width .3s; }
+#duel .vs { font: 400 44px/1 var(--cond); color: var(--s2); text-shadow: 0 0 18px rgba(255,138,61,.6); }
+#duel .dbar { position: relative; height: 26px; border-radius: 13px; background: rgba(8,5,16,.7); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); overflow: hidden; }
+#duel .zone { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(63,191,106,.55), rgba(155,227,107,.85)); box-shadow: 0 0 16px rgba(120,230,120,.6); }
+#duel .needle { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; }
+#duel .dhelp { margin: 8px 0 0; font: 700 14px Cairo, sans-serif; opacity: .85; }
+#duel .dmsg { margin: 6px 0 0; min-height: 1.4em; font: 400 30px/1 var(--cond); letter-spacing: .05em; } #duel .dmsg.ok { color: #9be36b; } #duel .dmsg.ko { color: #ff6b5b; }
+#duel { padding: 14px 18px 10px; border-radius: 16px; background: linear-gradient(180deg, rgba(8,5,16,.25), rgba(8,5,16,.7)); backdrop-filter: blur(6px); }

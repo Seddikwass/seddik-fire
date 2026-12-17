@@ -109,7 +109,14 @@ export class Phone {
     if (loc >= 3 && !d.filature) out.push(['Hédi', 'Reviens au Café El Bahja. J’ai vu quelque chose de bizarre chez Mansour.']);
     if (d.filature && !d.course) out.push(['Lamine', 'Slim veut une course contre La Rouge. Rendez-vous au garage.']);
     if (d.course && !d.verite) out.push(['Zohra', 'Aujourd’hui, c’est le jour de vérité. Viens me voir au souk.']);
-    if (d.verite) out.push(['Zohra', 'Tout le quartier parle de toi. Merci, Gladiateur.']);
+    if (d.verite && !d.chantier) out.push(['Hédi', 'Mansour a parlé d’un certain Belkhodja. Passe au café, vite.']);
+    if (d.chantier && !d.live) out.push(['Zohra', 'Ma nièce Yasmine est au souk. Elle veut montrer Zarga au pays entier.']);
+    if (d.live && !d.ouvriers) out.push(['Moncef', 'Des ouvriers du chantier se cachent. Viens à la station, on va les mettre à l’abri.']);
+    if (d.live && !d.ouvriers) out.push(['Numéro masqué', 'Arrête de jouer au héros, Gladiateur. — R.B.']);
+    if (d.ouvriers && !d.rallye) out.push(['Lamine', 'Fares accepte la course. La Rouge est prête, passe au garage.']);
+    if (d.rallye && !d.arene) out.push(['Hédi', 'Vendredi soir, le Colisée ouvre ses portes. Passe me voir avant.']);
+    if (d.arene && !d.jasmin) out.push(['Yasmine', 'Belkhodja file vers la route de Tunis ! Ne le laisse pas partir !']);
+    if (d.jasmin) out.push(['Zohra', 'Tout le quartier parle de toi. Merci, Gladiateur.'], ['Hamza', 'Entraînement au club demain à 7 h. Je ramène les petits du quartier.']);
     if (loc >= 24) out.push(['Moncef', 'Les 24 gouvernorats ! Même moi, je ne les ai pas tous faits.']);
     out.push(['Ommi', 'Mange bien et appelle ta mère de temps en temps.']);
     return out;

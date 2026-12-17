@@ -82,3 +82,22 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **HUD** : radar rectangulaire arrondi, quartier en capitales, argent et vitesse en grands chiffres, objectif en sous-titre en bas de l’écran, aides en haut à gauche, bannières « Mission réussie » sur une bande sombre, chapitres, dialogues, cartes et téléphone aux couleurs du coucher de soleil.
 - **Nuit plus crédible** : seules certaines fenêtres sont allumées (lampes chaudes, néons, lueur bleue des télés), bloom plus doux.
 - **Polices hébergées avec le jeu** (Cairo, Lalezar, Bebas Neue) : plus besoin de Google Fonts, tout marche hors ligne.
+
+## Étape 15 : l’histoire complète (6 chapitres + épilogue)
+
+Il y a huit ans, Seddik « le Gladiateur », champion de lutte du Sahel, a perdu sa licence après une bagarre au port et a quitté Zarga. Il revient.
+
+1. **Le retour à Zarga** : *Brik chaud*, *Le louage de Moncef*, *La cavale de La Rouge*.
+2. **La route des gouvernorats** : la spécialité de 3 gouvernorats, en louage.
+3. **La vérité sur Mansour** : *Dans l’ombre de Mansour*, *La course de la Corniche*, *Le jour de vérité*. Mansour tombe… et lâche un nom : les Berges.
+4. **Les Berges** (nouveau)
+   - *Le chantier des Berges* (Hédi) : infiltration à pied entre deux vigiles, photos des plans de « Zarga Bay », la marina de luxe qui doit raser Sidi Bahri et la Corniche, puis fuite devant la police.
+   - *En direct de la médina* (Zohra) : nouvelle héroïne, **Yasmine**, journaliste de « Zarga Live ». Conduis en douceur et arrête-toi devant 4 lieux pour qu’elle filme ; les vues et les commentaires défilent. Coup de fil menaçant de Belkhodja.
+   - *Les ouvriers de la marina* (Moncef) : 3 ouvriers à mettre à l’abri au garage, avec la police de Belkhodja aux trousses.
+5. **Le Colisée** (nouveau)
+   - *Le rallye des Berges* (Lamine) : vraie course contre Fares et La Gazelle de Belkhodja, avec écart en mètres en direct. S’il perd, Fares avoue : la bagarre d’il y a huit ans était payée.
+   - *Le dernier combat* (Hédi) : combat de lutte au « Colisée », l’entrepôt du port, contre **Hamza « le Tank »** devant la foule. Appuie sur Espace / E (ou touche l’écran) quand l’aiguille est dans la zone verte.
+6. **Le jour du jasmin** (nouveau) : course-poursuite contre la Gazelle noire de Belkhodja jusqu’à la route de Tunis ; 5 chocs pour l’arrêter. Arrestation par le commissaire.
+- **Épilogue** : une semaine plus tard, fête du jasmin place de l’Horloge avec tous les personnages ; le Gladiateur récupère sa licence et ouvre un club de lutte gratuit au port. Écran de fin et crédits.
+
+Le titre et le téléphone suivent la progression (chapitre en cours, pourcentage de l’histoire, nouveaux messages de Yasmine, d’un « numéro masqué » et de Hamza). Une partie déjà finie reprend au chapitre 4.

@@ -114,7 +114,7 @@ body.is-touch #prompt { bottom: 190px; }
 body::before, body::after { content: ''; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 30; pointer-events: none; transition: height .45s ease; }
 body::before { top: 0; } body::after { bottom: 0; }
 body.cine::before, body.cine::after { height: 11vh; }
-body.cine #minimap, body.cine #topright, body.cine #objective, body.cine #prompt, body.cine #speed, body.cine #radio, body.cine #touch, body.cine #timer, body.cine #meter { opacity: 0; transition: opacity .3s; pointer-events: none; }
+body.cine #minimap, body.cine #zone, body.cine #topright, body.cine #objective, body.cine #prompt, body.cine #speed, body.cine #radio, body.cine #touch, body.cine #timer, body.cine #meter { opacity: 0; transition: opacity .3s; pointer-events: none; }
 body.cine #dialog { z-index: 31; bottom: calc(11vh + 14px); background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,.72)); border: 0; border-left: 4px solid var(--gold); border-radius: 6px; text-align: left; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
 #dialog.line .fr, #dialog.line .ar { animation: tin .35s; }
 /* titres de chapitre */

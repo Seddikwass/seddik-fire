@@ -6,6 +6,8 @@ import { Vehicle } from './vehicles.js';
 import { PLACES } from './world.js';
 import { input } from './input.js';
 import { pick, rng } from './util.js';
+import { installStory } from './missions2.js';
+import { CHAPTERS } from './story.js';
 
 class Abort extends Error {}
 
@@ -23,6 +25,7 @@ export function makeMarker(color = 0xf2c21b) {
 }
 
 export class Missions {
+  static Abort = Abort;
   constructor(scene, W, player) {
     this.scene = scene; this.W = W; this.player = player; this.r = rng(31);
     this.marker = makeMarker(); scene.add(this.marker);
@@ -44,6 +47,12 @@ export class Missions {
       { id: 'filature', giver: 'hedi', title: 'Dans l’ombre de Mansour', need: 3, run: () => this.mFilature() },
       { id: 'course', giver: 'lamine', title: 'La course de la Corniche', run: () => this.mCourse() },
       { id: 'verite', giver: 'zohra', title: 'Le jour de vérité', run: () => this.mVerite() },
+      { id: 'chantier', giver: 'hedi', title: 'Le chantier des Berges', run: () => this.mChantier() },
+      { id: 'live', giver: 'zohra', title: 'En direct de la médina', run: () => this.mLive() },
+      { id: 'ouvriers', giver: 'moncef', title: 'Les ouvriers de la marina', run: () => this.mOuvriers() },
+      { id: 'rallye', giver: 'lamine', title: 'Le rallye des Berges', run: () => this.mRallye() },
+      { id: 'arene', giver: 'hedi', title: 'Le dernier combat', then: 'jasmin', run: () => this.mArene() },
+      { id: 'jasmin', giver: 'zohra', title: 'Le jour du jasmin', run: () => this.mJasmin() },
     ] : [{ id: 'local-' + this.V.id, giver: 'zohra', title: `Spécialité de ${this.V.fr}`, run: () => this.mLocal() }];
     // La Rouge waits, locked, in Mansour's yard (in Zarga); after chapter 1 she follows Seddik
     if (this.zarga || G.save.done.cavale) this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
@@ -54,7 +63,7 @@ export class Missions {
     G.events.on('crash', (e) => { if (e.other && e.other.type === 'police') G.police.raise(Math.max(1, G.police.level), 'Tu as percuté la police'); });
   }
   // ---------- helpers ----------
-  until(fn) { return new Promise((res, rej) => this.waits.push({ fn, res, rej })); }
+  until(fn) { let w; const p = new Promise((res, rej) => { w = { fn, res, rej }; this.waits.push(w); }); w.p = p; return p; }
   wait(sec) { const t = G.time + sec; return this.until(() => G.time >= t); }
   goTo(x, z, text, rad = 6, onFoot = false) {
     this.marker.position.set(x, this.W.heightAt(x, z), z); this.marker.visible = true; this.marker.scale.setScalar(rad / 6 + 0.4);
@@ -81,15 +90,17 @@ export class Missions {
   cleanup() {
     this.marker.visible = false; G.hud.setTarget(null); G.hud.objective(null); G.hud.timer(null); G.hud.meter(null); this.timeLeft = null;
     for (const o of this.extra) { if (o.remove) o.remove(this.scene); else this.scene.remove(o.root || o); }
-    this.extra = []; this.cast = null; G.missionPrompt = false;
+    this.extra = []; this.cast = null; G.missionPrompt = false; this.waits = [];
   }
   async start(m) {
     if (G.jobs && G.jobs.active) G.jobs.stop(null);
     this.active = m; G.hud.blips = [];
-    if (m.id === 'filature') { G.hud.chapter('Chapitre 3', 'La vérité sur Mansour', 'Hédi a une piste. Suis-la sans te faire voir.'); await this.wait(5); }
+    const CH = { filature: 3, chantier: 4, rallye: 5, jasmin: 6 }[m.id];
+    if (CH) { const c = CHAPTERS[CH - 1]; G.hud.chapter(`Chapitre ${c.n}`, c.title, c.sub); await this.wait(5); }
     G.hud.banner(m.title, 'Mission');
+    let ok = false;
     try {
-      await m.run();
+      await m.run(); ok = true;
       G.save.done[m.id] = true; writeSave();
       G.sfx.ok();
       if (m.id === 'cavale') setTimeout(() => G.hud.chapter('Chapitre 2', 'Les 24 gouvernorats', 'Prends le louage, livre la spécialité de 3 gouvernorats, puis reviens à Zarga.'), 3500);
@@ -98,6 +109,7 @@ export class Missions {
       G.sfx.bad(); G.hud.banner('Mission ratée', e.message || '', '#d6402c');
     }
     this.cleanup(); this.active = null;
+    if (ok && m.then) { const nx = this.STORY.find((x) => x.id === m.then); if (nx && !G.save.done[nx.id]) setTimeout(() => { if (!this.active) this.start(nx); }, 4500); }
   }
   next() { return this.STORY.find((m) => !G.save.done[m.id]); }
   locals() { return Object.keys(G.save.local || {}).length; }
@@ -107,6 +119,7 @@ export class Missions {
     const pl = this.player, p = pl.vehicle ? pl.vehicle.pos : pl.pos;
     this.marker.rotation.y += dt; if (this.marker.arrow) this.marker.arrow.position.y = 4.2 + Math.sin(G.time * 3) * 0.3;
     if (this.timeLeft != null && !G.paused && !G.hud.dlg) { this.timeLeft -= dt; G.hud.timer(this.timeLeft); if (this.timeLeft <= 0) { this.timeLeft = null; this.fail('Le temps est écoulé.'); } }
+    if (this.active) this.updExtras(dt);
     if (!G.hud.dlg) for (const w of this.waits.slice()) { let ok = false; try { ok = w.fn(dt); } catch (e) { console.error(e); } if (ok) { this.waits.splice(this.waits.indexOf(w), 1); w.res(); } }
     // givers
     const nx = this.next();
@@ -185,7 +198,7 @@ export class Missions {
     try {
       await this.goTo(4, 276, 'Livre les briks chauds à <b>Hédi, Café El Bahja</b> (sur la Corniche)', 7);
     } finally { G.events.off('crash', onCrash); }
-    this.waits = this.waits.filter((w) => w !== cool);
+    this.waits = this.waits.filter((w) => w.p !== cool);
     this.timeLeft = null; G.hud.timer(null); G.hud.meter(null);
     const bonus = Math.round(heat * 20);
     await this.say([
@@ -230,14 +243,14 @@ export class Missions {
         await this.until(() => van.speed < 1.5 && this.player.vehicle === van);
         c.play('Walk'); c.root.rotation.y = Math.atan2(van.pos.x - s.px, van.pos.z - s.pz);
         G.hud.bubble(c.root, pick([['Aslema, louage l ' + van.dest.fr + ' ?', 'Bonjour, louage pour ' + van.dest.fr + ' ?'], ['Barcha 9a3ed testanna ?', 'Il reste de la place ?'], ['Rabbi y3aychek ya weldi', 'Que Dieu te garde, mon fils']], this.r), 2.5);
-        await this.until((dt) => { const dx = van.pos.x - c.root.position.x, dz = van.pos.z - c.root.position.z, d = Math.hypot(dx, dz); c.root.position.x += dx / d * 1.6 * dt; c.root.position.z += dz / d * 1.6 * dt; c.update(dt); return d < 2.4; });
+        await this.until((dt) => { const dx = van.pos.x - c.root.position.x, dz = van.pos.z - c.root.position.z, d = Math.hypot(dx, dz); c.root.position.x += dx / d * 1.6 * dt; c.root.position.z += dz / d * 1.6 * dt; return d < 2.4; });
         c.root.visible = false; got++; G.sfx.door(); G.hud.toast(`Passager ${got}/3 à bord`);
       }
       G.hud.blips = [];
       await this.goTo(80, -236, 'Ramène les passagers à la <b>Station Louage</b>', 8);
       await this.until(() => van.speed < 1.5);
     } finally { G.events.off('crash', onCrash); }
-    this.waits = this.waits.filter((w) => w !== watch); G.hud.meter(null);
+    this.waits = this.waits.filter((w) => w.p !== watch); G.hud.meter(null);
     const bonus = Math.round(comfort * 40);
     await this.say([
       ['Moncef', 'Bravo ! El ness kollhom far7anin.', 'Bravo ! Tous les passagers sont contents.'],
@@ -398,11 +411,13 @@ export class Missions {
       ['Le commissaire', 'Ya Hadj Mansour, et3adda m3ana lel markaz.', 'Hadj Mansour, vous nous suivez au poste.'],
       ['Zohra', 'Zarga rja3et l wledha. Ya3ychek ya Gladiateur !', 'Zarga est rendue à ses enfants. Merci, Gladiateur !'],
     ]);
+    await this.say([
+      ['El Hadj Mansour', 'Tod7ek ya Seddik ? Ena ken 3abd. El ras fil Berges.', 'Tu crois avoir gagné, Seddik ? Je n’étais qu’un serviteur. La tête, elle est aux Berges.'],
+      ['Zohra', 'El Berges… el tours mte3 Belkhodja ?', 'Les Berges… les tours de Belkhodja ?'],
+    ]);
     addMoney(300); G.sfx.coin();
-    G.hud.banner('El Hadj Mansour est arrêté', '+300 DT · Fin de l’histoire de Seddik Gladiator', '#f2c21b');
-    await this.wait(3);
-    G.save.done.verite = true; writeSave();
-    G.hud.ending();
+    G.hud.banner('El Hadj Mansour est arrêté', '+300 DT · Chapitre 3 terminé', '#f2c21b');
+    setTimeout(() => G.hud.toast('Chapitre 4 débloqué', 'Hédi t’attend au Café El Bahja.'), 5000);
   }
   // ---------- CHAPITRE 2: la spécialité de chaque gouvernorat ----------
   async mLocal() {
@@ -422,7 +437,7 @@ export class Missions {
     try {
       await this.goTo(4, 276, `Livre « ${plat} » au <b>café</b> (point jaune)`, 7);
     } finally { G.events.off('crash', onCrash); }
-    this.waits = this.waits.filter((w) => w !== cool);
+    this.waits = this.waits.filter((w) => w.p !== cool);
     this.timeLeft = null; G.hud.timer(null); G.hud.meter(null);
     await this.say([
       ['Le cafetier', 'Bnin barcha ! Ya 3aychek.', 'Délicieux ! Merci beaucoup.'],
@@ -467,3 +482,5 @@ export class Missions {
     }
   }
 }
+
+installStory(Missions);

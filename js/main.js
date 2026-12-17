@@ -20,6 +20,7 @@ import { Jobs } from './jobs.js';
 import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
+import { storyState } from './story.js';
 import { loadCharacters, loadMixamoPeople, Peds } from './people.js';
 import { loadMixamo, Habitants } from './mixamo.js';
 import { Vehicle, collideVehicles } from './vehicles.js';
@@ -246,9 +247,7 @@ async function boot() {
   // ---------- title screen ----------
   const title = $('title');
   $('loading').hidden = true; title.hidden = false; clearInterval(window.__tipT);
-  if (!zarga) $('chap').textContent = `Monde ouvert · 100 % tunisien · Chapitre 2 : ${V.fr}`;
-  else if (G.save.done.verite) $('chap').textContent = 'Monde ouvert · 100 % tunisien · Histoire terminée : explore les 24 gouvernorats';
-  else if (G.save.done.cavale) $('chap').textContent = Object.keys(G.save.local || {}).length >= 3 ? 'Monde ouvert · 100 % tunisien · Chapitre 3 : la chute d’El Hadj Mansour' : 'Monde ouvert · 100 % tunisien · Chapitre 2 : la route des gouvernorats';
+  { const ss = storyState(G.save); $('chap').textContent = !zarga ? `Monde ouvert · 100 % tunisien · En voyage : ${V.fr}` : `Monde ouvert · 100 % tunisien · ${ss.label}`; G.story = ss; }
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
   // progress card on the title screen
   {
@@ -256,7 +255,7 @@ async function boot() {
     const fresh = !sv.intro && !nDone;
     $('play-label').textContent = fresh ? 'Nouvelle partie' : 'Continuer';
     $('play-sub').textContent = fresh ? 'Chapitre 1 · Le retour à Zarga' : $('chap').textContent.replace('Monde ouvert · 100 % tunisien · ', '');
-    if (!fresh) $('tcard').innerHTML = `<small>Ta partie</small><h3>${V.fr || 'Zarga'}</h3><p>${$('play-sub').textContent}</p>`
+    if (!fresh) $('tcard').innerHTML = `<small>Ta partie · ${Math.round(G.story.pct * 100)} % de l’histoire</small><h3>${G.story.title || 'Histoire terminée'}</h3><div class="prog"><i style="width:${Math.round(G.story.pct * 100)}%"></i></div><p>${zarga ? 'Zarga' : V.fr} · ${G.daynight.label ? '' : ''}${G.save.done.jasmin ? 'Le Gladiateur a sauvé Zarga.' : 'L’histoire continue.'}</p>`
       + `<ul><li><b>${sv.money} DT</b><span>en poche</span></li><li><b>${nDone}</b><span>missions réussies</span></li><li><b>${nGov}/24</b><span>spécialités livrées</span></li><li><b>${nVis}</b><span>gouvernorats visités</span></li></ul>`;
   }
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
@@ -321,7 +320,7 @@ async function boot() {
     if (live) {
       G.time += dt;
       const focus = pl.vehicle ? pl.vehicle.pos : pl.pos;
-      if (!G.hud.dlg && !G.intro) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); } else { pl.moveSpeed = 0; pl.c.play('Idle', 0.3); pl.c.root.rotation.y = pl.heading; pl.c.update(dt); }
+      if (!G.hud.dlg && !G.intro && !G.lockPlayer) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); } else { pl.moveSpeed = 0; if (!G.lockPlayer) pl.c.play('Idle', 0.3); pl.c.root.position.copy(pl.pos); pl.c.root.rotation.y = pl.heading; pl.c.update(dt); }
       if (pl.vehicle) { pl.vehicle.physics(dt, W); G.stunts.step(pl.vehicle, dt); pl.vehicle.sync(dt, W); }
       G.traffic.update(dt, focus);
       G.police.update(dt, pl);

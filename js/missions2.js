@@ -402,4 +402,105 @@ export function installStory(Missions) {
     await this.wait(3.5);
     G.hud.ending();
   };
+
+  // ================= LES RÉGIONS DE GABÈS : une mission propre à chaque région =================
+  P.mRegion = async function () {
+    const id = this.V.id;
+    if (id === 'chenini') return this.mDattes();
+    if (id === 'matmata') return this.mGuide();
+    if (id === 'chott') return this.mMirage();
+  };
+  // Chenini : la récolte des dattes, 6 cagettes à ramasser à mobylette entre les palmiers
+  P.mDattes = async function () {
+    await this.say([
+      ['Le cafetier', 'Ya Seddik, el jni mte3 el tmar bda ! El 3ommel kollhom fi Gabès.', 'Seddik, la récolte des dattes a commencé ! Et tous les ouvriers sont partis à Gabès.'],
+      ['Le cafetier', 'Lemm 6 cagettes 9bal ma tetba3 el chams 3lihom.', 'Ramasse les 6 cagettes avant que le soleil ne les abîme. La mobylette est devant le souk.'],
+    ]);
+    const bike = new Vehicle(this.scene, 'mobylette', -122.5, -152, Math.PI, { color: '#2c7a4b' }); this.extra.push(bike);
+    await this.goTo(-122.5, -152, 'Monte sur la <b>mobylette</b>', 3.5);
+    await this.until(() => this.player.vehicle === bike);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x8a5a2b, roughness: 0.8 }), fruit = new THREE.MeshStandardMaterial({ color: 0x6b2f14, roughness: 0.5, emissive: 0x2a0c00 });
+    const crates = [];
+    for (let i = 0; i < 6; i++) {
+      let q; for (let k = 0; k < 40; k++) { q = this.W.randomRoadPoint(this.r); if (crates.every((c) => Math.hypot(c.x - q.x, c.z - q.z) > 70)) break; }
+      const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 0.7), mat); b.position.y = 0.4; const f = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.6), fruit); f.position.y = 0.7; g.add(b, f);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.8, 32), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; g.add(ring);
+      g.position.set(q.x, 0, q.z); this.scene.add(g); this.extra.push(g); crates.push({ x: q.x, z: q.z, g, got: false });
+    }
+    this.timeLeft = 150; let n = 0;
+    await this.until((dt) => {
+      const p = this.player.vehicle ? this.player.vehicle.pos : this.player.pos;
+      for (const c of crates) { if (c.got) continue; c.g.rotation.y += dt; if ((p.x - c.x) ** 2 + (p.z - c.z) ** 2 < 9) { c.got = true; c.g.visible = false; n++; G.sfx.coin(); G.hud.toast(`Cagette ${n}/6`, pick(['Deglet nour, les dattes de lumière', 'Encore chaudes de soleil', 'Le jardinier sourit'], this.r)); } }
+      const left = crates.filter((c) => !c.got); G.hud.blips = left.map((c) => ({ x: c.x, z: c.z, color: '#ffd166', r: 4 }));
+      if (left.length) { const c = left.reduce((a, b) => (Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b)); G.hud.setTarget({ x: c.x, z: c.z }); }
+      G.hud.objective(`Ramasse les <b>cagettes de dattes</b> (${n}/6)`);
+      return n >= 6;
+    });
+    this.timeLeft = null; G.hud.timer(null); G.hud.blips = []; G.hud.setTarget(null);
+    await this.goTo(PLACES.cafe.x + 4, PLACES.cafe.z - 2, 'Rapporte la récolte au <b>café</b>', 7);
+    await this.say([['Le cafetier', 'Ya3tik essa7a ! Hedhi tmar Chenini, a7la tmar fil dénia.', 'Merci ! Ce sont les dattes de Chenini, les meilleures du monde. Prends-en un sac pour Zohra.']]);
+    addMoney(140); G.sfx.coin(); G.hud.banner('Récolte terminée', '+140 DT · Oasis de Chenini');
+  };
+  // Matmata : guide de touristes, en louage, de cour troglodyte en cour troglodyte
+  P.mGuide = async function () {
+    await this.say([
+      ['Le cafetier', 'Fama touristes yheb ychoufou el dyar ta7t el ardh.', 'Des touristes veulent visiter les maisons sous la terre.'],
+      ['Le cafetier', 'Warrihom 3 dyar, w sou9 bechwaya : el thniya t9allab !', 'Montre-leur 3 maisons, et conduis doucement : la piste secoue !'],
+    ]);
+    const van = new Vehicle(this.scene, 'louage', 94, -250, 0, {}); this.extra.push(van);
+    await this.goTo(94, -250, 'Monte dans le <b>louage</b> des touristes', 3.5);
+    await this.until(() => this.player.vehicle === van);
+    let comfort = 1;
+    const onCrash = (e) => { if (this.player.vehicle === van && e.impact > 3) { comfort -= Math.min(0.3, e.impact * 0.025); G.hud.toast('Les touristes s’accrochent !', '« Slowly please, Seddik ! »', 'alert'); } };
+    G.events.on('crash', onCrash);
+    const watch = this.until((dt) => { if (this.player.vehicle === van) { if (van.drift > 4.5) comfort -= dt * 0.08; if (van.speed > 19) comfort -= dt * 0.03; } comfort = Math.max(0, comfort); G.hud.meter('Confort des touristes', comfort); if (comfort <= 0) this.fail('Les touristes sont descendus, furieux.'); return false; });
+    watch.catch(() => {});
+    const T = (this.W.troglos || []).slice().sort((a, b) => Math.hypot(a.x - 94, a.z + 250) - Math.hypot(b.x - 94, b.z + 250));
+    const picks = []; for (const t of T) { if (picks.every((q) => Math.hypot(q.x - t.x, q.z - t.z) > 90)) picks.push(t); if (picks.length === 3) break; }
+    const facts = ['Ici, on creuse la cour d’abord, puis les chambres tout autour : 7 mètres sous la terre.', 'En été il fait 45 °C dehors, mais 22 °C dans les chambres creusées.', 'Les jarres d’huile d’olive se gardent dans la pièce la plus profonde.'];
+    try {
+      for (let i = 0; i < picks.length; i++) {
+        const t = picks[i]; G.hud.blips = [{ x: t.x, z: t.z, color: '#ff8a3d' }];
+        await this.goTo(t.x, t.z, `Maison troglodyte ${i + 1}/${picks.length} : approche-toi et arrête-toi`, t.r + 16);
+        await this.until(() => van.speed < 1.2 && this.player.vehicle === van);
+        G.sfx.coin(); G.hud.toast(`Visite ${i + 1}/${picks.length}`, facts[i % 3]);
+        await this.wait(2.5);
+      }
+      await this.goTo(80, -236, 'Ramène les touristes à la <b>station louage</b>', 9);
+      await this.until(() => van.speed < 1.5);
+    } finally { G.events.off('crash', onCrash); }
+    G.hud.meter(null); G.hud.blips = [];
+    const gain = 90 + Math.round(comfort * 80);
+    addMoney(gain); G.sfx.coin(); G.hud.banner('Visite réussie', `+${gain} DT · confort ${Math.round(comfort * 100)} % · Matmata`);
+  };
+  // Chott el Fejej : course contre le « Mirage », sur la grande boucle de la croûte de sel
+  P.mMirage = async function () {
+    await this.say([
+      ['Le cafetier', 'Fama wa7ed y9oulou « El Mirage ». 7add ma ghelbou fil chott.', 'Il y a un pilote qu’on appelle « le Mirage ». Personne ne l’a jamais battu sur le chott.'],
+      ['Le cafetier', 'Hez el 4x4 mte3i, w warrih chkoun el Gladiateur.', 'Prends mon 4x4 et montre-lui qui est le Gladiateur.'],
+    ]);
+    const car = new Vehicle(this.scene, 'sahara', -116, -250, 0, { color: '#c8102e' }); this.extra.push(car);
+    await this.goTo(car.pos.x, car.pos.z, 'Monte dans le <b>4x4</b>', 4);
+    await this.until(() => this.player.vehicle === car);
+    const PTS = [[-120, -200], [-120, -280], [280, -280], [280, 200], [-280, 200], [-280, -120], [-120, -120], [-120, -200]];
+    const R = route(PTS);
+    const rival = new Vehicle(this.scene, 'sahara', -123, -214, Math.PI, { color: '#f4f1ea' }); rival.locked = true; rival.ai = { scripted: true }; this.extra.push(rival);
+    const st = { s: R.project(-123, -214), v: 0, stun: 0 };
+    await this.goTo(-117, -208, 'Place-toi sur la <b>ligne de départ</b>, à côté du Mirage', 6);
+    await this.until(() => car.speed < 1.5);
+    G.hud.banner('3… 2… 1… Yalla !', 'Le mirage du Chott', '#ff8a3d'); await this.wait(1.6);
+    let cp = 1, ps = 0;
+    const run = this.until((dt) => {
+      const p = this.player.vehicle ? this.player.vehicle.pos : this.player.pos; ps = Math.max(ps, R.project(p.x, p.z, ps));
+      const gap = st.s - ps; driveScripted(rival, R, st, dt, gap > 110 ? 26 : gap < -30 ? 40 : 34);
+      G.hud.meter(gap > 0 ? `Le Mirage devant de ${Math.round(gap)} m` : `Tu mènes de ${Math.round(-gap)} m`, Math.max(0, Math.min(1, 0.5 - gap / 300)));
+      G.hud.blips = [...PTS.slice(cp + 1, cp + 3).map(([x, z]) => ({ x, z, color: '#ffd166', r: 4 })), { x: rival.pos.x, z: rival.pos.z, color: '#f4f1ea', r: 4.5 }];
+      if (st.s >= R.total - 2) this.fail('Le Mirage a disparu dans la chaleur… avant toi.');
+      return false;
+    });
+    run.catch(() => {});
+    for (; cp < PTS.length; cp++) { await this.goTo(PTS[cp][0], PTS[cp][1], `Course : point ${cp}/${PTS.length - 1}`, 11); G.sfx.coin(); }
+    G.hud.meter(null); G.hud.blips = [];
+    addMoney(250); G.sfx.coin(); G.hud.banner('Le Mirage est battu', '+250 DT · Roi du Chott');
+  };
 }

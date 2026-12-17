@@ -116,3 +116,11 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
   - installable sur l’écran d’accueil (icône, mode hors ligne) ;
   - **application APK** compilée automatiquement par GitHub Actions dans la branche `gladiator-android-builds` (`seddik-gladiator.apk`).
 - **Graphismes** : trois niveaux (économie, **moyen** pour les téléphones puissants, **ultra** pour PC), rayons de soleil entre les bâtiments, flou de vitesse au volant, mirage de chaleur dans le Sud, halos de lumière sous les lampadaires la nuit. Le jeu propose tout seul de monter la qualité si l’appareil est rapide.
+
+## Étape 17 : une mission par région et Sidi Boulbaba
+
+- **Mosquée Sidi Boulbaba** à Gabès (quartier de Sidi Boulbaba) : enceinte blanche à créneaux et arcades bleues, salle de prière, coupole verte, minaret carré, fontaine et palmiers.
+- Chaque région a maintenant **sa propre mission** (donnée par le cafetier), en plus de la spécialité :
+  - 🌴 Chenini, *La récolte des dattes* : 6 cagettes à ramasser à mobylette en 2 min 30.
+  - 🏜️ Matmata, *Le guide de Matmata* : promener des touristes en louage de cour troglodyte en cour troglodyte, en douceur.
+  - 🧂 Chott el Fejej, *Le mirage du Chott* : course en 4x4 contre « le Mirage » sur la grande boucle du chott.

@@ -54,7 +54,8 @@ export class Missions {
       { id: 'rallye', giver: 'lamine', title: 'Le rallye des Berges', run: () => this.mRallye() },
       { id: 'arene', giver: 'hedi', title: 'Le dernier combat', then: 'jasmin', run: () => this.mArene() },
       { id: 'jasmin', giver: 'zohra', title: 'Le jour du jasmin', run: () => this.mJasmin() },
-    ] : [{ id: 'local-' + this.V.id, giver: 'zohra', title: `Spécialité de ${this.V.fr}`, run: () => this.mLocal() }];
+    ] : [{ id: 'local-' + this.V.id, giver: 'zohra', title: `Spécialité de ${this.V.fr}`, run: () => this.mLocal() },
+      ...(this.V.region === 'Gabès' ? [{ id: 'reg-' + this.V.id, giver: 'hedi', title: { chenini: 'La récolte des dattes', matmata: 'Le guide de Matmata', chott: 'Le mirage du Chott' }[this.V.id], run: () => this.mRegion() }] : [])];
     // La Rouge waits, locked, in Mansour's yard (in Gabès); after chapter 1 she follows Seddik
     if (this.zarga || G.save.done.cavale) this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
     if (this.rouge && G.save.done.cavale) { this.rouge.locked = false; this.rouge.pos.set(140, 0, -86); this.rouge.h = Math.PI / 2; this.rouge.root.position.copy(this.rouge.pos); this.rouge.root.rotation.y = this.rouge.h; }
@@ -143,7 +144,7 @@ export class Missions {
     if (!this.active && !G.hud.dlg && !this.taxi && !(G.jobs && G.jobs.active)) {
       G.hud.blips = Object.entries(this.givers).filter(([k]) => this.ready(nx) && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
       if (nx && !this._hint) { this._hint = nx.id; }
-      const where = this.zarga ? { zohra: 'Zohra au Souk Jara', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage', hedi: 'Hédi au Café El Bahja' } : { zohra: 'la marchande du souk' };
+      const where = this.zarga ? { zohra: 'Zohra au Souk Jara', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage', hedi: 'Hédi au Café El Bahja' } : { zohra: 'la marchande du souk', hedi: 'le cafetier, au bout de la promenade' };
       const waiting = nx && !this.ready(nx);
       if (!nx || waiting) G.hud.blips.push({ x: this.givers.moncef.gv.x, z: this.givers.moncef.gv.z, color: '#3fa9f5', r: 5 });
       const n = this.locals();

@@ -412,7 +412,7 @@ export function buildWorld(scene, V = ZARGA) {
       case 'cafe': buildCafe(cx, cz); break;
       case 'police': buildPolice(cx, cz); break;
       case 'warehouse': buildWarehouse(cx, cz); break;
-      default: {
+      default: if (zarga && cx === 160 && cz === 160) { buildBoulbaba(cx, cz); break; } else {
         const theme = REGION && (st === 'res' || st === 'sidi' || st === 'port') ? DR() : 1;
         if (REGION === 'oasis' && theme < 0.75) buildPalmeraie(cx, cz);
         else if (REGION === 'troglo' && theme < 0.6) buildTroglo(cx, cz);
@@ -594,6 +594,38 @@ export function buildWorld(scene, V = ZARGA) {
     };
     (LM[lm] || LM.minaret)();
   }
+  // Mosquée et mausolée de Sidi Boulbaba, le saint patron de Gabès : cour à arcades blanches, coupoles, minaret carré
+  function buildBoulbaba(cx, cz) {
+    const wcol = '#f6f4ee', gcol = '#2f7a4f';
+    const g = new THREE.BoxGeometry(62, 0.1, 62); g.translate(cx, 0.2, cz); A.cobble.push(planarUV(g, 1 / 4));
+    // enceinte avec arcades et créneaux, ouverte au nord et à l'ouest
+    for (const [x0, z0, x1, z1] of [[-28, -28, 28, -28], [28, -28, 28, 28], [-28, 28, 28, 28], [-28, -28, -28, 28]]) {
+      const horiz = z0 === z1, len = horiz ? x1 - x0 : z1 - z0, mx = cx + (x0 + x1) / 2, mz = cz + (z0 + z1) / 2;
+      const segs = [[-len / 2, -5], [5, len / 2]];
+      for (const [a, b] of segs) {
+        const L = b - a, c = (a + b) / 2, px = horiz ? mx + c : mx, pz = horiz ? mz : mz + c;
+        A.trim.push(horiz ? box(L, 4.2, 0.8, px, 2.1, pz, wcol) : box(0.8, 4.2, L, px, 2.1, pz, wcol));
+        for (let t = -L / 2 + 0.6; t < L / 2; t += 1.3) A.trim.push(horiz ? box(0.6, 0.6, 0.9, px + t, 4.5, pz, wcol) : box(0.9, 0.6, 0.6, px, 4.5, pz + t, wcol));
+        for (let t = -L / 2 + 2; t < L / 2 - 1; t += 3.2) A.trim.push(horiz ? box(1.6, 2.4, 0.86, px + t, 1.4, pz, '#3b6e8f') : box(0.86, 2.4, 1.6, px, 1.4, pz + t, '#3b6e8f'));
+        if (horiz) C.add(px - L / 2, px + L / 2, pz - 0.5, pz + 0.5, 'b').h = 4.8; else C.add(px - 0.5, px + 0.5, pz - L / 2, pz + L / 2, 'b').h = 4.8;
+      }
+    }
+    // salle de prière et mausolée à coupoles
+    addBuilding(cx + 6, cz + 8, 26, 16, 2, 'wb', { noClutter: true, mapColor: '#f4f2ec' });
+    for (const [dx, dz, r] of [[6, 8, 4.2], [-2, 8, 2.6], [14, 8, 2.6]]) { const dg = new THREE.SphereGeometry(r, 18, 9, 0, TAU, 0, Math.PI / 2); dg.translate(cx + dx, 7, cz + dz); A.trim.push(paint(dg, dx === 6 ? gcol : wcol), cyl(r * 1.02, r * 1.02, 0.6, 18, cx + dx, 7.1, cz + dz, wcol)); }
+    A.trim.push(sph(0.35, cx + 6, 11.4, cz + 8, '#e4c45a'));
+    // minaret carré (style ifriqiyen) avec lanterne verte
+    const mx = cx - 16, mz = cz - 14;
+    A.trim.push(box(4.4, 20, 4.4, mx, 10, mz, wcol), box(5, 0.5, 5, mx, 20.2, mz, wcol), box(3, 4, 3, mx, 22.4, mz, wcol), box(3.4, 0.4, 3.4, mx, 24.6, mz, gcol));
+    const tg = new THREE.ConeGeometry(2.1, 2.6, 4); tg.rotateY(Math.PI / 4); tg.translate(mx, 26.1, mz); A.trim.push(paint(tg, gcol), sph(0.3, mx, 27.6, mz, '#e4c45a'));
+    for (const y of [6, 11, 16]) for (const [ox, oz, ry] of [[0, 2.22, 0], [0, -2.22, 0], [2.22, 0, Math.PI / 2], [-2.22, 0, Math.PI / 2]]) A.trim.push(box(0.9, 1.8, 0.1, mx + ox, y, mz + oz, '#26445a', ry));
+    C.add(mx - 2.2, mx + 2.2, mz - 2.2, mz + 2.2, 'b').h = 27;
+    mapBld.push([mx - 2.2, mz - 2.2, 4.4, 4.4, '#e9e4d6']);
+    palm(cx - 16, cz + 14, 1.1); palm(cx + 20, cz - 18, 1.1); palm(cx - 4, cz - 18, 1); fountain(cx - 4, cz - 6);
+    W.mapRects.push([cx - 28, cz - 28, 56, 56, '#ebe6da']);
+    PLACES.boulbaba = { name: 'Mosquée Sidi Boulbaba', x: cx - 34, z: cz - 2 };
+    W.jasmins.push([cx - 10, cz + 2]);
+  }
   // ---------- Régions de Gabès ----------
   // Oasis de Chenini : palmeraie à trois étages, canal d'irrigation, murets en toub, petite maison de jardinier
   function buildPalmeraie(cx, cz) {
@@ -637,7 +669,7 @@ export function buildWorld(scene, V = ZARGA) {
         void a;
       }
       const fl = new THREE.CircleGeometry(r - 0.3, 24); fl.rotateX(-Math.PI / 2); fl.translate(x, 0.26, z); A.trim.push(paint(fl, '#a8794a'));
-      mapBld.push([x - r - 3, z - r - 3, 2 * r + 6, 2 * r + 6, '#c9955a']);
+      mapBld.push([x - r - 3, z - r - 3, 2 * r + 6, 2 * r + 6, '#c9955a']); (W.troglos ||= []).push({ x, z, r });
     }
     if (DR() < 0.7) addBuilding(cx + range(-4, 4, DR), cz + (DR() < 0.5 ? -26 : 26), 9, 5, 1, 'oc', { dome: true, noClutter: true, mapColor: '#b99a68' });
     for (let k = 0; k < 4; k++) A.trim.push(box(range(0.8, 2, DR), range(0.5, 1.4, DR), range(0.8, 2, DR), cx + range(-30, 30, DR), 0.4, cz + range(-30, 30, DR), '#a5814f', DR() * 3));
@@ -912,6 +944,7 @@ export function buildWorld(scene, V = ZARGA) {
     if (near([160, -80])) return ZN.garage;
     if (near([0, 0])) return PLACES.place.name;
     if (near([-80, 80])) return 'Jardin El Yasmine';
+    if (zarga && near([160, 160], 34)) return 'Sidi Boulbaba';
     if (x > 120 && z > 120) return ZN.sidi;
     if (z > 200) return x < -120 ? PLACES.port.name : coast ? 'La Corniche' : 'La Promenade';
     if (Math.abs(x) <= 120 && Math.abs(z) <= 120) return 'Centre-ville';

@@ -1,4 +1,4 @@
-// Habitants de Zarga : les personnages Mixamo de Wassim (Remy, Ch02, Ch08, Ch22, Ch26, Ch42),
+// Habitants de Gabès : les personnages Mixamo de Wassim (Remy, Ch02, Ch08, Ch22, Ch26, Ch42),
 // déjà convertis pour SUPER SEDDIK & JOUD (4 poses : debout, applaudit, salue, bras levés).
 // Ici chaque pose devient une « morph target » : on passe de l'une à l'autre en douceur.
 import * as THREE from 'three';
@@ -48,7 +48,7 @@ export class Habitants {
       this.list.push({ m, y0: m.position.y, home: { x: s.x, z: s.z }, h0: s.h, ph: this.r() * 6.28, gest: 4 + this.r() * 8, mood: null, moodT: 0, w: [0, 0, 0] });
     });
   }
-  // Sur les trottoirs, près des lieux connus de Zarga, tournés vers la rue
+  // Sur les trottoirs, près des lieux connus de Gabès, tournés vers la rue
   spots(W, count) {
     const out = [], half = 32.8, places = Object.values(PLACES);
     const blocks = W.pedBlocks.filter((b) => places.some((p) => Math.hypot(p.x - b.cx, p.z - b.cz) < 75));

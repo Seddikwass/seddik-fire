@@ -16,6 +16,9 @@ const ODDS = { // chance of each weather by zone
   zarga: { soleil: 0.65, nuages: 0.3, pluie: 0.05 },
   centre: { soleil: 0.6, nuages: 0.3, sable: 0.1 },
   sud: { soleil: 0.55, nuages: 0.1, sable: 0.35 },
+  oasis: { soleil: 0.75, nuages: 0.25 },
+  troglo: { soleil: 0.7, nuages: 0.1, sable: 0.2 },
+  desert: { soleil: 0.6, sable: 0.4 },
 };
 const ALIAS = { soleil: 'soleil', sun: 'soleil', nuages: 'nuages', clouds: 'nuages', pluie: 'pluie', rain: 'pluie', sable: 'sable', sand: 'sable' };
 

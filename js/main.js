@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { GradeShader } from './grade.js';
+import { GradeShader, CinemaShader } from './grade.js';
 import { DayNight } from './daynight.js';
 import { Phone } from './phone.js';
 import { Weather } from './weather.js';
@@ -54,13 +54,14 @@ async function boot() {
   loadSave();
   const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   G.quality = params.get('q') || localStorage.getItem('seddik-gladiator-q') || (touch ? 'bas' : 'haut');
-  const hi = G.quality === 'haut';
+  if (!['bas', 'moyen', 'haut'].includes(G.quality)) G.quality = 'haut';
+  const hi = G.quality === 'haut', mid = G.quality === 'moyen'; G.fxOn = hi || mid;
   loading('Polices et textures…', 0.1);
   try { await Promise.all([document.fonts.load('700 40px Cairo'), document.fonts.load('400 40px Lalezar')]); } catch (e) { /* offline */ }
 
   const canvas = $('game');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: hi, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, hi ? 1.75 : 1));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, hi ? 1.75 : mid ? 1.3 : 1));
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = hi ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -92,18 +93,18 @@ async function boot() {
   };
   sky2.material.uniforms.sunPosition.value.copy(sunDir); G.refreshEnv(true);
   scene.environmentIntensity = 0.7;
-  scene.fog = new THREE.Fog(0xb9cddb, 240, hi ? 1500 : 700);
+  scene.fog = new THREE.Fog(0xb9cddb, 240, hi ? 1500 : mid ? 1100 : 700);
   const hemi = new THREE.HemisphereLight(0xe8ecee, 0xc49a6c, 0.7); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffe4bf, 3.4); sun.position.copy(sunDir).multiplyScalar(120); sun.castShadow = true;
-  const sm = hi ? 4096 : 1024, ext = hi ? 75 : 55;
+  const sm = hi ? 4096 : mid ? 2048 : 1024, ext = hi ? 75 : mid ? 65 : 55;
   sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 320 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
 
   const V = villeById(params.get('ville') || G.save.ville); G.ville = V;
   const zarga = V.id === 'zarga';
-  if (V.zone === 'sud') { scene.fog.color.set(0xe6d6bd); hemi.color.set(0xf2e4cc); su.turbidity.value = 9; }
+  if (['sud', 'troglo', 'desert'].includes(V.zone)) { scene.fog.color.set(0xe6d6bd); hemi.color.set(0xf2e4cc); su.turbidity.value = V.zone === 'desert' ? 6 : 5; }
   else if (V.zone === 'nordouest') { scene.fog.color.set(0xc9d6d8); }
-  loading(zarga ? 'Construction de Zarga…' : `Voyage en louage vers ${V.fr}…`, 0.3);
+  loading(zarga ? 'Construction de Gabès…' : `Voyage en louage vers ${V.fr}…`, 0.3);
   await new Promise((r) => setTimeout(r, 30));
   const W = buildWorld(scene, V);
   W.water.material.uniforms.uSun.value.copy(sunDir);
@@ -114,13 +115,13 @@ async function boot() {
   G.weather = new Weather({ scene, sky, sun, hemi, zone: V.zone, hi, force: params.get('meteo'), W });
   // post-processing (high quality): light bloom on lamps, windows, headlights and the sun
   let composer = null;
-  if (hi && renderer.capabilities.isWebGL2) {
+  if ((hi || mid) && renderer.capabilities.isWebGL2) {
     try {
-      const rt = new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 });
+      const rt = new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: hi ? 4 : 2 });
       composer = new EffectComposer(renderer, rt);
       composer.addPass(new RenderPass(scene, camera));
       // ambient occlusion (GTAO) at half resolution: contact shadows under cars, in corners and alleys
-      if (params.get('ao') !== '0') {
+      if (hi && params.get('ao') !== '0') {
         const pr = renderer.getPixelRatio(), half = (v) => Math.max(1, Math.round(v * pr / 2));
         const ao = new GTAOPass(scene, camera, half(innerWidth), half(innerHeight));
         ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
@@ -132,6 +133,7 @@ async function boot() {
       G.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.22, 0.5, 0.88);
       composer.addPass(G.bloom);
       composer.addPass(new OutputPass());
+      G.cinema = new ShaderPass(CinemaShader); G.cinema.uniforms.uSun.value = new THREE.Vector2(0.5, 0.5); composer.addPass(G.cinema);
       G.grade = new ShaderPass(GradeShader); composer.addPass(G.grade); document.body.classList.add('fx');
     } catch (e) { console.warn('Effets désactivés', e); composer = null; G.bloom = null; }
   }
@@ -150,11 +152,11 @@ async function boot() {
   G.sfx = new Sfx();
   G.player = zarga ? new Player(scene, W, -6, 272.5, Math.PI) : new Player(scene, W, 84, -205, 0);
   if (!zarga) { G.save.visited[V.id] = true; (await import('./game.js')).writeSave(); }
-  G.traffic = new Traffic(scene, W, hi ? 26 : 16);
+  G.traffic = new Traffic(scene, W, hi ? 26 : mid ? 20 : 16);
   G.police = new Police(scene, W);
-  G.peds = new Peds(scene, W, hi ? 32 : 16);
+  G.peds = new Peds(scene, W, hi ? 32 : mid ? 24 : 16);
   G.camera = camera;
-  G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : 20);
+  G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : mid ? 28 : 20);
   G.missions = new Missions(scene, W, G.player);
   G.garage = new Garage(scene, W);
   G.stunts = new Stunts(scene, W);
@@ -166,7 +168,7 @@ async function boot() {
   initInput(canvas);
 
   // ---------- camera rig ----------
-  const cam = { yaw: Math.PI, pitch: 0.28, dist: 5.2, lastMouse: -10, pos: new THREE.Vector3() };
+  const cam = { yaw: Math.PI, pitch: 0.28, dist: 5.2, lastMouse: -10, pos: new THREE.Vector3() }; G.camRig = cam;
   G.camSnap = true;
   const tgt = new THREE.Vector3(), want = new THREE.Vector3();
   // dialogue shot: over the shoulder, on whoever is talking
@@ -248,18 +250,23 @@ async function boot() {
   const title = $('title');
   $('loading').hidden = true; title.hidden = false; clearInterval(window.__tipT);
   { const ss = storyState(G.save); $('chap').textContent = !zarga ? `Monde ouvert · 100 % tunisien · En voyage : ${V.fr}` : `Monde ouvert · 100 % tunisien · ${ss.label}`; G.story = ss; }
-  $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
+  const QN = { bas: 'économie', moyen: 'moyen', haut: 'ultra' }, QNEXT = { bas: 'moyen', moyen: 'haut', haut: 'bas' };
+  $('q-label').textContent = 'Graphismes : ' + QN[G.quality];
   // progress card on the title screen
   {
     const sv = G.save, nDone = Object.keys(sv.done || {}).filter((k) => sv.done[k]).length, nGov = Object.keys(sv.local || {}).length, nVis = Object.keys(sv.visited || {}).length;
     const fresh = !sv.intro && !nDone;
     $('play-label').textContent = fresh ? 'Nouvelle partie' : 'Continuer';
-    $('play-sub').textContent = fresh ? 'Chapitre 1 · Le retour à Zarga' : $('chap').textContent.replace('Monde ouvert · 100 % tunisien · ', '');
-    if (!fresh) $('tcard').innerHTML = `<small>Ta partie · ${Math.round(G.story.pct * 100)} % de l’histoire</small><h3>${G.story.title || 'Histoire terminée'}</h3><div class="prog"><i style="width:${Math.round(G.story.pct * 100)}%"></i></div><p>${zarga ? 'Zarga' : V.fr} · ${G.daynight.label ? '' : ''}${G.save.done.jasmin ? 'Le Gladiateur a sauvé Zarga.' : 'L’histoire continue.'}</p>`
+    $('play-sub').textContent = fresh ? 'Chapitre 1 · Le retour à Gabès' : $('chap').textContent.replace('Monde ouvert · 100 % tunisien · ', '');
+    if (!fresh) $('tcard').innerHTML = `<small>Ta partie · ${Math.round(G.story.pct * 100)} % de l’histoire</small><h3>${G.story.title || 'Histoire terminée'}</h3><div class="prog"><i style="width:${Math.round(G.story.pct * 100)}%"></i></div><p>${zarga ? 'Gabès' : V.fr} · ${G.daynight.label ? '' : ''}${G.save.done.jasmin ? 'Le Gladiateur a sauvé Gabès.' : 'L’histoire continue.'}</p>`
       + `<ul><li><b>${sv.money} DT</b><span>en poche</span></li><li><b>${nDone}</b><span>missions réussies</span></li><li><b>${nGov}/24</b><span>spécialités livrées</span></li><li><b>${nVis}</b><span>gouvernorats visités</span></li></ul>`;
   }
-  $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
+  $('q-toggle').onclick = () => { localStorage.setItem('seddik-gladiator-q', QNEXT[G.quality]); location.reload(); };
   $('play').onclick = async () => {
+    if (input.touch) { // Android : plein écran et paysage
+      try { const d = document.documentElement; if (d.requestFullscreen && !document.fullscreenElement) await d.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { /* refusé */ }
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) { /* non supporté */ }
+    }
     title.hidden = true; G.started = true; if (!params.has('heure')) G.daynight.hour = G.realHour; G.paused = false; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;
     if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock();
     if (!zarga) {
@@ -268,14 +275,14 @@ async function boot() {
       setTimeout(() => G.hud.toast('À voir dans la région', V.lieux), 7000);
     } else if (!G.save.intro) {
       G.intro = { t: 0, dur: 7.5 }; document.body.classList.add('cine');
-      await G.hud.chapter('Chapitre 1', 'Le retour à Zarga', 'Seddik descend du louage, après des années loin du quartier.', 5200);
+      await G.hud.chapter('Chapitre 1', 'Le retour à Gabès', 'Seddik descend du louage, après des années loin du quartier.', 5200);
       await new Promise((r) => { const k = () => (G.intro ? requestAnimationFrame(k) : r()); k(); });
       await G.missions.say([
-        ['Hédi', 'Seddik ! Ya Gladiateur ! Ba3d el sinin hedhom, wallit l Zarga !', 'Seddik ! Le Gladiateur ! Après toutes ces années, tu es revenu à Zarga !'],
+        ['Hédi', 'Seddik ! Ya Gladiateur ! Ba3d el sinin hedhom, wallit l Gabès !', 'Seddik ! Le Gladiateur ! Après toutes ces années, tu es revenu à Gabès !'],
         ['Seddik', 'Wallit ya Hédi. Sma3t elli el 7ouma tbaddlet.', 'Je suis revenu, Hédi. On m’a dit que le quartier avait changé.'],
         ['Hédi', 'El Hadj Mansour wallé y7akkem fi kol chay… w 5tha karhbet bouk.', 'El Hadj Mansour contrôle tout maintenant… et il a pris la voiture de ton père.'],
-        ['Hédi', 'Abda b chwaya 5edma. Zohra fil Souk El Blat t7eb t3awnek.', 'Commence par un peu de travail. Zohra, au Souk El Blat, a besoin d’aide.'],
-        ['Hédi', 'El mobylette mte3i 9odemek. M pour la carte, N pour les 24 gouvernorats.', 'Ma mobylette est devant toi. M pour la carte de Zarga, N pour la carte des 24 gouvernorats.'],
+        ['Hédi', 'Abda b chwaya 5edma. Zohra fil Souk Jara t7eb t3awnek.', 'Commence par un peu de travail. Zohra, au Souk Jara, a besoin d’aide.'],
+        ['Hédi', 'El mobylette mte3i 9odemek. M pour la carte, N pour les 24 gouvernorats.', 'Ma mobylette est devant toi. M pour la carte de Gabès, N pour la carte des 24 gouvernorats.'],
       ]);
       G.save.intro = true; (await import('./game.js')).writeSave();
     }
@@ -293,8 +300,8 @@ async function boot() {
   $('set-vol').oninput = (e) => { G.settings.vol = +e.target.value; applySettings(); };
   $('set-sens').oninput = (e) => { G.settings.sens = +e.target.value; applySettings(); };
   $('set-day').onchange = (e) => { G.settings.day = +e.target.value; applySettings(); };
-  $('set-q').textContent = G.quality === 'haut' ? 'Passer en graphismes économie (recharge)' : 'Passer en graphismes haut (recharge)';
-  $('set-q').onclick = () => { localStorage.setItem('seddik-gladiator-q', G.quality === 'haut' ? 'bas' : 'haut'); if (G.daynight) G.save.hour = G.daynight.hour; import('./game.js').then((m) => { m.writeSave(); location.reload(); }); };
+  $('set-q').textContent = `Graphismes : ${QN[G.quality]} → ${QN[QNEXT[G.quality]]} (recharge)`;
+  $('set-q').onclick = () => { localStorage.setItem('seddik-gladiator-q', QNEXT[G.quality]); if (G.daynight) G.save.hour = G.daynight.hour; import('./game.js').then((m) => { m.writeSave(); location.reload(); }); };
   applySettings();
   G.onSfxStart = applySettings;
   $('help-btn').onclick = () => { $('help').hidden = !$('help').hidden; };
@@ -302,7 +309,7 @@ async function boot() {
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
-  let frames = 0, fpsT = 0, clockT = 0, envT = 0;
+  let frames = 0, fpsT = 0, clockT = 0, envT = 0; const sunScr = new THREE.Vector3();
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
@@ -335,6 +342,7 @@ async function boot() {
       W.update(dt, G.time);
       // audio
       const v = pl.vehicle;
+      if ((v ? v.type : '') !== G._vt) { G._vt = v ? v.type : ''; document.body.classList.toggle('in-car', !!v); document.body.classList.toggle('in-taxi', !!v && v.type === 'taxi'); }
       if (v) { if (v.drift > 4 && v.speed > 8) G.fx.tyres(v, clamp((v.drift - 4) * 0.25, 0.2, 1)); G.fx.engine(v, dt); }
       for (const o of G.vehicles) if (o !== v && o.hp < 60 && o.root.visible) G.fx.engine(o, dt);
       if (v) { const rpm = clamp(Math.abs(v.forwardSpeed()) / v.def.maxSpeed, 0, 1); G.sfx.engine(v.hp > 0, (rpm * 3.2) % 1 * 0.5 + rpm * 0.6 + Math.max(0, v.throttle) * 0.12, v.def.bike); G.sfx.screech(v.drift > 4 && v.speed > 8 ? (v.drift - 4) * 0.03 : 0); }
@@ -350,6 +358,13 @@ async function boot() {
       G.daynight.update(live ? dt : 0, fp, pl.vehicle);
       G.weather.update(live ? dt : 0, camera.position);
       envT -= dt; if (envT <= 0) { envT = 1.5; G.refreshEnv(); }
+      if (G.cinema) {
+        const cu = G.cinema.uniforms, dn = G.daynight, sp = sunScr.copy(dn.dir).multiplyScalar(1500).add(camera.position).project(camera);
+        const vis = sp.z < 1 && sp.x > -1.4 && sp.x < 1.4 && sp.y > -1.4 && sp.y < 1.4 ? (1 - Math.max(0, Math.abs(sp.x) - 1) * 2.5) * (1 - Math.max(0, Math.abs(sp.y) - 1) * 2.5) : 0;
+        cu.uSun.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); cu.uSunVis.value = Math.max(0, vis) * clamp(dn.dir.y * 6, 0, 1) * (1 - 0.8 * G.weather.k.nuages - G.weather.k.pluie) * (G.photo.on ? 1 : 0.85);
+        const v = pl.vehicle, sk = v && !G.photo.on ? clamp((v.speed - 18) / 30, 0, 1) : 0; cu.uBlur.value += (sk * 0.045 - cu.uBlur.value) * Math.min(1, dt * 4);
+        cu.uHeat.value = ['sud', 'troglo', 'desert', 'zarga', 'oasis'].includes(V.zone) ? clamp(dn.day * (G.hour > 11 && G.hour < 17 ? 1 : 0.3), 0, 1) * (V.zone === 'desert' ? 1.4 : 0.6) : 0; cu.uTime.value = G.time;
+      }
       if (G.grade) { const u = G.grade.uniforms, dn = G.daynight; u.uTime.value = G.time; u.uWarm.value = clamp(0.35 + dn.dusk * 0.65 - dn.night * 0.35, 0, 1); u.uVig.value = document.body.classList.contains('cine') ? 0.5 : 0.32; u.uSat.value = 1.2 - 0.3 * G.weather.k.pluie - 0.1 * G.weather.k.nuages; }
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
@@ -368,7 +383,7 @@ async function boot() {
     if (composer) composer.render(dt); else renderer.render(scene, camera);
     if (G.photo.on) G.photo.afterRender();
     input.endFrame();
-    frames++; fpsT += dt; if (fpsT > 1) { G.fps = frames / fpsT; frames = 0; fpsT = 0; if (params.has('debug')) $('zone').title = Math.round(G.fps) + ' fps · ' + renderer.info.render.calls + ' draws'; }
+    frames++; fpsT += dt; if (fpsT > 1) { G.fps = frames / fpsT; frames = 0; fpsT = 0; if (G.started && G.quality !== 'haut') { G.fastS = G.fps > 55 ? (G.fastS || 0) + 1 : 0; if (G.fastS === 10 && !G._qTip) { G._qTip = true; G.hud.toast('Ton appareil est puissant', `Passe en graphismes « ${G.quality === 'bas' ? 'moyen' : 'ultra'} » dans le menu Pause pour plus de détails.`, 'ok'); } } if (params.has('debug')) $('zone').title = Math.round(G.fps) + ' fps · ' + renderer.info.render.calls + ' draws'; }
   }
   frame();
   G.scene = scene; window.__G = G;

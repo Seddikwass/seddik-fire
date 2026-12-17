@@ -1,19 +1,20 @@
 // HUD: money, zone, objective, minimap, speedometer, dialogs, bubbles, maps
 import * as THREE from 'three';
 import { G, addMoney, writeSave } from './game.js';
-import { GOVS, OUTLINE } from './governorates.js';
+import { GOVS, OUTLINE, REGIONS } from './governorates.js';
 import { PLACES } from './world.js';
 import { input } from './input.js';
 import { STATIONS } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 export const FARE = 10;
+export const REG_FARE = 5;
 const v3 = new THREE.Vector3();
 
 export class Hud {
   constructor(W) {
     this.W = W; this.travel = false;
-    { const V = W.ville || { name: 'Zarga', ar: 'الزرقاء' }, t = $('bigmap-title'); if (t) t.innerHTML = `${V.name} <span>${V.ar}</span>`; }
+    { const V = W.ville || { name: 'Gabès', ar: 'قابس' }, t = $('bigmap-title'); if (t) t.innerHTML = `${V.name} <span>${V.ar}</span>`; }
     this.el = { money: $('money'), zone: $('zone'), obj: $('objective'), timer: $('timer'), meter: $('meter'), prompt: $('prompt'), speed: $('speed'), toast: $('toasts'), banner: $('banner'), wanted: $('wanted'), dialog: $('dialog'), bubbles: $('bubbles'), radio: $('radio') };
     this.mini = $('minimap'); this.mctx = this.mini.getContext('2d');
     this.bubblesList = []; this.target = null; this.blips = []; this.lastMoney = -1; this.dlg = null;
@@ -31,7 +32,13 @@ export class Hud {
   objective(t) { this.el.obj.innerHTML = t || ''; this.el.obj.hidden = !t; }
   timer(sec) { if (sec == null) { this.el.timer.hidden = true; return; } this.el.timer.hidden = false; const s = Math.max(0, Math.ceil(sec)); this.el.timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; this.el.timer.classList.toggle('low', s <= 10); }
   meter(label, v) { if (v == null) { this.el.meter.hidden = true; return; } this.el.meter.hidden = false; this.el.meter.innerHTML = `<span>${label}</span><b><i style="width:${Math.round(v * 100)}%;background:${v > 0.6 ? '#3fbf6a' : v > 0.3 ? '#e3b21c' : '#d6402c'}"></i></b>`; }
-  prompt(t) { if (t === this._p) return; this._p = t; this.el.prompt.innerHTML = t || ''; this.el.prompt.hidden = !t; }
+  prompt(t) {
+    if (t === this._p) return; this._p = t; this.el.prompt.innerHTML = t || ''; this.el.prompt.hidden = !t;
+    if (t && input.touch) for (const k of this.el.prompt.querySelectorAll('kbd')) { // on a phone, tap the key in the hint
+      const code = { E: 'KeyE', V: 'KeyV', F: 'KeyF', H: 'KeyH', R: 'KeyR', T: 'KeyT', K: 'KeyK', N: 'KeyN', M: 'KeyM' }[k.textContent.trim()];
+      if (code) k.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); input.pressed.add(code); });
+    }
+  }
   toast(title, sub = '', kind = '') {
     const d = document.createElement('div'); d.className = 'toast ' + kind; d.innerHTML = `<b>${title}</b>${sub ? `<span>${sub}</span>` : ''}`;
     this.el.toast.appendChild(d); setTimeout(() => d.classList.add('out'), 3600); setTimeout(() => d.remove(), 4200);
@@ -182,19 +189,24 @@ export class Hud {
         const on = i === sel; c.fillStyle = on ? '#c8102e' : '#1d5fb0'; c.beginPath(); c.arc(X(g.lon), Y(g.lat), on ? 7 : 5, 0, 7); c.fill();
         c.font = (on ? 'bold 13px' : '11px') + ' Cairo, sans-serif'; c.fillStyle = '#2a1d10'; c.textAlign = 'left'; c.fillText(g.fr, X(g.lon) + 8, Y(g.lat) + 4);
       });
-      // Zarga (fictional) marker on the coast between Sousse and Monastir
-      c.fillStyle = '#f2c21b'; c.strokeStyle = '#2a1d10'; c.beginPath(); c.arc(X(10.72), Y(35.72), 6, 0, 7); c.fill(); c.stroke();
-      c.font = 'italic 11px Cairo, sans-serif'; c.fillStyle = '#7a5200'; c.fillText('Zarga (ville du jeu)', X(10.72) + 9, Y(35.72) - 6);
+      // Gabès, la ville de Seddik : étoile dorée + ses régions
+      { const hx = X(10.10), hy = Y(33.88); c.fillStyle = '#f2c21b'; c.strokeStyle = '#2a1d10'; c.lineWidth = 1.5; c.beginPath();
+        for (let k = 0; k < 10; k++) { const r = k % 2 ? 4 : 10, a = -Math.PI / 2 + k * Math.PI / 5; c.lineTo(hx + Math.cos(a) * r, hy + Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke();
+        c.font = 'italic bold 11px Cairo, sans-serif'; c.fillStyle = '#7a5200'; c.fillText('ta ville', hx + 9, hy + 16);
+        for (const r of REGIONS) { c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(X(r.lon), Y(r.lat), 3.5, 0, 7); c.fill(); c.font = '10px Cairo, sans-serif'; c.fillStyle = '#7a3a10'; c.fillText(r.fr, X(r.lon) + 6, Y(r.lat) + 3); } }
     };
     const list = this.tun.querySelector('ul'), card = this.tun.querySelector('article');
     const select = (i) => {
       draw(i); const g = GOVS[i];
-      const here = G.ville && G.ville.id === g.id, vu = G.save.visited && G.save.visited[g.id], fait = G.save.local && G.save.local[g.id];
+      const home = g.id === 'gabes', cur = G.ville ? G.ville.id : 'zarga';
+      const here = home ? cur === 'zarga' : cur === g.id, vu = home || (G.save.visited && G.save.visited[g.id]), fait = G.save.local && G.save.local[g.id];
       const etat = here ? 'Tu es ici.' : vu ? `Déjà visité${fait ? ', spécialité livrée' : ''}.` : 'Pas encore visité.';
-      const go = this.travel ? (here ? '' : `<button class="go" data-go="${g.id}">Partir en louage pour ${g.fr} · ${FARE} DT</button>`)
-        : `<p class="soon">Pour y aller : va à pied à la station louage et appuie sur <kbd>V</kbd>.</p>`;
-      const home = this.travel && G.ville && G.ville.id !== 'zarga' ? '<button class="go home" data-go="zarga">Rentrer à Zarga · gratuit</button>' : '';
-      card.innerHTML = `<h3>${g.fr} <span>${g.ar}</span></h3><p class="reg">Gouvernorat n° ${i + 1} sur 24 · ${g.region}</p><p><b>À voir :</b> ${g.lieux}</p><p><b>À goûter :</b> ${g.plat}</p><p><b>Le savais-tu ?</b> ${g.fait}</p><p class="etat">${etat}</p>${go}${home}`;
+      const go = !this.travel ? `<p class="soon">Pour y aller : va à pied à la station louage et appuie sur <kbd>V</kbd> (ou app Régions du téléphone).</p>`
+        : home ? (here ? '' : '<button class="go home" data-go="zarga">Rentrer à Gabès · gratuit</button>')
+          : here ? '' : `<button class="go" data-go="${g.id}">Partir en louage pour ${g.fr} · ${FARE} DT</button>`;
+      const regs = home && this.travel ? REGIONS.filter((r) => r.id !== cur).map((r) => `<button class="go reg" data-go="${r.id}">${r.icon} ${r.fr} · ${REG_FARE} DT</button>`).join('') : '';
+      const back = this.travel && cur !== 'zarga' && !home ? '<button class="go home" data-go="zarga">Rentrer à Gabès · gratuit</button>' : '';
+      card.innerHTML = `<h3>${g.fr} <span>${g.ar}</span></h3><p class="reg">Gouvernorat n° ${i + 1} sur 24 · ${g.region}${home ? ' · <b>la ville de Seddik</b>' : ''}</p><p><b>À voir :</b> ${g.lieux}</p><p><b>À goûter :</b> ${g.plat}</p><p><b>Le savais-tu ?</b> ${g.fait}</p><p class="etat">${etat}</p>${go}${regs}${back}`;
       for (const b of card.querySelectorAll('[data-go]')) b.onclick = () => this.voyage(b.dataset.go);
       for (const li of list.children) li.classList.toggle('on', +li.dataset.i === i);
     };
@@ -204,7 +216,7 @@ export class Hud {
       const r = cv.getBoundingClientRect(), mx = (e.clientX - r.left) * W / r.width, my = (e.clientY - r.top) * H / r.height;
       let best = -1, bd = 400; GOVS.forEach((g, i) => { const d = (X(g.lon) - mx) ** 2 + (Y(g.lat) - my) ** 2; if (d < bd) { bd = d; best = i; } }); if (best >= 0) select(best);
     };
-    const cur = G.ville ? GOVS.findIndex((g) => g.id === G.ville.id) : -1;
+    const cid = !G.ville || G.ville.id === 'zarga' || G.ville.region === 'Gabès' ? 'gabes' : G.ville.id, cur = GOVS.findIndex((g) => g.id === cid);
     select(cur >= 0 ? cur : 0);
   }
   toggleTunisia(force, travel = false) {
@@ -219,22 +231,24 @@ export class Hud {
     }
   }
   progress() {
-    const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = Object.keys(G.save.local || {}).length;
+    const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = GOVS.filter((g) => G.save.local && G.save.local[g.id]).length;
     return `Passeport : ${vis}/24 gouvernorats visités · ${loc}/24 spécialités livrées · ${G.save.jasmins.length} jasmins · ${sauts()} sauts`;
   }
   ending() {
-    const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = Object.keys(G.save.local || {}).length;
-    const rows = [['Gouvernorats visités', `${vis}/24`], ['Spécialités livrées', `${loc}/24`], ['Jasmins ramassés', G.save.jasmins.length], ['Sauts réussis', sauts()], ['Argent', `${G.save.money} DT`], ['Heure à Zarga', G.daynight ? G.daynight.label() : '']];
+    const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]).length, loc = GOVS.filter((g) => G.save.local && G.save.local[g.id]).length;
+    const rows = [['Gouvernorats visités', `${vis}/24`], ['Spécialités livrées', `${loc}/24`], ['Jasmins ramassés', G.save.jasmins.length], ['Sauts réussis', sauts()], ['Argent', `${G.save.money} DT`], ['Heure à Gabès', G.daynight ? G.daynight.label() : '']];
     $('fin-stats').innerHTML = rows.map(([a, b]) => `<li>${a}</li><li><b>${b}</b></li>`).join('');
     $('fin').hidden = false; G.paused = true; if (document.exitPointerLock) document.exitPointerLock();
     $('fin-ok').onclick = () => { $('fin').hidden = true; G.paused = false; };
   }
   voyage(id) {
-    if (id !== 'zarga' && G.save.money < FARE) { this.toast('Pas assez d’argent', `Le louage coûte ${FARE} DT. Fais le taxi ou ramasse des jasmins.`, 'alert'); return; }
+    if (id === 'gabes') id = 'zarga';
+    const fare = id === 'zarga' ? 0 : REGIONS.some((r) => r.id === id) ? REG_FARE : FARE;
+    if (fare && G.save.money < fare) { this.toast('Pas assez d’argent', `Le louage coûte ${fare} DT. Fais le taxi ou ramasse des jasmins.`, 'alert'); return; }
     if (G.missions && G.missions.active) { this.toast('Termine d’abord ta mission', '', 'alert'); return; }
-    if (id !== 'zarga') addMoney(-FARE);
+    if (fare) addMoney(-fare);
     G.save.ville = id; if (G.hour != null) G.save.hour = G.hour; writeSave();
-    const name = id === 'zarga' ? 'Zarga' : (GOVS.find((g) => g.id === id) || {}).fr;
+    const name = id === 'zarga' ? 'Gabès' : ([...GOVS, ...REGIONS].find((g) => g.id === id) || {}).fr;
     this.toggleTunisia(false); G.paused = true;
     const ld = $('loading'); if (ld) { ld.hidden = false; $('load-text').textContent = `Voyage en louage vers ${name}…`; $('load-bar').style.width = '15%'; }
     if (typeof G.onTravel === 'function') G.onTravel(id);

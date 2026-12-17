@@ -70,7 +70,7 @@ export class Stunts {
       a.q.done = true; const list = G.save.sauts[this.id] = G.save.sauts[this.id] || []; if (!list.includes(a.q.i)) list.push(a.q.i);
       addMoney(30); writeSave(); G.sfx.ok();
       G.hud.banner(`Saut réussi ${this.found}/${COUNT}`, `${Math.round(dist)} m en ${a.t.toFixed(1)} s · +30 DT`, '#e8a317');
-      if (this.found === COUNT) setTimeout(() => { addMoney(150); G.hud.banner(`Tous les sauts de ${G.ville ? G.ville.fr : 'Zarga'} !`, '+150 DT · Cascadeur de la ville', '#e8a317'); }, 2600);
+      if (this.found === COUNT) setTimeout(() => { addMoney(150); G.hud.banner(`Tous les sauts de ${G.ville ? G.ville.fr : 'Gabès'} !`, '+150 DT · Cascadeur de la ville', '#e8a317'); }, 2600);
     } else G.hud.toast('Beau saut', `${Math.round(dist)} m en ${a.t.toFixed(1)} s`);
   }
   // ramp height and nose-up angle under any car (used when drawing)

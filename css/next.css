@@ -1,5 +1,5 @@
 /* ================= Étape 14 : design nouvelle génération =================
-   Palette « coucher de soleil sur Zarga » : rose harissa, orange, or, bleu Sidi Bou. */
+   Palette « coucher de soleil sur Gabès » : rose harissa, orange, or, bleu Sidi Bou. */
 :root {
   --s1: #ff3d6e; --s2: #ff8a3d; --s3: #ffd166; --sea: #22a6c8; --night: #160c33;
   --sunset: linear-gradient(90deg, var(--s1), var(--s2) 55%, var(--s3));
@@ -130,3 +130,53 @@ body.is-touch #objective { bottom: auto; top: 8px; font-size: 14px; max-width: 6
 #duel .dhelp { margin: 8px 0 0; font: 700 14px Cairo, sans-serif; opacity: .85; }
 #duel .dmsg { margin: 6px 0 0; min-height: 1.4em; font: 400 30px/1 var(--cond); letter-spacing: .05em; } #duel .dmsg.ok { color: #9be36b; } #duel .dmsg.ko { color: #ff6b5b; }
 #duel { padding: 14px 18px 10px; border-radius: 16px; background: linear-gradient(180deg, rgba(8,5,16,.25), rgba(8,5,16,.7)); backdrop-filter: blur(6px); }
+
+/* ================= Android / tactile ================= */
+#touch .btns { display: none; }
+#stick { left: max(28px, env(safe-area-inset-left)); bottom: 34px; width: 150px; height: 150px; background: radial-gradient(circle, rgba(255,255,255,.08), rgba(255,255,255,.18)); border: 2px solid rgba(255,255,255,.4); backdrop-filter: blur(4px); }
+#stick i { left: 47px; top: 47px; width: 56px; height: 56px; background: linear-gradient(160deg, #fff, #ffd9b0); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+#touch button { pointer-events: auto; border: 0; color: #fff; font: 800 10px Cairo, sans-serif; text-transform: uppercase; letter-spacing: .04em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; -webkit-tap-highlight-color: transparent; touch-action: none; }
+#touch button b { font-size: 22px; line-height: 1; font-weight: 400; }
+#touch button.on { transform: scale(.92); filter: brightness(1.3); }
+.tmenu { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: none; }
+.tmenu button { width: 54px; height: 48px; border-radius: 14px; background: rgba(14,10,22,.55); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.tmenu button b { font-size: 18px; }
+.tact { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: 26px; width: 230px; height: 220px; pointer-events: none; }
+.tact button { position: absolute; width: 76px; height: 76px; border-radius: 50%; background: rgba(14,10,22,.5); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 2px rgba(255,255,255,.35), 0 6px 18px rgba(0,0,0,.35); }
+.tact .a3 { right: 0; bottom: 0; width: 92px; height: 92px; background: linear-gradient(160deg, rgba(255,61,110,.85), rgba(255,138,61,.85)); }
+.tact .a2 { right: 104px; bottom: 6px; }
+.tact .a1 { right: 14px; bottom: 108px; }
+.tact .a4 { right: 110px; bottom: 98px; width: 66px; height: 66px; }
+body:not(.in-car) #touch .car, body.in-car #touch .foot, body:not(.in-taxi) #touch .taxi { display: none !important; }
+body.is-touch #minimap { width: 186px; height: 124px; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); left: auto; bottom: auto; }
+body.is-touch #zone { top: 142px; right: 16px; left: auto; bottom: auto; font-size: 18px; text-align: right; }
+body.is-touch #zone::after { margin-left: auto; }
+body.is-touch #topright { top: max(10px, env(safe-area-inset-top)); right: auto; left: max(14px, env(safe-area-inset-left)); text-align: left; }
+body.is-touch #clock { text-align: left; } body.is-touch #money { font-size: 34px; }
+body.is-touch #toasts { top: 172px; right: 14px; }
+body.is-touch #speed { right: 250px; bottom: 22px; } body.is-touch #speed b { font-size: 52px; }
+body.is-touch #objective { top: 66px; bottom: auto; max-width: 52vw; font-size: 14px; }
+body.is-touch #prompt { top: auto; bottom: 200px; left: 50%; transform: translateX(-50%); pointer-events: auto; font-size: 15px; padding: 10px 16px; }
+body.is-touch #prompt kbd { padding: 3px 12px; font-size: 1em; cursor: pointer; }
+body.is-touch #radio { top: 64px; }
+body.is-touch #dialog { width: min(640px, 70vw); bottom: 16px; } body.is-touch.cine #dialog { bottom: calc(11vh + 6px); }
+body.is-touch #dialog .ar { font-size: 16px; } body.is-touch #dialog .fr { font-size: 14px; }
+body.is-touch #phone { height: min(620px, 92vh); right: 50%; transform: translateX(50%); bottom: 4vh; }
+body.is-touch #duel { bottom: 12px; }
+body.is-touch #title .menu button { font-size: 26px; } body.is-touch #title .menu button.big { font-size: 36px; }
+@media (max-height: 430px) {
+  body.is-touch .tact { transform: scale(.82); transform-origin: bottom right; }
+  body.is-touch #stick { transform: scale(.85); transform-origin: bottom left; }
+  .lbrand .l1, .lbrand .l2, #title .logo .l1, #title .logo .l2 { font-size: 64px; }
+  #title .ttag { margin: 8px 0 12px; } #title #chap { margin-top: 10px; }
+  #banner h2 { font-size: 46px; } #chapter h2 { font-size: 60px; }
+}
+#rotate { display: none; position: fixed; inset: 0; z-index: 100; background: linear-gradient(170deg, #160c33, #5b1a5e 55%, #e8366a); align-items: center; justify-content: center; text-align: center; }
+#rotate b { display: block; font-size: 64px; animation: rot 1.6s ease-in-out infinite; } #rotate p { margin: 10px 0 4px; font: 400 40px var(--cond); letter-spacing: .05em; } #rotate small { font: 700 14px Cairo, sans-serif; opacity: .85; }
+@keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { body.is-touch #rotate { display: flex; } }
+@media (max-height: 430px) {
+  body.is-touch #title .foot, body.is-touch #title #chap { display: none; }
+  body.is-touch .tcard { bottom: 4vh; padding: 10px 14px; width: 300px; } body.is-touch .tcard ul { display: none; } body.is-touch .tcard h3 { font-size: 26px; }
+  body.is-touch #title .menu button.big { font-size: 34px; } body.is-touch #title .menu button { font-size: 24px; padding-top: 6px; padding-bottom: 4px; }
+}

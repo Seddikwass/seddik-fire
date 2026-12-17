@@ -1,0 +1,11 @@
+{
+  "appId": "com.seddik.gladiator",
+  "appName": "Seddik Gladiator",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#160c33",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

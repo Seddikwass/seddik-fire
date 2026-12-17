@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SEDDIK GLADIATOR · monde ouvert 100 % tunisien</title>
-<meta name="description" content="Seddik Gladiator : un jeu en monde ouvert 100 % tunisien dans le navigateur. Ville de Zarga, louages, taxis jaunes, médina, corniche et les 24 gouvernorats.">
-<meta name="theme-color" content="#c8102e">
+<meta name="description" content="Seddik Gladiator : un jeu en monde ouvert 100 % tunisien dans le navigateur. Ville de Gabès, louages, taxis jaunes, médina, corniche et les 24 gouvernorats.">
+<meta name="theme-color" content="#160c33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
@@ -15,6 +17,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 </head>
 <body>
+<script>if ('ontouchstart' in window || navigator.maxTouchPoints > 0) document.body.classList.add('is-touch');</script>
 <canvas id="game"></canvas>
 
 <div id="loading">
@@ -37,7 +40,7 @@
 </div>
 <script>
 (function () { // astuces et anecdotes pendant le chargement
-  var T = ['Le Cap Blanc, à Bizerte, est la pointe la plus au nord de l’Afrique.', 'L’amphithéâtre d’El Jem pouvait accueillir 35 000 spectateurs : un vrai stade de gladiateurs.', 'Le louage part quand il est plein : huit places, pas une de plus.', 'Le Chambi, à Kasserine, est le plus haut sommet du pays (1 544 m).', 'Djerba est la plus grande île d’Afrique du Nord.', 'À Zarga, le brik se mange avec les doigts, et l’œuf doit couler.', 'Le malouf est arrivé avec les Andalous, il y a plus de quatre siècles.', 'Le jasmin se porte derrière l’oreille : à droite, on est libre ; à gauche, c’est pris.', 'Astuce : la touche K ouvre le mode photo, Tab le téléphone de Seddik.', 'Astuce : au garage Lamine, on répare, on repeint et on achète des voitures.'];
+  var T = ['Le Cap Blanc, à Bizerte, est la pointe la plus au nord de l’Afrique.', 'L’amphithéâtre d’El Jem pouvait accueillir 35 000 spectateurs : un vrai stade de gladiateurs.', 'Le louage part quand il est plein : huit places, pas une de plus.', 'Le Chambi, à Kasserine, est le plus haut sommet du pays (1 544 m).', 'Djerba est la plus grande île d’Afrique du Nord.', 'À Gabès, le brik se mange avec les doigts, et l’œuf doit couler.', 'Le malouf est arrivé avec les Andalous, il y a plus de quatre siècles.', 'Le jasmin se porte derrière l’oreille : à droite, on est libre ; à gauche, c’est pris.', 'Astuce : la touche K ouvre le mode photo, Tab le téléphone de Seddik.', 'Astuce : au garage Lamine, on répare, on repeint et on achète des voitures.'];
   var i = Math.floor(Math.random() * T.length), el = document.getElementById('load-tip'); el.textContent = T[i];
   window.__tipT = setInterval(function () { i = (i + 1) % T.length; el.classList.remove('in'); void el.offsetWidth; el.textContent = T[i]; el.classList.add('in'); }, 4200);
 })();
@@ -46,13 +49,13 @@
 <div id="title" hidden>
   <div class="tside">
     <div class="logo"><span class="l1">SEDDIK</span><span class="l2">GLADIATOR</span><span class="ar">صدّيق القلادياتور</span></div>
-    <p class="ttag">Zarga · Tunisie · <span id="tyear">2026</span></p>
+    <p class="ttag">Gabès · Tunisie · <span id="tyear">2026</span></p>
     <nav class="menu">
       <button id="play" class="big"><span id="play-label">Jouer</span><em id="play-sub"></em></button>
       <button id="help-btn">Commandes</button>
       <button id="q-toggle"><span id="q-label">Graphismes</span></button>
     </nav>
-    <p id="chap">Monde ouvert · 100 % tunisien · Chapitre 1 : Zarga</p>
+    <p id="chap">Monde ouvert · 100 % tunisien · Chapitre 1 : Gabès</p>
   </div>
   <aside class="tcard" id="tcard"></aside>
   <div id="help" hidden>
@@ -98,13 +101,13 @@
   <div id="phone" hidden></div>
   <div id="bubbles"></div>
   <div id="dialog" hidden></div>
-  <div id="bigmap" hidden><div class="panel"><h2 id="bigmap-title">Zarga <span>الزرقاء</span></h2><canvas></canvas><p>Point rouge : toi · jaune : objectif · bleu : mission · ligne violette : itinéraire GPS · bleu vif : garage · orange : rampe de saut. Clique sur la carte pour placer un repère. <kbd>M</kbd> pour fermer.</p></div></div>
+  <div id="bigmap" hidden><div class="panel"><h2 id="bigmap-title">Gabès <span>قابس</span></h2><canvas></canvas><p>Point rouge : toi · jaune : objectif · bleu : mission · ligne violette : itinéraire GPS · bleu vif : garage · orange : rampe de saut. Clique sur la carte pour placer un repère. <kbd>M</kbd> pour fermer.</p></div></div>
   <div id="tunisie" hidden><div class="panel wide"><h2>Les 24 gouvernorats <span>الولايات الأربع والعشرون</span></h2>
     <p id="tun-prog"></p>
     <div class="cols"><canvas width="360" height="600"></canvas><div class="side"><article></article><ul></ul></div></div>
     <p><kbd>N</kbd> pour fermer · clique sur un point ou un nom</p></div></div>
   <div id="fin" hidden><div class="panel"><h2>Seddik Gladiator <span>صديق القلادياتور</span></h2>
-    <p class="big-fin">Zarga est libre. Belkhodja et El Hadj Mansour sont derrière les barreaux, chaque maison est rendue à sa famille et le Gladiateur a ouvert son club de lutte au port.</p>
+    <p class="big-fin">Gabès est libre. Belkhodja et El Hadj Mansour sont derrière les barreaux, chaque maison est rendue à sa famille et le Gladiateur a ouvert son club de lutte au port.</p>
     <ul id="fin-stats"></ul>
     <p class="credits">Un jeu 100 % tunisien de Wassim. Histoire, ville et personnages inventés · personnages Mixamo et Quaternius · moteur three.js · musique et sons faits maison.<br>Merci d'avoir joué ! Le louage t’attend : il reste 24 gouvernorats.</p>
     <button id="fin-ok" class="go">Continuer à explorer la Tunisie</button></div></div>
@@ -118,12 +121,20 @@
     <p>Appuie sur <kbd>P</kbd> ou <kbd>Échap</kbd> pour reprendre.</p></div></div>
   <div id="touch" hidden>
     <div id="stick"><i></i></div>
-    <div class="btns">
-      <button data-key="KeyF">🚗</button><button data-key="KeyE">💬</button><button data-key="Space">⤒</button>
-      <button data-key="ShiftLeft">🏃</button><button data-key="KeyH">📯</button><button data-key="KeyR">📻</button><button data-key="KeyM">🗺</button><button data-key="KeyN">🇹🇳</button><button data-key="KeyT">🚕</button><button data-key="KeyV">🚐</button><button data-key="KeyK">📸</button><button data-key="Tab">📱</button><button data-key="KeyP">⏸</button>
+    <div class="tmenu">
+      <button data-key="Tab"><b>📱</b>Tél.</button><button data-key="KeyM"><b>🗺️</b>Carte</button><button data-key="KeyK"><b>📸</b>Photo</button><button data-key="KeyR" class="car"><b>📻</b>Radio</button><button data-key="KeyT" class="taxi"><b>🚕</b>Taxi</button><button data-key="KeyP"><b>⏸</b>Pause</button>
+    </div>
+    <div class="tact">
+      <button data-key="KeyE" class="a1"><b>💬</b>Action</button>
+      <button data-key="KeyF" class="a2"><b>🚗</b><span class="foot">Monter</span><span class="car">Descendre</span></button>
+      <button data-key="Space" class="a3"><b>⤒</b><span class="foot">Sauter</span><span class="car">Frein</span></button>
+      <button data-key="ShiftLeft" class="a4 foot"><b>🏃</b>Courir</button>
+      <button data-key="KeyH" class="a4 car"><b>📯</b>Klaxon</button>
     </div>
   </div>
 </div>
+<div id="rotate"><div><b>📱↻</b><p>Tourne ton téléphone</p><small>Seddik Gladiator se joue en paysage</small></div></div>
+<script>if ('serviceWorker' in navigator && !window.Capacitor && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 <noscript>Ce jeu a besoin de JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>
 </body>

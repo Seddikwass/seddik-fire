@@ -73,7 +73,7 @@ export class Photo {
       ctx.drawImage(src, 0, 0); ctx.filter = 'none';
       const s = Math.max(14, Math.round(out.height / 40));
       ctx.font = `700 ${s}px system-ui, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = s / 3;
-      ctx.fillText(`SEDDIK GLADIATOR · ${G.ville ? G.ville.fr : 'Zarga'}`, s, out.height - s);
+      ctx.fillText(`SEDDIK GLADIATOR · ${G.ville ? G.ville.fr : 'Gabès'}`, s, out.height - s);
       const a = document.createElement('a'); this.count++;
       a.download = `seddik-gladiator-${G.ville ? G.ville.id : 'zarga'}-${this.count}.png`; a.href = out.toDataURL('image/png'); a.click();
       this.note = 'Photo enregistrée dans tes téléchargements';

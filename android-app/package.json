@@ -1,0 +1,14 @@
+{
+  "name": "seddik-gladiator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SEDDIK GLADIATOR — application Android (Capacitor) du jeu en monde ouvert 100 % tunisien",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}

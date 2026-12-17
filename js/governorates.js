@@ -32,7 +32,7 @@ export const OUTLINE = [
   [32.9, 7.85], [33.4, 7.55], [34.15, 7.8], [34.85, 8.25], [35.6, 8.3], [36.35, 8.25], [36.95, 8.6], [37.15, 9.2],
 ];
 
-// Chapitre 2 : chaque gouvernorat devient une ville jouable, construite comme Zarga
+// Chapitre 2 : chaque gouvernorat devient une ville jouable, construite comme Gabès
 // mais avec son style (zone), sa mer, son lac ou son chott, et son monument.
 const V = {
   Tunis: ['tunis', 'nord', 'mer', 'minaret'], Ariana: ['ariana', 'nord', 'mer', 'roses'], 'Ben Arous': ['ben-arous', 'nord', 'mer', 'minaret'],
@@ -45,6 +45,16 @@ const V = {
   Gafsa: ['gafsa', 'sud', 'chott', 'oasis'], Tozeur: ['tozeur', 'sud', 'chott', 'oasis'], 'Kébili': ['kebili', 'sud', 'chott', 'oasis'],
 };
 for (const g of GOVS) { const [id, zone, water, lm] = V[g.fr]; Object.assign(g, { id, zone, water, lm, name: g.fr }); }
-export const ZARGA = { id: 'zarga', fr: 'Zarga', name: 'Zarga', ar: 'الزرقاء', zone: 'zarga', water: 'mer', lm: 'clock' };
-export const villeById = (id) => (id && id !== 'zarga' && GOVS.find((g) => g.id === id)) || ZARGA;
+// La ville de Seddik : Gabès, la seule oasis au bord de la mer (identifiant interne « zarga » gardé pour les sauvegardes)
+export const ZARGA = { id: 'zarga', fr: 'Gabès', name: 'Gabès', ar: 'قابس', zone: 'zarga', water: 'mer', lm: 'clock', region: 'Sud-Est' };
+// Les régions de Gabès : des cartes jouables à part entière, chacune avec son ambiance (comme les régions de GTA 6)
+export const REGIONS = [
+  { id: 'chenini', fr: 'Oasis de Chenini', name: 'Chenini', ar: 'واحة شنني', icon: '🌴', zone: 'oasis', water: 'mer', lm: 'oasis', region: 'Gabès', lat: 33.87, lon: 10.06,
+    lieux: 'Palmeraie à trois étages (palmiers, grenadiers, légumes), canaux d’irrigation, barrage romain', plat: 'Dattes, grenades et henné', fait: 'Sous les palmiers poussent les grenadiers, et sous les grenadiers les légumes : l’oasis a trois étages.', tag: 'Palmeraie et canaux' },
+  { id: 'matmata', fr: 'Matmata', name: 'Matmata', ar: 'مطماطة', icon: '🏜️', zone: 'troglo', water: 'chott', lm: 'ksar', region: 'Gabès', lat: 33.54, lon: 9.97,
+    lieux: 'Maisons troglodytes creusées autour de cours rondes, montagnes ocre, ksour', plat: 'Pain tabouna et huile d’olive', fait: 'Les familles berbères vivent dans des cours rondes creusées sous terre : il y fait frais même en plein été.', tag: 'Troglodytes et montagnes' },
+  { id: 'chott', fr: 'Chott el Fejej', name: 'El Fejej', ar: 'شط الفجيج', icon: '🧂', zone: 'desert', water: 'chott', lm: 'charrette', region: 'Gabès', lat: 33.90, lon: 9.55,
+    lieux: 'Lac salé à perte de vue, mirages, piste vers Kébili et Douz', plat: 'Thé à la menthe et pignons', fait: 'Le chott est un lac de sel : l’été, il devient une immense plaine blanche où les mirages dansent.', tag: 'Désert de sel et vitesse' },
+];
+export const villeById = (id) => (id && id !== 'zarga' && id !== 'gabes' && (GOVS.find((g) => g.id === id) || REGIONS.find((g) => g.id === id))) || ZARGA;
 export const MONUMENTS = { minaret: 'Grand minaret', roses: 'Jardin des roses', jarre: 'La grande jarre', temple: 'Temple romain', ribat: 'Le Ribat', amphi: 'L’amphithéâtre', oasis: 'L’oasis', ksar: 'Le ksar', charrette: 'Place du 17-Décembre' };

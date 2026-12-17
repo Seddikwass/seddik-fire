@@ -117,7 +117,7 @@ export class Sfx {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.03); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(bp); bp.connect(g); g.connect(out); o.start(t); l.start(t); o.stop(t + dur + 0.05); l.stop(t + dur + 0.05);
   }
-  // Zarga FM: malouf, D hijaz, darbouka maqsum
+  // Gabès FM: malouf, D hijaz, darbouka maqsum
   st_malouf(b, bar, out) {
     const dum = [0, 6, 8], tek = [3, 5, 11, 13, 14], bb = b % 16;
     if (dum.includes(bb)) this.noiseHit(0.18, 0.25, 140, 0, out);
@@ -158,8 +158,8 @@ export class Sfx {
 }
 
 export const STATIONS = [
-  { id: 'malouf', name: 'Zarga FM', genre: 'Malouf et darbouka, en direct de la médina', step: 150, len: 16, tracks: [['Nouba du soir', 'Orchestre de la Médina de Zarga'], ['Ya lella du Souk El Blat', 'Ensemble El Bahja'], ['Jasmin d’hiver', 'Les Fils du Port']] },
-  { id: 'mezoued', name: 'Mezoued 98', genre: 'Mezoued des fêtes de quartier', step: 125, len: 12, tracks: [['Lila fil 7ouma', 'Hamma Bendir'], ['Zokra w tbal', 'Les Cousins de Hay Ezzitoun'], ['Mariage à la Corniche', 'Orchestre Sidi Bahri']] },
-  { id: 'rap', name: 'Rap Tounsi FM', genre: 'Rap et beats de la Corniche', step: 175, len: 16, tracks: [['Wled Zarga', 'MC Corniche'], ['Louage de nuit', 'Lil Médina'], ['Gladiateur', 'Kahena Flow']] },
+  { id: 'malouf', name: 'Gabès FM', genre: 'Malouf et darbouka, en direct de la médina', step: 150, len: 16, tracks: [['Nouba du soir', 'Orchestre de la Médina de Gabès'], ['Ya lella du Souk Jara', 'Ensemble El Bahja'], ['Jasmin d’hiver', 'Les Fils du Port']] },
+  { id: 'mezoued', name: 'Mezoued 98', genre: 'Mezoued des fêtes de quartier', step: 125, len: 12, tracks: [['Lila fil 7ouma', 'Hamma Bendir'], ['Zokra w tbal', 'Les Cousins de Hay Ezzitoun'], ['Mariage à la Corniche', 'Orchestre Sidi Boulbaba']] },
+  { id: 'rap', name: 'Rap Tounsi FM', genre: 'Rap et beats de la Corniche', step: 175, len: 16, tracks: [['Wled Gabès', 'MC Corniche'], ['Louage de nuit', 'Lil Médina'], ['Gladiateur', 'Kahena Flow']] },
   { id: 'stambeli', name: 'Stambeli Nuit', genre: 'Gumbri et chkacheks, transe de minuit', step: 140, len: 12, tracks: [['Bori de la lune', 'Gumbri Lab'], ['Sidi Saad', 'Ensemble des Chkacheks'], ['Nuit de Kerkennah', 'Maâlem Sahbi']] },
 ];

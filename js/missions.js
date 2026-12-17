@@ -8,6 +8,7 @@ import { input } from './input.js';
 import { pick, rng } from './util.js';
 import { installStory } from './missions2.js';
 import { CHAPTERS } from './story.js';
+import { GOVS } from './governorates.js';
 
 class Abort extends Error {}
 
@@ -37,7 +38,7 @@ export class Missions {
       icon.position.set(gv.x, 0, gv.z); scene.add(icon);
       this.givers[k] = { c, gv, icon };
     }
-    this.V = G.ville || { id: 'zarga', fr: 'Zarga', name: 'Zarga' };
+    this.V = G.ville || { id: 'zarga', fr: 'Gabès', name: 'Gabès' };
     this.zarga = this.V.id === 'zarga';
     this.NAMES = this.zarga ? { zohra: 'à Zohra', lamine: 'à Lamine', moncef: 'à Moncef', hedi: 'à Hédi' } : { zohra: 'à la marchande du souk', lamine: 'au mécanicien', moncef: 'au chauffeur de louage', hedi: 'au cafetier' };
     this.STORY = this.zarga ? [
@@ -54,7 +55,7 @@ export class Missions {
       { id: 'arene', giver: 'hedi', title: 'Le dernier combat', then: 'jasmin', run: () => this.mArene() },
       { id: 'jasmin', giver: 'zohra', title: 'Le jour du jasmin', run: () => this.mJasmin() },
     ] : [{ id: 'local-' + this.V.id, giver: 'zohra', title: `Spécialité de ${this.V.fr}`, run: () => this.mLocal() }];
-    // La Rouge waits, locked, in Mansour's yard (in Zarga); after chapter 1 she follows Seddik
+    // La Rouge waits, locked, in Mansour's yard (in Gabès); after chapter 1 she follows Seddik
     if (this.zarga || G.save.done.cavale) this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
     if (this.rouge && G.save.done.cavale) { this.rouge.locked = false; this.rouge.pos.set(140, 0, -86); this.rouge.h = Math.PI / 2; this.rouge.root.position.copy(this.rouge.pos); this.rouge.root.rotation.y = this.rouge.h; }
     this.buildJasmins();
@@ -101,9 +102,9 @@ export class Missions {
     let ok = false;
     try {
       await m.run(); ok = true;
-      G.save.done[m.id] = true; writeSave();
+      G.save.done[m.id] = true; if (m.id === 'brik') { G.save.local = G.save.local || {}; G.save.local.gabes = true; } writeSave();
       G.sfx.ok();
-      if (m.id === 'cavale') setTimeout(() => G.hud.chapter('Chapitre 2', 'Les 24 gouvernorats', 'Prends le louage, livre la spécialité de 3 gouvernorats, puis reviens à Zarga.'), 3500);
+      if (m.id === 'cavale') setTimeout(() => G.hud.chapter('Chapitre 2', 'Les 24 gouvernorats', 'Prends le louage, livre la spécialité de 3 gouvernorats, puis reviens à Gabès.'), 3500);
     } catch (e) {
       if (!(e instanceof Abort)) console.error(e);
       G.sfx.bad(); G.hud.banner('Mission ratée', e.message || '', '#d6402c');
@@ -112,7 +113,7 @@ export class Missions {
     if (ok && m.then) { const nx = this.STORY.find((x) => x.id === m.then); if (nx && !G.save.done[nx.id]) setTimeout(() => { if (!this.active) this.start(nx); }, 4500); }
   }
   next() { return this.STORY.find((m) => !G.save.done[m.id]); }
-  locals() { return Object.keys(G.save.local || {}).length; }
+  locals() { return Object.keys(G.save.local || {}).filter((k) => k !== 'gabes').length; }
   ready(m) { return !!m && (!m.need || this.locals() >= m.need); }
   // ---------- per-frame ----------
   update(dt) {
@@ -142,7 +143,7 @@ export class Missions {
     if (!this.active && !G.hud.dlg && !this.taxi && !(G.jobs && G.jobs.active)) {
       G.hud.blips = Object.entries(this.givers).filter(([k]) => this.ready(nx) && nx.giver === k).map(([, g]) => ({ x: g.gv.x, z: g.gv.z, color: '#3fa9f5', r: 5 }));
       if (nx && !this._hint) { this._hint = nx.id; }
-      const where = this.zarga ? { zohra: 'Zohra au Souk El Blat', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage', hedi: 'Hédi au Café El Bahja' } : { zohra: 'la marchande du souk' };
+      const where = this.zarga ? { zohra: 'Zohra au Souk Jara', moncef: 'Moncef à la Station Louage', lamine: 'Lamine au Garage', hedi: 'Hédi au Café El Bahja' } : { zohra: 'la marchande du souk' };
       const waiting = nx && !this.ready(nx);
       if (!nx || waiting) G.hud.blips.push({ x: this.givers.moncef.gv.x, z: this.givers.moncef.gv.z, color: '#3fa9f5', r: 5 });
       const n = this.locals();
@@ -166,8 +167,8 @@ export class Missions {
       this.say(L[k]); return;
     }
     const L = {
-      hedi: [['Hédi', 'Ya Seddik, ahla bik fi Zarga !', 'Seddik, bienvenue à Zarga !'], ['Hédi', 'El mobylette mte3i 9odem el 9ahwa, 5outhha.', 'Ma mobylette est devant le café, prends-la.'], ['Hédi', 'Appuie sur N pour voir la carte des 24 gouvernorats.', '']],
-      zohra: [['Zohra', 'El brik mte3i a7la brik fi Zarga !', 'Mes briks sont les meilleurs de Zarga !']],
+      hedi: [['Hédi', 'Ya Seddik, ahla bik fi Gabès !', 'Seddik, bienvenue à Gabès !'], ['Hédi', 'El mobylette mte3i 9odem el 9ahwa, 5outhha.', 'Ma mobylette est devant le café, prends-la.'], ['Hédi', 'Appuie sur N pour voir la carte des 24 gouvernorats.', '']],
+      zohra: [['Zohra', 'El brik mte3i a7la brik fi Gabès !', 'Mes briks sont les meilleurs de Gabès !']],
       moncef: [['Moncef', 'Tunis, Sfax, Gafsa... el louage yemchi l kol blasa.', 'Tunis, Sfax, Gafsa… le louage va partout.']],
       lamine: [['Lamine', 'El garage dima mafthou7 lik ya weld 3ammi.', 'Le garage t’est toujours ouvert, cousin.']],
     };
@@ -231,8 +232,8 @@ export class Missions {
     watch.catch(() => {});
     const stops = [
       { name: 'Bab El Bhar (Médina)', x: -194, z: -118, px: -191, pz: -112.5 },
-      { name: 'Sidi Bahri', x: 194, z: 186, px: 188.5, pz: 184 },
-      { name: 'Port de Zarga', x: -194, z: 270, px: -188.5, pz: 268 },
+      { name: 'Sidi Boulbaba', x: 194, z: 186, px: 188.5, pz: 184 },
+      { name: 'Port de Gabès', x: -194, z: 270, px: -188.5, pz: 268 },
     ];
     let got = 0;
     try {
@@ -405,11 +406,11 @@ export class Missions {
     const cops = [-1.6, 1.6].map((o) => { const c = new Character(LOOKS.police); c.root.position.set(p.x + sh * 8.5 + ch * o, 0.15, p.z + ch * 8.5 - sh * o); c.root.rotation.y = van.h + Math.PI; this.scene.add(c.root); this.extra.push(c); return c; });
     this.cast = { 'El Hadj Mansour': mansour.root, 'Le commissaire': cops[0].root };
     await this.say([
-      ['El Hadj Mansour', 'Seddik ! Ched lsanek ! Kol chay fi Zarga mte3i !', 'Seddik ! Tais-toi ! Tout, à Zarga, m’appartient !'],
+      ['El Hadj Mansour', 'Seddik ! Ched lsanek ! Kol chay fi Gabès mte3i !', 'Seddik ! Tais-toi ! Tout, à Gabès, m’appartient !'],
       ['Lamine', 'Hedha el wasl : bou Seddik 5allas kol chay.', 'Voici le reçu : le père de Seddik avait tout remboursé.'],
       ['Seddik', 'W hedhom tsawer el wra9 el mzawra.', 'Et voici les photos des faux papiers.'],
       ['Le commissaire', 'Ya Hadj Mansour, et3adda m3ana lel markaz.', 'Hadj Mansour, vous nous suivez au poste.'],
-      ['Zohra', 'Zarga rja3et l wledha. Ya3ychek ya Gladiateur !', 'Zarga est rendue à ses enfants. Merci, Gladiateur !'],
+      ['Zohra', 'Gabès rja3et l wledha. Ya3ychek ya Gladiateur !', 'Gabès est rendue à ses enfants. Merci, Gladiateur !'],
     ]);
     await this.say([
       ['El Hadj Mansour', 'Tod7ek ya Seddik ? Ena ken 3abd. El ras fil Berges.', 'Tu crois avoir gagné, Seddik ? Je n’étais qu’un serviteur. La tête, elle est aux Berges.'],
@@ -446,10 +447,11 @@ export class Missions {
     const gain = 30 + Math.round(fresh * 15);
     addMoney(gain); G.sfx.coin();
     G.save.local = G.save.local || {}; G.save.local[V.id] = true;
-    const n = Object.keys(G.save.local).length;
+    const n = GOVS.filter((g) => G.save.local[g.id]).length;
+    if (V.region === 'Gabès') { G.hud.banner(`${V.fr} : spécialité livrée`, `+${gain} DT · Région de Gabès`, '#f2c21b'); return; }
     G.hud.banner(`${V.fr} : spécialité livrée`, `+${gain} DT · ${n} gouvernorat${n > 1 ? 's' : ''} sur 24`, '#f2c21b');
     if (n >= 24 && !G.save.ambassadeur) { G.save.ambassadeur = true; writeSave(); await this.wait(3.5); addMoney(500); G.hud.banner('Ambassadeur des 24 gouvernorats', '+500 DT · Tu as goûté toute la Tunisie !', '#c8102e'); }
-    else if (n === 3 && !G.save.done.filature) { await this.wait(3.5); G.hud.toast('Chapitre 3 débloqué', 'Rentre à Zarga : Hédi t’attend au Café El Bahja.'); }
+    else if (n === 3 && !G.save.done.filature) { await this.wait(3.5); G.hud.toast('Chapitre 3 débloqué', 'Rentre à Gabès : Hédi t’attend au Café El Bahja.'); }
   }
   // ---------- jasmine (machmoum) collectibles ----------
   buildJasmins() {

@@ -1,4 +1,4 @@
-// Zarga: a fictional Tunisian coastal city, built procedurally.
+// Gabès: a fictional Tunisian coastal city, built procedurally.
 import * as THREE from 'three';
 import { G } from './game.js';
 import { R, rng, reseed, box, cyl, sph, cone, paint, merge, planarUV, pick, range, clamp, TAU } from './util.js';
@@ -15,12 +15,12 @@ export const BLOCKS = [-240, -160, -80, 0, 80, 160, 240];
 
 export const PLACES = {
   cafe: { name: 'Café El Bahja', x: 0, z: 278 },
-  souk: { name: 'Souk El Blat', x: -117, z: -160 },
+  souk: { name: 'Souk Jara', x: -117, z: -160 },
   medinaGate: { name: 'Bab El Bhar (Médina)', x: -200, z: -116 },
   medinaEast: { name: 'Bab Jedid (Médina)', x: -117, z: -200 },
   station: { name: 'Station Louage', x: 80, z: -232 },
-  sidi: { name: 'Sidi Bahri', x: 197, z: 197 },
-  port: { name: 'Port de Zarga', x: -200, z: 283 },
+  sidi: { name: 'Sidi Boulbaba', x: 197, z: 197 },
+  port: { name: 'Port de Gabès', x: -200, z: 283 },
   place: { name: "Place de l'Horloge", x: 3, z: 43 },
   park: { name: 'Jardin El Yasmine', x: -77, z: 123 },
   garage: { name: 'Garage Lamine', x: 144, z: -80 },
@@ -83,7 +83,7 @@ class Colliders {
 export function buildWorld(scene, V = ZARGA) {
   reseed(V.id === 'zarga' ? 216216 : [...V.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
   const zarga = V.id === 'zarga', coast = V.water === 'mer';
-  const hi = G.quality === 'haut';
+  const hi = G.quality === 'haut', rich = hi || G.quality === 'moyen';
   const DR = rng(V.id.length * 7919 + 17); // details only: keeps the layout (R) identical
   PLACES.port.name = coast ? `Port de ${V.name}` : V.water === 'chott' ? 'Bord du chott' : 'Bord du lac';
   PLACES.place.name = zarga ? "Place de l'Horloge" : MONUMENTS[V.lm];
@@ -119,6 +119,7 @@ export function buildWorld(scene, V = ZARGA) {
     M.gl.emissiveIntensity = n * 0.28;
     M.signs.emissive.setScalar(0.13 + n * 0.5);
     if (W.lampHeads) W.lampHeads.material.emissiveIntensity = 0.25 + n * 4;
+    if (W.lampCones) { W.lampCones.visible = n > 0.2; W.lampCones.material.opacity = n * 0.17; }
   };
   const A = { wb: [], wg: [], oc: [], mo: [], gl: [], roof: [], trim: [], doors: [], signs: [], road: [], side: [], cobble: [], grass: [], stone: [], wood: [], marks: [], sand: [] };
   const palms = [], trees = [], lamps = [], bougain = [];
@@ -156,7 +157,7 @@ export function buildWorld(scene, V = ZARGA) {
       if (R() < 0.55) { const gx = x + range(-w / 3, w / 3), gz = z + range(-d / 3, d / 3); const gd = new THREE.CylinderGeometry(0.55, 0.06, 0.2, 12); gd.rotateX(-1.0); gd.rotateY(range(0, TAU)); gd.translate(gx, h + 1.0, gz); A.trim.push(paint(gd, '#ededea'), cyl(0.04, 0.04, 0.9, 5, gx, h + 0.45, gz, '#888')); }
       if (opt.dome) { const dg = new THREE.SphereGeometry(Math.min(w, d) * 0.22, 14, 7, 0, TAU, 0, Math.PI / 2); dg.translate(x + range(-1, 1), h, z + range(-1, 1)); A.trim.push(paint(dg, '#f7f6f2')); }
     }
-    if (hi && !opt.flat) facadeDetails(x, z, w, d, floors, kind, bx, bz);
+    if (rich && !opt.flat) facadeDetails(x, z, w, d, floors, kind, bx, bz);
     return h;
   }
   // Relief on the façades (high quality): window sills, iron balconies, air conditioners,
@@ -266,7 +267,7 @@ export function buildWorld(scene, V = ZARGA) {
       m.position.set(-200 + side * 7.5, -0.5, bz); m.rotation.y = range(-0.2, 0.2) + (side < 0 ? 0 : Math.PI);
       scene.add(m); W.boats.push({ m, ph: R() * 6, y: -0.5 });
     }
-    // mountains (Djebel Zarga) and an island offshore
+    // mountains (Djebel Gabès) and an island offshore
     const mg = [];
     const mtn = (x, z, r, h, c) => { const g3 = new THREE.ConeGeometry(r, h, 9, 3); const p = g3.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < h / 2 - 0.1) { p.setX(i, p.getX(i) * range(0.85, 1.15)); p.setZ(i, p.getZ(i) * range(0.85, 1.15)); p.setY(i, p.getY(i) + range(-h * 0.06, h * 0.06)); } g3.translate(x, h / 2 - 4, z); mg.push(paint(g3, c)); };
     const MP = { sud: ['#d9a35f', '#c98f4e', '#e2b46f', '#cf9a58'], nordouest: ['#5f7a45', '#6b8550', '#587240', '#74895a'], centre: ['#a58a5e', '#9b8257', '#b09566', '#8f7b55'] }[V.zone] || ['#8d8a62', '#7b7a55', '#9a8f68', '#6f7350'];
@@ -351,10 +352,15 @@ export function buildWorld(scene, V = ZARGA) {
     centre: { res: [['oc', 0.55], ['wb', 0.3], ['mo', 0.15]], medina: [['oc', 0.6], ['wb', 0.4]] },
     sud: { res: [['oc', 0.65], ['mo', 0.35]], downtown: [['mo', 0.6], ['oc', 0.4]], sidi: [['oc', 0.6], ['wb', 0.4]], port: [['oc', 0.8], ['mo', 0.2]], medina: [['oc', 0.8], ['mo', 0.2]] },
   };
+  ZK.oasis = { res: [['oc', 0.75], ['wb', 0.25]], downtown: [['oc', 0.6], ['wb', 0.4]], sidi: [['wb', 0.6], ['oc', 0.4]], port: [['oc', 0.8], ['wb', 0.2]], medina: [['oc', 0.85], ['wb', 0.15]] };
+  ZK.troglo = { res: [['oc', 1]], downtown: [['oc', 0.8], ['mo', 0.2]], sidi: [['oc', 1]], port: [['oc', 1]], medina: [['oc', 1]] };
+  ZK.desert = { res: [['oc', 0.8], ['wb', 0.2]], downtown: [['oc', 0.7], ['wb', 0.3]], sidi: [['wb', 0.6], ['oc', 0.4]], port: [['oc', 1]], medina: [['oc', 1]] };
+  ZK.zarga = { res: [['wb', 0.5], ['oc', 0.35], ['wg', 0.15]] }; // Gabès : blanc et ocre, volets bleus
   Object.assign(KINDS, ZK[V.zone] || {});
+  const REGION = ['oasis', 'troglo', 'desert'].includes(V.zone) ? V.zone : null;
   const kindFor = (st) => { const l = KINDS[st] || KINDS.res; let r = R(); for (const [k, p] of l) { if ((r -= p) <= 0) return k; } return l[0][0]; };
   const TOWERS = zarga || V.zone === 'nord' || V.zone === 'sahel';
-  const FLOORS = { downtown: [3, 7], sidi: [1, 2], res: [2, 4], port: [2, 3] };
+  const FLOORS = REGION ? { downtown: [1, 3], sidi: [1, 2], res: [1, 2], port: [1, 2] } : { downtown: [3, 7], sidi: [1, 2], res: [2, 4], port: [2, 3] };
 
   function fillLot(cx, cz, st, x0 = -30, x1 = 30, z0 = -30, z1 = 30, skip = null) {
     const cuts = (a, b) => { const n = R() < 0.5 ? 2 : 3; const out = [a]; if (n === 2) out.push((a + b) / 2 + range(-5, 5)); else { out.push(a + (b - a) * range(0.3, 0.38)); out.push(a + (b - a) * range(0.62, 0.7)); } out.push(b); return out; };
@@ -406,7 +412,13 @@ export function buildWorld(scene, V = ZARGA) {
       case 'cafe': buildCafe(cx, cz); break;
       case 'police': buildPolice(cx, cz); break;
       case 'warehouse': buildWarehouse(cx, cz); break;
-      default: fillLot(cx, cz, st === 'port' ? 'port' : st);
+      default: {
+        const theme = REGION && (st === 'res' || st === 'sidi' || st === 'port') ? DR() : 1;
+        if (REGION === 'oasis' && theme < 0.75) buildPalmeraie(cx, cz);
+        else if (REGION === 'troglo' && theme < 0.6) buildTroglo(cx, cz);
+        else if (REGION === 'desert' && theme < 0.85) buildDunes(cx, cz);
+        else fillLot(cx, cz, st === 'port' ? 'port' : st);
+      }
     }
     if (st === 'sidi') for (const [px, pz] of [[-32.4, -32.4], [32.4, -32.4], [-32.4, 32.4], [32.4, 32.4]]) palm(cx + px, cz + pz, 0.9);
   }
@@ -581,6 +593,63 @@ export function buildWorld(scene, V = ZARGA) {
       },
     };
     (LM[lm] || LM.minaret)();
+  }
+  // ---------- Régions de Gabès ----------
+  // Oasis de Chenini : palmeraie à trois étages, canal d'irrigation, murets en toub, petite maison de jardinier
+  function buildPalmeraie(cx, cz) {
+    const g = new THREE.BoxGeometry(64, 0.1, 64); g.translate(cx, 0.2, cz); A.sand.push(planarUV(g, 1 / 10));
+    const ax = DR() < 0.5; // canal along x or z
+    { const c = ax ? box(64, 0.06, 2.2, cx, 0.24, cz, '#fff') : box(2.2, 0.06, 64, cx, 0.24, cz, '#fff'); W.canals = W.canals || []; W.canals.push(c.deleteAttribute('color')); }
+    A.trim.push(ax ? box(64, 0.35, 0.3, cx, 0.3, cz - 1.25, '#9c7a52') : box(0.3, 0.35, 64, cx - 1.25, 0.3, cz, '#9c7a52'), ax ? box(64, 0.35, 0.3, cx, 0.3, cz + 1.25, '#9c7a52') : box(0.3, 0.35, 64, cx + 1.25, 0.3, cz, '#9c7a52'));
+    for (let x = -28; x <= 28; x += 7) for (let z = -28; z <= 28; z += 7) {
+      if ((ax ? Math.abs(z) : Math.abs(x)) < 4) continue;
+      const px = cx + x + range(-1.2, 1.2, DR), pz = cz + z + range(-1.2, 1.2, DR);
+      if (DR() < 0.82) palm(px, pz, range(0.9, 1.35, DR)); else tree(px, pz, 0);
+      if (DR() < 0.3) trees.push([px + 3, pz + 3, range(0.35, 0.55, DR), 1, DR() * TAU]); // grenadiers sous les palmiers
+    }
+    // murets en toub avec une ouverture par côté
+    for (const s of [-1, 1]) {
+      A.trim.push(box(26, 1.1, 0.5, cx - 18.5, 0.7, cz + s * 32, '#b48a5a'), box(26, 1.1, 0.5, cx + 18.5, 0.7, cz + s * 32, '#b48a5a'));
+      A.trim.push(box(0.5, 1.1, 26, cx + s * 32, 0.7, cz - 18.5, '#b48a5a'), box(0.5, 1.1, 26, cx + s * 32, 0.7, cz + 18.5, '#b48a5a'));
+      C.add(cx - 31.5, cx - 5.5, cz + s * 32 - 0.25, cz + s * 32 + 0.25, 'p'); C.add(cx + 5.5, cx + 31.5, cz + s * 32 - 0.25, cz + s * 32 + 0.25, 'p');
+      C.add(cx + s * 32 - 0.25, cx + s * 32 + 0.25, cz - 31.5, cz - 5.5, 'p'); C.add(cx + s * 32 - 0.25, cx + s * 32 + 0.25, cz + 5.5, cz + 31.5, 'p');
+    }
+    if (DR() < 0.6) addBuilding(cx + (DR() < 0.5 ? -22 : 22), cz + (DR() < 0.5 ? -22 : 22), 7, 7, 1, 'oc', { dome: true, mapColor: '#b99a68' });
+    W.mapRects.push([cx - 32, cz - 32, 64, 64, '#7d9a55']);
+  }
+  // Matmata : cours rondes creusées dans la terre (maisons troglodytes) et ghorfas à coupole
+  function buildTroglo(cx, cz) {
+    const g = new THREE.BoxGeometry(64, 0.1, 64); g.translate(cx, 0.2, cz); A.sand.push(planarUV(g, 1 / 10));
+    const spots = [[-15, -15], [15, 15], [15, -15], [-15, 15]].filter(() => DR() < 0.75).slice(0, 3);
+    if (!spots.length) spots.push([0, 0]);
+    for (const [ox, oz] of spots) {
+      const x = cx + ox, z = cz + oz, r = range(6.5, 8.5, DR), n = 18, open = Math.floor(DR() * n);
+      // the mound around the pit
+      const mg = new THREE.CylinderGeometry(r + 0.8, r + 4.5, 3.2, 28, 1, true); mg.translate(x, 1.6, z); A.trim.push(paint(mg, '#c9955a'));
+      const top = new THREE.RingGeometry(r, r + 0.8, 28); top.rotateX(-Math.PI / 2); top.translate(x, 3.2, z); A.trim.push(paint(top, '#d8a96a'));
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * TAU, a2 = ((k + 0.5) / n) * TAU, seg = 2 * r * Math.sin(Math.PI / n) + 0.1;
+        const wx = x + Math.sin(a2) * r, wz = z + Math.cos(a2) * r;
+        if (k === open) { A.trim.push(box(seg, 0.6, 0.8, wx, 2.9, wz, '#b98550', a2)); continue; } // entrance tunnel
+        A.trim.push(box(seg, 3.2, 0.7, wx, 1.6, wz, '#d4a46a', a2));
+        if (k % 4 === 1) A.trim.push(box(1.1, 2.0, 0.08, x + Math.sin(a2) * (r - 0.38), 1.15, z + Math.cos(a2) * (r - 0.38), k % 8 === 1 ? '#1f5fb5' : '#3b2a1a', a2)); // portes
+        const bx = x + Math.sin(a2) * (r + 0.35), bz = z + Math.cos(a2) * (r + 0.35); C.add(bx - 0.6, bx + 0.6, bz - 0.6, bz + 0.6, 'p');
+        void a;
+      }
+      const fl = new THREE.CircleGeometry(r - 0.3, 24); fl.rotateX(-Math.PI / 2); fl.translate(x, 0.26, z); A.trim.push(paint(fl, '#a8794a'));
+      mapBld.push([x - r - 3, z - r - 3, 2 * r + 6, 2 * r + 6, '#c9955a']);
+    }
+    if (DR() < 0.7) addBuilding(cx + range(-4, 4, DR), cz + (DR() < 0.5 ? -26 : 26), 9, 5, 1, 'oc', { dome: true, noClutter: true, mapColor: '#b99a68' });
+    for (let k = 0; k < 4; k++) A.trim.push(box(range(0.8, 2, DR), range(0.5, 1.4, DR), range(0.8, 2, DR), cx + range(-30, 30, DR), 0.4, cz + range(-30, 30, DR), '#a5814f', DR() * 3));
+  }
+  // Chott el Fejej : croûte de sel, touffes sèches, quelques palmiers et un relais
+  function buildDunes(cx, cz) {
+    const g = new THREE.BoxGeometry(66, 0.1, 66); g.translate(cx, 0.2, cz); A.salt = A.salt || []; A.salt.push(planarUV(g, 1 / 12));
+    for (let k = 0; k < 14; k++) trees.push([cx + range(-30, 30, DR), cz + range(-30, 30, DR), range(0.18, 0.32, DR), 0, DR() * TAU]);
+    if (DR() < 0.35) palm(cx + range(-20, 20, DR), cz + range(-20, 20, DR), range(0.8, 1.1, DR));
+    if (DR() < 0.25) addBuilding(cx + range(-12, 12, DR), cz + range(-12, 12, DR), 10, 7, 1, 'oc', { mapColor: '#b99a68' });
+    for (let k = 0; k < 3; k++) A.trim.push(box(range(1, 3, DR), range(0.3, 0.9, DR), range(1, 3, DR), cx + range(-30, 30, DR), 0.3, cz + range(-30, 30, DR), '#e9e2d2', DR() * 3));
+    W.mapRects.push([cx - 33, cz - 33, 66, 66, '#efe9dc']);
   }
   function buildPark(cx, cz) {
     for (const [px, pz, w, d] of [[-17, -17, 26, 26], [17, -17, 26, 26], [-17, 17, 26, 26], [17, 17, 26, 26]]) {
@@ -774,6 +843,14 @@ export function buildWorld(scene, V = ZARGA) {
     const pm = new THREE.InstancedMesh(pole, M.trim, lamps.length), hm = new THREE.InstancedMesh(head, std({ color: 0xfff1cf, emissive: 0xffd590, emissiveIntensity: 0.25 }), lamps.length);
     lamps.forEach(([x, z, ry], i) => { dummy.position.set(x, 0, z); dummy.rotation.set(0, ry, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); pm.setMatrixAt(i, dummy.matrix); hm.setMatrixAt(i, dummy.matrix); });
     pm.castShadow = true; scene.add(pm, hm); W.lampHeads = hm;
+    // halos de lumière sous les lampadaires (cônes additifs, visibles la nuit)
+    const cg = new THREE.ConeGeometry(2.2, 6.2, 18, 1, true); cg.translate(0, 3.1, 0);
+    const ca = cg.attributes.position, cc = new Float32Array(ca.count * 3);
+    for (let i = 0; i < ca.count; i++) { const k = (ca.getY(i) / 6.2) ** 2; cc.set([k, k * 0.82, k * 0.55], i * 3); } cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+    const cm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, fog: false });
+    const cones = new THREE.InstancedMesh(cg, cm, lamps.length);
+    lamps.forEach(([x, z, ry], i) => { dummy.position.set(x + Math.sin(ry) * 1.55, 0, z + Math.cos(ry) * 1.55); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); cones.setMatrixAt(i, dummy.matrix); });
+    cones.renderOrder = 2; cones.visible = false; cones.userData.noAO = true; scene.add(cones); W.lampCones = cones;
     W.lampPos = lamps.map(([x, z, ry]) => [x + Math.sin(ry) * 1.55, 6.2, z + Math.cos(ry) * 1.55]);
   }
   if (bougain.length) {
@@ -783,6 +860,8 @@ export function buildWorld(scene, V = ZARGA) {
     bm.castShadow = true; scene.add(bm);
   }
 
+  if (A.salt) { const sm = std({ map: T.sand(), color: 0xf6f1e6, roughness: 0.75 }); sm.map.anisotropy = aniso; const m = new THREE.Mesh(merge(A.salt), sm); m.receiveShadow = true; scene.add(m); delete A.salt; }
+  if (W.canals) { const m = new THREE.Mesh(merge(W.canals), std({ color: 0x2f7f8f, roughness: 0.06, metalness: 0.1, envMapIntensity: 1.4 })); scene.add(m); }
   // ---------- merge everything ----------
   for (const key of Object.keys(A)) {
     if (!A[key].length) continue;
@@ -821,10 +900,11 @@ export function buildWorld(scene, V = ZARGA) {
   };
   const HAYS = ['Hay Ennasr', 'Cité El Amal', 'Hay Ennour', 'Cité Ennozha', 'Hay El Wafa', 'Cité El Khadra', 'Hay Errimel', 'Hay El Bassatine', 'Cité Ezzouhour', 'Hay Essalem', 'Cité Ennakhil', 'Hay El Manar'];
   let hh = 0; for (const ch of V.id) hh = (hh * 31 + ch.charCodeAt(0)) >>> 0;
-  const ZN = zarga ? { a: 'Hay Ezzitoun', b: 'Hay El Fell', souk: 'Souk El Blat', garage: 'Garage Lamine', sidi: 'Sidi Bahri' }
+  const RZ = { oasis: ['Palmeraie de Chenini', 'Jardins de l’oasis', 'Village de Chenini'], troglo: ['Cours troglodytes', 'Djebel Matmata', 'Village de Matmata'], desert: ['Croûte de sel', 'Piste de Kébili', 'Relais du Chott'] }[V.zone];
+  const ZN = RZ ? { a: RZ[0], b: RZ[1], souk: `Souk de ${V.name}`, garage: 'Garage du relais', sidi: RZ[2] } : zarga ? { a: 'Hay Ezzitoun', b: 'Hay El Fell', souk: 'Souk Jara', garage: 'Garage Lamine', sidi: 'Sidi Boulbaba' }
     : { a: HAYS[hh % 12], b: HAYS[(hh >>> 4) % 12 === hh % 12 ? (hh + 5) % 12 : (hh >>> 4) % 12], souk: `Souk de ${V.name}`, garage: 'Garage du quartier', sidi: HAYS[(hh + 7) % 12] === HAYS[hh % 12] ? 'Hay El Marsa' : HAYS[(hh + 7) % 12] };
   W.zoneName = (x, z) => {
-    if (x > MEDINA.x0 && x < MEDINA.x1 && z > MEDINA.z0 && z < MEDINA.z1) return 'La Médina';
+    if (x > MEDINA.x0 && x < MEDINA.x1 && z > MEDINA.z0 && z < MEDINA.z1) return 'La Jara (vieille ville)';
     if (z > 286) return x < -120 ? PLACES.port.name : coast ? 'La Corniche' : 'La Promenade';
     const near = (b, r = 40) => Math.abs(x - b[0]) < r && Math.abs(z - b[1]) < r;
     if (near([-80, -160])) return ZN.souk;
@@ -873,14 +953,14 @@ export function buildWorld(scene, V = ZARGA) {
 
 // Olive groves of the Sahel in rows between the town and the hills (palm groves in the south)
 function buildGroves(V, coast, hi) {
-  const rr = rng(4242 + V.id.length), sud = V.zone === 'sud';
+  const rr = rng(4242 + V.id.length), sud = ['sud', 'zarga', 'oasis', 'desert'].includes(V.zone), desert = V.zone === 'desert';
   const pts = [];
   for (let x = -760; x <= 760; x += 11) for (let z = -720; z <= 300; z += 11) {
     if (Math.abs(x) < 318 && z > -318) continue; // the town
     if (coast && z > 260) continue;
     const field = Math.floor((x + 1000) / 88) * 31 + Math.floor((z + 1000) / 88) * 17;
     if (((field * 2654435761) >>> 0) % 7 === 0) continue; // fallow fields between the groves
-    if (rr() < (hi ? 0.12 : 0.7)) continue;
+    if (rr() < (hi ? 0.12 : 0.7) || (desert && rr() < 0.85)) continue;
     pts.push([x + (rr() - 0.5) * 2, z + (rr() - 0.5) * 2, 0.8 + rr() * 0.5, rr() * TAU]);
   }
   const g = new THREE.Group();
@@ -903,8 +983,8 @@ function buildRidges(V, coast) {
     return (hsh(xi, yi) * (1 - u) + hsh(xi + 1, yi) * u) * (1 - v) + (hsh(xi, yi + 1) * (1 - u) + hsh(xi + 1, yi + 1) * u) * v; };
   const fbm = (x, y) => { let a = 0.5, s = 0; for (let o = 0; o < 6; o++) { s += a * vn(x, y); x = x * 2.02 + 7.1; y = y * 2.02 - 3.3; a *= 0.5; } return s; };
   const ridge = (x, y) => { let a = 0.5, s = 0; for (let o = 0; o < 5; o++) { s += a * (1 - Math.abs(vn(x, y) * 2 - 1)) ** 2; x = x * 2.1 + 1.3; y = y * 2.1 + 5.7; a *= 0.5; } return s; };
-  const sud = V.zone === 'sud', nw = V.zone === 'nordouest';
-  const peak = sud ? 110 : nw ? 260 : 210;
+  const sud = ['sud', 'zarga', 'oasis', 'troglo', 'desert'].includes(V.zone), nw = V.zone === 'nordouest';
+  const peak = { troglo: 300, desert: 50, zarga: 150, oasis: 150 }[V.zone] || (sud ? 110 : nw ? 260 : 210);
   const NA = 240, NR = 44, a0 = coast ? -Math.PI - 0.06 : -Math.PI, a1 = coast ? 0.06 : Math.PI;
   const pos = [], col = [], idx = [];
   const low = new THREE.Color(sud ? '#b9874a' : nw ? '#3f5a2c' : '#5f6a3a'), mid = new THREE.Color(sud ? '#a8733e' : nw ? '#4d6438' : '#7a6a45'),

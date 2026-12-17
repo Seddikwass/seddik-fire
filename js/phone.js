@@ -1,6 +1,6 @@
 // Seddik's phone: Tab to open. Apps: messages, missions, passport, maps, settings.
 import { G } from './game.js';
-import { GOVS } from './governorates.js';
+import { GOVS, REGIONS } from './governorates.js';
 import { STATIONS } from './audio.js';
 import { VEHICLES } from './vehicles.js';
 
@@ -35,6 +35,10 @@ export class Phone {
       this.note = { busy: 'Finis d’abord ta mission ou ton service de taxi.', car: 'Monte d’abord sur un scooter ou dans une voiture.' }[r];
       this.app = 'jobs'; this.render(); return;
     }
+    if (app === 'travel') {
+      if (G.missions && G.missions.active) { this.note = 'Termine d’abord ta mission en cours.'; this.app = 'regions'; this.render(); return; }
+      this.toggle(false); G.hud.voyage(val); return;
+    }
     if (app === 'map') { this.toggle(false); G.hud.toggleBig(true); return; }
     if (app === 'tunisie') { this.toggle(false); G.hud.toggleTunisia(true); return; }
     if (app === 'settings') { this.toggle(false); G.paused = true; $('pause').hidden = false; return; }
@@ -43,7 +47,7 @@ export class Phone {
   }
   time() { return G.daynight ? G.daynight.label() : ''; }
   render() {
-    const V = G.ville || { fr: 'Zarga' };
+    const V = G.ville || { fr: 'Gabès' };
     const top = `<header><b>${this.time()}</b><span>Tounes Net · 4G</span></header>`;
     const back = '<button class="back" data-app="home">‹ Accueil</button>';
     let body = '';
@@ -55,6 +59,7 @@ export class Phone {
           <button data-app="missions"><i>🎯</i>Missions</button>
           <button data-app="passport"><i>🛂</i>Passeport</button>
           <button data-app="map"><i>🗺️</i>Carte</button>
+          <button data-app="regions"><i>🏜️</i>Régions</button>
           <button data-app="tunisie"><i>🇹🇳</i>Tunisie</button>
           <button data-app="radio"><i>📻</i>Radio</button>
           <button data-app="garage"><i>🔧</i>Garage</button>
@@ -73,11 +78,17 @@ export class Phone {
         return `<li class="${done ? 'ok' : m === cur ? 'cur' : ''}"><span>${done ? '✓' : m === cur ? '●' : '○'}</span>${esc(m.title)}</li>`;
       }).join('')}</ul><p class="money">Porte-monnaie : <b>${G.save.money} DT</b></p>`;
     } else if (this.app === 'passport') {
-      const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]), loc = Object.keys(G.save.local || {}).length;
+      const vis = GOVS.filter((g) => G.save.visited && G.save.visited[g.id]), loc = GOVS.filter((g) => G.save.local && G.save.local[g.id]).length;
       body = `${back}<h3>Passeport</h3><div class="stamps">${GOVS.map((g) => {
         const v = G.save.visited && G.save.visited[g.id], f = G.save.local && G.save.local[g.id];
         return `<span class="${f ? 'f' : v ? 'v' : ''}" title="${esc(g.fr)}">${esc(g.fr)}</span>`;
       }).join('')}</div><p class="money">${vis.length}/24 visités · ${loc}/24 spécialités · ${G.save.jasmins.length} jasmins</p>`;
+    } else if (this.app === 'regions') {
+      const cur = G.ville ? G.ville.id : 'zarga';
+      const rows = [{ id: 'zarga', icon: '🏙️', fr: 'Gabès ville', tag: 'Ta ville : corniche, Jara, tours des Berges', fare: 0 }, ...REGIONS.map((r) => ({ ...r, fare: 5 }))];
+      body = `${back}<h3>Régions de Gabès</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}<ul class="radio">${rows.map((r) => `<li class="${r.id === cur ? 'on' : ''}"><button data-app="${r.id === cur ? 'regions' : 'travel'}" data-v="${r.id}"><b>${r.icon} ${esc(r.fr)}</b><span>${esc(r.tag)}</span><em>${r.id === cur ? 'Tu es ici' : r.fare ? `Louage · ${r.fare} DT` : 'Retour gratuit'}</em></button></li>`).join('')}</ul>
+        <p class="money">Chaque région est une carte à explorer, avec sa spécialité à livrer, ses rampes de saut et ses contre-la-montre.</p>`;
+      this.note = null;
     } else if (this.app === 'radio') {
       const on = G.sfx && G.sfx.radioOn, cur = G.sfx ? G.sfx.station ?? 0 : 0;
       body = `${back}<h3>Radio</h3><ul class="radio">${STATIONS.map((st, i) => `<li class="${on && cur === i ? 'on' : ''}"><button data-app="station" data-v="${i}"><b>${esc(st.name)}</b><span>${esc(st.genre)}</span>${on && cur === i ? `<em>« ${esc(G.sfx.track()[0])} » · ${esc(G.sfx.track()[1])}</em>` : ''}</button></li>`).join('')}</ul>
@@ -87,7 +98,7 @@ export class Phone {
       body = `${back}<h3>Boulots</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}
         <ul class="radio">
           <li><button data-app="job" data-v="livraison"><b>🛵 Livreur de quartier</b><span>5 commandes à livrer avant qu’elles refroidissent. Pourboire si tu es rapide.</span><em>Tournées finies : ${G.save.livraisons || 0}</em></button></li>
-          <li><button data-app="job" data-v="chrono"><b>⏱️ Contre-la-montre</b><span>Un circuit de portes vertes dans les rues de ${esc((G.ville && G.ville.fr) || 'Zarga')}. Médaille d’or, d’argent ou de bronze.</span><em>${rec ? `Ton record ici : ${rec} s` : 'Pas encore de record ici'}</em></button></li>
+          <li><button data-app="job" data-v="chrono"><b>⏱️ Contre-la-montre</b><span>Un circuit de portes vertes dans les rues de ${esc((G.ville && G.ville.fr) || 'Gabès')}. Médaille d’or, d’argent ou de bronze.</span><em>${rec ? `Ton record ici : ${rec} s` : 'Pas encore de record ici'}</em></button></li>
         </ul>${a ? '<button class="close" data-app="job" data-v="stop">Arrêter le boulot en cours</button>' : ''}
         <p class="money">Il faut être sur un scooter ou dans une voiture pour commencer.</p>`;
       this.note = null;
@@ -101,7 +112,7 @@ export class Phone {
     this.el.innerHTML = `<div class="screen">${top}${body}</div>`;
   }
   messages() {
-    const d = G.save.done, loc = Object.keys(G.save.local || {}).length, out = [];
+    const d = G.save.done, loc = Object.keys(G.save.local || {}).filter((k) => k !== 'gabes').length, out = [];
     if (!d.brik) out.push(['Zohra', 'Ya wlidi, viens vite au souk, les briks refroidissent !']);
     if (d.brik && !d.louage) out.push(['Hédi', 'Moncef te cherche à la station louage. Il a du travail.']);
     if (d.louage && !d.cavale) out.push(['Lamine', 'Passe au garage, cousin. J’ai des nouvelles de La Rouge.']);
@@ -110,7 +121,7 @@ export class Phone {
     if (d.filature && !d.course) out.push(['Lamine', 'Slim veut une course contre La Rouge. Rendez-vous au garage.']);
     if (d.course && !d.verite) out.push(['Zohra', 'Aujourd’hui, c’est le jour de vérité. Viens me voir au souk.']);
     if (d.verite && !d.chantier) out.push(['Hédi', 'Mansour a parlé d’un certain Belkhodja. Passe au café, vite.']);
-    if (d.chantier && !d.live) out.push(['Zohra', 'Ma nièce Yasmine est au souk. Elle veut montrer Zarga au pays entier.']);
+    if (d.chantier && !d.live) out.push(['Zohra', 'Ma nièce Yasmine est au souk. Elle veut montrer Gabès au pays entier.']);
     if (d.live && !d.ouvriers) out.push(['Moncef', 'Des ouvriers du chantier se cachent. Viens à la station, on va les mettre à l’abri.']);
     if (d.live && !d.ouvriers) out.push(['Numéro masqué', 'Arrête de jouer au héros, Gladiateur. — R.B.']);
     if (d.ouvriers && !d.rallye) out.push(['Lamine', 'Fares accepte la course. La Rouge est prête, passe au garage.']);

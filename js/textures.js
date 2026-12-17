@@ -38,7 +38,7 @@ const PAL = {
 export const WALL_COLORS = { wb: '#eeeae1', wg: '#ece7dc', oc: '#d6b781', mo: '#e6d9bd', gl: '#d9dee2' };
 
 // One bay = 4 m wide x 3.5 m high
-// Modern glass tower (Les Berges de Zarga): curtain wall, one panel per bay and floor
+// Modern glass tower (Les Berges de Gabès): curtain wall, one panel per bay and floor
 function glassFacade() {
   const W = 256, H = 224, c = cv(W, H), x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, W * 0.4, H);

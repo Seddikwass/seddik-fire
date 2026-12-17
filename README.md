@@ -2,15 +2,15 @@
 
 Jeu en monde ouvert **100 % tunisien**, jouable dans le navigateur (three.js, site statique sans build).
 
-Seddik « le Gladiateur », ancien lutteur, revient à **Zarga**, une ville côtière inventée du Sahel. El Hadj Mansour a pris La Rouge, la voiture de son père. Seddik reprend sa place dans le quartier : livraisons, louage, taxi, et une cavale pour récupérer La Rouge.
+Seddik « le Gladiateur », ancien lutteur, revient à **Gabès**, une ville côtière inventée du Sahel. El Hadj Mansour a pris La Rouge, la voiture de son père. Seddik reprend sa place dans le quartier : livraisons, louage, taxi, et une cavale pour récupérer La Rouge.
 
 ## Chapitre 1 (cette version)
-- Ville de Zarga : médina avec remparts, Bab El Bhar et Bab Jedid, minaret, souk avec étals et kilims, Sidi Bahri blanc et bleu avec bougainvilliers, centre-ville et place de l'Horloge, corniche, port, phare et barques.
+- Ville de Gabès : médina avec remparts, Bab El Bhar et Bab Jedid, minaret, souk avec étals et kilims, Sidi Boulbaba blanc et bleu avec bougainvilliers, centre-ville et place de l'Horloge, corniche, port, phare et barques.
 - À pied (marche, course, saut) et au volant : citadines, taxis jaunes, louages blanc et rouge, camionnette d'oranges, mobylette, La Rouge.
 - Circulation, piétons qui réagissent en derja (sous-titrés en français), police et niveau de recherche.
 - 3 missions : *Brik chaud*, *Le louage de Moncef*, *La cavale de La Rouge*. Service de taxi (T), machmoums de jasmin à ramasser.
 - Carte des **24 gouvernorats** (touche N) avec lieux à voir, plat typique et anecdote. Les louages affichent ces destinations.
-- Radio Zarga FM (R) : musique générée en direct (darbouka, gamme hijaz).
+- Radio Gabès FM (R) : musique générée en direct (darbouka, gamme hijaz).
 - Sauvegarde automatique dans le navigateur.
 
 ## Commandes
@@ -20,14 +20,14 @@ ZQSD / WASD / flèches, Maj courir, Espace saut ou frein à main, F monter/desce
 Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m http.server`, puis ouvrir `http://localhost:8000`. `?q=bas` force les graphismes économiques.
 
 ## Étape 2 — Habitants Mixamo
-- 40 habitants (20 en qualité basse) sur les trottoirs près des lieux de Zarga : ce sont tes personnages Mixamo (Remy, Ch02, Ch08, Ch22, Ch26, Ch42), repris de SUPER SEDDIK & JOUD
+- 40 habitants (20 en qualité basse) sur les trottoirs près des lieux de Gabès : ce sont tes personnages Mixamo (Remy, Ch02, Ch08, Ch22, Ch26, Ch42), repris de SUPER SEDDIK & JOUD
 - Ils discutent et saluent de temps en temps, se tournent vers toi et te font signe quand tu passes à pied, applaudissent ou lèvent les bras quand une voiture passe vite, et s'écartent si elle frôle le trottoir
 - Les passants qui marchent et ton héros restent les personnages animés libres de droits : les fichiers Mixamo de marche et de course ne sont pas encore dans le dépôt
 
 ## Étape 7 : rendu cinéma, téléphone, météo, vraies personnes
 
 - **Dialogues en mode cinéma** : bandes noires, l'interface s'efface, la caméra passe au-dessus de l'épaule et suit celui qui parle (champ, contrechamp). Les personnages se tournent l'un vers l'autre.
-- **Ouverture de l'histoire** : survol de Zarga jusqu'à Seddik, puis le titre « Chapitre 1 · Le retour à Zarga ». Les chapitres 2 et 3 ont aussi leur titre.
+- **Ouverture de l'histoire** : survol de Gabès jusqu'à Seddik, puis le titre « Chapitre 1 · Le retour à Gabès ». Les chapitres 2 et 3 ont aussi leur titre.
 - **Téléphone de Seddik** (touche Tab, bouton 📱) : messages des personnages selon l'avancée de l'histoire, liste des missions, passeport des 24 gouvernorats, carte, réglages.
 - **Météo selon la région** : grand soleil, nuages, pluie fréquente au nord-ouest (Béja, Jendouba, Le Kef, Siliana), vent de sable au sud (Tozeur, Kébili, Tataouine…). Pluie avec orage, sable avec voile ocre, et le son qui va avec. Elle change toutes les quelques heures du jeu. Pour la forcer : `?meteo=pluie`, `?meteo=sable`, `?meteo=nuages`, `?meteo=soleil`.
 - **Vraies personnes Mixamo** : le jeu sait charger des personnes Mixamo animées (marche, course, repos) directement en FBX. Il suffit de déposer les fichiers dans `models/mixamo/` comme l'explique `models/mixamo/LISEZMOI.md`.
@@ -41,7 +41,7 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 
 ## Étape 9 : radio, garage et voitures abîmées
 
-- **4 stations de radio**, toutes générées en direct (aucun fichier audio) : *Zarga FM* (malouf et darbouka), *Mezoued 98* (zokra et tbal en 6/8), *Rap Tounsi FM* (boom-bap avec un refrain en mode hijaz) et *Stambeli Nuit* (gumbri et chkacheks). Les noms de stations, de morceaux et d’artistes sont inventés. Dans une voiture, **R** passe d’une station à l’autre ; la radio se tait quand Seddik descend.
+- **4 stations de radio**, toutes générées en direct (aucun fichier audio) : *Gabès FM* (malouf et darbouka), *Mezoued 98* (zokra et tbal en 6/8), *Rap Tounsi FM* (boom-bap avec un refrain en mode hijaz) et *Stambeli Nuit* (gumbri et chkacheks). Les noms de stations, de morceaux et d’artistes sont inventés. Dans une voiture, **R** passe d’une station à l’autre ; la radio se tait quand Seddik descend.
 - **Voitures abîmées** : chaque choc use la voiture. Une jauge sous le compteur montre son état ; le capot fume quand elle souffre, puis le moteur tombe en panne avec de petites flammes. Les dérapages laissent de la fumée de pneus.
 - **Garage** (cercle bleu dans le Garage Lamine, point bleu vif sur la carte, touche **E**) : réparer, repeindre en 8 couleurs (Blanc jasmin, Bleu Sidi Bou, Rouge harissa…) et acheter des voitures avec l’argent des missions, dont deux nouveaux modèles originaux : *La Gazelle* (coupé sport) et *Le Sahara* (4x4).
 - **Téléphone** : nouvelles apps *Radio* (choisir une station) et *Garage* (faire livrer une de tes voitures dans la rue la plus proche, 10 DT). Tes voitures t’attendent dans le garage de chaque ville.
@@ -71,13 +71,13 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - **Reflets vivants** : le ciel est recalculé quand le soleil bouge ; les vitres, les tours et les carrosseries reflètent le vrai ciel (doré au coucher, sombre la nuit).
 - **Occlusion ambiante (GTAO)** en qualité haute : ombres de contact sous les voitures, dans les coins et les ruelles (`?ao=0` pour la couper).
 - **Relief des façades** : rebords de fenêtres, balcons en fer forgé, climatiseurs, corniches et soubassements ; relief et brillance calculés pour les murs, les pavés, les trottoirs, les portes et l’asphalte. Les vitres sont lisses et brillantes.
-- **Les Berges de Zarga** : tours de verre modernes dans le centre-ville (aussi dans les villes du Nord et du Sahel), avec feux rouges clignotants sur les toits.
+- **Les Berges de Gabès** : tours de verre modernes dans le centre-ville (aussi dans les villes du Nord et du Sahel), avec feux rouges clignotants sur les toits.
 - **Paysage** : vraies montagnes en relief tout autour de la ville (vertes au nord-ouest, ocre au sud) et oliveraies du Sahel en rangées (palmeraies dans le Sud).
 - **Voitures** : peinture vernie (clearcoat) en qualité haute.
 
 ## Étape 14 : design nouvelle génération
 
-- **Écran de chargement** façon affiche : coucher de soleil sur Zarga (minaret, coupoles, palmiers, tours des Berges), logo en grand et anecdotes « Le savais-tu ? » qui défilent.
+- **Écran de chargement** façon affiche : coucher de soleil sur Gabès (minaret, coupoles, palmiers, tours des Berges), logo en grand et anecdotes « Le savais-tu ? » qui défilent.
 - **Écran titre** : logo SEDDIK / GLADIATOR en dégradé coucher de soleil, menu vertical (Nouvelle partie / Continuer, Commandes, Graphismes) et carte de progression de ta partie (argent, missions, spécialités, gouvernorats).
 - **HUD** : radar rectangulaire arrondi, quartier en capitales, argent et vitesse en grands chiffres, objectif en sous-titre en bas de l’écran, aides en haut à gauche, bannières « Mission réussie » sur une bande sombre, chapitres, dialogues, cartes et téléphone aux couleurs du coucher de soleil.
 - **Nuit plus crédible** : seules certaines fenêtres sont allumées (lampes chaudes, néons, lueur bleue des télés), bloom plus doux.
@@ -85,14 +85,14 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 
 ## Étape 15 : l’histoire complète (6 chapitres + épilogue)
 
-Il y a huit ans, Seddik « le Gladiateur », champion de lutte du Sahel, a perdu sa licence après une bagarre au port et a quitté Zarga. Il revient.
+Il y a huit ans, Seddik « le Gladiateur », champion de lutte du Sahel, a perdu sa licence après une bagarre au port et a quitté Gabès. Il revient.
 
-1. **Le retour à Zarga** : *Brik chaud*, *Le louage de Moncef*, *La cavale de La Rouge*.
+1. **Le retour à Gabès** : *Brik chaud*, *Le louage de Moncef*, *La cavale de La Rouge*.
 2. **La route des gouvernorats** : la spécialité de 3 gouvernorats, en louage.
 3. **La vérité sur Mansour** : *Dans l’ombre de Mansour*, *La course de la Corniche*, *Le jour de vérité*. Mansour tombe… et lâche un nom : les Berges.
 4. **Les Berges** (nouveau)
-   - *Le chantier des Berges* (Hédi) : infiltration à pied entre deux vigiles, photos des plans de « Zarga Bay », la marina de luxe qui doit raser Sidi Bahri et la Corniche, puis fuite devant la police.
-   - *En direct de la médina* (Zohra) : nouvelle héroïne, **Yasmine**, journaliste de « Zarga Live ». Conduis en douceur et arrête-toi devant 4 lieux pour qu’elle filme ; les vues et les commentaires défilent. Coup de fil menaçant de Belkhodja.
+   - *Le chantier des Berges* (Hédi) : infiltration à pied entre deux vigiles, photos des plans de « Gabès Bay », la marina de luxe qui doit raser Sidi Boulbaba et la Corniche, puis fuite devant la police.
+   - *En direct de la médina* (Zohra) : nouvelle héroïne, **Yasmine**, journaliste de « Gabès Live ». Conduis en douceur et arrête-toi devant 4 lieux pour qu’elle filme ; les vues et les commentaires défilent. Coup de fil menaçant de Belkhodja.
    - *Les ouvriers de la marina* (Moncef) : 3 ouvriers à mettre à l’abri au garage, avec la police de Belkhodja aux trousses.
 5. **Le Colisée** (nouveau)
    - *Le rallye des Berges* (Lamine) : vraie course contre Fares et La Gazelle de Belkhodja, avec écart en mètres en direct. S’il perd, Fares avoue : la bagarre d’il y a huit ans était payée.
@@ -101,3 +101,18 @@ Il y a huit ans, Seddik « le Gladiateur », champion de lutte du Sahel, a perdu
 - **Épilogue** : une semaine plus tard, fête du jasmin place de l’Horloge avec tous les personnages ; le Gladiateur récupère sa licence et ouvre un club de lutte gratuit au port. Écran de fin et crédits.
 
 Le titre et le téléphone suivent la progression (chapitre en cours, pourcentage de l’histoire, nouveaux messages de Yasmine, d’un « numéro masqué » et de Hamza). Une partie déjà finie reprend au chapitre 4.
+
+## Étape 16 : Gabès, régions, Android et rendu ultra
+
+- **La ville devient Gabès** (قابس), la seule oasis au bord de la mer : souk Jara, la Jara (vieille ville), Sidi Boulbaba, corniche, palmeraies tout autour et montagnes ocre. Gabès est la ville de Seddik sur la carte des 24 gouvernorats (étoile dorée) ; sa spécialité compte dès le premier brik. Le projet de Belkhodja s’appelle maintenant « Gabès Bay » (#SauvonsGabès).
+- **Régions jouables**, comme les régions de GTA 6, chacune avec sa carte, son ambiance, sa météo, sa spécialité à livrer, ses rampes et ses contre-la-montre :
+  - 🌴 **Oasis de Chenini** : palmeraie à trois étages (palmiers, grenadiers), canaux d’irrigation, murets en toub.
+  - 🏜️ **Matmata** : cours troglodytes creusées dans la terre, ghorfas, très hautes montagnes ocre.
+  - 🧂 **Chott el Fejej** : croûte de sel, mirages de chaleur, pistes droites pour la vitesse, vents de sable.
+  - On y va depuis l’app **Régions** du téléphone ou depuis la station louage (5 DT, retour gratuit).
+- **Android** :
+  - commandes tactiles refaites : joystick, gros boutons qui changent à pied / en voiture (Action, Monter/Descendre, Sauter/Frein, Courir/Klaxon), barre du haut (Téléphone, Carte, Photo, Radio, Taxi, Pause) ; on touche aussi les touches affichées dans les aides ;
+  - plein écran et paysage au lancement, écran « tourne ton téléphone » en portrait ;
+  - installable sur l’écran d’accueil (icône, mode hors ligne) ;
+  - **application APK** compilée automatiquement par GitHub Actions dans la branche `gladiator-android-builds` (`seddik-gladiator.apk`).
+- **Graphismes** : trois niveaux (économie, **moyen** pour les téléphones puissants, **ultra** pour PC), rayons de soleil entre les bâtiments, flou de vitesse au volant, mirage de chaleur dans le Sud, halos de lumière sous les lampadaires la nuit. Le jeu propose tout seul de monter la qualité si l’appareil est rapide.

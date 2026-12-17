@@ -100,13 +100,13 @@ export function installStory(Missions) {
     });
     patrol.catch(() => {});
     await this.goTo(44.8, -89.5, 'Photo 1/2 : les plans, près des <b>caisses</b> (à pied)', 2.2, true);
-    G.sfx.coin(); G.hud.toast('📸 Photo 1/2', 'Les plans de « Zarga Bay »');
+    G.sfx.coin(); G.hud.toast('📸 Photo 1/2', 'Les plans de « Gabès Bay »');
     await this.goTo(93.5, -44.8, 'Photo 2/2 : le cadastre, près des <b>caisses</b> (à pied)', 2.2, true);
     G.sfx.coin(); G.hud.toast('📸 Photo 2/2', 'Les titres de propriété');
     this.waits = this.waits.filter((w) => w.p !== patrol); G.hud.meter(null); G.hud.blips = [];
     await this.say([
-      ['Seddik', '« Zarga Bay »… port de plaisance privé, hôtel, 300 appartement.', '« Zarga Bay » : port de plaisance privé, hôtel de luxe, 300 appartements…'],
-      ['Seddik', 'W hedhi el kharita… Sidi Bahri w el Corniche mchatbin bel a7mer.', 'Et ce plan… Sidi Bahri et la Corniche barrés en rouge : tout doit être rasé.'],
+      ['Seddik', '« Gabès Bay »… port de plaisance privé, hôtel, 300 appartement.', '« Gabès Bay » : port de plaisance privé, hôtel de luxe, 300 appartements…'],
+      ['Seddik', 'W hedhi el kharita… Sidi Boulbaba w el Corniche mchatbin bel a7mer.', 'Et ce plan… Sidi Boulbaba et la Corniche barrés en rouge : tout doit être rasé.'],
       ['Seddik', 'Dar Zohra, el café mte3 Hédi, el garage… kolhom.', 'La maison de Zohra, le café de Hédi, le garage… tout.'],
     ]);
     G.police.raise(2, 'Une alarme s’est déclenchée sur le chantier');
@@ -118,7 +118,7 @@ export function installStory(Missions) {
       ['Hédi', 'Belkhodja 3andou titres mzawrin : y9oul elli el ardh mte3ou.', 'Belkhodja a de faux titres de propriété : il prétend que les terrains sont à lui.'],
       ['Hédi', 'Lazem el blad lkol ta3ref. Yasmine, bent o5t Zohra, 3andha page kbira.', 'Il faut que tout le pays le sache. Yasmine, la nièce de Zohra, a une grosse page en ligne.'],
     ]);
-    addMoney(150); G.sfx.coin(); G.hud.banner('Mission réussie', '+150 DT · Le projet « Zarga Bay » est découvert');
+    addMoney(150); G.sfx.coin(); G.hud.banner('Mission réussie', '+150 DT · Le projet « Gabès Bay » est découvert');
   };
 
   P.mLive = async function () {
@@ -126,16 +126,16 @@ export function installStory(Missions) {
     const yas = this.spawn(LOOK.yasmine, gv.x + 1.6, gv.z + 0.8, gv.h);
     this.cast = { Yasmine: yas.root };
     await this.say([
-      ['Zohra', 'Seddik, hedhi Yasmine, bent o5ti. Journaliste, w 3andha « Zarga Live ».', 'Seddik, voici Yasmine, ma nièce. Journaliste, elle tient la page « Zarga Live ».'],
+      ['Zohra', 'Seddik, hedhi Yasmine, bent o5ti. Journaliste, w 3andha « Gabès Live ».', 'Seddik, voici Yasmine, ma nièce. Journaliste, elle tient la page « Gabès Live ».'],
       ['Yasmine', 'Aslema ya Gladiateur ! Nheb na3mel live : el 7ouma elli bech yhadmouha.', 'Salut, le Gladiateur ! Je veux faire un direct : le quartier qu’ils veulent raser.'],
-      ['Yasmine', 'Sou9 bechwaya, w 9ef fi kol blasa bech nsawer.', 'Conduis en douceur et arrête-toi à chaque lieu pour que je filme. Le pays entier doit voir Zarga !'],
+      ['Yasmine', 'Sou9 bechwaya, w 9ef fi kol blasa bech nsawer.', 'Conduis en douceur et arrête-toi à chaque lieu pour que je filme. Le pays entier doit voir Gabès !'],
     ]);
     const car = new Vehicle(this.scene, 'citadine', -122.5, -152, Math.PI, { color: '#f2f2ee' }); this.extra.push(car);
     await this.goTo(-122.5, -152, 'Monte dans la <b>voiture de Yasmine</b>', 3.5);
     await this.until(() => this.player.vehicle === car);
     yas.root.visible = false; G.sfx.door(); G.hud.toast('Yasmine est à bord', '« On est en direct dans 3, 2, 1… »');
     let views = 120, live = 1;
-    const COMMENTS = [['@amira_sfax', 'Zarga ma tetba3ch ! 🇹🇳'], ['@kais.tn', 'Ya3tik essa7a Yasmine 👏'], ['@nour_djerba', 'Sidi Bahri, a7la blasa fil dénia'], ['@hamma_zarga', 'Ena m3akom ! #SauvonsZarga'], ['@salma.bizerte', 'On partage partout, tenez bon !'], ['@baba_lotfi', 'J’ai grandi dans ce souk…'], ['@yassine_gafsa', 'Belkhodja, on te regarde 👀']];
+    const COMMENTS = [['@amira_sfax', 'Gabès ma tetba3ch ! 🇹🇳'], ['@kais.tn', 'Ya3tik essa7a Yasmine 👏'], ['@nour_djerba', 'Sidi Boulbaba, a7la blasa fil dénia'], ['@hamma_zarga', 'Ena m3akom ! #SauvonsGabès'], ['@salma.bizerte', 'On partage partout, tenez bon !'], ['@baba_lotfi', 'J’ai grandi dans ce souk…'], ['@yassine_gafsa', 'Belkhodja, on te regarde 👀']];
     const onCrash = (e) => { if (this.player.vehicle === car && e.impact > 3) { live -= Math.min(0.3, e.impact * 0.03); views = Math.max(0, views - 300); G.hud.toast('Le direct tremble !', '« Doucement, Seddik ! »', 'alert'); } };
     G.events.on('crash', onCrash);
     const watch = this.until((dt) => {
@@ -145,7 +145,7 @@ export function installStory(Missions) {
       return false;
     });
     watch.catch(() => {});
-    const stops = [['Bab El Bhar', -194, -118], ['la Place de l’Horloge', 3, 34], ['Sidi Bahri', 194, 186], ['la Corniche', 90, 280]];
+    const stops = [['Bab El Bhar', -194, -118], ['la Place de l’Horloge', 3, 34], ['Sidi Boulbaba', 194, 186], ['la Corniche', 90, 280]];
     try {
       for (let i = 0; i < stops.length; i++) {
         const [name, x, z] = stops[i];
@@ -162,9 +162,9 @@ export function installStory(Missions) {
     yas.root.visible = true; yas.root.position.set(car.pos.x + Math.cos(car.h) * 2, 0.15, car.pos.z - Math.sin(car.h) * 2);
     const v = Math.round(views).toLocaleString('fr-FR');
     await this.say([
-      ['Yasmine', `${v} vues ! #SauvonsZarga fil trending !`, `${v} vues ! #SauvonsZarga est en tendance dans tout le pays !`],
+      ['Yasmine', `${v} vues ! #SauvonsGabès fil trending !`, `${v} vues ! #SauvonsGabès est en tendance dans tout le pays !`],
       ['Si Ridha', 'Ya Seddik… ena Ridha Belkhodja. Rja3 l blastek, 9bal ma ytaye7 7ad.', '(au téléphone) Seddik… ici Ridha Belkhodja. Rentre dans le rang, avant que quelqu’un ne se blesse.'],
-      ['Seddik', 'Zarga mouch lel bi3, ya Si Ridha.', 'Zarga n’est pas à vendre, Si Ridha.'],
+      ['Seddik', 'Gabès mouch lel bi3, ya Si Ridha.', 'Gabès n’est pas à vendre, Si Ridha.'],
       ['Yasmine', 'Moncef 9alli elli 3ommel el chantier ma 5dhewch flous. Y7ebbou yeshhdou.', 'Moncef m’a dit que les ouvriers du chantier ne sont pas payés. Ils veulent témoigner.'],
     ]);
     const gain = 100 + Math.round(views / 200);
@@ -211,7 +211,7 @@ export function installStory(Missions) {
   P.mRallye = async function () {
     await this.say([
       ['Lamine', 'Fares yestanna fil Berges b « La Gazelle » mte3 Belkhodja.', 'Fares t’attend aux Berges avec « La Gazelle » de Belkhodja.'],
-      ['Lamine', 'Course fi Zarga lkol. Ken ghlebtou, yahki.', 'Une course à travers tout Zarga. Si tu le bats, il parle.'],
+      ['Lamine', 'Course fi Gabès lkol. Ken ghlebtou, yahki.', 'Une course à travers tout Gabès. Si tu le bats, il parle.'],
       ['Lamine', 'Ta3ref el 9a3da : ma fammach 9a3da. Yalla !', 'Les règles ? Il n’y a pas de règles. Yalla !'],
     ]);
     const car = this.rouge || new Vehicle(this.scene, 'gazelle', 140, -86, Math.PI / 2, {});
@@ -311,7 +311,7 @@ export function installStory(Missions) {
     await this.say([
       ['Si Ridha', 'Marhba bel Gladiateur ! Tmen snin w enti t5ammem fiya ?', 'Bienvenue au Gladiateur ! Huit ans que tu penses à moi ?'],
       ['Seddik', 'Jit 3al titres mte3 el 7ouma.', 'Je suis venu chercher les titres du quartier.'],
-      ['Si Ridha', 'Ghleb Hamza, w el coffre mte3ek. T5sar… w Zarga mte3i.', 'Bats Hamza, et le coffre est à toi. Perds… et Zarga est à moi.'],
+      ['Si Ridha', 'Ghleb Hamza, w el coffre mte3ek. T5sar… w Gabès mte3i.', 'Bats Hamza, et le coffre est à toi. Perds… et Gabès est à moi.'],
       ['Hamza', 'El marra el 5ra 9a3adtek fil ardh, ya Gladiateur.', 'La dernière fois, je t’ai laissé par terre, Gladiateur.'],
     ]);
     G.lockPlayer = false;
@@ -351,9 +351,9 @@ export function installStory(Missions) {
           const vmax = d > 90 ? 17 : d < 16 ? 33 : 28;
           driveScripted(boss, R, st, dt, vmax, 12);
           G.hud.setTarget(boss.pos); G.hud.blips = [{ x: boss.pos.x, z: boss.pos.z, color: '#d6402c', r: 5 }];
-          G.hud.objective('<b>Percute la voiture noire de Belkhodja</b> avant qu’il quitte Zarga par la route de Tunis');
+          G.hud.objective('<b>Percute la voiture noire de Belkhodja</b> avant qu’il quitte Gabès par la route de Tunis');
           G.hud.meter(`Voiture de Belkhodja · ${hits}/5 chocs`, 1 - hits / 5);
-          if (st.s >= R.total - 4) this.fail('Belkhodja a quitté Zarga par la route de Tunis.');
+          if (st.s >= R.total - 4) this.fail('Belkhodja a quitté Gabès par la route de Tunis.');
           if (d > 240) this.fail('Tu as perdu Belkhodja.');
         } else boss.sync(dt, this.W);
         return hits >= 5;
@@ -375,7 +375,7 @@ export function installStory(Missions) {
       ['Si Ridha', 'Ma tnajjamch t7ebsni ! 3andi s7abi…', 'Tu ne peux pas m’arrêter ! J’ai des amis…'],
       ['Le commissaire', 'S7abek fil 7abs, ya Si Ridha. Hamza w Fares 7kew kol chay.', 'Vos amis sont en cellule, Si Ridha. Hamza et Fares ont tout raconté.'],
       ['Le commissaire', 'Ridha Belkhodja, enti mo9boudh 3lik : tazwir, rachwa w tahdid.', 'Ridha Belkhodja, vous êtes en état d’arrestation : faux en écriture, corruption et menaces.'],
-      ['Seddik', 'W hedhom el titres mzawrin. Zarga mte3 wledha.', 'Et voici les faux titres. Zarga appartient à ses enfants.'],
+      ['Seddik', 'W hedhom el titres mzawrin. Gabès mte3 wledha.', 'Et voici les faux titres. Gabès appartient à ses enfants.'],
     ]);
     // ---------- épilogue : la fête du jasmin, place de l'Horloge ----------
     await G.hud.chapter('Épilogue', 'Une semaine plus tard', 'Place de l’Horloge, c’est la fête du jasmin.', 4200);
@@ -389,7 +389,7 @@ export function installStory(Missions) {
     
     await this.say([
       ['Zohra', 'El 7ouma 9a3da. Les titres mzawrin t7ar9ou, w kol dar rja3et l moulaha.', 'Le quartier reste debout. Les faux titres ont brûlé, et chaque maison est rendue à sa famille.'],
-      ['Yasmine', '« Zarga Bay » mat. W #SauvonsZarga dar el blad lkol !', '« Zarga Bay », c’est fini. Et #SauvonsZarga a fait le tour du pays !'],
+      ['Yasmine', '« Gabès Bay » mat. W #SauvonsGabès dar el blad lkol !', '« Gabès Bay », c’est fini. Et #SauvonsGabès a fait le tour du pays !'],
       ['Lamine', 'W el fédération rajja3tlek el licence, ya champion.', 'Et la fédération t’a rendu ta licence, champion.'],
       ['Hamza', 'Ken t7eb, nkoun awel wa7ed fil club mte3ek.', 'Si tu veux bien, je serai le premier inscrit à ton club.'],
       ['Hédi', 'W taw, chnoua, ya Gladiateur ?', 'Et maintenant, Gladiateur ?'],
@@ -398,7 +398,7 @@ export function installStory(Missions) {
     ]);
     G.save.done.jasmin = true; writeSave();
     addMoney(1000); G.sfx.coin();
-    G.hud.banner('Zarga est libre', '+1000 DT · Fin de l’histoire de Seddik Gladiator', '#ffd166');
+    G.hud.banner('Gabès est libre', '+1000 DT · Fin de l’histoire de Seddik Gladiator', '#ffd166');
     await this.wait(3.5);
     G.hud.ending();
   };

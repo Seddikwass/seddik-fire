@@ -210,7 +210,7 @@ export function buildWorld(scene, V = ZARGA) {
   function bigSignMesh(fr, ar, bg, fg, w, h, x, y, z, ry) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), std({ map: T.bigSign(fr, ar, bg, fg), roughness: 0.6, emissive: 0x333333, emissiveMap: null }));
     m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
-    A.trim.push(box(w + 0.3, h + 0.3, 0.15, x - Math.sin(ry) * 0.09, y, z - Math.cos(ry) * 0.09, '#3a3a3a', ry));
+    A.trim.push(box(w + 0.3, h + 0.3, 0.15, x - Math.sin(ry) * 0.09, y, z - Math.cos(ry) * 0.09, '#8a8f96', ry));
     return m;
   }
   function flag(x, z, hgt = 9) {

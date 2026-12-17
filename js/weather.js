@@ -23,7 +23,7 @@ export class Weather {
   constructor({ scene, sky, sun, hemi, zone, hi, force, W }) {
     Object.assign(this, { scene, sky, sun, hemi, hi, W });
     this.odds = ODDS[zone] || ODDS.sahel; this.force = ALIAS[force] || null;
-    this.kind = this.force || this.pick(); this.next = this.kind; this.k = { nuages: 0, pluie: 0, sable: 0 };
+    this.kind = this.force || (zone === 'zarga' ? 'soleil' : this.pick()); this.next = this.kind; this.k = { nuages: 0, pluie: 0, sable: 0 };
     this.k.nuages = this.kind === 'nuages' ? 1 : this.kind === 'pluie' ? 0.8 : 0; this.k.pluie = this.kind === 'pluie' ? 1 : 0; this.k.sable = this.kind === 'sable' ? 1 : 0;
     this.changeAt = ((G.hour ?? 9.5) + 2 + Math.random() * 3) % 24;
     const su = sky.material.uniforms; this.base = { near: scene.fog.near, far: scene.fog.far, turb: su.turbidity.value, ray: su.rayleigh.value, mie: su.mieCoefficient.value };
@@ -84,7 +84,7 @@ export class Weather {
     for (const k in this.k) this.k[k] += (goal[k] - this.k[k]) * r;
     const { nuages: c, pluie: p, sable: s } = this.k;
     // light and sky: daynight has just set them for a clear sky
-    this.sun.intensity *= 1 - 0.62 * c - 0.25 * s;
+    this.sun.intensity *= 1 - 0.5 * c - 0.25 * s;
     this.hemi.intensity *= 1 - 0.18 * c;
     const su = this.sky.material.uniforms;
     su.turbidity.value = this.base.turb + c * 8 + s * 10; su.rayleigh.value = this.base.ray * (1 - 0.55 * c) + s * 1.2; su.mieCoefficient.value = this.base.mie + c * 0.012 + s * 0.02;

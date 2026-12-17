@@ -33,11 +33,30 @@ const PAL = {
   wg: { wall: '#efebe1', trim: '#2c7a4b', glass: '#1f2c3a' },
   oc: { wall: '#dcbd88', trim: '#2a6b8c', glass: '#2a2520' },
   mo: { wall: '#ebdfc4', trim: '#2c69a2', glass: '#24323f' },
+  gl: { wall: '#2f4a5c', trim: '#c9d2d8', glass: '#2f5f78' },
 };
-export const WALL_COLORS = { wb: '#eeeae1', wg: '#ece7dc', oc: '#d6b781', mo: '#e6d9bd' };
+export const WALL_COLORS = { wb: '#eeeae1', wg: '#ece7dc', oc: '#d6b781', mo: '#e6d9bd', gl: '#d9dee2' };
 
 // One bay = 4 m wide x 3.5 m high
+// Modern glass tower (Les Berges de Zarga): curtain wall, one panel per bay and floor
+function glassFacade() {
+  const W = 256, H = 224, c = cv(W, H), x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W * 0.4, H);
+  g.addColorStop(0, '#4f8199'); g.addColorStop(0.55, '#24485c'); g.addColorStop(1, '#173343');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // sky streak, slightly different on each panel half
+  x.fillStyle = 'rgba(190,225,240,.10)'; x.beginPath(); x.moveTo(40, 0); x.lineTo(110, 0); x.lineTo(30, H); x.lineTo(-40, H); x.fill();
+  x.fillStyle = '#c9d2d8'; // mullions and spandrel
+  x.fillRect(0, 0, W, 10); x.fillRect(0, 0, 8, H); x.fillRect(W / 2 - 3, 10, 6, H - 10);
+  x.fillStyle = '#1b2b35'; x.fillRect(0, 10, W, 26);
+  x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 36, W, 2);
+  // blinds in some panels
+  x.fillStyle = 'rgba(230,226,214,.20)'; for (let k = 44; k < 120; k += 6) x.fillRect(W / 2 + 6, k, W / 2 - 10, 2);
+  grain(x, W, H, 6);
+  return toTex(c);
+}
 export function facade(kind) {
+  if (kind === 'gl') return glassFacade();
   const W = 256, H = 224, c = cv(W, H), x = c.getContext('2d'), P = PAL[kind];
   x.fillStyle = P.wall; x.fillRect(0, 0, W, H);
   blotch(x, W, H, 16, kind === 'oc' ? '120,90,50' : '140,130,110', 12, 46, 0.12);
@@ -99,6 +118,11 @@ export function facadeGlow(kind) {
   const g = x.createLinearGradient(0, wy, 0, wy + wh);
   g.addColorStop(0, '#ffd99a'); g.addColorStop(1, '#c9782e');
   x.fillStyle = g;
+  if (kind === 'gl') { // offices: cool white light, blinds half closed
+    x.fillStyle = '#d8ecff'; x.fillRect(8, 38, W / 2 - 11, H - 38);
+    x.fillStyle = '#ffe1b0'; x.fillRect(W / 2 + 3, 120, W / 2 - 3, H - 120);
+    return toTex(c);
+  }
   if (kind === 'mo') {
     x.fillRect(wx, wy, ww, wh); x.fillStyle = '#000'; x.fillRect(wx + ww / 2 - 2, wy, 4, wh); x.fillRect(wx, wy + 40, ww, 4);
   } else {
@@ -189,7 +213,7 @@ function ground(base, spots, rgb, n, amt, size = 256) {
   return c;
 }
 export function asphalt() {
-  const c = ground('#47474b', 0.18, '20,20,24', 30, 26);
+  const c = ground('#57565a', 0.18, '28,26,26', 30, 26);
   const x = c.getContext('2d');
   x.strokeStyle = 'rgba(15,15,15,.35)'; x.lineWidth = 1;
   for (let i = 0; i < 6; i++) { x.beginPath(); let px = Math.random() * 256, py = Math.random() * 256; x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (Math.random() - 0.5) * 40; py += (Math.random() - 0.5) * 40; x.lineTo(px, py); } x.stroke(); }

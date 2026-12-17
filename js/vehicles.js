@@ -23,7 +23,10 @@ const CIVIL = ['#f2f2ee', '#c7c9cc', '#9aa0a6', '#2b2d31', '#8b1e2a', '#1d4f91',
 let bodyMat, lightMat, wheelGeo = {};
 function mats() {
   if (bodyMat) return;
-  bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.38 });
+  // haut : peinture vernie (clearcoat) qui reflète le ciel et les néons
+  bodyMat = G.quality === 'haut'
+    ? new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.25 })
+    : new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.38 });
   lightMat = { red: new THREE.MeshStandardMaterial({ color: 0xff2020, emissive: 0xff0000, emissiveIntensity: 0 }), blue: new THREE.MeshStandardMaterial({ color: 0x2050ff, emissive: 0x0030ff, emissiveIntensity: 0 }) };
 }
 function wheel(r, w = 0.24) {

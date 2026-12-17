@@ -9,7 +9,7 @@ export const GradeShader = {
     uGrain: { value: 0.035 },
     uWarm: { value: 0.5 },   // 0 night (cool) .. 1 golden hour (warm)
     uSat: { value: 1.08 },
-    uFringe: { value: 0.0016 },
+    uFringe: { value: 0.0008 },
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;
@@ -24,7 +24,7 @@ export const GradeShader = {
       vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, uSat);                                   // saturation
-      vec3 sh = mix(vec3(0.92, 1.0, 1.06), vec3(0.96, 1.0, 1.04), uWarm); // teal-ish shadows
+      vec3 sh = mix(vec3(0.95, 1.0, 1.04), vec3(0.98, 1.0, 1.02), uWarm); // teal-ish shadows
       vec3 hi = mix(vec3(0.98, 1.0, 1.04), vec3(1.07, 1.0, 0.9), uWarm); // warm highlights
       c *= mix(sh, hi, smoothstep(0.15, 0.85, l));
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.22);                    // soft S-curve

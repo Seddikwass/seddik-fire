@@ -10,7 +10,7 @@ export const HOUR_SECONDS = 60; // one game hour = one real minute by day (night
 export class DayNight {
   constructor({ scene, sky, sun, hemi, W, hi, fogDay }) {
     Object.assign(this, { scene, sky, sun, hemi, W, hi });
-    this.fogDay = new THREE.Color(fogDay); this.fogDusk = new THREE.Color(0xe7a77a); this.fogNight = new THREE.Color(0x111a2a);
+    this.fogDay = new THREE.Color(fogDay); this.fogDusk = new THREE.Color(0xf0a070); this.fogNight = new THREE.Color(0x111a2a);
     this.hemiDay = hemi.color.clone(); this.hemiNight = new THREE.Color(0x5b6d9c); this.groundDay = hemi.groundColor.clone();
     this.sunDay = new THREE.Color(0xffe4bf); this.sunLow = new THREE.Color(0xff9454); this.moon = new THREE.Color(0x8ea6ff);
     this.dir = new THREE.Vector3(); this.lightDir = new THREE.Vector3(); this.night = 0; this.day = 1;
@@ -37,12 +37,12 @@ export class DayNight {
     this.day = day; this.night = night; this.dusk = dusk;
     const su = this.sky.material.uniforms; su.sunPosition.value.copy(this.dir);
     // the shadow-casting light is the sun by day, the moon by night
-    if (s > -0.02) { this.lightDir.copy(this.dir); this.lightDir.y = Math.max(this.lightDir.y, 0.16); this.lightDir.normalize(); this.sun.intensity = 2.9 * day; this.sun.color.copy(this.sunLow).lerp(this.sunDay, sm(0.02, 0.4, s)); }
+    if (s > -0.02) { this.lightDir.copy(this.dir); this.lightDir.y = Math.max(this.lightDir.y, 0.16); this.lightDir.normalize(); this.sun.intensity = 3.4 * day; this.sun.color.copy(this.sunLow).lerp(this.sunDay, sm(0.02, 0.4, s)); }
     else { this.lightDir.set(-this.dir.x, Math.max(0.35, -this.dir.y), -this.dir.z).normalize(); this.sun.intensity = 0.42 * night; this.sun.color.copy(this.moon); }
     this.sun.position.set(focus.x + this.lightDir.x * 120, this.lightDir.y * 120, focus.z + this.lightDir.z * 120); this.sun.target.position.set(focus.x, 0, focus.z);
-    this.hemi.intensity = 0.2 + 0.65 * day; this.hemi.color.copy(this.hemiNight).lerp(this.hemiDay, day); this.hemi.groundColor.copy(this.groundDay).multiplyScalar(0.25 + 0.75 * day);
+    this.hemi.intensity = 0.18 + 0.6 * day; this.hemi.color.copy(this.hemiNight).lerp(this.hemiDay, day); this.hemi.groundColor.copy(this.groundDay).multiplyScalar(0.25 + 0.75 * day);
     const f = this.scene.fog.color; f.copy(this.fogNight).lerp(this.fogDay, day).lerp(this.fogDusk, dusk * 0.55);
-    this.scene.environmentIntensity = 0.55 * (0.12 + 0.88 * day);
+    this.scene.environmentIntensity = 0.52 * (0.14 + 0.86 * day);
     this.stars.material.opacity = night * 0.9; this.stars.position.set(focus.x, 0, focus.z);
     const wu = this.W.water.material.uniforms; wu.uSun.value.copy(this.lightDir); wu.uLight.value = 0.22 + 0.78 * day;
     this.W.setNight(night); setCarLights(night);

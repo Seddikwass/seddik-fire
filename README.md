@@ -64,3 +64,13 @@ Servir le dossier avec n'importe quel serveur statique, par exemple `python3 -m 
 - Touche **K** (ou 📸 sur écran tactile) : le jeu se fige, l’interface disparaît et la caméra devient libre autour de Seddik (souris pour regarder, ZQSD pour bouger, Espace et Maj pour monter et descendre, molette ou + / − pour zoomer).
 - 5 filtres avec les touches **1 à 5** : Naturel, Pellicule chaude, Noir et blanc, Bleu Sidi Bou, Couchant de Tozeur.
 - **Entrée** ou le bouton « Enregistrer la photo » télécharge l’image en PNG, avec le filtre et la signature « SEDDIK GLADIATOR · ville ».
+
+## Étape 13 : rendu nouvelle génération
+
+- **Lumière et ciel** : ciel plus bleu et plus profond, soleil plus fort et ombres plus contrastées, brume à distance qui ne mange plus le décor. L’écran titre s’ouvre à l’heure dorée, caméra au-dessus de la Corniche.
+- **Reflets vivants** : le ciel est recalculé quand le soleil bouge ; les vitres, les tours et les carrosseries reflètent le vrai ciel (doré au coucher, sombre la nuit).
+- **Occlusion ambiante (GTAO)** en qualité haute : ombres de contact sous les voitures, dans les coins et les ruelles (`?ao=0` pour la couper).
+- **Relief des façades** : rebords de fenêtres, balcons en fer forgé, climatiseurs, corniches et soubassements ; relief et brillance calculés pour les murs, les pavés, les trottoirs, les portes et l’asphalte. Les vitres sont lisses et brillantes.
+- **Les Berges de Zarga** : tours de verre modernes dans le centre-ville (aussi dans les villes du Nord et du Sahel), avec feux rouges clignotants sur les toits.
+- **Paysage** : vraies montagnes en relief tout autour de la ville (vertes au nord-ouest, ocre au sud) et oliveraies du Sahel en rangées (palmeraies dans le Sud).
+- **Voitures** : peinture vernie (clearcoat) en qualité haute.

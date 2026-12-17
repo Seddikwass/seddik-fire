@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GradeShader } from './grade.js';
 import { DayNight } from './daynight.js';
@@ -37,6 +38,17 @@ const $ = (id) => document.getElementById(id);
 const loading = (t, p) => { $('load-text').textContent = t; $('load-bar').style.width = Math.round(p * 100) + '%'; };
 const params = new URLSearchParams(location.search);
 
+// Aerial perspective: distant things fade towards the sky colour but never vanish completely
+THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  #ifdef FOG_EXP2
+    float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
+  #else
+    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+    fogFactor = fogFactor * (0.82 - 0.12 * fogFactor);
+  #endif
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
+#endif`;
+
 async function boot() {
   loadSave();
   const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -49,7 +61,7 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: hi, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, hi ? 1.75 : 1));
   renderer.setSize(innerWidth, innerHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = hi ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   G.maxAniso = renderer.capabilities.getMaxAnisotropy();
   G.renderer = renderer;
@@ -58,15 +70,28 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.2, 2600);
   // sky + sun
   const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);
-  const su = sky.material.uniforms; su.turbidity.value = 6; su.rayleigh.value = 1.4; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.85;
+  const su = sky.material.uniforms; su.turbidity.value = 3.4; su.rayleigh.value = 2.1; su.mieCoefficient.value = 0.0035; su.mieDirectionalG.value = 0.86; su.gain.value = 0.5;
   const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 34), THREE.MathUtils.degToRad(215));
   su.sunPosition.value.copy(sunDir);
+  // Reflections: the sky is re-baked into the environment map as the sun moves, so glass,
+  // car paint and wet roads reflect the real sky (gold at sunset, dark at night).
   const pm = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(50); sky2.material.uniforms.sunPosition.value.copy(sunDir); Object.assign(sky2.material.uniforms.turbidity, { value: 6 }); envScene.add(sky2);
-  scene.environment = pm.fromScene(envScene, 0.02).texture; scene.environmentIntensity = 0.55;
-  scene.fog = new THREE.Fog(0xcfd9df, 160, hi ? 620 : 420);
-  const hemi = new THREE.HemisphereLight(0xcfe3f2, 0xb08a5c, 0.85); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe4bf, 2.9); sun.position.copy(sunDir).multiplyScalar(120); sun.castShadow = true;
+  const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(50); sky2.material.uniforms.gain.value = 0.62; envScene.add(sky2);
+  const groundDisc = new THREE.Mesh(new THREE.CircleGeometry(40, 24).rotateX(-Math.PI / 2).translate(0, -2, 0), new THREE.MeshBasicMaterial({ color: 0x6b5d4a })); envScene.add(groundDisc);
+  let envRT = null, envKey = '';
+  G.refreshEnv = (force) => {
+    const u = sky.material.uniforms, u2 = sky2.material.uniforms, sp = u.sunPosition.value;
+    const key = [sp.x, sp.y, sp.z, u.turbidity.value, u.rayleigh.value].map((v) => v.toFixed(2)).join();
+    if (!force && key === envKey) return; envKey = key;
+    for (const k of ['sunPosition', 'turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG', 'up']) if (u[k]) { if (u[k].value.copy) u2[k].value.copy(u[k].value); else u2[k].value = u[k].value; }
+    groundDisc.material.color.setHex(0x6b5d4a).multiplyScalar(Math.max(0.05, Math.min(1, sp.y * 3 + 0.3)));
+    const rt = pm.fromScene(envScene, 0.02); scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt;
+  };
+  sky2.material.uniforms.sunPosition.value.copy(sunDir); G.refreshEnv(true);
+  scene.environmentIntensity = 0.7;
+  scene.fog = new THREE.Fog(0xb9cddb, 240, hi ? 1500 : 700);
+  const hemi = new THREE.HemisphereLight(0xe8ecee, 0xc49a6c, 0.7); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffe4bf, 3.4); sun.position.copy(sunDir).multiplyScalar(120); sun.castShadow = true;
   const sm = hi ? 4096 : 1024, ext = hi ? 75 : 55;
   sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 320 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; scene.add(sun, sun.target);
@@ -81,6 +106,8 @@ async function boot() {
   W.water.material.uniforms.uSun.value.copy(sunDir);
   if (params.has('heure')) G.save.hour = clamp(parseFloat(params.get('heure')) || 0, 0, 23.99);
   G.daynight = new DayNight({ scene, sky, sun, hemi, W, hi, fogDay: scene.fog.color.getHex() });
+  // title screen at golden hour; the saved time comes back when the game starts
+  G.realHour = G.daynight.hour; if (!params.has('heure')) G.daynight.hour = 17.35;
   G.weather = new Weather({ scene, sky, sun, hemi, zone: V.zone, hi, force: params.get('meteo'), W });
   // post-processing (high quality): light bloom on lamps, windows, headlights and the sun
   let composer = null;
@@ -89,7 +116,17 @@ async function boot() {
       const rt = new THREE.WebGLRenderTarget(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio(), { type: THREE.HalfFloatType, samples: 4 });
       composer = new EffectComposer(renderer, rt);
       composer.addPass(new RenderPass(scene, camera));
-      G.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.2, 0.45, 0.9);
+      // ambient occlusion (GTAO) at half resolution: contact shadows under cars, in corners and alleys
+      if (params.get('ao') !== '0') {
+        const pr = renderer.getPixelRatio(), half = (v) => Math.max(1, Math.round(v * pr / 2));
+        const ao = new GTAOPass(scene, camera, half(innerWidth), half(innerHeight));
+        ao.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
+        ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 12 });
+        ao.blendIntensity = 0.9;
+        const setSize = ao.setSize.bind(ao); ao.setSize = (w, h) => setSize(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
+        composer.addPass(ao); G.ao = ao;
+      }
+      G.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.22, 0.5, 0.88);
       composer.addPass(G.bloom);
       composer.addPass(new OutputPass());
       G.grade = new ShaderPass(GradeShader); composer.addPass(G.grade); document.body.classList.add('fx');
@@ -213,7 +250,7 @@ async function boot() {
   $('q-label').textContent = G.quality === 'haut' ? 'Graphismes : haut' : 'Graphismes : économie';
   $('q-toggle').onclick = () => { const q = G.quality === 'haut' ? 'bas' : 'haut'; localStorage.setItem('seddik-gladiator-q', q); location.reload(); };
   $('play').onclick = async () => {
-    title.hidden = true; G.started = true; G.paused = false; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;
+    title.hidden = true; G.started = true; if (!params.has('heure')) G.daynight.hour = G.realHour; G.paused = false; G.sfx.start(); if (G.onSfxStart) G.onSfxStart(); $('hud').hidden = false;
     if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock();
     if (!zarga) {
       G.hud.banner(`Bienvenue à ${V.fr}`, `${V.ar} · Gouvernorat de ${V.fr} · ${V.region}`);
@@ -255,7 +292,7 @@ async function boot() {
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
-  let frames = 0, fpsT = 0, clockT = 0;
+  let frames = 0, fpsT = 0, clockT = 0, envT = 0;
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
@@ -302,18 +339,21 @@ async function boot() {
       const fp = pl.vehicle ? pl.vehicle.pos : pl.pos;
       G.daynight.update(live ? dt : 0, fp, pl.vehicle);
       G.weather.update(live ? dt : 0, camera.position);
-      if (G.grade) { const u = G.grade.uniforms, dn = G.daynight; u.uTime.value = G.time; u.uWarm.value = clamp(0.35 + dn.dusk * 0.65 - dn.night * 0.35, 0, 1); u.uVig.value = document.body.classList.contains('cine') ? 0.5 : 0.32; u.uSat.value = 1.08 - 0.25 * G.weather.k.pluie - 0.1 * G.weather.k.nuages; }
+      envT -= dt; if (envT <= 0) { envT = 1.5; G.refreshEnv(); }
+      if (G.grade) { const u = G.grade.uniforms, dn = G.daynight; u.uTime.value = G.time; u.uWarm.value = clamp(0.35 + dn.dusk * 0.65 - dn.night * 0.35, 0, 1); u.uVig.value = document.body.classList.contains('cine') ? 0.5 : 0.32; u.uSat.value = 1.2 - 0.3 * G.weather.k.pluie - 0.1 * G.weather.k.nuages; }
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
       if (live) { G.missions.update(dt); G.jobs.update(dt); G.garage.update(dt); }
       G.fx.update(live ? dt : 0, camera, 1 - 0.75 * G.daynight.night);
     } else { // title: slow orbit over the corniche
-      const t = performance.now() / 1000 * 0.05;
-      camera.position.set(Math.sin(t) * 120, 46, 220 + Math.cos(t) * 60); camera.lookAt(0, 4, 160);
+      // slow crane over the corniche, sun behind the camera (golden hour light on the façades)
+      const t = performance.now() / 1000, u = Math.sin(t * 0.045);
+      camera.position.set(-150 + u * 70, 34 + Math.sin(t * 0.07) * 6, 318 - u * 20); camera.lookAt(30 + u * 40, 12, 110);
       W.update(dt, performance.now() / 1000);
       G.daynight.update(0, { x: 0, z: 200 }, null);
       G.weather.update(dt, camera.position);
+      envT -= dt; if (envT <= 0) { envT = 1.5; G.refreshEnv(); }
     }
     if (composer) composer.render(dt); else renderer.render(scene, camera);
     if (G.photo.on) G.photo.afterRender();
@@ -321,7 +361,7 @@ async function boot() {
     frames++; fpsT += dt; if (fpsT > 1) { G.fps = frames / fpsT; frames = 0; fpsT = 0; if (params.has('debug')) $('zone').title = Math.round(G.fps) + ' fps · ' + renderer.info.render.calls + ' draws'; }
   }
   frame();
-  window.__G = G;
+  G.scene = scene; window.__G = G;
 }
 
 boot().catch((e) => { console.error(e); loading('Erreur : ' + e.message, 1); });

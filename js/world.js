@@ -1,9 +1,10 @@
 // Zarga: a fictional Tunisian coastal city, built procedurally.
 import * as THREE from 'three';
 import { G } from './game.js';
-import { R, reseed, box, cyl, sph, cone, paint, merge, planarUV, pick, range, clamp, TAU } from './util.js';
+import { R, rng, reseed, box, cyl, sph, cone, paint, merge, planarUV, pick, range, clamp, TAU } from './util.js';
 import * as T from './textures.js';
 import { ZARGA, MONUMENTS } from './governorates.js';
+import { upgradeMaterials } from './nextgen.js';
 
 export const LINES = [-280, -200, -120, -40, 40, 120, 200, 280];
 export const HALF_ROAD = 6;
@@ -82,6 +83,8 @@ class Colliders {
 export function buildWorld(scene, V = ZARGA) {
   reseed(V.id === 'zarga' ? 216216 : [...V.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
   const zarga = V.id === 'zarga', coast = V.water === 'mer';
+  const hi = G.quality === 'haut';
+  const DR = rng(V.id.length * 7919 + 17); // details only: keeps the layout (R) identical
   PLACES.port.name = coast ? `Port de ${V.name}` : V.water === 'chott' ? 'Bord du chott' : 'Bord du lac';
   PLACES.place.name = zarga ? "Place de l'Horloge" : MONUMENTS[V.lm];
   const W = { ville: V, colliders: new Colliders(), nodes: new Map(), edges: [], blocks: [], parked: [], givers: {}, jasmins: [], flags: [], boats: [], mapRects: [], pedBlocks: [] };
@@ -93,6 +96,7 @@ export function buildWorld(scene, V = ZARGA) {
   const M = {
     wb: std({ map: T.facade('wb'), roughness: 0.92 }), wg: std({ map: T.facade('wg'), roughness: 0.92 }),
     oc: std({ map: T.facade('oc'), roughness: 0.94 }), mo: std({ map: T.facade('mo'), roughness: 0.9 }),
+    gl: std({ map: T.facade('gl'), roughness: 0.2 }),
     roof: std({ map: T.roof(), roughness: 0.95 }),
     trim: std({ vertexColors: true, roughness: 0.85 }),
     doors: std({ map: T.doors(), roughness: 0.8 }),
@@ -108,14 +112,15 @@ export function buildWorld(scene, V = ZARGA) {
   };
   W.M = M;
   for (const m of Object.values(M)) if (m.map) m.map.anisotropy = aniso;
-  for (const k of ['wb', 'wg', 'oc', 'mo']) { M[k].emissiveMap = T.facadeGlow(k); M[k].emissive.set(0xffffff); M[k].emissiveIntensity = 0; }
+  for (const k of ['wb', 'wg', 'oc', 'mo', 'gl']) { M[k].emissiveMap = T.facadeGlow(k); M[k].emissive.set(0xffffff); M[k].emissiveIntensity = 0; }
   // day-night: windows, shop signs and street lamps light up after sunset
   W.setNight = (n) => {
     for (const k of ['wb', 'wg', 'oc', 'mo']) M[k].emissiveIntensity = n * 0.75;
+    M.gl.emissiveIntensity = n * 0.9;
     M.signs.emissive.setScalar(0.13 + n * 0.5);
     if (W.lampHeads) W.lampHeads.material.emissiveIntensity = 0.25 + n * 4;
   };
-  const A = { wb: [], wg: [], oc: [], mo: [], roof: [], trim: [], doors: [], signs: [], road: [], side: [], cobble: [], grass: [], stone: [], wood: [], marks: [], sand: [] };
+  const A = { wb: [], wg: [], oc: [], mo: [], gl: [], roof: [], trim: [], doors: [], signs: [], road: [], side: [], cobble: [], grass: [], stone: [], wood: [], marks: [], sand: [] };
   const palms = [], trees = [], lamps = [], bougain = [];
   const awnings = [[], [], []];
   const AWN = [T.stripes('#c8281f', '#f4efe3'), T.stripes('#1f6e46', '#f4efe3'), T.stripes('#1d58a8', '#f4efe3')].map((t) => std({ map: t, roughness: 0.8, side: THREE.DoubleSide }));
@@ -144,14 +149,51 @@ export function buildWorld(scene, V = ZARGA) {
     A.trim.push(box(w, ph, t, x, h + ph / 2, z + d / 2 - t / 2, pc), box(w, ph, t, x, h + ph / 2, z - d / 2 + t / 2, pc),
       box(t, ph, d, x + w / 2 - t / 2, h + ph / 2, z, pc), box(t, ph, d, x - w / 2 + t / 2, h + ph / 2, z, pc));
     const b = C.add(x - w / 2, x + w / 2, z - d / 2, z + d / 2, 'b'); b.h = h;
-    mapBld.push([x - w / 2, z - d / 2, w, d, opt.mapColor || (kind === 'oc' ? '#b99a68' : '#cfc3a8')]);
+    mapBld.push([x - w / 2, z - d / 2, w, d, opt.mapColor || (kind === 'oc' ? '#b99a68' : kind === 'gl' ? '#9fb3c2' : '#cfc3a8')]);
     // roof clutter: water tanks + satellite dishes, very Tunisian
     if (!opt.noClutter && w > 5 && d > 5) {
       if (R() < 0.6) A.trim.push(cyl(0.5, 0.5, 1.2, 10, x + range(-w / 3, w / 3), h + 0.6, z + range(-d / 3, d / 3), R() < 0.5 ? '#f4f4f2' : '#2d2d30'));
       if (R() < 0.55) { const gx = x + range(-w / 3, w / 3), gz = z + range(-d / 3, d / 3); const gd = new THREE.CylinderGeometry(0.55, 0.06, 0.2, 12); gd.rotateX(-1.0); gd.rotateY(range(0, TAU)); gd.translate(gx, h + 1.0, gz); A.trim.push(paint(gd, '#ededea'), cyl(0.04, 0.04, 0.9, 5, gx, h + 0.45, gz, '#888')); }
       if (opt.dome) { const dg = new THREE.SphereGeometry(Math.min(w, d) * 0.22, 14, 7, 0, TAU, 0, Math.PI / 2); dg.translate(x + range(-1, 1), h, z + range(-1, 1)); A.trim.push(paint(dg, '#f7f6f2')); }
     }
+    if (hi && !opt.flat) facadeDetails(x, z, w, d, floors, kind, bx, bz);
     return h;
+  }
+  // Relief on the façades (high quality): window sills, iron balconies, air conditioners,
+  // and on the glass towers a crown, a roof plant and red aviation lights.
+  function facadeDetails(x, z, w, d, floors, kind, bx, bz) {
+    const h = floors * 3.5;
+    if (kind === 'gl') {
+      const cw = '#c9d2d8';
+      A.trim.push(box(w + 0.3, 0.6, d + 0.3, x, h + 0.3, z, cw), box(w * 0.5, 2.6, d * 0.45, x, h + 1.3, z, '#9aa3aa'), cyl(0.08, 0.08, 5, 6, x + w * 0.2, h + 3, z, '#9aa3aa'));
+      for (let f = 3; f < floors; f += 3) A.trim.push(box(w + 0.12, 0.25, d + 0.12, x, f * 3.5, z, cw));
+      W.aviation = W.aviation || []; W.aviation.push([x + w * 0.2, h + 5.6, z]);
+      return;
+    }
+    const sillCol = kind === 'oc' ? '#e2cfa6' : '#f6f3ec', trimCol = T.WALL_COLORS[kind];
+    const faces = [[w, bx, 0, d / 2, 1, 0, 0, 1], [w, bx, 0, -d / 2, -1, 0, 0, -1], [d, bz, w / 2, 0, 0, -1, 1, 0], [d, bz, -w / 2, 0, 0, 1, -1, 0]];
+    for (const [len, nb, ox, oz, tx, tz, nx, nz] of faces) {
+      const ry = Math.atan2(nx, nz), bw = len / nb;
+      for (let i = 0; i < nb; i++) {
+        const t = (i + 0.5) * bw - len / 2, px = x + ox + tx * t, pz = z + oz + tz * t;
+        for (let f = 1; f < floors; f++) {
+          const y = f * 3.5;
+          if (kind === 'mo' && DR() < 0.55) { // balcon en fer forgé
+            A.trim.push(box(1.9, 0.14, 0.75, px + nx * 0.37, y + 0.82, pz + nz * 0.37, trimCol, ry));
+            A.trim.push(box(1.9, 0.06, 0.05, px + nx * 0.72, y + 1.85, pz + nz * 0.72, '#1d1d1f', ry));
+            for (let b = -0.9; b <= 0.91; b += 0.18) A.trim.push(box(0.035, 0.95, 0.035, px + nx * 0.72 + tx * b, y + 1.35, pz + nz * 0.72 + tz * b, '#1d1d1f'));
+          } else A.trim.push(box(1.5, 0.12, 0.22, px + nx * 0.11, y + 0.82, pz + nz * 0.11, sillCol, ry));
+          if (DR() < 0.11) { // climatiseur sous la fenêtre
+            const s = DR() < 0.5 ? -1 : 1;
+            A.trim.push(box(0.82, 0.55, 0.32, px + nx * 0.17 + tx * s * 0.25, y + 0.42, pz + nz * 0.17 + tz * s * 0.25, '#e9e9e6', ry));
+            A.trim.push(box(0.5, 0.5, 0.02, px + nx * 0.34 + tx * s * 0.25, y + 0.42, pz + nz * 0.34 + tz * s * 0.25, '#7b7f84', ry));
+          }
+        }
+      }
+      // cornice under the parapet and plinth
+      A.trim.push(box(len + 0.2, 0.22, 0.16, x + ox + nx * 0.08, h - 0.15, z + oz + nz * 0.08, trimCol, ry));
+      A.trim.push(box(len + 0.06, 0.55, 0.08, x + ox + nx * 0.04, 0.42, z + oz + nz * 0.04, kind === 'oc' ? '#b89766' : '#d9d2c2', ry));
+    }
   }
   function addDoor(x, z, nx, nz, variant = Math.floor(R() * 3), base = 0.15) {
     const g = new THREE.PlaneGeometry(1.5, 2.6); const uv = g.attributes.uv;
@@ -184,7 +226,7 @@ export function buildWorld(scene, V = ZARGA) {
 
   // ---------- ground, sea, mountains ----------
   {
-    const g = new THREE.PlaneGeometry(2600, 1300); g.rotateX(-Math.PI / 2); g.translate(0, 0, SEA_Z - 650); planarUV(g, 1 / 10);
+    const g = new THREE.PlaneGeometry(4400, 2400); g.rotateX(-Math.PI / 2); g.translate(0, 0, SEA_Z - 1200); planarUV(g, 1 / 10);
     const m = new THREE.Mesh(g, M.sand); m.receiveShadow = true; scene.add(m);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3000).rotateX(-Math.PI / 2).translate(0, -0.7, SEA_Z + 1490), makeWater());
     scene.add(sea); W.water = sea;
@@ -229,8 +271,10 @@ export function buildWorld(scene, V = ZARGA) {
     for (let i = 0; i < 26; i++) { const a = -Math.PI + (i / 25) * Math.PI; const r = range(620, 900); mtn(Math.cos(a) * r * 1.2, Math.sin(a) * r * 0.9 - 120, range(120, 220), V.zone === 'sud' ? range(35, 80) : range(60, 150), pick(MP)); }
     mtn(-420, -760, 200, V.zone === 'sud' ? 90 : 230, MP[0]); mtn(-300, -790, 170, V.zone === 'sud' ? 70 : 200, MP[1]);
     if (coast) { mtn(520, 1300, 160, 110, '#7d7b58'); mtn(620, 1350, 90, 70, '#86835e'); }
-    const mm = new THREE.Mesh(merge(mg), std({ vertexColors: true, flatShading: true, roughness: 1 }));
-    scene.add(mm);
+    // (the old cone mountains are still generated so the town layout stays identical, but not shown)
+    merge(mg).dispose();
+    scene.add(buildRidges(V, coast));
+    scene.add(buildGroves(V, coast, hi));
   }
 
   // ---------- road graph ----------
@@ -307,6 +351,7 @@ export function buildWorld(scene, V = ZARGA) {
   };
   Object.assign(KINDS, ZK[V.zone] || {});
   const kindFor = (st) => { const l = KINDS[st] || KINDS.res; let r = R(); for (const [k, p] of l) { if ((r -= p) <= 0) return k; } return l[0][0]; };
+  const TOWERS = zarga || V.zone === 'nord' || V.zone === 'sahel';
   const FLOORS = { downtown: [3, 7], sidi: [1, 2], res: [2, 4], port: [2, 3] };
 
   function fillLot(cx, cz, st, x0 = -30, x1 = 30, z0 = -30, z1 = 30, skip = null) {
@@ -323,8 +368,10 @@ export function buildWorld(scene, V = ZARGA) {
       const mx = cx + (bx0 + bx1) / 2, mz = cz + (bz0 + bz1) / 2;
       if (skip && skip(mx, mz, w, d)) continue;
       const [fa, fb] = FLOORS[st] || FLOORS.res;
-      const floors = fa + Math.floor(R() * (fb - fa + 1));
-      const kind = kindFor(st);
+      let floors = fa + Math.floor(R() * (fb - fa + 1));
+      let kind = kindFor(st);
+      // Les Berges : modern glass towers in the business district
+      if (st === 'downtown' && TOWERS && w >= 9 && d >= 9 && DR() < 0.34) { kind = 'gl'; floors = 9 + Math.floor(DR() * 8); }
       addBuilding(mx, mz, w, d, floors, kind, { dome: st === 'sidi' && R() < 0.4, mapColor: st === 'sidi' ? '#e7ebf0' : null });
       const sides = [];
       if (ex0) sides.push([-1, 0]); if (ex1) sides.push([1, 0]); if (ez0) sides.push([0, -1]); if (ez1) sides.push([0, 1]);
@@ -792,6 +839,7 @@ export function buildWorld(scene, V = ZARGA) {
   W.randomRoadPoint = (r = R) => { const [a, b] = W.edges[Math.floor(r() * W.edges.length)]; const t = 0.2 + r() * 0.6; return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, a, b }; };
   W.update = (dt, t) => {
     W.water.material.uniforms.uTime.value = t;
+    if (W.aviationMesh) W.aviationMesh.visible = (t % 1.6) < 0.8;
     for (const b of W.boats) { b.m.position.y = b.y + Math.sin(t * 1.3 + b.ph) * 0.12; b.m.rotation.z = Math.sin(t * 0.9 + b.ph) * 0.04; }
     for (const f of W.flags) {
       const p = f.mesh.geometry.attributes.position, base = f.base;
@@ -811,7 +859,80 @@ export function buildWorld(scene, V = ZARGA) {
   for (const [a, b, w, d, c] of mapBld) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }
   for (const [a, b, w, d, c] of W.mapRects.filter((r) => r[4] === '#5a5b61')) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }
   x.fillStyle = '#9a8f7c'; x.fillRect(W.map.X(PIER.x0), W.map.Y(SEA_Z), 8 * s, (PIER.z1 - SEA_Z) * s);
+  upgradeMaterials(M, hi);
+  if (W.aviation && W.aviation.length) {
+    const am = new THREE.MeshBasicMaterial({ color: 0xff2a1a, fog: false });
+    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.22, 8, 6), am, W.aviation.length);
+    W.aviation.forEach(([ax, ay, az], i) => { dummy.position.set(ax, ay, az); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+    scene.add(im); W.aviationMesh = im;
+  }
   return W;
+}
+
+// Olive groves of the Sahel in rows between the town and the hills (palm groves in the south)
+function buildGroves(V, coast, hi) {
+  const rr = rng(4242 + V.id.length), sud = V.zone === 'sud';
+  const pts = [];
+  for (let x = -760; x <= 760; x += 11) for (let z = -720; z <= 300; z += 11) {
+    if (Math.abs(x) < 318 && z > -318) continue; // the town
+    if (coast && z > 260) continue;
+    const field = Math.floor((x + 1000) / 88) * 31 + Math.floor((z + 1000) / 88) * 17;
+    if (((field * 2654435761) >>> 0) % 7 === 0) continue; // fallow fields between the groves
+    if (rr() < (hi ? 0.12 : 0.45)) continue;
+    pts.push([x + (rr() - 0.5) * 2, z + (rr() - 0.5) * 2, 0.8 + rr() * 0.5, rr() * TAU]);
+  }
+  const g = new THREE.Group();
+  const crown = sud ? paint(merge([new THREE.ConeGeometry(2.2, 1.2, 6).translate(0, 5.6, 0), new THREE.CylinderGeometry(0.2, 0.28, 5.2, 5).translate(0, 2.6, 0)]), '#5d6b34')
+    : paint(new THREE.IcosahedronGeometry(1.7, 0).scale(1.25, 0.85, 1.25).translate(0, 2.1, 0), '#6f7d4a');
+  const trunk = paint(new THREE.CylinderGeometry(0.16, 0.26, 1.6, 5).translate(0, 0.8, 0), '#5a4a38');
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true });
+  const a = new THREE.InstancedMesh(crown, mat, pts.length), b = new THREE.InstancedMesh(trunk, mat, pts.length);
+  const d = new THREE.Object3D(), cc = new THREE.Color();
+  pts.forEach(([x, z, s, r], i) => { d.position.set(x, 0, z); d.rotation.set(0, r, 0); d.scale.setScalar(s); d.updateMatrix(); a.setMatrixAt(i, d.matrix); b.setMatrixAt(i, d.matrix); a.setColorAt(i, cc.setHSL(0.18 + (r % 0.06), 0.28, 0.34 + (s - 0.8) * 0.2)); });
+  a.castShadow = false; g.add(a, b);
+  return g;
+}
+// Djebel around the town: a ring of fractal terrain with aerial perspective (hazy, bluish with distance)
+function buildRidges(V, coast) {
+  const rr = rng([...V.id].reduce((h, c) => (h * 33 + c.charCodeAt(0)) | 0, 11));
+  const P = new Float32Array(512);  for (let i = 0; i < 512; i++) P[i] = rr();
+  const hsh = (x, y) => P[((x * 73856093) ^ (y * 19349663)) & 511];
+  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    return (hsh(xi, yi) * (1 - u) + hsh(xi + 1, yi) * u) * (1 - v) + (hsh(xi, yi + 1) * (1 - u) + hsh(xi + 1, yi + 1) * u) * v; };
+  const fbm = (x, y) => { let a = 0.5, s = 0; for (let o = 0; o < 6; o++) { s += a * vn(x, y); x = x * 2.02 + 7.1; y = y * 2.02 - 3.3; a *= 0.5; } return s; };
+  const ridge = (x, y) => { let a = 0.5, s = 0; for (let o = 0; o < 5; o++) { s += a * (1 - Math.abs(vn(x, y) * 2 - 1)) ** 2; x = x * 2.1 + 1.3; y = y * 2.1 + 5.7; a *= 0.5; } return s; };
+  const sud = V.zone === 'sud', nw = V.zone === 'nordouest';
+  const peak = sud ? 110 : nw ? 260 : 210;
+  const NA = 240, NR = 44, a0 = coast ? -Math.PI - 0.3 : -Math.PI, a1 = coast ? 0.3 : Math.PI;
+  const pos = [], col = [], idx = [];
+  const low = new THREE.Color(sud ? '#b9874a' : nw ? '#3f5a2c' : '#5f6a3a'), mid = new THREE.Color(sud ? '#a8733e' : nw ? '#4d6438' : '#7a6a45'),
+    rock = new THREE.Color(sud ? '#c99a62' : '#8a7a62'), haze = new THREE.Color(sud ? '#d9c2a0' : '#9fb3c4'), c = new THREE.Color();
+  for (let j = 0; j <= NR; j++) {
+    const t = j / NR, r = 430 + t * 1100;
+    for (let i = 0; i <= NA; i++) {
+      const a = a0 + (a1 - a0) * (i / NA), x = Math.cos(a) * r * 1.25, z = Math.sin(a) * r - 120;
+      const env = Math.max(0, Math.sin(Math.min(1, Math.max(0, t - 0.08) * 1.9) * Math.PI * 0.5)) * (1 - t * 0.3);
+      const n = ridge(x * 0.0021, z * 0.0021) * 0.75 + fbm(x * 0.006, z * 0.006) * 0.35;
+      let y = Math.max(0, n - 0.18) * peak * 1.6 * env + 0.3 - (env < 0.02 ? 0 : 0);
+      if (coast && z > 250) y = Math.min(y, (SEA_Z - 6 - z) * 0.35); // the ring dips into the sea at the shore
+      pos.push(x, y, z);
+      const k = Math.min(1, Math.max(0, y / (peak * 0.9)));
+      c.copy(low).lerp(mid, Math.min(1, k * 1.8)).lerp(rock, Math.max(0, k - 0.45) * 1.5);
+      c.multiplyScalar(0.85 + fbm(x * 0.03, z * 0.03) * 0.3);
+      c.lerp(haze, 0.06 + t * 0.4); // aerial perspective
+      col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+
+  m.material.onBeforeCompile = (sh) => { // own aerial perspective: hazy but still green/brown on the horizon
+    sh.fragmentShader = sh.fragmentShader.replace('#include <fog_fragment>', '#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor * 0.92, smoothstep(250.0, 2600.0, vFogDepth) * 0.5);\n#endif');
+  };
+  m.receiveShadow = false;
+  return m;
 }
 
 function makeWater() {

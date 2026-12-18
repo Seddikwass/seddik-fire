@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.63 — Personnages éclairés
+- Ombre de contact douce sous chaque combattant.
+- Liseré de lumière du côté du soleil (chaud, puis orangé au coucher ; bleuté la nuit).
+- Contour rouge lumineux autour des ennemis touchés.
+
 ## v3.62 — Impacts et élimination
 - Impacts de balles selon la surface : éclats de pierre et poussière sur les murs, gerbes d’eau dans la mer, copeaux sur les arbres, petit nuage de sable ou de terre au sol.
 - À chaque ennemi éliminé : flash rouge sur les bords, crâne qui rebondit, « ÉLIMINÉ » (ou « TÊTE ! » en jaune) et le nombre d’éliminations.

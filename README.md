@@ -437,7 +437,11 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V335 — Façades vivantes
 - Climatiseurs split sous les fenêtres (grille, tuyau d'évacuation qui descend le long du mur)
-- Linge qui sèche sur un fil devant les fenêtres (couleurs variées, tissu qui bouge au vent)
+- Linge qui sèche sur un fil devant les fenêtres (couleurs variées)
 - Paraboles accrochées aux garde-corps
 - Descentes d'eau pluviale en PVC aux angles des façades côté piste
 - Tirages déterministes indépendants : le reste du décor de chaque circuit ne change pas
+
+## V336 — Câbles au-dessus des rues, linge au vent
+- Câbles électriques et téléphoniques qui traversent la rue d'un lampadaire à l'autre, avec leur affaissement naturel (un ou deux câbles, un poteau sur deux environ)
+- Le linge suspendu devant les fenêtres flotte maintenant au vent (le bas du tissu bouge, le haut reste accroché au fil)

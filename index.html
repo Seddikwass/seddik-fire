@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V335</span>
+    <span id="build-tag" aria-label="Version">V336</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -6316,7 +6316,8 @@ function buildTrack(def, quality) {
               const y2 = yy - 0.15; bar(mb, FQ(isX, sg, u - 0.75, y2, 0.45), FQ(isX, sg, u + 0.75, y2, 0.45), 0.008, [0.75, 0.75, 0.75], 4, 0.008, 3);
               const CL = [[0.92, 0.92, 0.9], [0.2, 0.35, 0.7], [0.85, 0.2, 0.2], [0.95, 0.75, 0.2], [0.3, 0.6, 0.4], [0.9, 0.5, 0.7]];
               for (let c2 = 0; c2 < 4; c2++) { if (hh(10 + c2) < 0.25) continue; const cu = u - 0.6 + c2 * 0.4, w2 = 0.15 + hh(20 + c2) * 0.05, l2 = 0.5 + hh(30 + c2) * 0.4, cc = CL[Math.floor(hh(40 + c2) * CL.length)];
-                mb.quad(FQ(isX, sg, cu - w2, y2, 0.45), FQ(isX, sg, cu + w2, y2, 0.45), FQ(isX, sg, cu + w2, y2 - l2, 0.47), FQ(isX, sg, cu - w2, y2 - l2, 0.47), cc, 24); }
+                mb.quad(FQ(isX, sg, cu - w2, y2, 0.45), FQ(isX, sg, cu + w2, y2, 0.45), FQ(isX, sg, cu + w2, y2 - l2, 0.47), FQ(isX, sg, cu - w2, y2 - l2, 0.47), cc, 24);
+                { const A2 = mb.a, yb = FQ(isX, sg, cu, y2 - l2 * 0.5, 0)[1]; for (let o = A2.length - 6 * STRIDE; o < A2.length; o += STRIDE) A2[o + 10] = A2[o + 1] < yb ? 0.9 : 0.15; } }   // V336 — le linge flotte au vent
             } else if (hh(5) < 0.05) {   // parabole accrochée au garde-corps
               const sp = FQ(isX, sg, u + 0.7, yy + 0.2, 0.35); sphere(mb, sp[0], sp[1], sp[2], 0.32, [0.86, 0.86, 0.87], 4, -Math.PI / 2, Math.PI / 2, 8, 1, 0.35, 4);
             }
@@ -6555,10 +6556,11 @@ function buildTrack(def, quality) {
     // éclairage urbain : lampadaires modernes avec bras déporté et tête LED
     for (let i = 12; i < N; i += 22) {
       if (inTun(i, 7)) continue;
+      const tops = [];
       for (const side of [-1, 1]) {
         if (r() < 0.18) continue;
         const mb = ch(rk(i)), base = pos(i, side * (W + 2.0), 0.12);
-        const poleTop = [base[0], base[1] + 6.2, base[2]];
+        const poleTop = [base[0], base[1] + 6.2, base[2]]; tops.push(poleTop);
         bar(mb, base, poleTop, 0.095, [0.16, 0.17, 0.18], 7, 0.095, 6);
         const armA = [base[0], base[1] + 5.85, base[2]];
         const armB = pos(i, side * (W + 0.65), 5.85);
@@ -6570,6 +6572,12 @@ function buildTrack(def, quality) {
         const foot = pos(i, side * (W + 2.0), 0.28);
         mb.cyl(foot[0], foot[1], foot[2], 0.18, 0.12, 10, [0.28, 0.29, 0.3], 4);
       }
+      // V336 — câbles électriques et téléphoniques qui traversent la rue d'un poteau à l'autre (chaînette affaissée), comme dans les vraies rues tunisiennes
+      if (R.detail && tops.length === 2) { const hv = Math.sin(i * 7.31 + 1.7) * 43758.5453, hq = hv - Math.floor(hv);
+        if (hq < 0.55) { const mb = ch(rk(i)), A = tops[0], B = tops[1], nC = hq < 0.2 ? 2 : 1;
+          for (let w = 0; w < nC; w++) { const dy = -0.25 - w * 0.35, sag = 0.9 + w * 0.35 + hq; let prev = null;
+            for (let k = 0; k <= 10; k++) { const t = k / 10, p = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t + dy - sag * 4 * t * (1 - t), A[2] + (B[2] - A[2]) * t];
+              if (prev) bar(mb, prev, p, 0.03, [0.05, 0.05, 0.055], 4, 0.03, 3); prev = p; } } } }
     }
     // mobilier public : bancs de rue avec assise, dossier et piètements métalliques
     for (let i = 30; i < N; i += 74) {
@@ -9720,7 +9728,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V335';
+const GAME_VERSION = 'V336';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

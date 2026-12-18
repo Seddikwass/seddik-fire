@@ -25,14 +25,15 @@ const CH=[
  {g:35,t:['Le Dernier Bey','The Last Bey'],d:['La finale. Les meilleurs combattants de Tunisie se retrouvent sur l\'île de Seddik. Deviens Conquérant de Carthage, et le Bey devra enlever son masque devant toi.','The final. Tunisia\'s best fighters meet on Seddik island. Become Conqueror of Carthage, and the Bey will have to take off his mask before you.'],o:['Atteins le rang Conquérant de Carthage.','Reach Conqueror of Carthage rank.']}];
 const RADIO=[['Radio Seddik : « Le Bey regarde. Ne le décevez pas. »','Radio Seddik: “The Bey is watching. Don\'t disappoint him.”'],['Radio Seddik : « Il paraît qu\'un largage tombe près des oliviers… »','Radio Seddik: “Word is a supply drop is falling near the olive groves…”'],['Radio Seddik : « Un seul repartira avec le million. Yalla ! »','Radio Seddik: “Only one leaves with the million. Yalla!”'],['Radio Seddik : « Les anciens disent que la zone rouge vient du Sahara… »','Radio Seddik: “The elders say the red zone comes from the Sahara…”'],['Radio Seddik : « Le champion mangera le couscous de ma mère ce soir ! »','Radio Seddik: “Tonight the champion eats my mother\'s couscous!”']];
 const L2=a=>LANG==='fr'?a[0]:a[1];
-function chap(){const g=stats.games|0;let k=0;for(let i=0;i<CH.length;i++)if(g>=CH[i].g)k=i;return k}
+function chap(){const g=stats.games|0,u=stats.chUnl|0;let k=0;for(let i=0;i<CH.length;i++)if(g>=CH[i].g||u>=i)k=i;return k}
+self.SFCHAP={chap,CH,L2};
 function storyOpen(){let m=document.getElementById('sfStory');if(!m){m=document.createElement('div');m.id='sfStory';m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m)}
   const k=chap(),g=stats.games|0;let h='<div class="sfSb"><h3>📜 '+SL('Histoire · Le Tournoi du Bey','Story · The Bey\'s Tournament','القصّة · بطولة الباي')+'</h3>';
-  CH.forEach((c,i)=>{const on=i<=k;h+='<div class="sfSc'+(on?'':' lock')+(i===k?' cur':'')+'"><b>'+SL('Chapitre ','Chapter ','الفصل ')+(i+1)+' — '+L2(c.t)+'</b>'+(on?'<p>'+L2(c.d)+'</p><i>🎯 '+L2(c.o)+'</i>':'<p>🔒 '+SL('Joue encore '+(c.g-g)+' parties pour débloquer.','Play '+(c.g-g)+' more matches to unlock.')+'</p>')+'</div>'});
+  CH.forEach((c,i)=>{const on=i<=k;h+='<div class="sfSc'+(on?'':' lock')+(i===k?' cur':'')+'"><b>'+SL('Chapitre ','Chapter ','الفصل ')+(i+1)+' — '+L2(c.t)+'</b>'+(on?'<p>'+L2(c.d)+'</p><i>🎯 '+L2(c.o)+'</i>'+(self.SFMIS?self.SFMIS.html(i):''):'<p>🔒 '+SL('Joue encore '+(c.g-g)+' parties, ou réussis les 3 missions du chapitre précédent.','Play '+(c.g-g)+' more matches, or complete the 3 missions of the previous chapter.')+'</p>')+'</div>'});
   h+='<button type="button" class="cta" id="sfStX">'+SL('Fermer','Close','سكّر')+'</button></div>';m.innerHTML=h;m.querySelector('#sfStX').onclick=()=>m.remove()}
 /* carte de chapitre au début de la partie (façon cinématique) */
 function chapCard(){const k=chap(),c=CH[k],seen=(stats.chSeen|0)>k;let el=document.getElementById('sfChap');if(!el){el=document.createElement('div');el.id='sfChap';document.body.appendChild(el)}
-  el.innerHTML='<small>'+SL('CHAPITRE ','CHAPTER ','الفصل ')+(k+1)+'</small><b>'+L2(c.t).toUpperCase()+'</b>'+(seen?'':'<p>'+L2(c.d)+'</p>')+'<i>🎯 '+L2(c.o)+'</i>';
+  el.innerHTML='<small>'+SL('CHAPITRE ','CHAPTER ','الفصل ')+(k+1)+'</small><b>'+L2(c.t).toUpperCase()+'</b>'+(seen?'':'<p>'+L2(c.d)+'</p>')+'<i>🎯 '+L2(c.o)+'</i>'+(self.SFMIS?self.SFMIS.line(k):'');
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),seen?3500:8000);
   if(!seen){stats.chSeen=k+1;try{saveStats()}catch(e){}}
   setTimeout(()=>{try{if(game.mode==='play')sysFeed('📻 '+L2(RADIO[(Math.random()*RADIO.length)|0]),4,'info')}catch(e){}},14000)}

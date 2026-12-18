@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.54 — Missions d’histoire
+- 3 missions par chapitre (survie, éliminations, ksour de Djerba, désert, véhicule, reliques, sièges d’entreprise, rang Couronne…).
+- Réussir les 3 missions débloque tout de suite le chapitre suivant.
+- Missions affichées dans la fenêtre Histoire, sur la carte de chapitre et à l’écran de fin.
+
 ## v3.53 — Battle royale tunisien
 - Histoire « Le Tournoi du Bey » en 5 chapitres débloqués en jouant ; carte de chapitre au début de chaque partie ; messages de Radio Seddik.
 - 8 rangs avec 5 divisions (V→I) : Bronze de Dougga, Argent de Tozeur, Or de Carthage, Platine de Kairouan, Diamant de Djerba, Couronne d’Hannibal, As de Seddik, Conquérant de Carthage ; emblème de rang dans le lobby.

@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V334</span>
+    <span id="build-tag" aria-label="Version">V335</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -6306,9 +6306,26 @@ function buildTrack(def, quality) {
               for (let b = -2; b <= 2; b++) bar(mb, FQ(isX, sg, u + b * 0.2, yy - 0.05, 0.08), FQ(isX, sg, u + b * 0.2, yy + 1.65, 0.08 + (2 - Math.abs(b)) * 0.06), 0.018, sh, 4, 0.018, 4);
               bar(mb, FQ(isX, sg, u - 0.5, yy + 0.8, 0.12), FQ(isX, sg, u + 0.5, yy + 0.8, 0.12), 0.018, sh, 4, 0.018, 4); } }
           if (heavy) for (const sd of [-1, 1]) { const u0 = u + sd * 0.82 - 0.3, u1 = u0 + 0.6; mb.quad(FQ(isX, sg, u0, yy, 0.095), FQ(isX, sg, u1, yy, 0.095), FQ(isX, sg, u1, yy + 1.6, 0.095), FQ(isX, sg, u0, yy + 1.6, 0.095), sh, 21); }   // V327 — volet en un quadrilatère   // V297 — volets à lames (persiennes)
+          if (R.detail && heavy && fy > 0) {   // V335 — vie réelle des façades (tirage déterministe, n'altère pas le reste du décor)
+            const hh = (q) => { const v = Math.sin(q * 12.9898 + x * 0.137 + z * 0.311 + fy * 7.1 + k * 3.7) * 43758.5453; return v - Math.floor(v); };
+            if (hh(1) < 0.3) {   // climatiseur split sous la fenêtre, avec sa grille et son tuyau d'évacuation
+              const su = u + (hh(2) < 0.5 ? -0.25 : 0.25), ac = FQ(isX, sg, su, yy - 0.75, 0.2); mb.box(ac[0], ac[1], ac[2], isX ? 0.3 : 0.82, 0.52, isX ? 0.82 : 0.3, [0.86, 0.86, 0.84], 0, yaw, 1, 1, [0.92, 0.92, 0.9]);
+              mb.quad(FQ(isX, sg, su - 0.36, yy - 0.7, 0.352), FQ(isX, sg, su + 0.36, yy - 0.7, 0.352), FQ(isX, sg, su + 0.36, yy - 0.3, 0.352), FQ(isX, sg, su - 0.36, yy - 0.3, 0.352), [0.32, 0.33, 0.34], 21);
+              bar(mb, FQ(isX, sg, su + 0.3, yy - 0.75, 0.15), FQ(isX, sg, su + 0.3, Math.max(0.3, yy - 2.6), 0.1), 0.012, [0.9, 0.9, 0.88], 0, 0.012, 4);
+            } else if (hh(3) < 0.3) {   // linge qui sèche sur un fil tendu devant la fenêtre
+              const y2 = yy - 0.15; bar(mb, FQ(isX, sg, u - 0.75, y2, 0.45), FQ(isX, sg, u + 0.75, y2, 0.45), 0.008, [0.75, 0.75, 0.75], 4, 0.008, 3);
+              const CL = [[0.92, 0.92, 0.9], [0.2, 0.35, 0.7], [0.85, 0.2, 0.2], [0.95, 0.75, 0.2], [0.3, 0.6, 0.4], [0.9, 0.5, 0.7]];
+              for (let c2 = 0; c2 < 4; c2++) { if (hh(10 + c2) < 0.25) continue; const cu = u - 0.6 + c2 * 0.4, w2 = 0.15 + hh(20 + c2) * 0.05, l2 = 0.5 + hh(30 + c2) * 0.4, cc = CL[Math.floor(hh(40 + c2) * CL.length)];
+                mb.quad(FQ(isX, sg, cu - w2, y2, 0.45), FQ(isX, sg, cu + w2, y2, 0.45), FQ(isX, sg, cu + w2, y2 - l2, 0.47), FQ(isX, sg, cu - w2, y2 - l2, 0.47), cc, 24); }
+            } else if (hh(5) < 0.05) {   // parabole accrochée au garde-corps
+              const sp = FQ(isX, sg, u + 0.7, yy + 0.2, 0.35); sphere(mb, sp[0], sp[1], sp[2], 0.32, [0.86, 0.86, 0.87], 4, -Math.PI / 2, Math.PI / 2, 8, 1, 0.35, 4);
+            }
+          }
           if (TP.mouch && fy > 0 && r() < TP.mouch) { const m2 = Q(0, 0.4); mb.box(m2[0], m2[1] - 0.2, m2[2], isX ? 0.8 : 1.6, 2.1, isX ? 1.6 : 0.8, TP.mouchC || [0.42, 0.28, 0.16], 26, yaw); { const rf = Q(0, 0.4); mb.box(rf[0], rf[1] + 1.9, rf[2], isX ? 0.95 : 1.8, 0.14, isX ? 1.8 : 0.95, V3.sc(TP.mouchC || [0.42, 0.28, 0.16], 0.8), 0, yaw); } }   // V298 — moucharabieh ajouré + petit toit
         }
       }
+      if (R.detail && front) {   // V335 — descentes d'eau pluviale en PVC gris aux deux angles de la façade côté piste
+        const isX = true, sg = front; for (const e of [-1, 1]) { const du = e * (dAl / 2 - 0.25); bar(mb, FQ(isX, sg, du, 0.05, 0.12), FQ(isX, sg, du, h - 0.2, 0.12), 0.055, [0.58, 0.6, 0.6], 4, 0.055, 6); mb.box(...FQ(isX, sg, du, h - 0.35, 0.12), 0.16, 0.2, 0.16, [0.55, 0.57, 0.57], 4, yaw); } }
       tnDoor = !!front && R.detail && r() < 0.55;
       if (tnDoor) {
         const isX = true, sg = front, u = (r() - 0.5) * Math.max(0, dAl - 4);
@@ -9703,7 +9720,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V334';
+const GAME_VERSION = 'V335';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

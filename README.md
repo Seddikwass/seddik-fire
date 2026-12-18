@@ -434,3 +434,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V334 — Arbres plus réels
 - Houppiers des feuillus (ficus, chênes, oliviers…) et des pins : relief irrégulier calculé sur la position (bosses et creux, plus de « boules » lisses), normales recalculées puis lissées
 - Bord des houppiers découpé feuille à feuille dans le shader (pixels écartés selon la texture de feuilles et l'angle de vue) : silhouettes ajourées comme de vrais arbres, jusqu'à 70 m ; les palmiers ne sont pas touchés
+
+## V335 — Façades vivantes
+- Climatiseurs split sous les fenêtres (grille, tuyau d'évacuation qui descend le long du mur)
+- Linge qui sèche sur un fil devant les fenêtres (couleurs variées, tissu qui bouge au vent)
+- Paraboles accrochées aux garde-corps
+- Descentes d'eau pluviale en PVC aux angles des façades côté piste
+- Tirages déterministes indépendants : le reste du décor de chaque circuit ne change pas

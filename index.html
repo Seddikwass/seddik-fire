@@ -11744,7 +11744,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
 /* V258 — rideau, carte d'intro, flash de position */
 #wipe{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden;display:none}
 #wipe.in,#wipe.out{display:block}
-#wipe i{position:absolute;top:-20%;bottom:-20%;width:62%;transform:skewX(-16deg) translateX(-160%);}
+#wipe > i{position:absolute;top:-20%;bottom:-20%;width:62%;transform:skewX(-16deg) translateX(-160%);}
 #wipe i:nth-child(1){left:-10%;background:linear-gradient(90deg,#ff7a18,#ffb020)}
 #wipe i:nth-child(2){left:30%;background:#0b0f18}
 #wipe i:nth-child(3){left:70%;background:linear-gradient(90deg,#0b0f18,#141c2c)}
@@ -11762,7 +11762,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
 #wipe .ld-tx{min-width:0;flex:1}#wipe .ld-tx small{font-size:10px;letter-spacing:.16em;color:#ff9a4d;font-weight:800}
 #wipe .ld-tx h3{margin:2px 0 4px;font:400 clamp(16px,2.6vw,22px) var(--fh);font-style:italic;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wipe .ld-tx p{margin:0 0 6px;font-size:12px;color:#c4cad6;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#wipe .ld-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#wipe .ld-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#ff7a18,#ffd166);animation:ldb 1.1s ease-in-out infinite}
+#wipe .ld-bar{height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#wipe .ld-bar span{display:block;height:100%;width:40%;background:linear-gradient(90deg,#ff7a18,#ffd166);animation:ldb 1.1s ease-in-out infinite}
 @keyframes ldb{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 @media (max-height:420px){#wipe .ld-img{width:110px;height:62px}}
 @keyframes wpTx{to{opacity:1}}
@@ -11821,7 +11821,7 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
     const tip = tips.length ? tips[Math.floor(Math.random() * tips.length)] : '';
     const boss = cfg.storyBoss !== undefined && window.SJStory ? SJStory.BOSSES[cfg.storyBoss] : null;
     const mode = cfg.story ? (boss ? 'DUEL · ' + boss.nick : L3('HISTOIRE', 'STORY', 'القصة')) : tl(cfg.mode === 'tt' ? 'i_tt' : cfg.mode === 'chase' ? 'i_chase' : 'i_race');
-    c.innerHTML = `<div class="ld-img" style="background-image:url(img/tracks/${d.id}.jpg)"></div><div class="ld-tx"><small>${esc(mode)}</small><h3>${esc(d.name)}</h3>${tip ? `<p>💡 ${esc(tip)}</p>` : ''}<div class="ld-bar"><i></i></div></div>`;
+    c.innerHTML = `<div class="ld-img" style="background-image:url(img/tracks/${d.id}.jpg)"></div><div class="ld-tx"><small>${esc(mode)}</small><h3>${esc(d.name)}</h3>${tip ? `<p>💡 ${esc(tip)}</p>` : ''}<div class="ld-bar"><span></span></div></div>`;
   }
   const _sr = UI.startRace; let pend = false;
   UI.startRace = function () {

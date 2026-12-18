@@ -424,3 +424,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V332 — Histoire : le boss parle pendant le duel, revanches
 - Pendant un duel, le boss lance des piques par radio (bulle à gauche avec son portrait, jamais au centre de l'écran) : au départ, quand tu le dépasses, quand il te repasse, et au dernier tour
 - Boss déjà battu : bouton « Revanche » pour rejouer le duel (avec l'écran VS) et gagner de l'argent
+
+## V333 — Écran de chargement, prime de police, étalonnage cinéma
+- Écran de chargement : photo du circuit, épreuve (ou « DUEL · boss » en histoire), nom du circuit, conseil de pilotage, barre animée
+- Histoire : fiche de police — prime de la Brigade Rapide (gagnée en semant la police et en battant les boss) et niveau de recherche de 1 à 5 étoiles
+- Histoire : étalonnage « film de course de rue » sur toutes les épreuves (ombres bleu-vert, lumières chaudes, contraste)
+- Bug corrigé : sur téléphone en paysage, les feux de départ cachaient le nom du circuit sur la carte d'intro

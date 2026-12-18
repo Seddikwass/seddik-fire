@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.53 — Battle royale tunisien
+- Histoire « Le Tournoi du Bey » en 5 chapitres débloqués en jouant ; carte de chapitre au début de chaque partie ; messages de Radio Seddik.
+- 8 rangs avec 5 divisions (V→I) : Bronze de Dougga, Argent de Tozeur, Or de Carthage, Platine de Kairouan, Diamant de Djerba, Couronne d’Hannibal, As de Seddik, Conquérant de Carthage ; emblème de rang dans le lobby.
+- Image réaliste par défaut (couleurs naturelles), bouton pour revenir aux couleurs vives.
+- Écran de fin : « Mabrouk ! Couscous pour le champion ! » ou « Ma3lich… la prochaine sera la bonne ».
+
 ## v3.52 — Moins d’animaux
 - Oiseaux dans le ciel : 3 au maximum (au lieu de 8).
 - Pigeons sur les toits : 1 bâtiment sur 10 (au lieu de 4), 1 à 3 pigeons.

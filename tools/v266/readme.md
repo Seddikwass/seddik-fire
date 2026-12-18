@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.60 — Réalisme Free Fire (repart de la v3.52)
+- Butin coloré selon la rareté : bleu (rare), violet (épique), orange (légendaire) ; halo au sol, onde lumineuse et colonne de lumière pour l’épique et le légendaire.
+- Éclair des tirs qui éclaire le sol autour du tireur (très visible la nuit).
+- Poussière derrière les véhicules (couleur selon le terrain) et sillage d’écume derrière les bateaux.
+
 ## v3.52 — Moins d’animaux
 - Oiseaux dans le ciel : 3 au maximum (au lieu de 8).
 - Pigeons sur les toits : 1 bâtiment sur 10 (au lieu de 4), 1 à 3 pigeons.

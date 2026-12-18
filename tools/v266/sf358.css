@@ -1,0 +1,14 @@
+/* ===== v3.58 — Classement de fin de partie ===== */
+#sfBoardB{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.4);color:#f3e9d4;font:800 13px system-ui,sans-serif}
+#sfBoard{position:fixed;inset:0;z-index:70;background:rgba(5,4,3,.8);display:flex;align-items:center;justify-content:center;padding:10px}
+#sfBoard .sfBb{width:100%;max-width:720px;max-height:94vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#22201c,#121110);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;color:#f3e9d4;font-family:system-ui,sans-serif}
+#sfBoard h3{margin:0 0 8px;font:900 17px system-ui;color:#ffd77a}
+#sfBoard .sfBt{overflow:auto;flex:1;border-radius:8px}
+#sfBoard table{width:100%;border-collapse:collapse;font-size:12.5px}
+#sfBoard th{position:sticky;top:0;background:#2e2a24;color:#d9cfbd;font-weight:800;text-transform:uppercase;font-size:10.5px;letter-spacing:.5px;padding:6px;text-align:left}
+#sfBoard td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+#sfBoard td:first-child{font-weight:900;color:#ffb36b;width:46px}
+#sfBoard tr.me td{background:rgba(255,107,34,.22);color:#fff}
+#sfBoard tr.w td{background:rgba(255,210,63,.16)}
+#sfBoard td.hi{color:#8fe388;font-weight:900}
+#sfBoard .cta{margin-top:10px}

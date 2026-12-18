@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.58 — Classement de partie
+- Bouton « 📋 Classement » sur l’écran de fin : tous les combattants avec place, éliminations, dégâts, temps de survie et qui les a éliminés.
+- Ta ligne est surlignée ; meilleurs scores en vert ; les survivants restants marqués « en vie ».
+
 ## v3.57 — Quai équitable
 - 6 cibles d’entraînement (rouge et blanc) sur le quai : 2 balles pour en faire tomber une, score annoncé au décollage.
 - Les objets autour du quai sont mis de côté pendant l’attente puis remis en place.

@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.62 — Impacts et élimination
+- Impacts de balles selon la surface : éclats de pierre et poussière sur les murs, gerbes d’eau dans la mer, copeaux sur les arbres, petit nuage de sable ou de terre au sol.
+- À chaque ennemi éliminé : flash rouge sur les bords, crâne qui rebondit, « ÉLIMINÉ » (ou « TÊTE ! » en jaune) et le nombre d’éliminations.
+
 ## v3.61 — Dégâts façon Free Fire et coucher de soleil
 - Chiffres de dégâts gros et animés au-dessus des ennemis touchés : blancs, orange au-delà de 50, jaunes avec 💀 pour un tir à la tête (réactivés pour tous, désactivables dans les options).
 - Sur les cartes de jour, la lumière se réchauffe pendant la partie jusqu’au coucher du soleil.

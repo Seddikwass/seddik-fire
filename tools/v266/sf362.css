@@ -1,0 +1,11 @@
+/* ===== v3.62 — Choc à l'élimination ===== */
+#sfKO{position:fixed;left:50%;top:66%;transform:translate(-50%,-50%) scale(.6);z-index:35;pointer-events:none;display:flex;flex-direction:column;align-items:center;opacity:0;color:#fff;font-family:system-ui,sans-serif;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+#sfKO i{font-style:normal;font-size:40px;filter:drop-shadow(0 0 8px rgba(255,40,40,.9)) drop-shadow(0 2px 3px #000)}
+#sfKO b{font:900 20px/1 "Saira Stencil One",Impact,sans-serif;letter-spacing:2px;color:#ff4b4b;margin-top:2px}
+#sfKO.hs b{color:#ffd23f}
+#sfKO small{font:900 13px system-ui;color:#fff;background:rgba(200,20,20,.85);border-radius:999px;padding:1px 9px;margin-top:4px}
+#sfKO.on{animation:sfKo .9s ease-out both}
+@keyframes sfKo{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(.95)}22%{transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#sfKOf{position:fixed;inset:0;z-index:34;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,255,255,0) 45%,rgba(255,30,30,.42) 100%)}
+#sfKOf.on{animation:sfKf .45s ease-out both}
+@keyframes sfKf{0%{opacity:1}100%{opacity:0}}

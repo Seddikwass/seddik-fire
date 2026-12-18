@@ -124,3 +124,9 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
   - 🌴 Chenini, *La récolte des dattes* : 6 cagettes à ramasser à mobylette en 2 min 30.
   - 🏜️ Matmata, *Le guide de Matmata* : promener des touristes en louage de cour troglodyte en cour troglodyte, en douceur.
   - 🧂 Chott el Fejej, *Le mirage du Chott* : course en 4x4 contre « le Mirage » sur la grande boucle du chott.
+
+## Étape 18 : Seddik en personnage Mixamo
+
+- **Nouveau héros** : le personnage Mixamo fourni par Wassim (Ch06 : sweat à capuche noir, casquette, casque audio, baskets) remplace Seddik. Converti du FBX (54 Mo) en GLB optimisé de 2,5 Mo (textures 1024 px en WebP, cils retirés), dans `models/seddik.glb`.
+- **Animations transférées** automatiquement au chargement depuis le personnage de base vers son squelette Mixamo (`js/retarget.js`) : repos, marche, course, saut, saut en courant, coup de poing, applaudissements, assis, debout, chute. Toutes les missions (duel de lutte, cinématiques, épilogue) l’utilisent.
+- **Art clé façon jaquette GTA** : Seddik en grand sur l’écran titre et l’écran de chargement, avec un halo coucher de soleil.

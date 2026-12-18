@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { G } from './game.js';
 import { rng, pick, clamp, wrapAngle } from './util.js';
+import { retargetClips } from './retarget.js';
 
 let BASE = null;
 export async function loadCharacters() {
@@ -15,6 +16,28 @@ export async function loadCharacters() {
   for (const c of gltf.animations) clips[c.name.replace(/^.*\|Man_/, '')] = c;
   BASE = { scene: s, scale: 1.78 / h, minY: box.min.y, clips };
   return BASE;
+}
+
+// Seddik, le héros : personnage Mixamo (Ch06) fourni par Wassim. Ses animations viennent du personnage
+// de base, transférées sur son squelette au chargement (marche, course, saut, coup de poing, etc.).
+export let HERO = null;
+export async function loadHero(url = 'models/seddik.glb') {
+  if (!BASE) return null;
+  try {
+    const g = await new GLTFLoader().loadAsync(url);
+    const s = g.scene;
+    s.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) { m.metalness = 0; m.roughness = 1; m.envMapIntensity = 0.7; if (m.normalScale) m.normalScale.set(0.8, 0.8); }
+    });
+    s.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(s, true), h = box.max.y - box.min.y || 1;
+    const src = SkeletonUtils.clone(BASE.scene);
+    const clips = retargetClips(src, BASE.clips, s, { noAlign: ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftShoulder', 'RightShoulder'] });
+    HERO = { scene: s, scale: 1.8 / h, minY: box.min.y, clips };
+  } catch (e) { console.warn('Héros Mixamo :', e); HERO = null; }
+  return HERO;
 }
 
 // Real people from Mixamo, when their converted files are in models/mixamo/ (see tools/mixamo/LISEZMOI.md).
@@ -75,7 +98,7 @@ export function randomLook(r = Math.random) {
   return { shirt: pick(SHIRTS, r), shirt2: pick(SHIRTS, r), pants: pick(PANTS, r), skin: pick(SKINS, r), hair: pick(HAIR, r), shoes: pick(['#1b1b1b', '#3d2b1f', '#e8e8e8'], r), hat: r() < 0.15 ? 'chechia' : r() < 0.12 ? 'cap' : null };
 }
 export const LOOKS = {
-  seddik: { shirt: '#c8102e', shirt2: '#f4f1ea', pants: '#223049', skin: '#b07a52', hair: '#121010', shoes: '#f0f0f0' },
+  seddik: { hero: true, shirt: '#c8102e', shirt2: '#f4f1ea', pants: '#223049', skin: '#b07a52', hair: '#121010', shoes: '#f0f0f0' },
   zohra: { shirt: '#f2efe7', shirt2: '#f2efe7', pants: '#f2efe7', skin: '#c68d64', hair: '#f2efe7', shoes: '#3d2b1f', hat: 'veil' },
   hedi: { shirt: '#7a5c3a', shirt2: '#efe0c0', pants: '#5b4a36', skin: '#b57d55', hair: '#c9c4bb', shoes: '#3d2b1f', hat: 'chechia' },
   lamine: { shirt: '#1d3d6b', shirt2: '#1d3d6b', pants: '#1d3d6b', skin: '#a8714b', hair: '#141110', shoes: '#1b1b1b', hat: 'cap' },
@@ -88,7 +111,7 @@ export class Character {
     this.root = new THREE.Group();
     this.look = look;
     this.anim = null; this.actions = {};
-    const M = look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
+    const M = look.hero && HERO ? HERO : look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
     if (M) {
       const model = SkeletonUtils.clone(M.scene);
       model.scale.multiplyScalar(M.scale); model.position.y = -M.minY * M.scale;

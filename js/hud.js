@@ -35,7 +35,7 @@ export class Hud {
   prompt(t) {
     if (t === this._p) return; this._p = t; this.el.prompt.innerHTML = t || ''; this.el.prompt.hidden = !t;
     if (t && input.touch) for (const k of this.el.prompt.querySelectorAll('kbd')) { // on a phone, tap the key in the hint
-      const code = { E: 'KeyE', V: 'KeyV', F: 'KeyF', H: 'KeyH', R: 'KeyR', T: 'KeyT', K: 'KeyK', N: 'KeyN', M: 'KeyM' }[k.textContent.trim()];
+      const code = { E: 'KeyE', V: 'KeyV', F: 'KeyF', H: 'KeyH', R: 'KeyR', T: 'KeyT', K: 'KeyK', X: 'KeyX', N: 'KeyN', M: 'KeyM' }[k.textContent.trim()];
       if (code) k.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); input.pressed.add(code); });
     }
   }

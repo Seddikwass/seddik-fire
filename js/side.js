@@ -55,6 +55,7 @@ export class Side {
     ] : !M.zarga ? [] : [
       { id: 'side-scoop', who: 'Karim', look: LOOK.karim, only: 'yasmine', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Yasmine · Le scoop du port', run: () => this.mScoop() },
       { id: 'yas-archives', who: 'Karim', look: LOOK.karim, only: 'yasmine', need: 'side-scoop', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Yasmine · Les archives de la mairie', run: () => this.mArchives() },
+      { id: 'duo-final', who: 'Karim', look: LOOK.karim, only: 'yasmine', need: 'yas-interview', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Seddik & Yasmine · Opération Jasmin', run: () => this.mFinal() },
       { id: 'yas-interview', who: 'Karim', look: LOOK.karim, only: 'yasmine', need: 'yas-archives', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Yasmine · Le témoin', run: () => this.mTemoin() },
       { id: 'side-harissa', who: 'Am Salah', look: LOOK.salah, at: corner(PLACES.souk.x + 40, PLACES.souk.z, 1, -1), title: 'Le voleur de harissa', run: () => this.mHarissa() },
       { id: 'side-photos', who: 'Amira', look: LOOK.amira, at: corner(PLACES.place.x, PLACES.place.z, -1, 1), title: 'Gabès en trois photos', run: () => this.mPhotos() },
@@ -423,6 +424,103 @@ export class Side {
     ]);
     addMoney(220); G.sfx.coin();
     G.social && G.social.post('yasmine', 'INTERVIEW EXCLUSIVE 🎙️ L’ancien comptable de « Berges Invest » révèle tout. Regardez avant qu’ils ne la fassent supprimer.', 96500, '#SauvonsGabès #Témoin', 6000, true);
+  }
+
+  // ---------- Finale à deux : on passe de Yasmine à Seddik en pleine action (comme les braquages de GTA) ----------
+  async mFinal() {
+    const M = this.M, W = this.W, D = G.duo, d = this.def('duo-final');
+    const nearest = (x, z) => { let b = null, bd = 1e18; for (const n of W.nodes.values()) { const q = (n.x - x) ** 2 + (n.z - z) ** 2; if (q < bd) { bd = q; b = n; } } return b; };
+    const bfs = (a, b) => { const prev = new Map([[a.key, null]]), Q = [a]; while (Q.length) { const n = Q.shift(); if (n === b) break; for (const k of n.nbrs) if (!prev.has(k)) { prev.set(k, n); Q.push(W.nodes.get(k)); } } const out = []; for (let n = b; n; n = prev.get(n.key)) out.unshift([n.x, n.z]); return out; };
+    const END = nearest(PLACES.warehouse.x, PLACES.warehouse.z), START = nearest(PLACES.place.x, PLACES.place.z);
+    await M.say([
+      ['Karim', 'Yasmine ! Belkhodja yhreb el lila b babour mel port. M3ah el flous w el wra9 el asliyin.', 'Yasmine ! Belkhodja s’enfuit cette nuit en bateau depuis le port. Avec l’argent et les documents originaux.'],
+      ['Yasmine', 'Lazemna Seddik. Howa yo9of el karhba, w ena nsawwar kol chay.', 'Il nous faut Seddik. Lui arrête les voitures, moi je filme tout.'],
+      ['Karim', 'Taw n9ollou. Opération Jasmin… yalla !', 'Je le préviens. Opération Jasmin… yalla !'],
+    ]);
+    if (G.daynight && G.daynight.hour > 6 && G.daynight.hour < 20) G.daynight.hour = 22;
+    // Seddik attend dans sa voiture, à deux rues du port
+    const sn = [...W.nodes.values()].filter((n) => Math.hypot(n.x - END.x, n.z - END.z) > 120 && Math.hypot(n.x - END.x, n.z - END.z) < 200)[0] || START;
+    const scar = new Vehicle(this.scene, 'rouge', sn.x + 2.5, sn.z, 0, {}); M.extra.push(scar);
+    D.spot.seddik = { x: sn.x + 5, z: sn.z, h: 0 }; D.place('seddik');
+    // 1. Yasmine : se poster en face de l'entrepôt
+    const vx = END.x + 8.6, vz = END.z - 26;
+    await M.goTo(vx, vz, 'Yasmine : poste-toi en face de l’<b>entrepôt du port</b>, discrètement', 4, true);
+    const R = follow(bfs(START, END));
+    const cars = [0, 1].map((i) => { const q = R.at(i ? 0 : 14); const v = new Vehicle(this.scene, 'sahara', q.x, q.z, q.h, { color: '#121316' }); v.locked = true; v.ai = { scripted: true }; M.extra.push(v); return v; });
+    const st = [{ s: 14, v: 0 }, { s: 0, v: 0 }];
+    G.hud.toast('Le convoi arrive', 'Deux 4x4 noirs se dirigent vers l’entrepôt.');
+    const drive = (dt) => cars.forEach((v, i) => {
+      const q = R.at(st[i].s), want = Math.min(13, Math.sqrt(9 * 9 + 2 * 7 * Math.max(0, q.toCorner - 5)));
+      st[i].v += Math.max(-12 * dt, Math.min(6 * dt, (st[i].s >= R.total - 3 - i * 9 ? 0 : want) - st[i].v)); st[i].s = Math.min(st[i].s + st[i].v * dt, R.total - 1 - i * 9);
+      const n = R.at(st[i].s); let dh = n.h - v.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+      v.h += dh * Math.min(1, dt * 6); v.pos.set(n.x, 0, n.z); v.vel.set(Math.sin(v.h) * st[i].v, 0, Math.cos(v.h) * st[i].v); v.sync(dt, W);
+    });
+    // 2. Yasmine filme le déchargement
+    let rec = 0, men = null;
+    await M.until((dt) => {
+      drive(dt);
+      const arrived = st[0].v < 0.3 && st[0].s >= R.total - 4;
+      if (arrived && !men) { men = [0, 1, 2].map((k) => M.spawn(LOOK.suv, cars[0].pos.x + 2 + k, cars[0].pos.z + 1.5, Math.PI / 2)); men.forEach((c) => c.play('Talking')); }
+      const p = M.player.pos, dist = Math.hypot(p.x - cars[0].pos.x, p.z - cars[0].pos.z);
+      G.hud.blips = cars.map((v) => ({ x: v.pos.x, z: v.pos.z, color: '#d6402c', r: 5 }));
+      if (!arrived) { G.hud.objective('Attends le convoi… (reste cachée)'); return false; }
+      G.hud.objective('Yasmine : <b>filme</b> Belkhodja et ses hommes (maintiens <kbd>E</kbd>, entre 10 et 45 m)');
+      const ok = dist > 10 && dist < 45; G.missionPrompt = true;
+      G.hud.prompt(ok ? '<kbd>E</kbd> 🎥 Maintenir pour filmer' : dist <= 10 ? 'Trop près !' : 'Rapproche-toi');
+      if (ok && input.down('KeyE')) rec += dt; G.hud.meter('Enregistrement', Math.min(1, rec / 3.5));
+      return rec >= 3.5;
+    });
+    G.hud.meter(null); G.hud.prompt(null);
+    men.forEach((c) => { c.root.rotation.y = Math.atan2(M.player.pos.x - c.root.position.x, M.player.pos.z - c.root.position.z); c.play('Run'); });
+    await M.say([['Yasmine', 'Choufouni ! Seddik, ija tawwa !', 'Ils m’ont vue ! Seddik, viens maintenant !']]);
+    // 3. on passe à Seddik : il a 45 s pour venir la chercher
+    D.allow = true;
+    await M.until(() => { G.missionPrompt = true; G.hud.prompt('<kbd>X</kbd> Passer à Seddik'); G.hud.objective('Les hommes de Belkhodja courent vers Yasmine : <b>passe à Seddik</b> (<kbd>X</kbd>)'); return D.cur === 'seddik'; });
+    G.hud.prompt(null);
+    const yas = D.chars.yasmine; yas.play('Idle');
+    this.M.player.enter(scar);
+    M.timeLeft = 45;
+    const chasers = men;
+    await M.until((dt) => {
+      chasers.forEach((c, k) => { const dx = yas.root.position.x - c.root.position.x, dz = yas.root.position.z - c.root.position.z, l = Math.hypot(dx, dz); if (l > 1.6) { c.root.position.x += dx / l * 2.2 * dt; c.root.position.z += dz / l * 2.2 * dt; c.root.rotation.y = Math.atan2(dx, dz); } });
+      const p = scar.pos, dist = Math.hypot(p.x - yas.root.position.x, p.z - yas.root.position.z);
+      G.hud.blips = [{ x: yas.root.position.x, z: yas.root.position.z, color: '#ff3d6e', r: 5 }]; G.hud.setTarget({ x: yas.root.position.x, z: yas.root.position.z });
+      G.hud.objective('Seddik : fonce chercher <b>Yasmine</b> (point rose) et arrête-toi à côté d’elle');
+      if (chasers.some((c) => Math.hypot(c.root.position.x - yas.root.position.x, c.root.position.z - yas.root.position.z) < 1.8)) M.fail('Les hommes de Belkhodja ont attrapé Yasmine.');
+      return M.player.vehicle === scar && dist < 7 && scar.speed < 3;
+    });
+    M.timeLeft = null; G.hud.timer(null); G.hud.setTarget(null);
+    D.hidden = true; yas.root.visible = false; chasers.forEach((c) => c.play('Idle'));
+    G.hud.toast('Yasmine monte !', '« Démarre, démarre !! »');
+    // 4. fuite jusqu'au poste de police, les deux 4x4 aux trousses
+    for (const v of cars) { v.hp = 100; }
+    scar.hp = Math.max(scar.hp, 100);
+    const chase = M.until((dt) => {
+      cars.forEach((h, i) => {
+        const dx = scar.pos.x - h.pos.x, dz = scar.pos.z - h.pos.z, dist = Math.hypot(dx, dz);
+        let dh = Math.atan2(dx, dz) - h.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+        h.drive(dist > 8 ? (i ? 0.92 : 1) : 0.6, Math.max(-1, Math.min(1, dh * 2.2)), false, dt); h.physics(dt, W); h.sync(dt, W);
+      });
+      G.hud.blips = cars.map((v) => ({ x: v.pos.x, z: v.pos.z, color: '#d6402c', r: 5 }));
+      G.hud.meter('État de La Rouge', Math.max(0, scar.hp / 100));
+      if (scar.hp <= 0) M.fail('La Rouge est détruite.');
+      return false;
+    }); chase.catch(() => {});
+    const PO = PLACES.police;
+    await M.goTo(PO.x, PO.z + 9, 'Emmène Yasmine et la vidéo au <b>poste de police</b>', 9);
+    M.waits = M.waits.filter((w) => w.p !== chase); G.hud.meter(null);
+    for (const v of cars) { v.ai = null; v.vel.set(0, 0, 0); }
+    D.hidden = false; yas.root.visible = true; D.spot.yasmine = { x: PO.x + 2, z: PO.z + 11, h: Math.PI }; D.place('yasmine'); M.cast = { ...(M.cast || {}), Yasmine: yas.root };
+    G.police.clear && G.police.clear();
+    await M.say([
+      ['Yasmine', 'El vidéo, el wra9, w chahadet Néjib. Kol chay houni, ya commissaire.', 'La vidéo, les documents et le témoignage de Néjib. Tout est là, commissaire.'],
+      ['Seddik', 'Belkhodja fil port. El babour mazel ma 5rajch.', 'Belkhodja est au port. Le bateau n’est pas encore parti.'],
+      ['Yasmine', 'Ya Seddik… 3malnaha. Zouz.', 'Seddik… on l’a fait. Tous les deux.'],
+    ]);
+    G.hud.banner('Belkhodja arrêté au port', 'Opération Jasmin réussie', '#ffd166');
+    addMoney(500); G.sfx.coin();
+    G.social && G.social.post('info', 'DERNIÈRE MINUTE : Ridha Belkhodja arrêté au port de Gabès alors qu’il tentait de fuir. Les preuves ont été apportées par la journaliste Yasmine et Seddik « le Gladiateur ».', 128000, '#Gabès #Belkhodja', 4000, true);
+    G.social && G.social.post('yasmine', 'Merci Seddik. Merci Karim. Merci Néjib. Merci à vous tous. Gabès appartient à ceux qui l’aiment 🇹🇳🌼', 214000, '#SauvonsGabès #OpérationJasmin', 8000, true);
   }
 
 }

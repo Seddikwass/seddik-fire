@@ -90,6 +90,7 @@ export class Missions {
     for (const x of w) x.rej(new Abort(msg));
   }
   cleanup() {
+    if (G.duo) { G.duo.hidden = false; G.duo.allow = false; }
     this.marker.visible = false; G.hud.setTarget(null); G.hud.objective(null); G.hud.timer(null); G.hud.meter(null); this.timeLeft = null;
     for (const o of this.extra) { if (o.remove) o.remove(this.scene); else this.scene.remove(o.root || o); }
     this.extra = []; this.cast = null; G.missionPrompt = false; this.waits = [];
@@ -151,7 +152,7 @@ export class Missions {
         // face the player
         g.c.root.rotation.y = Math.atan2(p.x - g.gv.x, p.z - g.gv.z);
         G.missionPrompt = true;
-        if (G.duo && G.duo.cur !== 'seddik') { G.hud.prompt(`Passe à <b>Seddik</b> (<kbd>K</kbd>) pour parler ${this.NAMES[k]}`); continue; }
+        if (G.duo && G.duo.cur !== 'seddik') { G.hud.prompt(`Passe à <b>Seddik</b> (<kbd>X</kbd>) pour parler ${this.NAMES[k]}`); continue; }
         const travel = k === 'moncef' && (!this.zarga || G.save.done.cavale);
         G.hud.prompt(`<kbd>E</kbd> Parler ${this.NAMES[k]}` + (travel ? ' · <kbd>V</kbd> Voyager en louage' : ''));
         if (input.hit('KeyE')) { if (avail) this.start(nx); else this.chat(k); } else if (travel && input.hit('KeyV')) G.hud.toggleTunisia(true, true);

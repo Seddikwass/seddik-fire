@@ -1,5 +1,5 @@
 // Le duo (comme Lucia et Jason dans GTA 6) : après « En direct de la médina », on peut passer de Seddik à
-// Yasmine, la journaliste de Tounsigram, et inversement (touche K, ou app Duo du téléphone).
+// Yasmine, la journaliste de Tounsigram, et inversement (touche X, ou app Duo du téléphone).
 // Le personnage qu'on quitte reste là où il était, et vit sa vie en attendant.
 import { G, writeSave } from './game.js';
 import { Character } from './people.js';
@@ -25,6 +25,7 @@ export class Duo {
   }
   // raison pour laquelle on ne peut pas changer maintenant (ou null)
   blocked() {
+    if (this.allow) return null; // une mission demande de changer maintenant
     if (!this.unlocked()) return 'Yasmine rejoint l’histoire au chapitre 4 (« En direct de la médina »).';
     if (G.missions && G.missions.active) return 'Termine d’abord la mission en cours.';
     if (this.player.vehicle) return 'Descends d’abord du véhicule.';
@@ -40,7 +41,9 @@ export class Duo {
     const old = pl.c; old.play('Idle', 0.2); old.root.rotation.set(0, pl.heading, 0);
     if (!this.chars[to]) this.place(to);
     const nc = this.chars[to], sp = this.spot[to];
-    pl.c = nc; pl.pos.set(sp.x, this.W.heightAt(sp.x, sp.z), sp.z); pl.heading = sp.h; pl.moveSpeed = 0; pl._clap = false;
+    pl.c = nc; pl.pos.set(sp.x, this.W.heightAt(sp.x, sp.z), sp.z); pl.heading = sp.h; pl.moveSpeed = 0; pl._clap = false; nc.root.visible = true;
+    if (this.allow && this.onSwap) { const f = this.onSwap; this.onSwap = null; f(to); }
+    this.allow = false;
     this.cur = to; G.camSnap = true;
     let fx = document.getElementById('duofx'); if (!fx) { fx = document.createElement('div'); fx.id = 'duofx'; document.body.appendChild(fx); }
     fx.innerHTML = `<b>${NAMES[to]}</b><small>${to === 'yasmine' ? 'La journaliste · @yasmine.gabes' : 'Le Gladiateur · @seddik.gladiator'}</small>`;
@@ -53,8 +56,8 @@ export class Duo {
     if (!this.enabled) return;
     const other = this.cur === 'seddik' ? 'yasmine' : 'seddik', c = this.chars[other];
     if (!c) return;
-    c.root.visible = other === 'seddik' || this.unlocked();
+    c.root.visible = !this.hidden && (other === 'seddik' || this.unlocked());
     c.update(dt);
-    if (!this._tip && this.unlocked()) { this._tip = 1; if (!G.save.duoUnlock && this.cur === 'seddik') { G.save.duoUnlock = 1; writeSave(); setTimeout(() => G.hud.toast('Nouveau : le duo', 'Appuie sur K (ou app Duo du téléphone) pour jouer Yasmine.'), 6000); } }
+    if (!this._tip && this.unlocked()) { this._tip = 1; if (!G.save.duoUnlock && this.cur === 'seddik') { G.save.duoUnlock = 1; writeSave(); setTimeout(() => G.hud.toast('Nouveau : le duo', 'Appuie sur X (ou app Duo du téléphone) pour jouer Yasmine.'), 6000); } }
   }
 }

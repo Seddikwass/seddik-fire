@@ -376,7 +376,7 @@ async function boot() {
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
-      if (live) { G.duo.update(dt); if (input.hit('KeyK') && !G.hud.dlg && !G.paused) G.duo.swap(); G.missions.update(dt); G.side.update(dt); G.social.update(dt); G.jobs.update(dt); G.garage.update(dt); }
+      if (live) { G.duo.update(dt); if (input.hit('KeyX') && !G.hud.dlg && !G.paused) G.duo.swap(); G.missions.update(dt); G.side.update(dt); G.social.update(dt); G.jobs.update(dt); G.garage.update(dt); }
       G.fx.update(live ? dt : 0, camera, 1 - 0.75 * G.daynight.night);
     } else { // title: slow orbit over the corniche
       // slow crane over the corniche, sun behind the camera (golden hour light on the façades)

@@ -74,7 +74,7 @@ export class Phone {
       const D = G.duo, cur = D ? D.cur : 'seddik', un = D && D.unlocked();
       const card = (k, n, sub, em) => `<li class="${cur === k ? 'on' : ''}"><button data-app="${cur === k ? 'duo' : 'swap'}"><b>${em} ${n}</b><span>${sub}</span>${cur === k ? '<em>En jeu</em>' : un || k === 'seddik' ? '<em>Jouer</em>' : '<em>🔒</em>'}</button></li>`;
       body = `${back}<h3>Duo</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}<ul class="radio">${card('seddik', 'Seddik', 'Le Gladiateur. Les missions de l’histoire, les courses, le Colisée.', '🦁')}${card('yasmine', 'Yasmine', un ? 'La journaliste de Tounsigram. Ses propres Rencontres : filatures et scoops.' : 'Se débloque au chapitre 4 (« En direct de la médina »).', '🎥')}</ul>
-        <p class="money">Sur ordinateur : touche <b>K</b> pour changer de personnage. Celui que tu quittes t’attend là où tu l’as laissé.</p>`;
+        <p class="money">Sur ordinateur : touche <b>X</b> pour changer de personnage. Celui que tu quittes t’attend là où tu l’as laissé.</p>`;
       this.note = null;
     } else if (this.app === 'social') {
       body = `${back}${G.social ? G.social.render() : ''}`;

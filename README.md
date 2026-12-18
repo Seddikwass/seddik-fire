@@ -154,7 +154,7 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 
 ## Étape 22 — Le duo Seddik / Yasmine et les Rencontres des régions
 
-- **Deux personnages jouables** (`js/duo.js`), comme Lucia et Jason dans GTA 6 : après « En direct de la médina », touche **K** (ou app **Duo** du téléphone) pour passer de Seddik à **Yasmine**, la journaliste de Tounsigram. Celui qu'on quitte reste là où on l'a laissé. Transition plein écran avec le nom du personnage. Les missions de l'histoire se font avec Seddik.
+- **Deux personnages jouables** (`js/duo.js`), comme Lucia et Jason dans GTA 6 : après « En direct de la médina », touche **X** (ou app **Duo** du téléphone) pour passer de Seddik à **Yasmine**, la journaliste de Tounsigram. Celui qu'on quitte reste là où on l'a laissé. Transition plein écran avec le nom du personnage. Les missions de l'histoire se font avec Seddik.
 - **Rencontre de Yasmine** : *Le scoop du port* (Karim, le cameraman) — filer le 4x4 noir de « Berges Invest » sans se faire repérer (jauge de discrétion), puis filmer le rendez-vous secret, 150 DT.
 - **Rencontres des régions** :
   - Chenini : *Les séguias bouchées* (Am Brahim) — dégager 4 canaux d'irrigation avant le tour d'eau, 80 DT.
@@ -168,3 +168,8 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
   1. *Le scoop du port* — filature du 4x4 noir et vidéo du rendez-vous secret.
   2. *Les archives de la mairie* — infiltration de nuit autour de la place de l'Horloge, entre deux gardiens (courir fait du bruit), pour récupérer les vrais actes de propriété de 1962. 140 DT.
   3. *Le témoin* — aller chercher Néjib, l'ancien comptable de Belkhodja, près du lycée et l'amener au studio pendant qu'un 4x4 noir essaie de vous pousser dans le décor. 220 DT, interview exclusive sur Tounsigram.
+
+## Étape 24 — Opération Jasmin, la finale à deux
+
+- **Changement de personnage : touche X** (la touche K reste le mode photo). Une mission peut demander de changer en pleine action (`G.duo.allow`).
+- **Opération Jasmin** (Karim, après « Le témoin », avec Yasmine) : de nuit, Yasmine se poste face à l'entrepôt du port et filme l'arrivée du convoi de Belkhodja. Repérée, elle appelle Seddik : on **passe à Seddik** (X), au volant de La Rouge, qui a 45 s pour venir la chercher avant que les hommes de main ne l'attrapent. Puis fuite jusqu'au poste de police avec les deux 4x4 noirs aux trousses. Belkhodja est arrêté au port. 500 DT, publications Tounsigram.

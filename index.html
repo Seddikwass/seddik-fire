@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V329</span>
+    <span id="build-tag" aria-label="Version">V330</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -1755,6 +1755,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <div class="hero"><div class="logo big">SUPER<span>SEDDIK<i>&amp;</i>JOUD</span><b class="ar" lang="ar" dir="rtl">سوبر صدّيق@جود</b></div><div class="tag" data-i18n="tagline">Courses de rue · Police · Nitro</div></div>
     <nav class="mainnav">
       <button id="m-play" class="nbtn play"><b><svg viewBox="0 0 24 24" class="ic"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span data-i18n="play">JOUER</span></b><small id="m-play-sub"></small></button>
+      <button data-go="story" class="nbtn story" id="m-story"><i class="nico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></i><b id="m-story-l">HISTOIRE</b><small id="m-story-s">Les 10 de Tunis</small></button>
       <button data-go="career" class="nbtn"><i class="nico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/></svg></i><b data-i18n="career">CARRIÈRE</b><small id="m-career"></small></button>
       <button data-go="quick" class="nbtn"><i class="nico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 13l3-3M10 3h4M12 3v3M19 6l1.5-1.5"/></svg></i><b data-i18n="quick">COURSE RAPIDE</b><small data-i18n="quickSub"></small></button>
       <button data-go="garage" class="nbtn"><i class="nico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.6-.6-.6-2.6z"/></svg></i><b data-i18n="garage">GARAGE</b><small data-i18n="garageSub"></small></button>
@@ -1804,6 +1805,11 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
   <section id="scr-career" class="screen">
     <div class="scr-head"><button class="back" data-go="main" data-i18n="back">‹ RETOUR</button><h1 data-i18n="career">CARRIÈRE</h1></div>
     <div class="qwrap"><div id="c-week"></div><div class="daily" id="c-daily"></div><div class="prog" id="c-prog"></div><div class="evlist" id="c-list"></div></div>
+  </section>
+
+  <section id="scr-story" class="screen">
+    <div class="scr-head"><button class="back" data-go="main" data-i18n="back">‹ RETOUR</button><h1 id="st-title">HISTOIRE</h1></div>
+    <div id="st-body"></div>
   </section>
 
   <section id="scr-options" class="screen">
@@ -9668,7 +9674,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V329';
+const GAME_VERSION = 'V330';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14919,7 +14925,8 @@ body.final-lap #h-lap{color:#ffd24a}
    barre du haut épurée, liste compacte, fiche technique en verre fumé,
    bouton d'achat toujours en bas de la fiche
    ===================================================================== */
-body[data-scr=garage] #topbar > *:not(#money):not(.icon){display:none!important}
+body[data-scr=garage] #topbar > *:not(#money):not(.icon),body[data-scr=story] #topbar > *:not(#money):not(.icon){display:none!important}
+body[data-scr=story] #topbar{justify-content:flex-end!important;left:auto!important;width:auto!important}
 body[data-scr=garage] #topbar #btn-install{display:none!important}
 body[data-scr=garage] #topbar{justify-content:flex-end!important;left:auto!important;width:auto!important}
 body[data-scr=garage] #topbar #money{margin-inline-start:auto!important}
@@ -14966,6 +14973,327 @@ html body #scr-garage .sw button{border-width:2px!important;box-shadow:inset 0 -
 html body #scr-garage .sw button.on{box-shadow:0 0 0 2px #0b0e17,0 0 0 4px var(--acc)!important}
 html body #scr-garage #g-action{order:6!important;position:static!important;margin-top:4px!important;width:100%!important;min-height:44px!important;font-size:15px!important;clip-path:none!important;border-radius:12px!important;z-index:4}
 html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!important;color:#9aa3b5!important;border-color:rgba(255,255,255,.14)!important;box-shadow:none!important}
+</style>
+<script>
+/* =====================================================================
+   V330 — MODE HISTOIRE « LES 10 DE TUNIS »
+   Une campagne façon grands jeux de course de rue, 100 % tunisienne :
+   Le Pacha a gagné le garage de la famille dans une course truquée.
+   Pour le défier, Seddik et Joud doivent battre, un par un, les dix rois
+   de la route du pays — de Sfax à La Marsa. Chaque chapitre : deux épreuves
+   puis un DUEL contre le boss, avec sa carte grise en jeu (on gagne sa voiture).
+   Scènes cinématiques entre les chapitres (portraits, dialogues), en
+   français, anglais, arabe et derja.
+   ===================================================================== */
+(() => {
+  const S3 = (fr, en, ar) => ({ fr, en, ar });
+  const TX = (o) => { if (!o) return ''; if (typeof o === 'string') return o; if (LANG === 'ar' || LANG === 'tn') return o.ar || o.fr; if (LANG === 'fr') return o.fr; return o.en || o.fr; };
+  const TI = (id) => Math.max(0, TRACKS.findIndex(t => t.id === id));
+  // ---------- les dix boss (du n°10 au n°1) ----------
+  const BOSSES = [
+    { nick: 'Zouz Roues', name: 'Amine Trabelsi', city: S3('Sfax', 'Sfax', 'صفاقس'), car: 'medina', paint: '#e8c01e', look: { skin: '#b98258', hair: 'cap', capC: '#e8c01e', hairC: '#111', suit: '#2b2d31' },
+      steps: [['race', 'sfax', 2], ['race', 'kerkennah', 2], ['duel', 'sfax', 2, 'night']],
+      bio: S3('Roi des ruelles de Sfax. Il passe partout où une Vespa passe… en voiture.', 'King of the Sfax back streets. If a scooter fits, so does his car.', 'ملك زناقي صفاقس. وين تتعدّى الفيسبا، تتعدّى كرهبتو.'),
+      intro: [['n', S3('Sfax, route de Gremda, minuit. Les ateliers sont fermés, les moteurs non.', 'Sfax, Gremda road, midnight. The workshops are closed, the engines are not.', 'صفاقس، طريق قرمدة، نص الليل. الورشات مسكّرة، أما الموتورات لا.')],
+        ['boss', S3('C’est toi le petit qui s’est fait voler son garage ? Ici on ne pleure pas, on roule.', 'So you’re the kid who lost his garage? Down here we don’t cry, we drive.', 'إنتي هو الصغير اللي سرقولو الگاراج؟ هنا ما نبكيوش، نسوقو.')]],
+      win: [['boss', S3('D’accord… t’as du pied. Prends ma Medina, elle t’ira mieux qu’à moi.', 'Alright… you’ve got a heavy foot. Take my Medina, it suits you better.', 'باهي… عندك ساق. خوذ المدينة متاعي، تلبقلك خير منّي.')],
+        ['joud', S3('Un de moins. Prochaine cible : La Mouette, à Bizerte. Elle ne freine jamais.', 'One down. Next target: La Mouette, in Bizerte. She never brakes.', 'واحد طاح. الجاي: النورس في بنزرت. ما تفرملش جملة.')]] },
+    { nick: 'La Mouette', name: 'Yasmine Gharbi', city: S3('Bizerte', 'Bizerte', 'بنزرت'), car: 'kairouan', paint: '#2fb8e8', look: { skin: '#d7a47c', hair: 'pony', hairC: '#2a1a12', suit: '#2fb8e8' },
+      steps: [['race', 'ichkeul', 2], ['chase', 'bizerte', 1], ['duel', 'bizerte', 2]],
+      bio: S3('Elle vole sur la corniche de Bizerte, vitres ouvertes, sans jamais lever le pied.', 'She flies along the Bizerte corniche, windows down, never lifting off.', 'تطير على كورنيش بنزرت، الشبابك محلولة، وما ترفعش ساقها.'),
+      intro: [['n', S3('Bizerte, Cap Blanc. Le vent de mer, les phares, et une Kairouan S bleu ciel.', 'Bizerte, Cap Blanc. Sea wind, lighthouses, and a sky-blue Kairouan S.', 'بنزرت، الرأس الأبيض. ريح البحر، الفنارات، وكيروان S زرقاء.')],
+        ['hedia', S3('Brigade Rapide. Je sais ce que vous préparez. Un seul faux pas et c’est la fourrière.', 'Rapid Brigade. I know what you’re up to. One wrong move and it’s the pound.', 'الفرقة السريعة. نعرف آش تحضّرو. غلطة وحدة والكرهبة للمحجز.')],
+        ['boss', S3('La police te court après et tu veux me défier ? J’adore.', 'The police are on your tail and you want to race me? I love it.', 'الحاكم يجري وراك وتحب تتحدّاني؟ تعجبني.')]],
+      win: [['boss', S3('Tu as volé plus haut que moi aujourd’hui. La carte grise est à toi.', 'You flew higher than me today. The papers are yours.', 'طرت أعلى منّي اليوم. الكارت قريز ليك.')],
+        ['joud', S3('Cap sur Sousse. El Hout glisse dans les virages comme un poisson dans l’eau.', 'Next stop: Sousse. El Hout slides through corners like a fish in water.', 'نمشيو لسوسة. الحوت يزلق في الدورات كيف الحوت في الماء.')]] },
+    { nick: 'El Hout', name: 'Fares Jlassi', city: S3('Sousse', 'Sousse', 'سوسة'), car: 'djerba', paint: '#1fb84a', look: { skin: '#a8714b', hair: 'curly', hairC: '#17100d', beard: 'stubble', suit: '#1fb84a' },
+      steps: [['race', 'mahdia', 2], ['race', 'el_jem', 2], ['duel', 'sousse', 2, 'rain']],
+      bio: S3('Le roi du drift du Sahel. Il ne prend jamais un virage droit.', 'The Sahel’s drift king. He has never taken a corner straight.', 'ملك الدريفت في الساحل. عمرو ما خذا دورة طول.'),
+      intro: [['n', S3('Sousse, la marina sous la pluie. Les pneus chantent sur les pavés mouillés.', 'Sousse, the marina in the rain. Tyres singing on wet cobbles.', 'سوسة، المارينا تحت المطر. الكاوتشو يغنّي على الحجر المبلول.')],
+        ['boss', S3('La pluie, c’est mon terrain. Toi, tu vas faire des tonneaux.', 'Rain is my playground. You’re going to spin like a top.', 'المطر ملعبي. إنتي باش تدور كيف البلبول.')]],
+      win: [['boss', S3('Tu glisses mieux que moi… ça ne m’était jamais arrivé. Prends la Drift.', 'You slide better than me… never happened before. Take the Drift.', 'تزلق خير منّي… عمرها ما صارتلي. خوذ الدريفت.')],
+        ['joud', S3('Hammamet maintenant. Sultane ne court que la nuit, et elle n’a jamais perdu chez elle.', 'Hammamet now. Sultane only races at night, and has never lost at home.', 'توّا الحمامات. السلطانة ما تجريش كان بالليل، وعمرها ما خسرت في دارها.')]] },
+    { nick: 'Sultane', name: 'Rania Ben Salah', city: S3('Hammamet', 'Hammamet', 'الحمامات'), car: 'carthage', paint: '#c01e4a', look: { skin: '#e0b48c', hair: 'long', hairC: '#1a0f0a', suit: '#c01e4a' },
+      steps: [['race', 'nabeul', 2], ['chase', 'kelibia', 1], ['duel', 'hammamet', 2, 'night']],
+      bio: S3('Elle règne sur Yasmine Hammamet. Sa Carthage GT brille plus que la marina.', 'She rules Yasmine Hammamet. Her Carthage GT shines brighter than the marina.', 'تحكم ياسمين الحمامات. كرطاج GT متاعها تلمع أكثر من المارينا.'),
+      intro: [['n', S3('Cap Bon. Les potiers de Nabeul, les remparts de Kélibia… et la Brigade Rapide partout.', 'Cap Bon. Nabeul’s potters, Kelibia’s ramparts… and the Rapid Brigade everywhere.', 'الوطن القبلي. فخّارة نابل، سور قليبية… والفرقة السريعة في كل بلاصة.')],
+        ['boss', S3('On m’a dit que tu montais vite. Ce soir, tu redescends.', 'I hear you’re climbing fast. Tonight you come back down.', 'قالولي طالع بالزربة. الليلة تهبط.')]],
+      win: [['boss', S3('Personne ne m’avait battue sous mes propres lumières. Respect, la GT est à toi.', 'Nobody had ever beaten me under my own lights. Respect — the GT is yours.', 'حد ما غلبني تحت ضواي. رسبكت، الـGT ليك.')],
+        ['hedia', S3('Six rois restent debout. Et moi, je compte vos excès de vitesse.', 'Six kings are still standing. And I’m counting your speeding tickets.', 'باقين ستّة ملوك. وأنا نحسب في الإكسيات متاعكم.')],
+        ['joud', S3('Direction le désert. Chergui t’attend dans les dunes de Douz.', 'Head for the desert. Chergui is waiting in the Douz dunes.', 'نمشيو للصحراء. الشرقي يستنّى فيك في كثبان دوز.')]] },
+    { nick: 'Chergui', name: 'Walid Mejri', city: S3('Douz', 'Douz', 'دوز'), car: 'sahara', paint: '#e07a18', look: { skin: '#8d5c40', hair: 'bald', hairC: '#0b0807', beard: 'full', glasses: true, suit: '#e07a18' },
+      steps: [['race', 'tozeur_oasis', 2], ['race', 'chebika', 2], ['duel', 'sahara', 2]],
+      bio: S3('Il roule comme le vent brûlant du sud : on ne le voit pas arriver.', 'He drives like the hot south wind: you never see him coming.', 'يسوق كيف الشهيلي: ما تراهش جاي.'),
+      intro: [['n', S3('Chott el-Jérid. Le sel craque sous les roues, l’horizon tremble de chaleur.', 'Chott el-Jérid. Salt crackles under the tyres, the horizon shimmers.', 'شط الجريد. الملح يقرقش تحت الروايض، والأفق يترعش من السخانة.')],
+        ['boss', S3('Le sable mange les citadins. Ta voiture finira enterrée.', 'The sand eats city boys. Your car will end up buried.', 'الرملة تاكل ولاد البلدية. كرهبتك باش تتدفن.')]],
+      win: [['boss', S3('Le désert t’a laissé passer. Moi aussi. La Turbo est à toi.', 'The desert let you through. So do I. The Turbo is yours.', 'الصحراء خلاّتك تتعدّى. وأنا زادة. التوربو ليك.')],
+        ['joud', S3('Kairouan. Le Professeur calcule chaque trajectoire au centimètre.', 'Kairouan. The Professor computes every line to the centimetre.', 'القيروان. البروفيسور يحسب كل تراجكتوار بالسنتيم.')]] },
+    { nick: 'Le Professeur', name: 'Slim Hammami', city: S3('Kairouan', 'Kairouan', 'القيروان'), car: 'phenix', paint: '#eef2f6', look: { skin: '#c58c62', hair: 'short', hairC: '#6b6b6b', glasses: true, suit: '#eef2f6' },
+      steps: [['race', 'sbeitla', 2], ['chase', 'kairouan', 1], ['duel', 'kairouan', 3, 'night']],
+      bio: S3('Ancien ingénieur. Sa Phénix électrique ne fait aucun bruit… jusqu’à ce qu’elle te double.', 'A former engineer. His electric Phénix makes no sound… until it passes you.', 'مهندس قديم. الفينيكس الكهربائية متاعو ما تعمل حتى حس… حتى تفوتك.'),
+      intro: [['n', S3('Kairouan, la nuit. Les remparts de la médina, ocre sous les projecteurs.', 'Kairouan at night. The medina walls, ochre under floodlights.', 'القيروان بالليل. سور المدينة أصفر تحت الضواو.')],
+        ['boss', S3('J’ai étudié tes courses. Statistiquement, tu perds ce soir.', 'I’ve studied your races. Statistically, you lose tonight.', 'قريت السباقات متاعك. بالإحصائيات، الليلة تخسر.')]],
+      win: [['boss', S3('Mes calculs avaient oublié une variable : ton cœur. La Phénix est à toi.', 'My maths missed one variable: your heart. The Phénix is yours.', 'الحسابات متاعي نسات حاجة: قلبك. الفينيكس ليك.')],
+        ['joud', S3('Plus que quatre. On traverse jusqu’à Djerba : le Djerbi connaît chaque ruelle de Houmt Souk.', 'Four left. We cross to Djerba: Djerbi knows every alley in Houmt Souk.', 'باقين أربعة. نقطعو لجربة: الجربي يعرف كل زنقة في حومة السوق.')]] },
+    { nick: 'Djerbi', name: 'Nizar Ben Youssef', city: S3('Djerba', 'Djerba', 'جربة'), car: 'tunis_raptor', paint: '#16a6a0', look: { skin: '#a87351', hair: 'short', hairC: '#17110e', beard: 'goatee', suit: '#16a6a0' },
+      steps: [['race', 'gabes', 2], ['race', 'matmata', 2], ['duel', 'djerba', 3, 'night']],
+      bio: S3('Calme comme la lagune, rapide comme le vent de l’île. Il n’a jamais perdu sur Djerba.', 'Calm as the lagoon, fast as the island wind. He has never lost on Djerba.', 'هادي كيف البحيرة، سريع كيف ريح الجزيرة. عمرو ما خسر في جربة.'),
+      intro: [['n', S3('Houmt Souk. Les maisons blanches, les portes bleues, la chaussée romaine derrière nous.', 'Houmt Souk. White houses, blue doors, the Roman causeway behind us.', 'حومة السوق. الديار البيض، البيبان الزرق، والقنطرة الرومانية وراءنا.')],
+        ['boss', S3('Sur mon île, tu es un touriste. Les touristes, je les double.', 'On my island you’re a tourist. Tourists, I overtake.', 'في جزيرتي إنتي سايح. والسوّاح نفوتهم.')]],
+      win: [['boss', S3('Tu n’es plus un touriste. Prends la Raptor, et salue Le Pacha pour moi.', 'You’re no tourist any more. Take the Raptor, and give Le Pacha my regards.', 'ما عادش سايح. خوذ الرابتور، وسلّملي على الباشا.')],
+        ['hedia', S3('Trois rois. Ensuite Le Pacha… et ensuite moi.', 'Three kings. Then Le Pacha… and then me.', 'ثلاثة ملوك. من بعد الباشا… ومن بعد أنا.')]] },
+    { nick: 'La Panthère', name: 'Ines Chaabane', city: S3('Monastir', 'Monastir', 'المنستير'), car: 'alpine_xr', paint: '#8c36d9', look: { skin: '#d29e74', hair: 'bob', hairC: '#120b08', suit: '#8c36d9' },
+      steps: [['race', 'monastir', 2], ['chase', 'takrouna', 1], ['duel', 'monastir', 3, 'rain']],
+      bio: S3('Ancienne pilote de circuit. Elle attend, elle observe… et elle bondit au dernier virage.', 'A former circuit racer. She waits, watches… and pounces at the last corner.', 'بيلوت قديمة متاع حلبة. تستنّى، تراقب… وتنقز في آخر دورة.'),
+      intro: [['n', S3('Monastir. Le ribat face à la mer, la pluie qui fouette la marina.', 'Monastir. The ribat facing the sea, rain lashing the marina.', 'المنستير. الرباط قدّام البحر، والمطر يضرب في المارينا.')],
+        ['boss', S3('Tous ceux que tu as battus étaient des amateurs. Moi, je suis une pro.', 'Everyone you beat was an amateur. I’m a pro.', 'الكل اللي غلبتهم هواة. أنا بروفيسيونال.')]],
+      win: [['boss', S3('Tu m’as prise à mon propre jeu. L’Alpine est à toi, champion.', 'You beat me at my own game. The Alpine is yours, champ.', 'غلبتني بلعبتي. الألبين ليك يا شومبيون.')],
+        ['joud', S3('Le Docteur, sur le circuit de Carthage. Après lui… Le Pacha.', 'The Doctor, at the Carthage circuit. After him… Le Pacha.', 'الدكتور في حلبة قرطاج. من بعدو… الباشا.')]] },
+    { nick: 'Le Docteur', name: 'Hichem Kefi', city: S3('Carthage', 'Carthage', 'قرطاج'), car: 'hannibal', paint: '#101114', look: { skin: '#87583f', hair: 'short', hairC: '#16110e', beard: 'full', suit: '#101114' },
+      steps: [['race', 'gammarth', 3], ['race', 'corniche', 3], ['duel', 'circuit', 3]],
+      bio: S3('Le bras droit du Pacha. Il « soigne » les moteurs de son patron… et casse ceux des autres.', 'Le Pacha’s right hand. He “treats” his boss’s engines… and breaks everyone else’s.', 'اليد اليمنى متاع الباشا. «يداوي» موتورات معلّمو… ويكسّر متاع الناس.'),
+      intro: [['n', S3('Carthage. Les tribunes du Grand Prix sont pleines. Tout Tunis est venu voir.', 'Carthage. The Grand Prix stands are packed. All of Tunis came to watch.', 'قرطاج. مدارج الجائزة الكبرى معبّية. تونس الكل جات تتفرّج.')],
+        ['joud', S3('C’est lui qui a coupé ta durite de nitro, cette nuit-là. J’en suis sûre.', 'He’s the one who cut your nitrous line that night. I’m sure of it.', 'هو اللي قصّلك تيو النيترو ذيكا الليلة. متأكدة.')],
+        ['boss', S3('Prouve-le. Sur la piste.', 'Prove it. On the track.', 'ثبّت. على الحلبة.')]],
+      win: [['boss', S3('… Oui, c’était moi. Le Pacha me l’avait demandé. Prends la V12 et va le chercher.', '… Yes, it was me. Le Pacha asked me to. Take the V12 and go get him.', '… إيه، أنا. الباشا طلب منّي. خوذ الـV12 وامشي جيبو.')],
+        ['hedia', S3('J’ai tout entendu. Le sabotage, c’est mon affaire. La course… c’est la tienne.', 'I heard everything. The sabotage is my business. The race… is yours.', 'سمعت كل شي. التخريب شغلي أنا. السباق… شغلك إنتي.')]] },
+    { nick: 'Le Pacha', name: 'Kaïs Ben Romdhane', city: S3('Tunis — La Marsa', 'Tunis — La Marsa', 'تونس — المرسى'), car: 'desert_venom', paint: '#d4a017', look: { skin: '#c98d68', hair: 'short', hairC: '#0e0a08', beard: 'stubble', glasses: true, suit: '#d4a017' },
+      steps: [['chase', 'tunis_jour', 1], ['race', 'carthage_nuit', 3], ['duel', 'tunis', 3, 'rain']],
+      bio: S3('Le n°1. Il possède la moitié des nuits de Tunis… et le garage de ta famille.', 'Number one. He owns half of Tunis’s nights… and your family’s garage.', 'النومرو 1. يملك نص ليالي تونس… والگاراج متاع عايلتك.'),
+      intro: [['n', S3('Tunis. L’avenue Bourguiba, la médina, le Lac. Là où tout a commencé.', 'Tunis. Avenue Bourguiba, the medina, the Lake. Where it all began.', 'تونس. شارع بورقيبة، المدينة، البحيرة. وين بدا كل شي.')],
+        ['boss', S3('Neuf rois à terre pour arriver jusqu’à moi. Tu sais ce que ça vaut ? Rien. La rue, c’est moi.', 'Nine kings down just to reach me. Know what that’s worth? Nothing. I am the street.', 'تسعة ملوك طاحو باش توصلّي. تعرف قدّاش يسوى؟ والو. الشارع هو أنا.')],
+        ['joud', S3('Même course que cette nuit-là. Sauf que cette fois, c’est moi qui ai monté ta voiture.', 'Same race as that night. Except this time, I built your car.', 'نفس السباق متاع ذيكا الليلة. أما المرة هذي، أنا اللي ركّبت كرهبتك.')]],
+      win: [['boss', S3('… Le garage est à toi. Et la Venom aussi. Tunis a un nouveau roi.', '… The garage is yours. The Venom too. Tunis has a new king.', '… الگاراج ليك. والفينوم زادة. تونس عندها ملك جديد.')],
+        ['hedia', S3('Le Pacha et son Docteur passent la nuit au poste. Félicitations, champion… mais je t’ai à l’œil.', 'Le Pacha and his Doctor spend the night at the station. Congratulations, champ… but I’m watching you.', 'الباشا والدكتور يباتو في البوسطة. مبروك يا شومبيون… أما عيني عليك.')],
+        ['joud', S3('Le Garage Seddik & Joud rouvre demain matin. Et ce soir, toute la Tunisie connaît ton nom.', 'The Seddik & Joud garage reopens tomorrow morning. And tonight, all of Tunisia knows your name.', 'گاراج صدّيق وجود يحل غدوة الصباح. والليلة، تونس الكل تعرف اسمك.')]] },
+  ];
+  const PROLOGUE = [
+    ['n', S3('Tunis, 2 h du matin. Les lumières du Lac clignotent. Ici, la nuit appartient à dix pilotes : LES 10.', 'Tunis, 2 a.m. The Lake lights flicker. Here the night belongs to ten drivers: THE 10.', 'تونس، الساعة 2 متاع الليل. ضواو البحيرة تلمع. هنا الليل ملك لعشرة بيلوتات: العشرة.')],
+    ['joud', S3('C’est lui, Le Pacha. Il veut le garage de ton père. La carte grise contre la sienne.', 'That’s him, Le Pacha. He wants your father’s garage. Your papers against his.', 'هاو هو الباشا. يحب الگاراج متاع بوك. الكارت قريز متاعك قدّام متاعو.')],
+    ['pacha', S3('Une course, du Lac à La Goulette. Tu gagnes, je disparais. Tu perds… le garage est à moi.', 'One race, from the Lake to La Goulette. You win, I disappear. You lose… the garage is mine.', 'سباق واحد، من البحيرة لحلق الوادي. تربح، نختفي. تخسر… الگاراج ليّا.')],
+    ['n', S3('À trois cents mètres de l’arrivée, la durite de nitro lâche. Sabotage.', 'Three hundred metres from the line, the nitrous line bursts. Sabotage.', 'قبل الوصول بثلاث مية متر، تيو النيترو يتقطع. تخريب.')],
+    ['pacha', S3('Dommage, petit. Bienvenue à la case départ.', 'Too bad, kid. Welcome back to square one.', 'خسارة يا صغير. مرحبا بيك في نقطة الصفر.')],
+    ['hedia', S3('Brigade Rapide ! Personne ne bouge. Les voitures partent à la fourrière.', 'Rapid Brigade! Nobody move. These cars are going to the pound.', 'الفرقة السريعة! حد ما يتحرّك. الكراهب للمحجز.')],
+    ['joud', S3('Il nous reste la vieille JOUD Sprint. Pour défier Le Pacha, il faut battre les 10, un par un. On commence par Sfax.', 'We still have the old JOUD Sprint. To challenge Le Pacha, we beat the 10, one by one. We start in Sfax.', 'بقاتلنا الجود سبرينت القديمة. باش نتحدّاو الباشا لازم نغلبو العشرة، واحد بواحد. نبداو من صفاقس.')],
+  ];
+  const SPEAK = {
+    n: { name: S3('NARRATEUR', 'NARRATOR', 'الراوي'), col: '#9aa3b5' },
+    joud: { name: S3('JOUD', 'JOUD', 'جود'), col: '#36d8f2', d: () => DRIVERS.find(d => d.name === 'Joud') || DRIVERS[1] },
+    hedia: { name: S3('CAPITAINE HÉDIA — BRIGADE RAPIDE', 'CAPTAIN HÉDIA — RAPID BRIGADE', 'الكابتن هادية — الفرقة السريعة'), col: '#4f8cff', d: () => ({ id: 'hedia', skin: '#d8a27d', hair: 'bun', hairC: '#1a110c', suit: '#1b2a4a' }) },
+    pacha: { name: S3('LE PACHA — N°1', 'LE PACHA — No.1', 'الباشا — رقم 1'), col: '#ffd34a', d: () => Object.assign({ id: 'b9' }, BOSSES[9].look) },
+  };
+  const ST = () => { const s = SAVE.story || (SAVE.story = { b: 0, st: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], seen: {} }); if (!s.st) s.st = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; if (!s.seen) s.seen = {}; return s; };
+  const rank = k => 10 - k;
+  const carOf = B => CARS.find(c => c.id === B.car) || CARS[0];
+  const stepReward = (k, j) => j === 2 ? 20000 + k * 14000 : 5000 + k * 3500;
+  const stepName = (k, j) => { const ty = BOSSES[k].steps[j][0]; return ty === 'duel' ? L3('DUEL — ' + BOSSES[k].nick, 'DUEL — ' + BOSSES[k].nick, 'دوال — ' + BOSSES[k].nick) : ty === 'chase' ? L3('Évasion — Brigade Rapide', 'Escape — Rapid Brigade', 'هروب — الفرقة السريعة') : L3('Course de rue', 'Street race', 'سباق شارع'); };
+  function cfgFor(k, j) {
+    const B = BOSSES[k], [ty, tid, laps, wx] = B.steps[j], diff = Math.min(49, Math.round(5 + k * 4.6 + j * 1.2));
+    const base = { track: TI(tid), laps, diff, tier: Math.min(4, Math.floor(k / 2)), story: { k, j }, traffic: 0 };
+    if (wx) base.weather = wx;
+    if (ty === 'chase') return Object.assign(base, { mode: 'chase', heat: Math.min(5, 1 + Math.floor(k / 2)) });
+    if (ty === 'duel') return Object.assign(base, { mode: 'race', opp: 1, storyBoss: k });
+    return Object.assign(base, { mode: 'race', opp: Math.min(7, 4 + Math.floor(k / 3)) });
+  }
+  // ---------- le boss prend la place de l'adversaire en duel ----------
+  const _sr = window.setupRace;
+  window.setupRace = function (cfg) {
+    const r = _sr.apply(this, arguments);
+    try { if (cfg && cfg.storyBoss !== undefined) {
+      const B = BOSSES[cfg.storyBoss], def = carOf(B), i = G.cars.findIndex(c => c.kind === 'ai'); if (i < 0) return r;
+      const old = G.cars[i], diff = DIFFS[clamp(cfg.diff, 0, DIFFS.length - 1)], st = carStats(def, {});
+      const b = mkCar('ai', def.style, hexToRgb(B.paint), { name: B.nick, vmax: st.vmax * diff.v * 1.03, acc: st.acc * diff.v * 1.02, cornerF: Math.sqrt(st.lat * diff.lat / 20) * 1.01, lane: 0, rubber: 1 });
+      b.carName = def.name; b.drv = old.drv; Object.defineProperty(b, 'name', { get: () => B.nick, set: () => { }, configurable: true }); b.rimS = old.rimS; b.rimC = hexToRgb('#d9dde4'); b.under = hexToRgb(B.paint); if (def.mass) b.mass = def.mass; b.boss = true;
+      placeOnTrack(b, old.s, old.d); b.progress = old.progress; prepWheels(b); G.cars[i] = b;
+    } } catch (e) { }
+    return r;
+  };
+  // ---------- résultats : progression de l'histoire ----------
+  const _res = UI.results;
+  UI.results = function (res) {
+    const cfg = UI.lastCfg || G.cfg || {}, sto = cfg.story; let won = false, line = '';
+    if (sto) {
+      const s = ST(), B = BOSSES[sto.k];
+      won = res.mode === 'race' ? res.pos === 1 : !!res.success;
+      if (won && sto.k === s.b && sto.j === s.st[sto.k]) {
+        const bonus = stepReward(sto.k, sto.j); SAVE.money += bonus; s.st[sto.k] = sto.j + 1;
+        line = L3('Bonus histoire : ', 'Story bonus: ', 'بونيس القصة: ') + money(bonus);
+        if (sto.j === 2) { s.b = sto.k + 1; s.pend = 'win' + sto.k; const def = carOf(B); if (!SAVE.owned.includes(def.id)) SAVE.owned.push(def.id);
+          line += ' · ' + L3('Carte grise gagnée : ', 'Papers won: ', 'ربحت الكارت قريز: ') + def.name; }
+        saveGame();
+      }
+    }
+    const out = _res.apply(this, arguments);
+    if (sto) try {
+      const B = BOSSES[sto.k], body = $('res-body'), box = document.createElement('div');
+      box.className = 'storyres ' + (won ? 'ok' : 'ko');
+      box.innerHTML = `<b>${L3('HISTOIRE', 'STORY', 'القصة')} · #${rank(sto.k)} ${B.nick}</b><span>${won ? (line || L3('Épreuve déjà validée', 'Step already cleared', 'المرحلة مقطوعة')) : L3('Raté… Joud a déjà resserré les boulons. On recommence ?', 'Missed… Joud has tightened the bolts already. Again?', 'فاتتك… جود شدّت البولونات. نعاودو؟')}</span>`;
+      const t0 = body.querySelector('.res-title'); if (t0) t0.after(box); else body.prepend(box);
+      const rb = body.querySelector('.rbtns'); if (rb) { const nb = document.createElement('button'); nb.className = 'cta'; nb.textContent = L3('HISTOIRE ▸', 'STORY ▸', 'القصة ◂'); nb.onclick = () => ADS.gate(() => { UI.quit(); UI.show('story'); }); rb.appendChild(nb); const ag = $('r-again'); if (ag) ag.classList.remove('cta'); }
+      if (won) { $('r-again') && ($('r-again').style.display = 'none'); }
+    } catch (e) { }
+    return out;
+  };
+  // ---------- scènes cinématiques ----------
+  function portrait(sp, k) {
+    if (sp === 'n') return `<div class="sc-ico">✦</div>`;
+    if (sp === 'boss') { const B = BOSSES[k]; return driverSVG(Object.assign({ id: 'boss' + k }, B.look), 120); }
+    const d = SPEAK[sp] && SPEAK[sp].d && SPEAK[sp].d(); return d ? driverSVG(d, 120) : '';
+  }
+  function cut(lines, k, place, done) {
+    let el = $('storycut'); if (!el) { el = document.createElement('div'); el.id = 'storycut'; document.body.appendChild(el); }
+    let i = 0;
+    const show = () => {
+      if (i >= lines.length) { el.classList.remove('on'); setTimeout(() => { el.innerHTML = ''; }, 350); if (done) done(); return; }
+      const [sp, tx] = lines[i], who = sp === 'boss' ? { name: S3('#' + rank(k) + ' — ' + BOSSES[k].nick.toUpperCase(), '#' + rank(k) + ' — ' + BOSSES[k].nick.toUpperCase(), '#' + rank(k) + ' — ' + BOSSES[k].nick), col: BOSSES[k].paint } : SPEAK[sp];
+      el.innerHTML = `<div class="sc-bar t"></div><div class="sc-bar b"></div><div class="sc-sky"></div>${SKY}<div class="sc-lights"><i></i><i></i><i></i></div><div class="sc-place"><i></i>${place}</div>
+        <div class="sc-box ${sp === 'n' ? 'narr' : ''}" style="--sc:${who.col}"><div class="sc-por">${portrait(sp, k)}</div><div class="sc-txt"><b>${TX(who.name)}</b><p>${TX(tx)}</p></div></div>
+        <div class="sc-foot"><span>${i + 1} / ${lines.length}</span><em>${L3('Touchez pour continuer', 'Tap to continue', 'إضغط باش تكمّل')}</em><button class="sc-skip">${L3('PASSER', 'SKIP', 'تخطّى')}</button></div>`;
+      el.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr';
+      el.classList.add('on'); try { AU.shot(sp === 'boss' ? 180 : 520, 0.06, 'triangle', 0.04); } catch (e) { }
+      el.querySelector('.sc-skip').onclick = (e) => { e.stopPropagation(); i = lines.length; show(); };
+    };
+    el.onclick = () => { i++; show(); };
+    show();
+  }
+  // silhouette de ville tunisienne : minaret carré, coupoles, arcs, palmiers, immeubles à balcons + feux de voitures sur la route
+  const SKY = `<svg class="sc-city" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="scg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140b10"/><stop offset="1" stop-color="#05040a"/></linearGradient></defs>
+    <g fill="url(#scg)">
+      <rect x="0" y="210" width="130" height="150"/><rect x="20" y="160" width="70" height="60"/><rect x="150" y="190" width="110" height="170"/><path d="M262 360V230h60v-30a30 30 0 0 1 60 0v30h40v130z"/>
+      <rect x="440" y="90" width="46" height="270"/><rect x="434" y="80" width="58" height="14"/><rect x="447" y="50" width="32" height="32"/><path d="M455 50l8-24 8 24z"/>
+      <path d="M500 360V220h180v140z"/><path d="M520 220a70 70 0 0 1 140 0z"/><circle cx="590" cy="138" r="6"/>
+      <rect x="700" y="170" width="120" height="190"/><rect x="830" y="200" width="90" height="160"/><path d="M930 360V240h40a40 40 0 0 1 80 0h40v120z"/>
+      <rect x="1100" y="150" width="140" height="210"/><rect x="1250" y="200" width="100" height="160"/><path d="M1360 360V250a45 45 0 0 1 90 0v110z"/><rect x="1460" y="190" width="140" height="170"/>
+    </g>
+    <g fill="#ffb347" opacity=".55">${Array.from({ length: 70 }, (_, i) => { const xs = [20, 160, 710, 840, 1110, 1260, 1470], x = xs[i % 7] + ((i * 37) % 90), y = 180 + ((i * 53) % 150); return `<rect x="${x}" y="${y}" width="9" height="12" opacity="${0.3 + (i % 5) * 0.15}"/>`; }).join('')}</g>
+    <g fill="#06040a">${[[380, 1], [1030, 1.2], [1540, 0.9], [90, 1.1]].map(([x, s]) => `<path d="M${x} 360 q4 -90 ${-6 * s} ${-170 * s}" stroke="#06040a" stroke-width="${10 * s}" fill="none"/><g transform="translate(${x - 6 * s} ${360 - 170 * s})">${[-70, -35, 0, 35, 70, 110, -110].map(a => `<path d="M0 0 q${40 * s * Math.cos(a * Math.PI / 180)} ${-20 * s} ${70 * s * Math.cos(a * Math.PI / 180)} ${30 * s * (1 - Math.sin((a + 90) * Math.PI / 180) * 0.4)}" stroke="#06040a" stroke-width="${7 * s}" fill="none"/>`).join('')}</g>`).join('')}</g>
+    <rect x="0" y="340" width="1600" height="20" fill="#020203"/></svg>`;
+  const placeOf = k => k < 0 ? L3('TUNIS — LE LAC, 2 H', 'TUNIS — THE LAKE, 2 A.M.', 'تونس — البحيرة، 2 الليل') : TX(BOSSES[k].city).toUpperCase();
+  // ---------- écran Histoire ----------
+  UI.storySel = null;
+  UI.renderStory = function () {
+    const s = ST(), cur = Math.min(9, s.b);
+    if (this.storySel === null || this.storySel > s.b) this.storySel = cur;
+    const k = this.storySel, B = BOSSES[k], def = carOf(B), done = s.b > k, open = k <= s.b;
+    const list = BOSSES.map((b, i) => ({ b, i })).reverse().map(({ b, i }) => {
+      const st = s.b > i ? 'beat' : i === s.b ? 'next' : 'lock';
+      return `<button class="sb ${st} ${i === k ? 'on' : ''}" data-i="${i}"><em>${rank(i)}</em><span><b>${st === 'lock' ? '? ? ?' : b.nick}</b><small>${st === 'lock' ? L3('Inconnu', 'Unknown', 'مجهول') : TX(b.city)}</small></span><i>${st === 'beat' ? '✓' : st === 'next' ? '▶' : '🔒'}</i></button>`; }).join('');
+    const steps = B.steps.map((x, j) => { const stt = done || s.st[k] > j ? 'ok' : (open && s.st[k] === j ? 'cur' : 'lock'), T = TRACKS[TI(x[1])];
+      return `<div class="sstep ${stt}"><i>${stt === 'ok' ? '✓' : j + 1}</i><span><b>${stepName(k, j)}</b><small>${T.name}${x[2] > 1 ? ' · ' + x[2] + ' ' + t('lapN') : ''}${x[3] === 'night' ? ' · ' + L3('nuit', 'night', 'ليل') : x[3] === 'rain' ? ' · ' + t('rainTag') : ''}</small></span><u>${money(stepReward(k, j))}</u></div>`; }).join('');
+    const nextJ = done ? null : open ? s.st[k] : null;
+    $('st-body').innerHTML = `<div class="s-top"><div class="s-rep"><span>${L3('RÉPUTATION', 'REPUTATION', 'السمعة')}</span><div class="s-pips">${BOSSES.map((_, i) => `<i class="${s.b > i ? 'on' : ''}"></i>`).join('')}</div><b>${s.b} / 10</b></div><button class="s-pro">${L3('▶ Prologue', '▶ Prologue', '▶ البداية')}</button></div>
+      <div class="s-grid"><div class="s-list">${list}</div>
+      <div class="s-card ${open ? '' : 'locked'}" style="--bc:${B.paint}"><div class="s-rank">${rank(k)}</div>
+        <div class="s-head"><div class="s-por">${open ? driverSVG(Object.assign({ id: 'sb' + k }, B.look), 96) : '<div class="s-unk">?</div>'}</div>
+          <div><small>${L3('LES 10 DE TUNIS', 'THE 10 OF TUNIS', 'العشرة متاع تونس')} · #${rank(k)}</small><h2>${open ? B.nick : '? ? ?'}</h2><p>${open ? B.name + ' · ' + TX(B.city) : L3('Bats le n°' + (rank(k) + 1) + ' pour le découvrir', 'Beat No.' + (rank(k) + 1) + ' to reveal', 'إغلب رقم ' + (rank(k) + 1) + ' باش تكتشفو')}</p></div></div>
+        ${open ? `<p class="s-bio">${TX(B.bio)}</p><div class="s-car"><span class="cls ${def.cls}">${def.cls}</span><b>${def.name}</b><em>${L3('Carte grise en jeu', 'Papers on the line', 'الكارت قريز في الرهان')}</em></div><div class="s-steps">${steps}</div>
+        <div class="s-btns"><button class="s-replay">${L3('Revoir la scène', 'Replay scene', 'عاود المشهد')}</button>${nextJ !== null ? `<button class="s-go cta">${stepName(k, nextJ)} ▸</button>` : `<button class="s-go" disabled>✓ ${L3('Battu', 'Beaten', 'مغلوب')}</button>`}</div>` : ''}
+      </div></div>`;
+    const body = $('st-body'); body.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr';
+    try { const on = body.querySelector('.sb.on'), L = body.querySelector('.s-list'); if (on && L) L.scrollTop = Math.max(0, on.offsetTop - L.offsetTop - L.clientHeight / 2 + on.offsetHeight / 2); } catch (e) { }
+    body.querySelectorAll('.sb').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i > s.b) { try { AU.shot(200, 0.05, 'square', 0.03); } catch (e) { } return; } this.storySel = i; this.renderStory(); });
+    const pro = body.querySelector('.s-pro'); if (pro) pro.onclick = () => cut(PROLOGUE, -1, placeOf(-1));
+    const rp = body.querySelector('.s-replay'); if (rp) rp.onclick = () => cut(done ? BOSSES[k].intro.concat(BOSSES[k].win) : BOSSES[k].intro, k, placeOf(k));
+    const go = body.querySelector('.s-go:not([disabled])'); if (go) go.onclick = () => {
+      const run = () => this.startRace(cfgFor(k, nextJ));
+      if (nextJ === 0 && !s.seen['i' + k]) { s.seen['i' + k] = 1; saveGame(); cut(BOSSES[k].intro, k, placeOf(k), run); } else run(); };
+    // scènes en attente : prologue à la première visite, fin de chapitre après une victoire contre un boss
+    if (!s.seen.pro) { s.seen.pro = 1; saveGame(); cut(PROLOGUE, -1, placeOf(-1)); }
+    else if (s.pend) { const kk = +s.pend.slice(3); s.pend = null; saveGame(); cut(BOSSES[kk].win, kk, placeOf(kk), () => { this.storySel = Math.min(9, s.b); this.renderStory(); }); }
+  };
+  const _show = UI.show;
+  UI.show = function (name) { const r = _show.apply(this, arguments); if (name === 'story') try { this.renderStory(); } catch (e) { console.error(e); } return r; };
+  const _rm = UI.renderMain; UI.renderMain = function () { const r = _rm.apply(this, arguments); try { const s = ST(); $('m-story-l').textContent = L3('HISTOIRE', 'STORY', 'القصة'); $('m-story-s').textContent = L3('Les 10 de Tunis', 'The 10 of Tunis', 'العشرة متاع تونس') + ' · ' + s.b + '/10'; $('st-title').textContent = L3('HISTOIRE — LES 10 DE TUNIS', 'STORY — THE 10 OF TUNIS', 'القصة — العشرة متاع تونس'); } catch (e) { } return r; };
+  window.SJStory = { BOSSES, cfgFor, cut };
+})();
+</script>
+<style id="v330-story">
+/* ===== V330 — Mode Histoire : style « course de rue nocturne » ===== */
+#scr-story{flex-direction:column!important;justify-content:flex-start!important;overflow:auto;background:radial-gradient(120% 90% at 80% 0%,rgba(255,90,30,.16),transparent 60%),linear-gradient(160deg,rgba(6,7,12,.94),rgba(10,6,14,.95))!important;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+#scr-story .scr-head h1{font-style:italic;letter-spacing:.12em;background:linear-gradient(90deg,#fff,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#st-body{width:100%;max-width:1100px;margin:0 auto}
+.s-top{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.s-rep{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;letter-spacing:.08em;color:#aab2c3}
+.s-rep b{color:#fff;font-size:14px}
+.s-pips{display:flex;gap:4px;flex:1}.s-pips i{flex:1;height:8px;transform:skewX(-20deg);background:rgba(255,255,255,.09);border-radius:2px}.s-pips i.on{background:linear-gradient(90deg,#ff5a1f,#ffc04a);box-shadow:0 0 10px rgba(255,120,40,.6)}
+.s-pro{border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe4ee;font-weight:700;font-size:12px;white-space:nowrap}
+.s-grid{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:12px;align-items:start}
+.s-list{display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 150px);overflow:auto;padding-right:2px}
+.sb{display:grid;grid-template-columns:40px 1fr 24px;align-items:center;gap:8px;text-align:start;padding:6px 10px;border-radius:10px;background:linear-gradient(100deg,rgba(26,28,38,.9),rgba(12,13,19,.9));border:1px solid rgba(255,255,255,.07);color:#dfe4ee;clip-path:polygon(0 0,100% 0,97% 100%,0 100%)}
+.sb em{font-style:italic;font-weight:900;font-size:24px;color:#ff7a2f;text-shadow:0 0 12px rgba(255,100,30,.45);text-align:center}
+.sb b{display:block;font-size:13.5px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb small{font-size:11px;color:#8f98ab}
+.sb i{font-style:normal;color:#5ef095;text-align:center}
+.sb.lock{opacity:.5}.sb.lock em{color:#6b7385;text-shadow:none}
+.sb.next{border-color:rgba(255,140,60,.55);box-shadow:0 0 0 1px rgba(255,140,60,.25),0 0 18px rgba(255,100,30,.18)}.sb.next i{color:#ffb04a;animation:sbp 1.2s ease-in-out infinite}
+@keyframes sbp{50%{opacity:.35}}
+.sb.on{background:linear-gradient(100deg,rgba(255,110,40,.28),rgba(20,12,10,.92));border-color:#ff8a3d}
+.s-card{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px 14px;background:linear-gradient(150deg,rgba(28,30,42,.94),rgba(8,9,14,.96));border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.5);min-height:300px}
+.s-card::before{content:'';position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,var(--bc),transparent)}
+.s-card::after{content:'';position:absolute;right:-60px;top:-40px;width:260px;height:260px;background:radial-gradient(circle,color-mix(in srgb,var(--bc) 35%,transparent),transparent 70%);pointer-events:none}
+.s-rank{position:absolute;right:14px;top:-8px;font-size:120px;font-weight:900;font-style:italic;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.13);pointer-events:none}
+.s-head{display:flex;gap:14px;align-items:center;position:relative;z-index:1}
+.s-por{width:96px;height:96px;border-radius:14px;overflow:hidden;flex:0 0 auto;background:linear-gradient(160deg,color-mix(in srgb,var(--bc) 45%,#111),#0b0c12);border:2px solid var(--bc);box-shadow:0 0 22px color-mix(in srgb,var(--bc) 45%,transparent)}
+.s-por svg{width:100%;height:100%}
+.s-unk{width:100%;height:100%;display:grid;place-items:center;font-size:48px;font-weight:900;color:#3a3f4d}
+.s-head small{font-size:11px;letter-spacing:.14em;color:#ff9a4d;font-weight:800}
+.s-head h2{margin:2px 0;font-size:clamp(24px,4vw,38px);font-style:italic;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.s-head p{margin:0;color:#aab2c3;font-size:13px}
+.s-bio{position:relative;z-index:1;margin:10px 0 8px;color:#cfd5e0;font-size:13px;line-height:1.45;border-inline-start:3px solid var(--bc);padding-inline-start:10px}
+.s-car{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,200,80,.35);margin-bottom:8px}
+.s-car b{font-size:14px}.s-car em{margin-inline-start:auto;font-style:normal;font-size:11px;font-weight:800;color:#ffc65a;letter-spacing:.06em;text-transform:uppercase}
+.s-steps{position:relative;z-index:1;display:grid;gap:5px}
+.sstep{display:grid;grid-template-columns:28px 1fr auto;gap:9px;align-items:center;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.sstep i{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-weight:900;background:rgba(255,255,255,.08);transform:skewX(-8deg)}
+.sstep b{display:block;font-size:13px}.sstep small{font-size:11px;color:#8f98ab}.sstep u{text-decoration:none;font-weight:800;font-size:12px;color:#ffc65a}
+.sstep.ok i{background:rgba(57,224,122,.2);color:#5ef095}.sstep.ok{opacity:.75}
+.sstep.cur{border-color:rgba(255,140,60,.5);background:rgba(255,110,40,.1)}.sstep.cur i{background:linear-gradient(135deg,#ff7a18,#ffb04a);color:#1a0d03}
+.sstep.lock{opacity:.45}
+.s-btns{position:relative;z-index:1;display:flex;gap:8px;margin-top:10px}
+.s-btns button{border-radius:12px;min-height:42px;padding:6px 14px;font-weight:800}
+.s-replay{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe4ee}
+.s-go{flex:1;font-style:italic;letter-spacing:.04em}
+.s-card.locked{filter:saturate(.3)}
+@media (max-height:460px){.s-card{padding:10px 12px}.s-bio{margin:6px 0}.s-por{width:72px;height:72px}.s-list{max-height:calc(100vh - 120px)}.s-rank{font-size:90px}}
+@media (max-width:640px){.s-grid{grid-template-columns:1fr}.s-list{max-height:none;flex-direction:row;overflow-x:auto}.sb{min-width:170px}}
+/* bouton du menu principal */
+.nbtn.story{position:relative;border-color:rgba(255,120,40,.6)!important;background:linear-gradient(100deg,rgba(255,90,20,.32),rgba(30,12,8,.85))!important}
+.nbtn.story::after{content:'NEW';position:absolute;top:-7px;inset-inline-end:8px;font-size:9px;font-weight:900;letter-spacing:.1em;padding:2px 6px;border-radius:6px;background:#ff3b30;color:#fff}
+/* résultats */
+.storyres{margin:6px 0 4px;padding:8px 12px;border-radius:10px;display:flex;flex-direction:column;gap:2px;font-size:13px;border:1px solid}
+.storyres b{font-style:italic;letter-spacing:.06em}
+.storyres.ok{background:rgba(255,120,40,.12);border-color:rgba(255,140,60,.45);color:#ffd2a8}.storyres.ko{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#c4cad6}
+/* scène cinématique */
+#storycut{position:fixed;inset:0;z-index:9999;display:none;cursor:pointer;color:#fff;background:#05060a;-webkit-user-select:none;user-select:none}
+#storycut.on{display:block;animation:scin .35s ease}
+@keyframes scin{from{opacity:0}}
+.sc-sky{position:absolute;inset:0;background:radial-gradient(90% 70% at 70% 30%,rgba(255,110,40,.22),transparent 60%),radial-gradient(70% 60% at 20% 80%,rgba(40,120,255,.18),transparent 60%),linear-gradient(#0a0b14,#140a10)}
+/* ancienne silhouette CSS remplacée par le SVG */
+.sc-sky::after{display:none;content:'';position:absolute;left:0;right:0;bottom:12%;height:34%;background:
+ radial-gradient(circle at 18% 100%,#000 0 9%,transparent 9.2%) ,
+ linear-gradient(transparent 55%,#000 55%) ;opacity:.85;
+ -webkit-mask:linear-gradient(90deg,#000 0 6%,transparent 6% 7%,#000 7% 13%,transparent 13% 14%,#000 14% 22%,transparent 22% 23%,#000 23% 30%,transparent 30% 31%,#000 31% 44%,transparent 44% 45%,#000 45% 58%,transparent 58% 59%,#000 59% 71%,transparent 71% 72%,#000 72% 86%,transparent 86% 87%,#000 87%)}
+.sc-bar{position:absolute;left:0;right:0;height:9vh;background:#000;z-index:2}
+.sc-city{position:absolute;left:0;right:0;bottom:9vh;width:100%;height:62%;z-index:1}
+.sc-lights{position:absolute;left:0;right:0;bottom:calc(9vh + 2px);height:14px;z-index:1;overflow:hidden}
+.sc-lights i{position:absolute;bottom:2px;width:22vw;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#ff3b2f 70%,#fff2 100%);filter:blur(1px);box-shadow:0 0 14px #ff3b2f;animation:scl 2.6s linear infinite}
+.sc-lights i:nth-child(2){bottom:7px;background:linear-gradient(270deg,transparent,#fff 70%,#fff2 100%);box-shadow:0 0 16px #cfe3ff;animation:scr2 1.9s linear infinite;animation-delay:.6s}
+.sc-lights i:nth-child(3){animation-duration:3.4s;animation-delay:1.4s}
+@keyframes scl{from{left:-25vw}to{left:105vw}}@keyframes scr2{from{left:105vw}to{left:-25vw}}.sc-bar.t{top:0}.sc-bar.b{bottom:0}
+.sc-place{position:absolute;z-index:3;top:calc(9vh + 14px);inset-inline-start:22px;font-weight:900;font-style:italic;letter-spacing:.18em;font-size:clamp(13px,2.2vw,18px);display:flex;align-items:center;gap:10px;animation:scpl .6s ease}
+.sc-place i{width:28px;height:4px;background:linear-gradient(90deg,#ff5a1f,#ffc04a);transform:skewX(-20deg)}
+@keyframes scpl{from{opacity:0;transform:translateX(-20px)}}
+.sc-box{position:absolute;z-index:3;left:50%;bottom:calc(9vh + 18px);transform:translateX(-50%);width:min(860px,92vw);display:flex;gap:14px;align-items:center;padding:12px 16px;border-radius:14px;background:linear-gradient(100deg,rgba(14,15,22,.92),rgba(14,15,22,.78));border:1px solid rgba(255,255,255,.1);border-inline-start:4px solid var(--sc);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:scbx .35s ease}
+@keyframes scbx{from{opacity:0;transform:translate(-50%,12px)}}
+.sc-por{width:84px;height:84px;flex:0 0 auto;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 40%,#111),#0b0c12);border:2px solid var(--sc)}
+.sc-por svg{width:100%;height:100%}
+.sc-ico{width:100%;height:100%;display:grid;place-items:center;font-size:34px;color:#9aa3b5}
+.sc-box.narr .sc-por{display:none}.sc-box.narr p{font-style:italic;color:#d9dde6}
+.sc-txt b{display:block;font-size:12px;letter-spacing:.14em;color:var(--sc);font-weight:900;margin-bottom:4px}
+.sc-txt p{margin:0;font-size:clamp(14px,2.3vw,18px);line-height:1.4}
+.sc-foot{position:absolute;z-index:3;bottom:calc(9vh - 34px);left:0;right:0;display:flex;align-items:center;justify-content:center;gap:16px;font-size:11px;color:#7e8799}
+.sc-foot em{font-style:normal;animation:sbp 1.4s ease-in-out infinite}
+.sc-skip{position:absolute;inset-inline-end:18px;border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#dfe4ee;font-size:11px;font-weight:800;letter-spacing:.1em}
+@media (max-height:460px){.sc-bar{height:7vh}.sc-por{width:64px;height:64px}.sc-box{padding:9px 12px;bottom:calc(7vh + 14px)}.sc-place{top:calc(7vh + 8px)}.sc-foot{bottom:calc(7vh - 30px)}}
 </style>
 </body>
 </html>

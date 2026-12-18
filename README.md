@@ -409,3 +409,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Contact flanc contre flanc : poussée proportionnelle à l'enfoncement (plus de vibration quand on frôle une voiture), le joueur est moins bousculé
 - Roulis de caisse plus posé (−37 % d'à-coups)
 - Mesures (pilote automatique aux flèches, 24 s) : glisse latérale moyenne −20 à −52 %, glisse maxi au Kef 14,4 → 4,2 m/s
+
+## V330 — Mode HISTOIRE « Les 10 de Tunis »
+- Nouvelle campagne scénarisée (bouton HISTOIRE du menu) : Le Pacha a gagné le garage de la famille dans une course truquée (durite de nitro sabotée). Seddik et Joud doivent battre, un par un, les dix rois de la route tunisienne pour le défier
+- 10 boss originaux, chacun avec sa ville, son surnom, son portrait, sa voiture et sa biographie : Zouz Roues (Sfax), La Mouette (Bizerte), El Hout (Sousse), Sultane (Hammamet), Chergui (Douz), Le Professeur (Kairouan), Djerbi (Djerba), La Panthère (Monastir), Le Docteur (Carthage), Le Pacha (Tunis — La Marsa)
+- 30 épreuves : 2 épreuves par chapitre (course de rue ou évasion face à la Brigade Rapide de la capitaine Hédia), puis un DUEL en tête-à-tête contre le boss sur son circuit (nuit ou pluie selon le chapitre). Victoire = sa carte grise : sa voiture rejoint le garage
+- Scènes cinématiques : prologue, présentation de chaque boss, fin de chapitre et épilogue — bandes cinéma, silhouette de ville tunisienne (minaret, coupoles, palmiers), feux de voitures, portraits, en français, anglais et arabe/derja
+- Écran « Les 10 » : classement 1 à 10 (boss inconnus tant que le précédent n'est pas battu), jauge de réputation, fiche du boss, épreuves avec gains, bouton « Revoir la scène »

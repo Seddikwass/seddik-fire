@@ -1,39 +1,5 @@
 # Seddik Fire
 
-## v3.59 — Tenues de saison
-- Bandana rouge de corsaire (rang Argent de Tozeur) et turban doré de garde du Bey (rang Couronne d’Hannibal), portés par ton personnage en jeu.
-- Bouton « 🎽 Tenue » dans le lobby ; les deux tenues ajoutées aux récompenses de la Saison 1.
-
-## v3.58 — Classement de partie
-- Bouton « 📋 Classement » sur l’écran de fin : tous les combattants avec place, éliminations, dégâts, temps de survie et qui les a éliminés.
-- Ta ligne est surlignée ; meilleurs scores en vert ; les survivants restants marqués « en vie ».
-
-## v3.57 — Quai équitable
-- 6 cibles d’entraînement (rouge et blanc) sur le quai : 2 balles pour en faire tomber une, score annoncé au décollage.
-- Les objets autour du quai sont mis de côté pendant l’attente puis remis en place.
-- Au décollage, armes, munitions, vie et protections reviennent à l’état du début : tout le monde part à égalité.
-
-## v3.56 — Quai de départ
-- Avant le décollage, 20 secondes à terre sur la côte avec 14 autres combattants (noms affichés, ils marchent et tournent sur place).
-- L’avion, le chrono de la zone et le temps de partie attendent ; bouton « Embarquer maintenant ».
-- À la fin du compte à rebours, tout le monde monte dans l’avion.
-
-## v3.55 — Saison 1 et fin de l’histoire
-- Saison 1 « Le Tournoi du Bey » jusqu’au 31 mars 2027 : compte à rebours dans le lobby.
-- Récompenses selon le meilleur rang : parachute drapeau tunisien (Or), fumée rouge et blanche (Platine), cadre doré (Diamant), couronne (Conquérant).
-- Cinématique de fin après les 3 missions du chapitre 5 : le Bey enlève son masque… ; à revoir depuis la fenêtre Saison.
-
-## v3.54 — Missions d’histoire
-- 3 missions par chapitre (survie, éliminations, ksour de Djerba, désert, véhicule, reliques, sièges d’entreprise, rang Couronne…).
-- Réussir les 3 missions débloque tout de suite le chapitre suivant.
-- Missions affichées dans la fenêtre Histoire, sur la carte de chapitre et à l’écran de fin.
-
-## v3.53 — Battle royale tunisien
-- Histoire « Le Tournoi du Bey » en 5 chapitres débloqués en jouant ; carte de chapitre au début de chaque partie ; messages de Radio Seddik.
-- 8 rangs avec 5 divisions (V→I) : Bronze de Dougga, Argent de Tozeur, Or de Carthage, Platine de Kairouan, Diamant de Djerba, Couronne d’Hannibal, As de Seddik, Conquérant de Carthage ; emblème de rang dans le lobby.
-- Image réaliste par défaut (couleurs naturelles), bouton pour revenir aux couleurs vives.
-- Écran de fin : « Mabrouk ! Couscous pour le champion ! » ou « Ma3lich… la prochaine sera la bonne ».
-
 ## v3.52 — Moins d’animaux
 - Oiseaux dans le ciel : 3 au maximum (au lieu de 8).
 - Pigeons sur les toits : 1 bâtiment sur 10 (au lieu de 4), 1 à 3 pigeons.

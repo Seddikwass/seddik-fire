@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.64 — Style Free Fire
+- Image façon Free Fire activée par défaut : couleurs vives, plein soleil, verts et turquoises éclatants, peu de vignette, plus de brume du matin.
+- Bouton « 🔥 Style Free Fire » dans le lobby pour revenir à l’ancien rendu.
+
 ## v3.63 — Personnages éclairés
 - Ombre de contact douce sous chaque combattant.
 - Liseré de lumière du côté du soleil (chaud, puis orangé au coucher ; bleuté la nuit).

@@ -18,6 +18,6 @@ function veil(){/* voile global à l'écran : le lointain se perd dans la brume 
 function tick(){if(game.mode!=='play'||!player)return;if(FG.on&&!FG.said&&matchT>6&&player.alive&&!player.inPlane&&okF(player.x,player.y)){FG.said=1;sysFeed('🌫️ '+SL('Brume du matin : on y voit mal… écoute les pas et avance prudemment','Morning mist: visibility is poor… listen for footsteps and move carefully','ضباب الصباح: الرؤية ضعيفة… اسمع الخطوات وتقدّم بحذر'),5,'alert')}veil()}
 {const _k=kill;kill=function(t,src,wn){const r=_k.apply(this,arguments);try{if(src===player&&t!==player&&!FG.bonus&&dens()>.3&&okF(player.x,player.y)){FG.bonus=1;if(!(MDcur&&MDcur.nostat))addXp(30);sysFeed('🌫️ '+SL('Chasseur dans la brume · +30 XP','Hunter in the mist · +30 XP','صيّاد في الضباب · +30 XP'),3,'tip')}}catch(e){}return r}}
 {const _b=drawBirds;drawBirds=function(){try{fog()}catch(e){}return _b.apply(this,arguments)}}
-{const _s=startMatch;startMatch=function(){FG.on=Math.random()<.35;FG.said=0;FG.bonus=0;return _s.apply(this,arguments)}}
+{const _s=startMatch;startMatch=function(){FG.on=stats.ffLook!==0?0:Math.random()<.35;FG.said=0;FG.bonus=0;return _s.apply(this,arguments)}}
 setInterval(()=>{try{tick()}catch(e){}},250);
 }

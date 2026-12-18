@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.57 — Quai équitable
+- 6 cibles d’entraînement (rouge et blanc) sur le quai : 2 balles pour en faire tomber une, score annoncé au décollage.
+- Les objets autour du quai sont mis de côté pendant l’attente puis remis en place.
+- Au décollage, armes, munitions, vie et protections reviennent à l’état du début : tout le monde part à égalité.
+
 ## v3.56 — Quai de départ
 - Avant le décollage, 20 secondes à terre sur la côte avec 14 autres combattants (noms affichés, ils marchent et tournent sur place).
 - L’avion, le chrono de la zone et le temps de partie attendent ; bouton « Embarquer maintenant ».

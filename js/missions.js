@@ -97,6 +97,8 @@ export class Missions {
   async start(m) {
     if (G.jobs && G.jobs.active) G.jobs.stop(null);
     this.active = m; G.hud.blips = [];
+    const st = this.stats = { t0: G.time, money0: G.save.money, crashes: 0, top: 0, wanted: 0 };
+    const onCr = (e) => { if (e.impact > 5 && (!e.v || e.v.driver === 'player')) st.crashes++; }; G.events.on('crash', onCr);
     const CH = { filature: 3, chantier: 4, rallye: 5, jasmin: 6 }[m.id];
     if (CH) { const c = CHAPTERS[CH - 1]; G.hud.chapter(`Chapitre ${c.n}`, c.title, c.sub); await this.wait(5); }
     G.hud.banner(m.title, 'Mission');
@@ -108,7 +110,17 @@ export class Missions {
       if (m.id === 'cavale') setTimeout(() => G.hud.chapter('Chapitre 2', 'Les 24 gouvernorats', 'Prends le louage, livre la spécialité de 3 gouvernorats, puis reviens à Gabès.'), 3500);
     } catch (e) {
       if (!(e instanceof Abort)) console.error(e);
-      G.sfx.bad(); G.hud.banner('Mission ratée', e.message || '', '#d6402c');
+      G.sfx.bad(); G.hud.missionResult(false, m.title, [], null, e.message || '');
+    }
+    G.events.off('crash', onCr);
+    if (ok) {
+      const sec = Math.round(G.time - st.t0), earned = G.save.money - st.money0;
+      const medal = st.crashes <= 1 && st.wanted === 0 ? 'or' : st.crashes <= 4 && st.wanted <= 1 ? 'argent' : 'bronze';
+      G.save.medals = G.save.medals || {}; const rank = { bronze: 1, argent: 2, or: 3 };
+      if (!G.save.medals[m.id] || rank[medal] > rank[G.save.medals[m.id]]) G.save.medals[m.id] = medal;
+      writeSave();
+      G.hud.missionResult(true, m.title, [['Temps', `${Math.floor(sec / 60)} min ${String(sec % 60).padStart(2, '0')} s`], ['Gains', `${earned >= 0 ? '+' : ''}${earned} DT`], ['Vitesse max', `${Math.round(st.top)} km/h`], ['Chocs', st.crashes], ['Police', st.wanted ? '★'.repeat(st.wanted) : 'aucune']], medal);
+      if (G.social) G.social.missionDone(m, { medal });
     }
     this.cleanup(); this.active = null;
     if (ok && m.then) { const nx = this.STORY.find((x) => x.id === m.then); if (nx && !G.save.done[nx.id]) setTimeout(() => { if (!this.active) this.start(nx); }, 4500); }
@@ -121,7 +133,10 @@ export class Missions {
     const pl = this.player, p = pl.vehicle ? pl.vehicle.pos : pl.pos;
     this.marker.rotation.y += dt; if (this.marker.arrow) this.marker.arrow.position.y = 4.2 + Math.sin(G.time * 3) * 0.3;
     if (this.timeLeft != null && !G.paused && !G.hud.dlg) { this.timeLeft -= dt; G.hud.timer(this.timeLeft); if (this.timeLeft <= 0) { this.timeLeft = null; this.fail('Le temps est écoulé.'); } }
-    if (this.active) this.updExtras(dt);
+    if (this.active) {
+      this.updExtras(dt);
+      if (this.stats) { const v = pl.vehicle; if (v) this.stats.top = Math.max(this.stats.top, v.speed * 3.6); this.stats.wanted = Math.max(this.stats.wanted, G.police ? G.police.level : 0); }
+    }
     if (!G.hud.dlg) for (const w of this.waits.slice()) { let ok = false; try { ok = w.fn(dt); } catch (e) { console.error(e); } if (ok) { this.waits.splice(this.waits.indexOf(w), 1); w.res(); } }
     // givers
     const nx = this.next();

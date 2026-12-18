@@ -248,7 +248,7 @@ export class Vehicle {
       if (G.hud) { if (was >= 30 && this.hp < 30 && this.hp > 0) G.hud.toast('Le moteur fume', 'Passe au garage pour le réparer.'); if (this.hp <= 0) G.hud.toast('Moteur en panne', 'Cette voiture ne roule plus. Trouve-en une autre ou fais livrer la tienne.'); }
     }
     if (G.sfx) G.sfx.crash(impact);
-    if (G.events) G.events.emit('crash', { impact, other });
+    if (G.events) G.events.emit('crash', { impact, other, v: this });
     G.shake = Math.max(G.shake || 0, Math.min(0.6, impact * 0.05));
   }
   sync(dt, W) {

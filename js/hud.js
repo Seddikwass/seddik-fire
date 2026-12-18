@@ -62,7 +62,19 @@ export class Hud {
     if (G.sfx && G.sfx.ok) G.sfx.ok();
     return new Promise((res) => { setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('in', 'out'); res(); }, 700); }, ms); });
   }
+  // écran de fin de mission (à la GTA) : titre, statistiques, médaille
+  missionResult(ok, title, rows = [], medal = null, reason = '') {
+    let el = document.getElementById('mresult');
+    if (!el) { el = document.createElement('div'); el.id = 'mresult'; document.body.appendChild(el); }
+    const M = { or: ['🥇', 'Or'], argent: ['🥈', 'Argent'], bronze: ['🥉', 'Bronze'] }[medal];
+    el.className = ok ? 'ok' : 'ko';
+    el.innerHTML = `<div class="mr-band"><small>${ok ? 'نجحت المهمة' : 'فشلت المهمة'}</small><h2>${ok ? 'Mission réussie' : 'Mission ratée'}</h2><p>${title}</p></div>
+      ${ok ? `<ul>${rows.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('')}</ul>${M ? `<div class="mr-medal">${M[0]} <b>Médaille ${M[1]}</b></div>` : ''}` : `<p class="mr-why">${reason}</p><p class="mr-hint">Retourne voir la personne qui t’a confié la mission pour réessayer.</p>`}`;
+    el.hidden = false; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); document.body.classList.add('mresult-on');
+    clearTimeout(this._mr); this._mr = setTimeout(() => { el.classList.remove('show'); document.body.classList.remove('mresult-on'); setTimeout(() => { el.hidden = true; }, 600); }, ok ? 6500 : 4500);
+  }
   banner(big, small = '', color = '#f2c21b') {
+    if (big === 'Mission réussie' || big === 'Mission ratée') return; // remplacés par l'écran de fin de mission
     const b = this.el.banner; b.innerHTML = `<h2 style="color:${color}">${big}</h2><p>${small}</p>`; b.hidden = false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
     clearTimeout(this._bt); this._bt = setTimeout(() => { b.hidden = true; }, 4200);
   }

@@ -10,6 +10,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GradeShader, CinemaShader } from './grade.js';
 import { DayNight } from './daynight.js';
 import { Phone } from './phone.js';
+import { Social } from './social.js';
+import { Side } from './side.js';
 import { Weather } from './weather.js';
 import { Gps } from './gps.js';
 import { Fx } from './fx.js';
@@ -161,6 +163,7 @@ async function boot() {
   G.camera = camera;
   G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : mid ? 28 : 20);
   G.missions = new Missions(scene, W, G.player);
+  G.social = new Social(); G.side = new Side(scene, W, G.missions);
   G.garage = new Garage(scene, W);
   G.stunts = new Stunts(scene, W);
   G.photo = new Photo(camera, renderer, W);
@@ -372,7 +375,7 @@ async function boot() {
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
-      if (live) { G.missions.update(dt); G.jobs.update(dt); G.garage.update(dt); }
+      if (live) { G.missions.update(dt); G.side.update(dt); G.social.update(dt); G.jobs.update(dt); G.garage.update(dt); }
       G.fx.update(live ? dt : 0, camera, 1 - 0.75 * G.daynight.night);
     } else { // title: slow orbit over the corniche
       // slow crane over the corniche, sun behind the camera (golden hour light on the façades)

@@ -193,3 +193,41 @@ body.is-touch .toast { max-width: 280px; padding: 6px 12px; } body.is-touch .toa
 @media (max-height: 430px) { body.is-touch .thero { right: 30vw; height: 96vh; } body.is-touch .tcard { z-index: 2; } }
 .tglow { position: absolute; right: 0; top: 0; bottom: 0; width: 56vw; pointer-events: none; background: radial-gradient(ellipse 60% 70% at 62% 58%, rgba(255,61,110,.38), rgba(255,138,61,.16) 45%, transparent 70%), linear-gradient(270deg, rgba(10,6,20,.55), transparent 70%); animation: heroin 1.4s both; }
 .thero { filter: drop-shadow(-8px 0 0 rgba(255,61,110,.0)); }
+
+/* ---------- Écran de fin de mission (à la GTA) ---------- */
+#mresult { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .5s; }
+#mresult.show { opacity: 1; }
+#mresult .mr-band { width: 100%; text-align: center; padding: 18px 0 14px; background: linear-gradient(90deg, transparent, rgba(10,6,24,.82) 18%, rgba(10,6,24,.82) 82%, transparent); transform: scaleY(.2); transition: transform .45s cubic-bezier(.2,1.4,.4,1); }
+#mresult.show .mr-band { transform: none; }
+#mresult .mr-band small { display: block; font: 700 18px Cairo, sans-serif; color: #ffd166; letter-spacing: .05em; }
+#mresult h2 { margin: 0; font: 400 clamp(44px, 7vw, 84px)/1 'Bebas Neue', Lalezar, sans-serif; letter-spacing: .04em; color: #f2c21b; text-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 40px rgba(242,194,27,.35); }
+#mresult.ko h2 { color: #ff4d3a; text-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 40px rgba(255,77,58,.35); }
+#mresult .mr-band p { margin: 6px 0 0; font: 700 18px Cairo, sans-serif; color: #fff; opacity: .9; }
+#mresult ul { list-style: none; margin: 14px 0 0; padding: 12px 22px; min-width: min(380px, 80vw); background: rgba(10,6,24,.72); border-radius: 14px; backdrop-filter: blur(6px); }
+#mresult li { display: flex; justify-content: space-between; gap: 30px; font: 600 16px Cairo, sans-serif; color: #e9e4f5; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.08); opacity: 0; transform: translateX(-12px); animation: mrRow .4s forwards; }
+#mresult li:nth-child(2) { animation-delay: .12s } #mresult li:nth-child(3) { animation-delay: .24s } #mresult li:nth-child(4) { animation-delay: .36s } #mresult li:nth-child(5) { animation-delay: .48s }
+#mresult li b { color: #fff; font-family: 'Bebas Neue', Cairo, sans-serif; font-size: 20px; letter-spacing: .04em; }
+#mresult .mr-medal { margin-top: 12px; font: 700 20px Cairo, sans-serif; color: #fff; background: rgba(242,194,27,.18); border: 1px solid rgba(242,194,27,.6); padding: 6px 18px; border-radius: 30px; animation: mrPop .5s .7s both; }
+#mresult .mr-why { font: 700 20px Cairo, sans-serif; color: #fff; margin: 14px 0 4px; text-shadow: 0 2px 6px #000; }
+#mresult .mr-hint { font: 600 14px Cairo, sans-serif; color: #e9e4f5; opacity: .85; margin: 0; text-shadow: 0 2px 6px #000; }
+@keyframes mrRow { to { opacity: 1; transform: none; } }
+@keyframes mrPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@media (max-height: 430px) { #mresult h2 { font-size: 42px; } #mresult ul { padding: 6px 16px; margin-top: 6px; } #mresult li { font-size: 13px; padding: 1px 0; } #mresult li b { font-size: 15px; } }
+
+/* ---------- Tounsigram ---------- */
+#phone .tg-logo { font: 400 30px/1 Lalezar, Cairo, sans-serif; letter-spacing: .02em; margin: 6px 0 10px; background: linear-gradient(90deg, #ffd166, #ff3d6e, #9b5de5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#phone .tg-me { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.28); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+#phone .tg-me > span, #phone .tg header span { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff3d6e; flex: none; }
+#phone .tg-me div { flex: 1; display: flex; flex-direction: column; } #phone .tg-me small, #phone .tg small { opacity: .7; font-size: 11px; }
+#phone .tg-me p { margin: 0; text-align: center; display: flex; flex-direction: column; } #phone .tg-me p b { font: 400 22px/1 'Bebas Neue', Cairo, sans-serif; }
+#phone .tg { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#phone .tg li { background: rgba(10,6,24,.42); border-radius: 16px; padding: 10px 12px; }
+#phone .tg header { display: grid; grid-template-columns: 38px 1fr; grid-template-rows: auto auto; column-gap: 8px; padding: 0 0 6px; opacity: 1; font-size: 13px; }
+#phone .tg header span { grid-row: span 2; width: 34px; height: 34px; font-size: 17px; }
+#phone .tg p { margin: 2px 0 4px; font-size: 13px; line-height: 1.45; } #phone .tg em { font-style: normal; color: #7fd3ff; font-size: 12px; }
+#phone .tg footer { font-size: 11px; opacity: .75; margin-top: 6px; }
+#camflash { position: fixed; inset: 0; background: #fff; z-index: 60; pointer-events: none; opacity: 0; }
+#camflash.on { animation: camflash .5s ease-out; }
+@keyframes camflash { 0% { opacity: .95 } 100% { opacity: 0 } }
+body.mresult-on #toasts, body.mresult-on #objective, body.mresult-on #banner { opacity: 0 !important; transition: opacity .3s; }
+body.phone-on #mresult { display: none; }

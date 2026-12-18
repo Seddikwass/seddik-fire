@@ -142,3 +142,12 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 - **Locomotion fluide** : repos, marche et course Mixamo sont mélangés en continu selon la vitesse, avec la même phase de pas (plus de « saut » d'animation, pas de glissement). Inertie (accélération/freinage progressifs), vitesse de rotation limitée (virages plus larges en courant, ralentissement pour un demi-tour) et inclinaison du corps dans les virages.
 - **Motos** : vraie pose de pilote (buste penché, mains au guidon, pieds sur les repose-pieds) attachée à la moto ; direction plus douce à haute vitesse ; inclinaison physique dans les virages (tan θ = v·ω/g, jusqu'à ~43°) ; béquille à l'arrêt. Nouvelle Moto 125 roadster (carénage fuselé, selle étagée, radiateur, fourche inversée dorée, mono-amortisseur, phare LED).
 - **La Gazelle** devient une vraie sportive 3D détaillée (habitacle, jantes, freins, feux qui s'allument la nuit, peinture modifiable au garage) — modèle « Ferrari 458 Italia » de vicent091036 (CC BY 4.0), logos retirés. Exposée en vitrine sur la corniche. Décodeur Draco dans `lib/draco/`.
+
+## Étape 21 — Tounsigram, Rencontres et écran de fin de mission
+
+- **Écran de fin de mission** (à la GTA) : « Mission réussie / نجحت المهمة » avec temps, gains, vitesse max, chocs, niveau de police et **médaille** (or / argent / bronze, la meilleure est gardée). « Mission ratée » affiche la raison.
+- **Tounsigram** (`js/social.js`), nouvelle app du téléphone : le réseau social de Gabès. Publications d'ambiance (météo, Ultras du Stade Gabésien, oasis de Chenini, café, souk), publications débloquées par chaque mission de l'histoire, réactions en direct (poursuites de police, arrestations, missions réussies), abonnés de Seddik qui montent, notifications.
+- **Rencontres** (`js/side.js`) : 3 missions secondaires marquées d'un « ? » jaune, après la première mission :
+  - *Le voleur de harissa* (Am Salah, près du Souk Jara) : poursuite d'une mobylette dans les rues, 120 DT.
+  - *Gabès en trois photos* (Amira, place de l'Horloge) : photographier la mosquée Sidi Boulbaba, le port et la station louage, 90 DT.
+  - *Le gâteau de mariage* (Tante Sonia, près du Hammam El Bey) : livrer un gâteau à 7 étages, chronométré, sans chocs ni virages brutaux, jusqu'à 180 DT.

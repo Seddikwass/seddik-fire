@@ -56,6 +56,7 @@ export class Phone {
       body = `<div class="wall"><p class="hour">${this.time()}</p><p class="place">${esc(V.fr || V.name)}${G.weather ? ` · ${G.weather.label()} ${esc(G.weather.name())}` : ""}</p></div>
         <nav class="apps">
           <button data-app="sms"><i>💬</i>Messages${n ? `<em>${n}</em>` : ''}</button>
+          <button data-app="social"><i>📷</i>Tounsigram${G.save.unread ? `<em>${G.save.unread}</em>` : ''}</button>
           <button data-app="missions"><i>🎯</i>Missions</button>
           <button data-app="passport"><i>🛂</i>Passeport</button>
           <button data-app="map"><i>🗺️</i>Carte</button>
@@ -67,6 +68,8 @@ export class Phone {
           <button data-app="settings"><i>⚙️</i>Réglages</button>
         </nav>
         <button class="close" data-app="close">Fermer (Tab)</button>`;
+    } else if (this.app === 'social') {
+      body = `${back}${G.social ? G.social.render() : ''}`;
     } else if (this.app === 'sms') {
       body = `${back}<h3>Messages</h3><ul class="sms">${this.messages().map(([who, txt]) => `<li><b>${esc(who)}</b><p>${esc(txt)}</p></li>`).join('')}</ul>`;
     } else if (this.app === 'missions') {
@@ -129,6 +132,8 @@ export class Phone {
     if (d.arene && !d.jasmin) out.push(['Yasmine', 'Belkhodja file vers la route de Tunis ! Ne le laisse pas partir !']);
     if (d.jasmin) out.push(['Zohra', 'Tout le quartier parle de toi. Merci, Gladiateur.'], ['Hamza', 'Entraînement au club demain à 7 h. Je ramène les petits du quartier.']);
     if (loc >= 24) out.push(['Moncef', 'Les 24 gouvernorats ! Même moi, je ne les ai pas tous faits.']);
+    if (d.brik && G.side && G.side.list.some((x) => !d[x.id])) out.push(['Gabès Info', 'Des habitants ont besoin d’un coup de main : cherche les « ? » jaunes sur la carte (Rencontres).']);
+    if (G.save.unread) out.push(['Tounsigram', `${G.save.unread} nouvelle(s) publication(s) sur ton fil. Ouvre l’app Tounsigram.`]);
     out.push(['Ommi', 'Mange bien et appelle ta mère de temps en temps.']);
     return out;
   }

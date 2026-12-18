@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.55 — Saison 1 et fin de l’histoire
+- Saison 1 « Le Tournoi du Bey » jusqu’au 31 mars 2027 : compte à rebours dans le lobby.
+- Récompenses selon le meilleur rang : parachute drapeau tunisien (Or), fumée rouge et blanche (Platine), cadre doré (Diamant), couronne (Conquérant).
+- Cinématique de fin après les 3 missions du chapitre 5 : le Bey enlève son masque… ; à revoir depuis la fenêtre Saison.
+
 ## v3.54 — Missions d’histoire
 - 3 missions par chapitre (survie, éliminations, ksour de Djerba, désert, véhicule, reliques, sièges d’entreprise, rang Couronne…).
 - Réussir les 3 missions débloque tout de suite le chapitre suivant.

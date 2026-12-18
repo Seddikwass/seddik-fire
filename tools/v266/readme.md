@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.56 — Quai de départ
+- Avant le décollage, 20 secondes à terre sur la côte avec 14 autres combattants (noms affichés, ils marchent et tournent sur place).
+- L’avion, le chrono de la zone et le temps de partie attendent ; bouton « Embarquer maintenant ».
+- À la fin du compte à rebours, tout le monde monte dans l’avion.
+
 ## v3.55 — Saison 1 et fin de l’histoire
 - Saison 1 « Le Tournoi du Bey » jusqu’au 31 mars 2027 : compte à rebours dans le lobby.
 - Récompenses selon le meilleur rang : parachute drapeau tunisien (Or), fumée rouge et blanche (Platine), cadre doré (Diamant), couronne (Conquérant).

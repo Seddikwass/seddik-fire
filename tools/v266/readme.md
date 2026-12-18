@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.59 — Tenues de saison
+- Bandana rouge de corsaire (rang Argent de Tozeur) et turban doré de garde du Bey (rang Couronne d’Hannibal), portés par ton personnage en jeu.
+- Bouton « 🎽 Tenue » dans le lobby ; les deux tenues ajoutées aux récompenses de la Saison 1.
+
 ## v3.58 — Classement de partie
 - Bouton « 📋 Classement » sur l’écran de fin : tous les combattants avec place, éliminations, dégâts, temps de survie et qui les a éliminés.
 - Ta ligne est surlignée ; meilleurs scores en vert ; les survivants restants marqués « en vie ».

@@ -2,7 +2,7 @@
 {
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 const END=new Date(2027,2,31,23,59,0).getTime();
-const RW=[{t:2,i:'🇹🇳',n:['Parachute drapeau tunisien','Tunisian flag parachute']},{t:3,i:'💨',n:['Fumée rouge et blanche en parachute','Red & white parachute smoke']},{t:4,i:'🛡️',n:['Cadre doré autour de l\'emblème','Golden emblem frame']},{t:7,i:'👑',n:['Couronne du Conquérant','Conqueror\'s crown']}];
+const RW=[{t:1,i:'🏴‍☠️',n:['Tenue de corsaire (bandana rouge)','Corsair outfit (red bandana)']},{t:2,i:'🇹🇳',n:['Parachute drapeau tunisien','Tunisian flag parachute']},{t:3,i:'💨',n:['Fumée rouge et blanche en parachute','Red & white parachute smoke']},{t:4,i:'🛡️',n:['Cadre doré autour de l\'emblème','Golden emblem frame']},{t:5,i:'👳',n:['Turban doré de garde du Bey','Bey guard golden turban']},{t:7,i:'👑',n:['Couronne du Conquérant','Conqueror\'s crown']}];
 const RKN=['Bronze de Dougga','Argent de Tozeur','Or de Carthage','Platine de Kairouan','Diamant de Djerba','Couronne d\'Hannibal','As de Seddik','Conquérant de Carthage'];
 const L2=a=>LANG==='fr'?a[0]:a[1];
 function best(){try{const t=self.SFRK(stats.rp).t;if((stats.s1best|0)<t){stats.s1best=t;saveStats()}}catch(e){}return stats.s1best|0}
@@ -48,6 +48,6 @@ function cine(){let el=document.getElementById('sfEndC');if(el)el.remove();el=do
     el.querySelector('.sk').onclick=()=>{clearTimeout(tm);i=SC.length;show()};el.querySelector('.nx').onclick=()=>{clearTimeout(tm);i++;show()};
     try{if(AC&&stats.sound&&vOK(.3)){const o=sOut(.25,0),t=AC.currentTime;tone(o,t,.9,'sine',i===4?220:110,i===4?330:110,.2)}}catch(e){}
     clearTimeout(tm);tm=setTimeout(()=>{i++;show()},i===4?3500:5200)};show();stats.endSeen=1;try{saveStats()}catch(e){}}
-self.SFCINE=cine;
+self.SFCINE=cine;self.SFS1={has,best};
 try{const _f=finish;finish=function(){const r=_f.apply(this,arguments);try{const M=self.SFMIS;if(M&&!stats.endSeen&&M.MS[4].every((_,i)=>M.isDone(4,i)))setTimeout(cine,4500)}catch(e){}return r}}catch(e){}
 }

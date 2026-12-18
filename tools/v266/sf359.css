@@ -1,0 +1,3 @@
+/* ===== v3.59 — Tenues de saison ===== */
+#sfOutB{display:block;margin:6px auto 0;padding:7px 14px;border-radius:999px;border:1px solid rgba(200,16,46,.6);background:rgba(0,0,0,.45);color:#ffb3b3;font:800 12px system-ui,sans-serif;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sfOutB:disabled{opacity:.6}

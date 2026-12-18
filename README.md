@@ -130,3 +130,9 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 - **Nouveau héros** : le personnage Mixamo fourni par Wassim (Ch06 : sweat à capuche noir, casquette, casque audio, baskets) remplace Seddik. Converti du FBX (54 Mo) en GLB optimisé de 2,5 Mo (textures 1024 px en WebP, cils retirés), dans `models/seddik.glb`.
 - **Animations transférées** automatiquement au chargement depuis le personnage de base vers son squelette Mixamo (`js/retarget.js`) : repos, marche, course, saut, saut en courant, coup de poing, applaudissements, assis, debout, chute. Toutes les missions (duel de lutte, cinématiques, épilogue) l’utilisent.
 - **Art clé façon jaquette GTA** : Seddik en grand sur l’écran titre et l’écran de chargement, avec un halo coucher de soleil.
+
+## Étape 19 — Mouvements Mixamo, véhicules et rues réalistes
+
+- **Seddik bouge avec de vraies captures de mouvement Mixamo** : repos, marche, course, discussion (pendant les dialogues) et danse (fin de l'histoire). Les clips sont dans `models/anims/` (squelettes seuls, sans maillage) et transférés au chargement sur le squelette de Seddik (`retargetClips(..., { mixamo: true })`). La cadence des pas suit la vitesse réelle (pas de glissement). Les passants Quaternius prennent aussi la pose de repos capturée.
+- **Carrosseries réalistes** (`js/carbody.js`) : profils latéraux extrudés et biseautés, passages de roues découpés, habitacle en retrait, vitres teintées avec montants, pare-brise et lunette, rétroviseurs, poignées chromées, calandre, plaques tunisiennes noires, phares étirés et feux LED arrière, jantes alliage 5 branches avec disques. Nouvelle **Moto 125** (cadre, réservoir, fourche dorée, carénage, échappement).
+- **Rues** : lignes de rive, plaques d'égout, rustines d'asphalte, potelets aux passages piétons, **feux tricolores** à chaque carrefour.

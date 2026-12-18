@@ -108,7 +108,7 @@ export function buildWorld(scene, V = ZARGA) {
     grass: std({ map: T.grass(), roughness: 1 }),
     stone: std({ map: T.stone(), roughness: 0.95 }),
     wood: std({ map: T.wood(), roughness: 0.9 }),
-    marks: std({ color: 0xf1efe6, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    marks: std({ color: 0xf1efe6, vertexColors: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
   W.M = M;
   for (const m of Object.values(M)) if (m.map) m.map.anisotropy = aniso;
@@ -304,6 +304,19 @@ export function buildWorld(scene, V = ZARGA) {
       const c = len / 2 - 2.2;
       for (let k = -5; k <= 5; k += 1.25) A.marks.push(horiz ? box(2.6, 0.02, 0.62, mx + end * c, 0.035, mz + k, '#fff') : box(0.62, 0.02, 2.6, mx + k, 0.035, mz + end * c, '#fff'));
     }
+    // détails réalistes : lignes de rive, plaques d'égout, rustines d'asphalte, traces de pneus, potelets
+    for (const sd of [-1, 1]) A.marks.push(horiz ? box(len - 9, 0.02, 0.14, mx, 0.034, mz + sd * 5.3, '#e9e6da') : box(0.14, 0.02, len - 9, mx + sd * 5.3, 0.034, mz, '#e9e6da'));
+    for (let k = 0; k < 2; k++) {
+      const s2 = (DR() - 0.5) * (len - 16), o = (DR() < 0.5 ? -1 : 1) * (1.5 + DR() * 2);
+      const px = horiz ? mx + s2 : mx + o, pz = horiz ? mz + o : mz + s2;
+      A.marks.push(cyl(0.36, 0.36, 0.02, 14, px, 0.036, pz, '#55545a'), cyl(0.3, 0.3, 0.024, 14, px, 0.037, pz, '#47464b'));
+      const pw = 1.5 + DR() * 3, pl = 2 + DR() * 5, ps = (DR() - 0.5) * (len - 14), po = (DR() - 0.5) * 8;
+      A.marks.push(horiz ? box(pl, 0.012, pw, mx + ps, 0.031, mz + po, '#4d4c51') : box(pw, 0.012, pl, mx + po, 0.031, mz + ps, '#4d4c51'));
+    }
+    for (const end of [-1, 1]) for (const sd of [-1, 1]) {
+      const c = len / 2 - 0.6, bx = horiz ? mx + end * c : mx + sd * 6.3, bz = horiz ? mz + sd * 6.3 : mz + end * c;
+      A.trim.push(cyl(0.09, 0.11, 0.9, 8, bx, 0.45, bz, '#2c2f33'), cyl(0.1, 0.1, 0.1, 8, bx, 0.78, bz, '#e9e9e6'));
+    }
     // street lamps
     for (let s = -len / 2 + 8, side = 1; s < len / 2 - 6; s += 22, side = -side) {
       const lx = horiz ? mx + s : mx + side * 6.8, lz = horiz ? mz + side * 6.8 : mz + s;
@@ -314,6 +327,15 @@ export function buildWorld(scene, V = ZARGA) {
   for (const n of W.nodes.values()) {
     const g = new THREE.PlaneGeometry(12, 12); g.rotateX(-Math.PI / 2); g.translate(n.x, 0.021, n.z); A.road.push(planarUV(g, 1 / 8));
     W.mapRects.push([n.x - 6, n.z - 6, 12, 12, '#5a5b61']);
+    // feux tricolores aux carrefours (3 branches et plus) + lignes d'arrêt
+    if (n.nbrs.length >= 3) for (const [cx, cz, ry] of [[6.6, 6.6, Math.PI], [-6.6, -6.6, 0], [6.6, -6.6, -Math.PI / 2], [-6.6, 6.6, Math.PI / 2]]) {
+      const x = n.x + cx, z = n.z + cz, fx = Math.sin(ry), fz = Math.cos(ry);
+      A.trim.push(cyl(0.07, 0.09, 3.6, 7, x, 1.8, z, '#2a2d31')); C.add(x - 0.15, x + 0.15, z - 0.15, z + 0.15, 'p');
+      A.trim.push(box(0.36, 1.05, 0.3, x + fx * 0.2, 3.25, z + fz * 0.2, '#1b1c1f', ry), box(0.42, 1.12, 0.04, x + fx * 0.06, 3.25, z + fz * 0.06, '#f2c21b', ry));
+      const lit = (DR() * 3) | 0;
+      [['#ff3b2f', '#4a1512'], ['#ffb12a', '#4a3612'], ['#2fe36f', '#123a1f']].forEach(([on, off], i) => A.trim.push(box(0.2, 0.2, 0.05, x + fx * 0.37, 3.58 - i * 0.32, z + fz * 0.37, i === lit ? on : off, ry)));
+      A.trim.push(box(0.4, 0.3, 0.05, x - fx * 0.05, 2.35, z - fz * 0.05, '#2a2a2a', ry)); // boîtier piéton
+    }
   }
   // parked vehicles along the kerb
   const edgePool = W.edges.slice();

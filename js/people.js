@@ -35,9 +35,30 @@ export async function loadHero(url = 'models/seddik.glb') {
     const box = new THREE.Box3().setFromObject(s, true), h = box.max.y - box.min.y || 1;
     const src = SkeletonUtils.clone(BASE.scene);
     const clips = retargetClips(src, BASE.clips, s, { noAlign: ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftShoulder', 'RightShoulder'] });
+    // vraies captures de mouvement Mixamo (repos, marche, course, discussion, danse) : elles remplacent les animations de base
+    Object.assign(clips, await mixamoClips(s));
     HERO = { scene: s, scale: 1.8 / h, minY: box.min.y, clips };
   } catch (e) { console.warn('Héros Mixamo :', e); HERO = null; }
+  // les passants aussi marchent, courent et attendent avec les captures Mixamo
+  try {
+    const mc = await mixamoClips(BASE.scene, { toQuat: true, only: ['Idle'], noAlign: ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftShoulder', 'RightShoulder', 'LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg'], keepRest: ['LeftFoot', 'RightFoot'] });
+    if (mc.Idle) BASE.clips.Idle = mc.Idle; // (marche/course : les passants Mixamo et le héros ont déjà la capture complète)
+  } catch (e) { console.warn('Mocap passants :', e); }
   return HERO;
+}
+
+const MOCAP = [['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
+let mocapCache = null;
+export async function mixamoClips(target, opt = { mixamo: true }) {
+  const out = {};
+  if (!mocapCache) mocapCache = await Promise.all(MOCAP.map(([u]) => new GLTFLoader().loadAsync(u).catch(() => null)));
+  mocapCache.forEach((g, i) => {
+    if (!g) return;
+    const want = MOCAP[i][1], clips = {};
+    for (const c of g.animations) if (want[c.name] && (!opt.only || opt.only.includes(want[c.name]))) clips[want[c.name]] = c;
+    Object.assign(out, retargetClips(g.scene, clips, target, opt));
+  });
+  return out;
 }
 
 // Real people from Mixamo, when their converted files are in models/mixamo/ (see tools/mixamo/LISEZMOI.md).
@@ -111,6 +132,7 @@ export class Character {
     this.root = new THREE.Group();
     this.look = look;
     this.anim = null; this.actions = {};
+    this.mocap = !!(look.hero && HERO); // cadence calée sur les captures Mixamo
     const M = look.hero && HERO ? HERO : look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
     if (M) {
       const model = SkeletonUtils.clone(M.scene);
@@ -272,3 +294,4 @@ export class Peds {
   }
   say(p, [ar, fr]) { p.talk = 4; if (G.hud) G.hud.bubble(p.c.root, ar, fr); }
 }
+export const baseChar = () => BASE;

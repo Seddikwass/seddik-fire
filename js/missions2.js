@@ -398,6 +398,7 @@ export function installStory(Missions) {
     ]);
     G.save.done.jasmin = true; writeSave();
     addMoney(1000); G.sfx.coin();
+    { const pc = this.player.c; this.player._clap = true; pc.play(pc.actions.Dance ? 'Dance' : 'Clapping', 0.3); } // Seddik danse (capture Mixamo)
     G.hud.banner('Gabès est libre', '+1000 DT · Fin de l’histoire de Seddik Gladiator', '#ffd166');
     await this.wait(3.5);
     G.hud.ending();

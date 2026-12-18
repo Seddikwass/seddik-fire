@@ -80,9 +80,11 @@ export class Player {
     if (this.pos.y <= gy) { this.pos.y = gy; if (!this.grounded) this.grounded = true; this.vy = 0; }
     if (this.down > 0) { this.down -= dt; if (this.down <= 0.6 && this.c.anim === 'Death') this.c.play('Standing', 0.3, true); this.moveSpeed = 0; }
     else if (this.grounded) {
-      if (this.moveSpeed > 4.2) { this.c.play('Run', 0.2); this.c.speed(this.moveSpeed / 6.5); }
-      else if (this.moveSpeed > 0.4) { this.c.play('Walk', 0.2); this.c.speed(this.moveSpeed / 1.9); }
-      else if (this.c.anim !== 'Clapping' || !this._clap) this.c.play('Idle', 0.25);
+      const mc = this.c.mocap;
+      if (this.moveSpeed > 4.2) { this.c.play('Run', 0.2); this.c.speed(mc ? Math.min(1.7, this.moveSpeed / 3.9) : this.moveSpeed / 6.5); }
+      else if (this.moveSpeed > 0.4) { this.c.play('Walk', 0.2); this.c.speed(mc ? Math.min(1.5, this.moveSpeed / 1.65) : this.moveSpeed / 1.9); }
+      else if (G.hud.dlg && this.c.actions.Talking) this.c.play('Talking', 0.3);
+      else if (!this._clap || !['Clapping', 'Dance'].includes(this.c.anim)) { this._clap = false; this.c.play('Idle', 0.25); }
     }
     this.c.root.position.copy(this.pos); this.c.root.rotation.y = this.heading;
     this.c.update(dt);

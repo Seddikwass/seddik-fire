@@ -106,7 +106,7 @@ async function boot() {
   else if (V.zone === 'nordouest') { scene.fog.color.set(0xc9d6d8); }
   loading(zarga ? 'Construction de Gabès…' : `Voyage en louage vers ${V.fr}…`, 0.3);
   await new Promise((r) => setTimeout(r, 30));
-  const W = buildWorld(scene, V);
+  const W = buildWorld(scene, V); G.world = W;
   W.water.material.uniforms.uSun.value.copy(sunDir);
   if (params.has('heure')) G.save.hour = clamp(parseFloat(params.get('heure')) || 0, 0, 23.99);
   G.daynight = new DayNight({ scene, sky, sun, hemi, W, hi, fogDay: scene.fog.color.getHex() });

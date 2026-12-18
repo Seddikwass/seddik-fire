@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { G } from './game.js';
 import { box, cyl, sph, paint, merge, clamp, lerp, pick } from './util.js';
 import { roofSignTex } from './textures.js';
+import { carShell, wheelGeo as wheelParts, motoParts } from './carbody.js';
 import { GOVS } from './governorates.js';
 
 export const VEHICLES = {
@@ -9,7 +10,7 @@ export const VEHICLES = {
   taxi: { name: 'Taxi jaune', len: 4.3, wid: 1.8, maxSpeed: 42, accel: 10, grip: 7.5, steer: 0.6, wheelR: 0.33 },
   louage: { name: 'Louage', len: 5.2, wid: 2.0, maxSpeed: 34, accel: 7, grip: 6.5, steer: 0.52, wheelR: 0.36 },
   camionnette: { name: 'Camionnette', len: 4.6, wid: 1.85, maxSpeed: 33, accel: 7.5, grip: 6.5, steer: 0.55, wheelR: 0.36 },
-  mobylette: { name: 'Mobylette', len: 1.8, wid: 0.7, maxSpeed: 21, accel: 6.5, grip: 9, steer: 0.75, wheelR: 0.3, bike: true },
+  mobylette: { name: 'Moto 125', len: 1.9, wid: 0.7, maxSpeed: 27, accel: 8, grip: 9, steer: 0.75, wheelR: 0.3, bike: true },
   police: { name: 'Police', len: 4.4, wid: 1.85, maxSpeed: 44, accel: 12, grip: 8, steer: 0.62, wheelR: 0.34 },
   rouge: { name: 'La Rouge', len: 4.4, wid: 1.85, maxSpeed: 52, accel: 13.5, grip: 8.5, steer: 0.62, wheelR: 0.34 },
   gazelle: { name: 'La Gazelle', len: 4.3, wid: 1.9, maxSpeed: 58, accel: 15.5, grip: 9, steer: 0.6, wheelR: 0.35 },
@@ -31,111 +32,73 @@ function mats() {
 }
 function wheel(r, w = 0.24) {
   const k = r + ':' + w; if (wheelGeo[k]) return wheelGeo[k];
-  const g = merge([cyl(r, r, w, 18, 0, 0, 0, '#18181a', Math.PI / 2), cyl(r * 0.58, r * 0.58, w + 0.02, 12, 0, 0, 0, '#b8bcc2', Math.PI / 2), cyl(r * 0.2, r * 0.2, w + 0.04, 8, 0, 0, 0, '#6b6f75', Math.PI / 2)]);
-  return (wheelGeo[k] = g);
+  return (wheelGeo[k] = merge(wheelParts(r, w)));
 }
 function lamps(p, L, Wd, y, front = '#fff4cf', back = '#c41e1e') {
   const hw = Wd / 2; p.front = p.front || []; p.back = p.back || [];
-  for (const s of [-1, 1]) { p.front.push(box(0.36, 0.13, 0.05, s * (hw - 0.3), y, L / 2 + 0.01, front)); p.back.push(box(0.36, 0.13, 0.05, s * (hw - 0.3), y, -L / 2 - 0.01, back)); }
+  for (const s of [-1, 1]) {
+    p.front.push(box(0.42, 0.11, 0.06, s * (hw - 0.3), y, L / 2 + 0.005, front), box(0.05, 0.09, 0.22, s * (hw - 0.02), y, L / 2 - 0.12, front)); // phares étirés + retour latéral
+    p.back.push(box(0.46, 0.13, 0.06, s * (hw - 0.3), y, -L / 2 - 0.005, back), box(0.05, 0.11, 0.22, s * (hw - 0.02), y, -L / 2 + 0.12, back));
+  }
+  p.back.push(box(Wd - 1.1, 0.03, 0.05, 0, y + 0.03, -L / 2 - 0.004, back)); // bandeau LED arrière
 }
 // Headlights / tail lights glow at night (driven by the day-night cycle)
 let lampMats = null;
 function lampMat() {
-  if (!lampMats) lampMats = { front: new THREE.MeshStandardMaterial({ color: 0xfff4cf, emissive: 0xfff0c8, emissiveIntensity: 0.05, roughness: 0.2 }), back: new THREE.MeshStandardMaterial({ color: 0xc41e1e, emissive: 0xff2a14, emissiveIntensity: 0.1, roughness: 0.3 }) };
+  if (!lampMats) lampMats = { front: new THREE.MeshStandardMaterial({ color: 0xfff4cf, emissive: 0xfff0c8, emissiveIntensity: 0.05, roughness: 0.2 }), back: new THREE.MeshStandardMaterial({ color: 0x7a0a0e, emissive: 0xff1a0c, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.2, envMapIntensity: 0.4 }) };
   return lampMats;
 }
 export function setCarLights(night) { const m = lampMat(); m.front.emissiveIntensity = 0.05 + night * 3.2; m.back.emissiveIntensity = 0.1 + night * 1.8; }
-function sedan(L, Wd, col, opt = {}) {
-  const p = [], hw = Wd / 2;
-  p.push(box(Wd, 0.52, L, 0, 0.62, 0, col));
-  p.push(box(Wd - 0.06, 0.14, L * 0.3, 0, 0.94, L * 0.33, col));
-  p.push(box(Wd - 0.06, 0.12, L * 0.18, 0, 0.93, -L * 0.4, col));
-  p.push(box(Wd - 0.14, 0.44, L * 0.45, 0, 1.1, -L * 0.05, '#18222c'));
-  p.push(box(Wd - 0.24, 0.07, L * 0.38, 0, 1.35, -L * 0.06, col));
-  p.push(box(0.08, 0.44, 0.1, hw - 0.1, 1.1, L * 0.17, col), box(0.08, 0.44, 0.1, -hw + 0.1, 1.1, L * 0.17, col));
-  p.push(box(Wd + 0.04, 0.22, 0.2, 0, 0.44, L / 2, '#262628'), box(Wd + 0.04, 0.22, 0.2, 0, 0.44, -L / 2, '#262628'));
-  p.push(box(Wd * 0.45, 0.16, 0.05, 0, 0.66, L / 2 + 0.01, '#121212'), box(Wd + 0.02, 0.1, L * 0.62, 0, 0.4, 0, '#2a2a2a'));
-  p.push(box(0.1, 0.1, 0.2, hw + 0.06, 1.0, L * 0.15, col), box(0.1, 0.1, 0.2, -hw - 0.06, 1.0, L * 0.15, col));
-  p.push(box(0.5, 0.11, 0.03, 0, 0.5, L / 2 + 0.11, '#f4f4f4'), box(0.5, 0.11, 0.03, 0, 0.5, -L / 2 - 0.11, '#f4f4f4'));
+// ---- carrosseries réalistes (profils extrudés, voir carbody.js) ----
+function sedan(L, Wd, col, opt = {}, r = 0.33) {
+  const hz = L / 2;
+  const p = carShell(L, Wd, r, col, { bot: 0.3, nose: [0.62, 0.8], cowl: [L * 0.2, 0.93], belt: 0.97, wsTop: [-L * 0.03, 1.4], roofR: [-L * 0.27, 1.42], cabR: [-L * 0.39, 1.0], deck: 0.98, tail: 0.6, bp: -L * 0.08, inset: 0.1 });
   lamps(p, L, Wd, 0.74);
-  if (opt.stripe) p.push(box(Wd + 0.03, 0.14, L * 0.94, 0, 0.66, 0, opt.stripe));
-  if (opt.hoodStripe) p.push(box(0.36, 0.02, L * 0.3, 0, 1.02, L * 0.33, opt.hoodStripe), box(0.36, 0.02, L * 0.38, 0, 1.39, -L * 0.06, opt.hoodStripe));
+  if (opt.stripe) for (const sd of [-1, 1]) p.push(box(0.02, 0.12, L * 0.9, sd * (Wd / 2 + 0.02), 0.66, 0, opt.stripe));
+  if (opt.hoodStripe) p.push(box(0.34, 0.02, L * 0.26, 0, 0.87, L * 0.34, opt.hoodStripe), box(0.34, 0.02, L * 0.24, 0, 1.44, -L * 0.15, opt.hoodStripe));
+  p.push(box(0.012, 0.3, 0.012, Wd / 2 - 0.3, 1.58, -L * 0.3, '#111'));
   return p;
 }
-function van(L, Wd, col, stripe) {
-  const p = [], hw = Wd / 2;
-  p.push(box(Wd, 0.62, L, 0, 0.7, 0, col));
-  p.push(box(Wd, 1.0, L * 0.76, 0, 1.5, -L * 0.12, col));
-  p.push(box(Wd - 0.02, 0.34, L * 0.22, 0, 1.15, L * 0.38, col));
-  p.push(box(Wd - 0.12, 0.85, 0.12, 0, 1.55, L * 0.26, '#18222c', 0, -0.45));
-  p.push(box(Wd + 0.02, 0.44, L * 0.68, 0, 1.68, -L * 0.13, '#18222c'));
-  p.push(box(Wd + 0.03, 0.16, L * 0.98, 0, 1.08, 0, stripe), box(0.4, 0.02, L * 0.21, 0, 1.33, L * 0.38, stripe));
-  p.push(box(Wd + 0.04, 0.24, 0.2, 0, 0.48, L / 2, '#262628'), box(Wd + 0.04, 0.24, 0.2, 0, 0.48, -L / 2, '#262628'));
-  for (const s of [-1, 1]) p.push(box(0.05, 0.06, L * 0.62, s * (hw - 0.2), 2.08, -L * 0.12, '#3a3a3a'));
-  p.push(box(0.9, 0.42, 0.7, 0.3, 2.3, -L * 0.25, '#2f5d8a'), box(0.7, 0.34, 0.6, -0.4, 2.26, -L * 0.05, '#7a2f1f'), box(0.8, 0.3, 0.6, 0.1, 2.24, -L * 0.42, '#c9a66c'));
-  p.push(box(0.1, 0.1, 0.2, hw + 0.06, 1.3, L * 0.22, col), box(0.1, 0.1, 0.2, -hw - 0.06, 1.3, L * 0.22, col));
-  lamps(p, L, Wd, 0.85);
+function van(L, Wd, col, stripe, r = 0.36) {
+  const p = carShell(L, Wd, r, col, { bot: 0.34, nose: [0.72, 1.05], cowl: [L * 0.36, 1.12], belt: 1.15, wsTop: [L * 0.2, 2.05], roofR: [-L / 2 + 0.08, 2.08], cabR: [-L / 2 + 0.03, 1.15], deck: 1.15, tail: 0.75, bp: L * 0.1, cp: -L * 0.15, inset: 0.05, handles: [L * 0.2, -L * 0.05], rearGlass: false });
+  for (const sd of [-1, 1]) p.push(box(0.02, 0.14, L * 0.98, sd * (Wd / 2 + 0.02), 1.06, 0, stripe));
+  for (const sd of [-1, 1]) p.push(box(0.05, 0.06, L * 0.62, sd * (Wd / 2 - 0.2), 2.16, -L * 0.12, '#3a3a3a'));
+  p.push(box(0.9, 0.42, 0.7, 0.3, 2.38, -L * 0.25, '#2f5d8a'), box(0.7, 0.34, 0.6, -0.4, 2.34, -L * 0.05, '#7a2f1f'), box(0.8, 0.3, 0.6, 0.1, 2.32, -L * 0.42, '#c9a66c'));
+  lamps(p, L, Wd, 0.88);
   return p;
 }
-function pickup(L, Wd, col) {
-  const p = [], hw = Wd / 2;
-  p.push(box(Wd, 0.55, L, 0, 0.68, 0, col));
-  p.push(box(Wd - 0.04, 0.82, L * 0.32, 0, 1.36, L * 0.12, col));
-  p.push(box(Wd - 0.12, 0.42, L * 0.33, 0, 1.42, L * 0.12, '#18222c'));
-  p.push(box(Wd - 0.02, 0.18, L * 0.22, 0, 1.03, L * 0.4, col));
-  for (const s of [-1, 1]) p.push(box(0.08, 0.45, L * 0.46, s * (hw - 0.04), 1.17, -L * 0.24, col));
-  p.push(box(Wd, 0.45, 0.08, 0, 1.17, -L / 2 + 0.04, col));
-  for (let i = 0; i < 4; i++) { p.push(box(0.6, 0.4, 0.5, -0.4 + (i % 2) * 0.8, 1.15, -L * 0.15 - Math.floor(i / 2) * 0.65, '#8a643f')); for (let k = 0; k < 4; k++) p.push(sph(0.1, -0.52 + (i % 2) * 0.8 + (k % 2) * 0.22, 1.4, -L * 0.15 - Math.floor(i / 2) * 0.65 + (k > 1 ? 0.12 : -0.12), '#f28c1a', 6, 4)); }
-  p.push(box(Wd + 0.04, 0.22, 0.2, 0, 0.46, L / 2, '#262628'), box(Wd + 0.04, 0.22, 0.2, 0, 0.46, -L / 2, '#262628'));
-  lamps(p, L, Wd, 0.8);
+function pickup(L, Wd, col, r = 0.36) {
+  const p = carShell(L, Wd, r, col, { bot: 0.36, nose: [0.78, 1.02], cowl: [L * 0.22, 1.08], belt: 1.1, wsTop: [L * 0.06, 1.78], roofR: [-L * 0.1, 1.8], cabR: [-L * 0.13, 1.1], deck: 1.1, tail: 0.8, bp: -L * 0.02, inset: 0.06, handles: [L * 0.0], rearGlass: true });
+  const hw = Wd / 2;
+  for (const sd of [-1, 1]) p.push(box(0.06, 0.12, L * 0.34, sd * (hw - 0.03), 1.16, -L * 0.31, col));
+  p.push(box(Wd - 0.1, 0.06, L * 0.34, 0, 1.0, -L * 0.31, '#2a2a2c'));
+  for (let i = 0; i < 4; i++) { p.push(box(0.6, 0.4, 0.5, -0.4 + (i % 2) * 0.8, 1.23, -L * 0.2 - Math.floor(i / 2) * 0.6, '#8a643f')); for (let k = 0; k < 4; k++) p.push(sph(0.1, -0.52 + (i % 2) * 0.8 + (k % 2) * 0.22, 1.48, -L * 0.2 - Math.floor(i / 2) * 0.6 + (k > 1 ? 0.12 : -0.12), k % 2 ? '#d9822b' : '#4c8a3a', 6, 4)); }
+  lamps(p, L, Wd, 0.86);
   return p;
 }
-function moby(col) {
-  const p = [];
-  p.push(box(0.12, 0.12, 1.1, 0, 0.55, 0, col, 0, 0.25));
-  p.push(box(0.3, 0.22, 0.5, 0, 0.72, 0.05, col), box(0.28, 0.1, 0.55, 0, 0.88, -0.35, '#1d1d1d'));
-  p.push(box(0.05, 0.6, 0.05, 0, 0.62, 0.68, '#9a9a9a', 0, -0.35), box(0.62, 0.04, 0.04, 0, 1.0, 0.6, '#222'));
-  p.push(box(0.36, 0.06, 0.4, 0, 0.62, -0.62, '#555'), sph(0.09, 0, 0.92, 0.78, '#fff4cf', 8, 6));
-  p.push(cyl(0.11, 0.11, 0.3, 10, 0.12, 0.4, -0.15, '#777', 0, Math.PI / 2));
+function moby(col) { return motoParts(col); }
+// La Gazelle : coupé sport biplace bas et large (design original)
+function coupe(L, Wd, col, r = 0.35) {
+  const p = carShell(L, Wd, r, col, { bot: 0.24, nose: [0.46, 0.62], cowl: [L * 0.12, 0.8], belt: 0.84, wsTop: [-L * 0.1, 1.2], roofR: [-L * 0.24, 1.21], cabR: [-L * 0.44, 0.88], deck: 0.86, tail: 0.5, inset: 0.16, handles: [-L * 0.12] });
+  p.push(box(Wd - 0.2, 0.04, 0.3, 0, 0.98, -L / 2 + 0.16, TRIMC), box(0.05, 0.12, 0.05, Wd / 2 - 0.35, 0.92, -L / 2 + 0.18, TRIMC), box(0.05, 0.12, 0.05, -Wd / 2 + 0.35, 0.92, -L / 2 + 0.18, TRIMC));
+  for (const sd of [-1, 1]) p.push(box(0.02, 0.16, 0.5, sd * (Wd / 2 + 0.01), 0.6, L * 0.02, '#111'), cyl(0.05, 0.05, 0.12, 10, sd * 0.25, 0.34, -L / 2 - 0.02, '#9ea2a8', 0, Math.PI / 2));
+  p.push(box(0.3, 0.02, L * 0.5, 0.25, 0.75, L * 0.26, '#f4f1ea'), box(0.3, 0.02, L * 0.5, -0.25, 0.75, L * 0.26, '#f4f1ea'));
+  lamps(p, L, Wd, 0.56);
   return p;
 }
-// La Gazelle: a low two-door sports coupe (original design)
-function coupe(L, Wd, col) {
-  const p = [], hw = Wd / 2;
-  p.push(box(Wd, 0.46, L, 0, 0.55, 0, col));
-  p.push(box(Wd - 0.04, 0.12, L * 0.34, 0, 0.84, L * 0.3, col, 0, 0.06));
-  p.push(box(Wd - 0.2, 0.36, L * 0.36, 0, 0.98, -L * 0.08, '#141c24'));
-  p.push(box(Wd - 0.3, 0.06, L * 0.28, 0, 1.18, -L * 0.1, col));
-  p.push(box(Wd - 0.1, 0.14, L * 0.2, 0, 0.84, -L * 0.36, col));
-  p.push(box(Wd - 0.1, 0.05, 0.32, 0, 1.1, -L / 2 + 0.2, '#16161a'), box(0.06, 0.24, 0.06, hw - 0.3, 0.97, -L / 2 + 0.22, '#16161a'), box(0.06, 0.24, 0.06, -hw + 0.3, 0.97, -L / 2 + 0.22, '#16161a'));
-  p.push(box(Wd + 0.06, 0.16, 0.22, 0, 0.36, L / 2 - 0.02, '#1c1c1e'), box(Wd + 0.04, 0.2, 0.2, 0, 0.38, -L / 2, '#1c1c1e'));
-  p.push(box(Wd * 0.5, 0.12, 0.05, 0, 0.5, L / 2 + 0.1, '#0e0e0e'), box(Wd + 0.02, 0.08, L * 0.6, 0, 0.32, 0, '#1a1a1a'));
-  p.push(box(0.3, 0.02, L * 0.98, 0.25, 0.79, 0, '#f4f1ea'), box(0.3, 0.02, L * 0.98, -0.25, 0.79, 0, '#f4f1ea'));
-  p.push(box(0.09, 0.08, 0.18, hw + 0.05, 0.9, L * 0.12, col), box(0.09, 0.08, 0.18, -hw - 0.05, 0.9, L * 0.12, col));
-  p.push(box(0.46, 0.1, 0.03, 0, 0.44, -L / 2 - 0.11, '#f4f4f4'));
-  lamps(p, L, Wd, 0.62);
-  return p;
-}
-// Le Sahara: a tall 4x4 with a roof rack and a spare wheel (original design)
-function suv(L, Wd, col) {
-  const p = [], hw = Wd / 2;
-  p.push(box(Wd, 0.72, L, 0, 0.92, 0, col));
-  p.push(box(Wd - 0.04, 0.78, L * 0.62, 0, 1.66, -L * 0.1, col));
-  p.push(box(Wd + 0.02, 0.46, L * 0.56, 0, 1.7, -L * 0.1, '#18222c'));
-  p.push(box(Wd - 0.14, 0.5, 0.1, 0, 1.68, L * 0.22, '#18222c', 0, -0.28));
-  p.push(box(Wd - 0.02, 0.1, L * 0.2, 0, 1.32, L * 0.38, col));
-  for (const s2 of [-1, 1]) p.push(box(0.06, 0.08, L * 0.56, s2 * (hw - 0.15), 2.11, -L * 0.1, '#2a2a2a'));
-  for (let k = 0; k < 4; k++) p.push(box(Wd - 0.3, 0.04, 0.06, 0, 2.12, -L * 0.34 + k * L * 0.16, '#2a2a2a'));
+// Le Sahara : 4x4 haut avec galerie et roue de secours (design original)
+function suv(L, Wd, col, r = 0.43) {
+  const p = carShell(L, Wd, r, col, { bot: 0.5, nose: [0.95, 1.18], cowl: [L * 0.24, 1.26], belt: 1.3, wsTop: [L * 0.1, 1.98], roofR: [-L / 2 + 0.12, 2.02], cabR: [-L / 2 + 0.05, 1.3], deck: 1.3, tail: 0.95, bp: -L * 0.04, cp: -L * 0.3, inset: 0.06, rearGlass: false });
+  const hw = Wd / 2;
+  for (const sd of [-1, 1]) p.push(box(0.06, 0.08, L * 0.56, sd * (hw - 0.15), 2.1, -L * 0.12, '#2a2a2a'), box(0.1, 0.16, L * 0.3, sd * (hw + 0.03), 0.6, 0, '#222'));
+  for (let k = 0; k < 4; k++) p.push(box(Wd - 0.3, 0.04, 0.06, 0, 2.12, -L * 0.36 + k * L * 0.16, '#2a2a2a'));
   p.push(box(1.0, 0.36, 0.6, 0, 2.32, -L * 0.2, '#6b5a3c'));
-  p.push(box(Wd + 0.1, 0.18, L * 0.86, 0, 0.62, 0, '#2b2b2d'));
-  p.push(box(Wd + 0.08, 0.28, 0.24, 0, 0.62, L / 2 + 0.02, '#262628'), box(Wd + 0.08, 0.28, 0.24, 0, 0.62, -L / 2 - 0.02, '#262628'));
-  p.push(box(Wd * 0.55, 0.3, 0.06, 0, 1.0, L / 2 + 0.02, '#1a1a1a'));
-  p.push(cyl(0.4, 0.4, 0.26, 16, 0, 1.2, -L / 2 - 0.2, '#18181a', 0, Math.PI / 2), cyl(0.2, 0.2, 0.28, 10, 0, 1.2, -L / 2 - 0.2, col, 0, Math.PI / 2));
-  p.push(box(0.1, 0.1, 0.2, hw + 0.06, 1.5, L * 0.2, col), box(0.1, 0.1, 0.2, -hw - 0.06, 1.5, L * 0.2, col));
-  p.push(box(0.5, 0.11, 0.03, 0, 0.7, L / 2 + 0.15, '#f4f4f4'));
+  p.push(box(Wd * 0.6, 0.12, 0.1, 0, 0.6, L / 2 + 0.06, '#2b2b2d'));
+  p.push(cyl(0.4, 0.4, 0.26, 16, 0, 1.2, -L / 2 - 0.16, '#18181a', 0, Math.PI / 2), cyl(0.22, 0.22, 0.28, 10, 0, 1.2, -L / 2 - 0.16, col, 0, Math.PI / 2));
   lamps(p, L, Wd, 1.05);
   return p;
 }
+const TRIMC = '#141416';
 
 export class Vehicle {
   constructor(scene, type, x, z, h, opt = {}) {
@@ -148,13 +111,13 @@ export class Vehicle {
     const d = this.def, L = d.len, Wd = d.wid;
     let parts, wpos;
     const r = d.wheelR;
-    if (type === 'taxi') parts = sedan(L, Wd, '#f2c21b'), this.sign = roofSignTex('TAXI', 'تاكسي', '#f6f1e1', '#111');
-    else if (type === 'police') parts = sedan(L, Wd, '#f4f4f2', { stripe: '#1d3d8f' });
-    else if (type === 'rouge') parts = sedan(L, Wd, '#a90f1a', { hoodStripe: '#f4f1ea' });
-    else if (type === 'louage') { parts = van(L, Wd, '#f4f4f2', '#c8102e'); const g = opt.dest || pick(GOVS, Math.random); this.dest = g; this.sign = roofSignTex(g.fr.toUpperCase(), g.ar, '#c8102e', '#ffffff'); }
+    if (type === 'taxi') parts = sedan(L, Wd, '#f2c21b', {}, r), this.sign = roofSignTex('TAXI', 'تاكسي', '#f6f1e1', '#111');
+    else if (type === 'police') parts = sedan(L, Wd, '#f4f4f2', { stripe: '#1d3d8f' }, r);
+    else if (type === 'rouge') parts = sedan(L, Wd, '#a90f1a', { hoodStripe: '#f4f1ea' }, r);
+    else if (type === 'louage') { parts = van(L, Wd, '#f4f4f2', '#c8102e', r); const g = opt.dest || pick(GOVS, Math.random); this.dest = g; this.sign = roofSignTex(g.fr.toUpperCase(), g.ar, '#c8102e', '#ffffff'); }
     else {
       const col = opt.color || { camionnette: pick(['#2f5d8a', '#e8e3d6', '#5a6b4a'], Math.random), mobylette: '#2a6fb5', gazelle: '#c0662b', sahara: '#c9a66c' }[type] || pick(CIVIL, Math.random);
-      parts = type === 'camionnette' ? pickup(L, Wd, col) : type === 'mobylette' ? moby(col) : type === 'gazelle' ? coupe(L, Wd, col) : type === 'sahara' ? suv(L, Wd, col) : sedan(L, Wd, col);
+      parts = type === 'camionnette' ? pickup(L, Wd, col, r) : type === 'mobylette' ? moby(col) : type === 'gazelle' ? coupe(L, Wd, col, r) : type === 'sahara' ? suv(L, Wd, col, r) : sedan(L, Wd, col, {}, r);
       this.color = col;
     }
     if (type === 'taxi' || type === 'police') parts.push(box(type === 'police' ? 1.2 : 0.7, 0.16, 0.28, 0, 1.47, -L * 0.04, type === 'police' ? '#222' : '#f6f1e1'));

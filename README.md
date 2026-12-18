@@ -416,3 +416,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - 30 épreuves : 2 épreuves par chapitre (course de rue ou évasion face à la Brigade Rapide de la capitaine Hédia), puis un DUEL en tête-à-tête contre le boss sur son circuit (nuit ou pluie selon le chapitre). Victoire = sa carte grise : sa voiture rejoint le garage
 - Scènes cinématiques : prologue, présentation de chaque boss, fin de chapitre et épilogue — bandes cinéma, silhouette de ville tunisienne (minaret, coupoles, palmiers), feux de voitures, portraits, en français, anglais et arabe/derja
 - Écran « Les 10 » : classement 1 à 10 (boss inconnus tant que le précédent n'est pas battu), jauge de réputation, fiche du boss, épreuves avec gains, bouton « Revoir la scène »
+
+## V331 — Histoire : écran VS et carte de Tunisie
+- Avant chaque duel, écran « VS » plein écran : ton pilote face au boss (portraits, voitures), circuit, météo et voiture mise en jeu ; animation d'entrée et grondement de moteur (touchez pour passer, sinon 3 s)
+- Fiche du boss : carte de la Tunisie avec les dix villes des rois — battues en vert, cible actuelle pulsante, route en pointillés de Sfax jusqu'à Tunis

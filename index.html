@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V330</span>
+    <span id="build-tag" aria-label="Version">V331</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9674,7 +9674,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V330';
+const GAME_VERSION = 'V331';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15168,6 +15168,28 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     <g fill="#ffb347" opacity=".55">${Array.from({ length: 70 }, (_, i) => { const xs = [20, 160, 710, 840, 1110, 1260, 1470], x = xs[i % 7] + ((i * 37) % 90), y = 180 + ((i * 53) % 150); return `<rect x="${x}" y="${y}" width="9" height="12" opacity="${0.3 + (i % 5) * 0.15}"/>`; }).join('')}</g>
     <g fill="#06040a">${[[380, 1], [1030, 1.2], [1540, 0.9], [90, 1.1]].map(([x, s]) => `<path d="M${x} 360 q4 -90 ${-6 * s} ${-170 * s}" stroke="#06040a" stroke-width="${10 * s}" fill="none"/><g transform="translate(${x - 6 * s} ${360 - 170 * s})">${[-70, -35, 0, 35, 70, 110, -110].map(a => `<path d="M0 0 q${40 * s * Math.cos(a * Math.PI / 180)} ${-20 * s} ${70 * s * Math.cos(a * Math.PI / 180)} ${30 * s * (1 - Math.sin((a + 90) * Math.PI / 180) * 0.4)}" stroke="#06040a" stroke-width="${7 * s}" fill="none"/>`).join('')}</g>`).join('')}</g>
     <rect x="0" y="340" width="1600" height="20" fill="#020203"/></svg>`;
+  // V331 — écran « VS » avant un duel : les deux pilotes face à face, voitures, circuit, mise
+  function vs(k, cfg, done) {
+    let el = $('storyvs'); if (!el) { el = document.createElement('div'); el.id = 'storyvs'; document.body.appendChild(el); }
+    const B = BOSSES[k], me = DRIVERS.find(d => d.id === SAVE.driver) || DRIVERS[0], mc = CARS.find(c => c.id === SAVE.car) || CARS[0], bc = carOf(B), T = TRACKS[cfg.track];
+    el.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr';
+    el.innerHTML = `<div class="vs-l"><div class="vs-por">${driverSVG(me, 160)}</div><b>${me.name}</b><small>${mc.name}</small></div>
+      <div class="vs-mid"><em>VS</em><span>${L3('DUEL', 'DUEL', 'دوال')} · #${rank(k)}</span><small>${T.name}${cfg.weather === 'night' ? ' · ' + L3('nuit', 'night', 'ليل') : cfg.weather === 'rain' ? ' · ' + t('rainTag') : ''}</small><u>${L3('Carte grise en jeu', 'Papers on the line', 'الكارت قريز في الرهان')} : ${bc.name}</u></div>
+      <div class="vs-r" style="--bc:${B.paint}"><div class="vs-por">${driverSVG(Object.assign({ id: 'vs' + k }, B.look), 160)}</div><b>${B.nick}</b><small>${bc.name}</small></div>`;
+    el.classList.remove('out'); el.classList.add('on'); try { AU.shot(110, 0.35, 'sawtooth', 0.06); AU.shot(220, 0.2, 'square', 0.03); } catch (e) { }
+    let fired = false; const go = () => { if (fired) return; fired = true; el.classList.add('out'); setTimeout(() => { el.classList.remove('on', 'out'); }, 450); done(); };
+    el.onclick = go; setTimeout(go, 3200);
+  }
+  // V331 — carte de Tunisie : villes des dix rois (battus en vert, cible en orange)
+  const MAP_PTS = [[8.6,36.94],[9.2,37.22],[9.87,37.33],[10.2,37.18],[10.33,36.86],[10.62,36.86],[11.05,37.08],[11.12,36.85],[10.72,36.42],[10.55,36.1],[10.64,35.86],[10.85,35.76],[11.07,35.5],[11.12,35.2],[10.76,34.74],[10.35,34.32],[10.1,33.92],[10.45,33.66],[10.72,33.88],[11.08,33.62],[11.55,33.17],[11.5,32.4],[10.3,31.72],[10.0,30.8],[9.52,30.23],[9.05,32.1],[7.8,33.2],[7.52,33.9],[8.25,34.65],[8.4,35.2],[8.3,35.75],[8.45,36.3],[8.2,36.55]];
+  const CITY_LL = [[10.76,34.74],[9.87,37.27],[10.64,35.83],[10.6,36.4],[9.02,33.46],[10.1,35.68],[10.86,33.87],[10.83,35.77],[10.33,36.85],[10.18,36.8]];
+  const PJ = ([lo, la]) => [((lo - 7.2) * 48).toFixed(1), ((37.6 - la) * 48).toFixed(1)];
+  function mapSVG(sel, beaten) {
+    const poly = MAP_PTS.map(PJ).map(p => p.join(',')).join(' ');
+    const route = CITY_LL.slice(0, Math.min(10, beaten + 1)).map(PJ).map(p => p.join(',')).join(' ');
+    const dots = CITY_LL.map((c, i) => { const [x, y] = PJ(c), st = i < beaten ? 'b' : i === sel ? 's' : i === beaten ? 'n' : 'l'; return `<g class="md ${st}"><circle cx="${x}" cy="${y}" r="${st === 's' ? 7 : 4.5}"/>${st === 's' ? `<circle cx="${x}" cy="${y}" r="14" class="pulse"/>` : ''}</g>`; }).join('');
+    return `<svg class="s-map" viewBox="0 0 230 360" aria-hidden="true"><polygon points="${poly}" class="land"/><polyline points="${route}" class="route"/>${dots}</svg>`;
+  }
   const placeOf = k => k < 0 ? L3('TUNIS — LE LAC, 2 H', 'TUNIS — THE LAKE, 2 A.M.', 'تونس — البحيرة، 2 الليل') : TX(BOSSES[k].city).toUpperCase();
   // ---------- écran Histoire ----------
   UI.storySel = null;
@@ -15183,7 +15205,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     const nextJ = done ? null : open ? s.st[k] : null;
     $('st-body').innerHTML = `<div class="s-top"><div class="s-rep"><span>${L3('RÉPUTATION', 'REPUTATION', 'السمعة')}</span><div class="s-pips">${BOSSES.map((_, i) => `<i class="${s.b > i ? 'on' : ''}"></i>`).join('')}</div><b>${s.b} / 10</b></div><button class="s-pro">${L3('▶ Prologue', '▶ Prologue', '▶ البداية')}</button></div>
       <div class="s-grid"><div class="s-list">${list}</div>
-      <div class="s-card ${open ? '' : 'locked'}" style="--bc:${B.paint}"><div class="s-rank">${rank(k)}</div>
+      <div class="s-card ${open ? '' : 'locked'}" style="--bc:${B.paint}"><div class="s-rank">${rank(k)}</div>${mapSVG(k, s.b)}
         <div class="s-head"><div class="s-por">${open ? driverSVG(Object.assign({ id: 'sb' + k }, B.look), 96) : '<div class="s-unk">?</div>'}</div>
           <div><small>${L3('LES 10 DE TUNIS', 'THE 10 OF TUNIS', 'العشرة متاع تونس')} · #${rank(k)}</small><h2>${open ? B.nick : '? ? ?'}</h2><p>${open ? B.name + ' · ' + TX(B.city) : L3('Bats le n°' + (rank(k) + 1) + ' pour le découvrir', 'Beat No.' + (rank(k) + 1) + ' to reveal', 'إغلب رقم ' + (rank(k) + 1) + ' باش تكتشفو')}</p></div></div>
         ${open ? `<p class="s-bio">${TX(B.bio)}</p><div class="s-car"><span class="cls ${def.cls}">${def.cls}</span><b>${def.name}</b><em>${L3('Carte grise en jeu', 'Papers on the line', 'الكارت قريز في الرهان')}</em></div><div class="s-steps">${steps}</div>
@@ -15195,7 +15217,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     const pro = body.querySelector('.s-pro'); if (pro) pro.onclick = () => cut(PROLOGUE, -1, placeOf(-1));
     const rp = body.querySelector('.s-replay'); if (rp) rp.onclick = () => cut(done ? BOSSES[k].intro.concat(BOSSES[k].win) : BOSSES[k].intro, k, placeOf(k));
     const go = body.querySelector('.s-go:not([disabled])'); if (go) go.onclick = () => {
-      const run = () => this.startRace(cfgFor(k, nextJ));
+      const run = () => { const c = cfgFor(k, nextJ); if (c.storyBoss !== undefined) vs(k, c, () => this.startRace(c)); else this.startRace(c); };
       if (nextJ === 0 && !s.seen['i' + k]) { s.seen['i' + k] = 1; saveGame(); cut(BOSSES[k].intro, k, placeOf(k), run); } else run(); };
     // scènes en attente : prologue à la première visite, fin de chapitre après une victoire contre un boss
     if (!s.seen.pro) { s.seen.pro = 1; saveGame(); cut(PROLOGUE, -1, placeOf(-1)); }
@@ -15253,6 +15275,33 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
 .s-replay{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe4ee}
 .s-go{flex:1;font-style:italic;letter-spacing:.04em}
 .s-card.locked{filter:saturate(.3)}
+.s-map{position:absolute;right:4px;top:40px;height:min(86%,300px);opacity:.5;pointer-events:none;z-index:0}
+.s-map .land{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.28);stroke-width:1.4;stroke-linejoin:round}
+.s-map .route{fill:none;stroke:#ff8a3d;stroke-width:1.6;stroke-dasharray:4 4;opacity:.8}
+.s-map .md circle{fill:#5a6070}.s-map .md.b circle{fill:#5ef095}.s-map .md.n circle{fill:#ffb04a}.s-map .md.s circle{fill:var(--bc);stroke:#fff;stroke-width:1.5}
+.s-map .md .pulse{fill:none!important;stroke:var(--bc)!important;stroke-width:2!important;transform-box:fill-box;transform-origin:center;animation:mpul 1.6s ease-out infinite}
+@keyframes mpul{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.s-steps,.s-btns,.s-car,.s-bio{max-width:calc(100% - 110px)}
+@media (max-width:640px){.s-map{opacity:.25}.s-steps,.s-btns,.s-car,.s-bio{max-width:none}}
+/* écran VS */
+#storyvs{position:fixed;inset:0;z-index:9998;display:none;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw;padding:0 4vw;background:linear-gradient(105deg,#0d1a3a 0 48%,#000 48% 52%,#3a0d0d 52%);color:#fff;cursor:pointer;overflow:hidden}
+#storyvs.on{display:grid;animation:vsin .45s cubic-bezier(.2,.9,.3,1.2)}#storyvs.out{animation:vsout .45s ease forwards}
+@keyframes vsin{from{opacity:0;transform:scale(1.15)}}@keyframes vsout{to{opacity:0;transform:scale(.96)}}
+#storyvs::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(105deg,rgba(255,255,255,.04) 0 2px,transparent 2px 22px);pointer-events:none}
+.vs-l,.vs-r{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative}
+.vs-l{animation:vsl .5s ease}.vs-r{animation:vsr .5s ease}
+@keyframes vsl{from{transform:translateX(-40vw)}}@keyframes vsr{from{transform:translateX(40vw)}}
+.vs-por{width:min(26vh,180px);height:min(26vh,180px);border-radius:18px;overflow:hidden;border:3px solid #36d8f2;box-shadow:0 0 40px rgba(54,216,242,.5);background:#0b1424}
+.vs-r .vs-por{border-color:var(--bc);box-shadow:0 0 40px color-mix(in srgb,var(--bc) 60%,transparent);background:#1a0b0b}
+.vs-por svg{width:100%;height:100%}
+.vs-l b,.vs-r b{font-size:clamp(18px,3.6vw,32px);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.03em}
+.vs-l small,.vs-r small{color:#aab2c3;font-size:13px}
+.vs-mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;position:relative;z-index:1}
+.vs-mid em{font-size:clamp(54px,12vw,110px);font-weight:900;font-style:italic;line-height:.9;background:linear-gradient(180deg,#fff,#ffb04a 60%,#ff3b1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,90,30,.6));animation:vsz .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes vsz{from{transform:scale(2.2);opacity:0}}
+.vs-mid span{font-weight:900;letter-spacing:.2em;font-size:13px;color:#ffb04a}
+.vs-mid small{font-size:12px;color:#cfd5e0}
+.vs-mid u{text-decoration:none;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:#ffc65a;border:1px dashed rgba(255,200,80,.5);padding:4px 10px;border-radius:999px;text-transform:uppercase}
 @media (max-height:460px){.s-card{padding:10px 12px}.s-bio{margin:6px 0}.s-por{width:72px;height:72px}.s-list{max-height:calc(100vh - 120px)}.s-rank{font-size:90px}}
 @media (max-width:640px){.s-grid{grid-template-columns:1fr}.s-list{max-height:none;flex-direction:row;overflow-x:auto}.sb{min-width:170px}}
 /* bouton du menu principal */

@@ -43,6 +43,7 @@ export class Phone {
     if (app === 'tunisie') { this.toggle(false); G.hud.toggleTunisia(true); return; }
     if (app === 'settings') { this.toggle(false); G.paused = true; $('pause').hidden = false; return; }
     if (app === 'close') { this.toggle(false); return; }
+    if (app === 'swap') { const why = G.duo && G.duo.blocked(); if (why) { this.note = why; this.app = 'duo'; this.render(); return; } this.toggle(false); G.duo.swap(); return; }
     this.app = app; this.render();
   }
   time() { return G.daynight ? G.daynight.label() : ''; }
@@ -56,6 +57,7 @@ export class Phone {
       body = `<div class="wall"><p class="hour">${this.time()}</p><p class="place">${esc(V.fr || V.name)}${G.weather ? ` · ${G.weather.label()} ${esc(G.weather.name())}` : ""}</p></div>
         <nav class="apps">
           <button data-app="sms"><i>💬</i>Messages${n ? `<em>${n}</em>` : ''}</button>
+          <button data-app="duo"><i>👥</i>Duo</button>
           <button data-app="social"><i>📷</i>Tounsigram${G.save.unread ? `<em>${G.save.unread}</em>` : ''}</button>
           <button data-app="missions"><i>🎯</i>Missions</button>
           <button data-app="passport"><i>🛂</i>Passeport</button>
@@ -68,6 +70,12 @@ export class Phone {
           <button data-app="settings"><i>⚙️</i>Réglages</button>
         </nav>
         <button class="close" data-app="close">Fermer (Tab)</button>`;
+    } else if (this.app === 'duo') {
+      const D = G.duo, cur = D ? D.cur : 'seddik', un = D && D.unlocked();
+      const card = (k, n, sub, em) => `<li class="${cur === k ? 'on' : ''}"><button data-app="${cur === k ? 'duo' : 'swap'}"><b>${em} ${n}</b><span>${sub}</span>${cur === k ? '<em>En jeu</em>' : un || k === 'seddik' ? '<em>Jouer</em>' : '<em>🔒</em>'}</button></li>`;
+      body = `${back}<h3>Duo</h3>${this.note ? `<p class="now">${esc(this.note)}</p>` : ''}<ul class="radio">${card('seddik', 'Seddik', 'Le Gladiateur. Les missions de l’histoire, les courses, le Colisée.', '🦁')}${card('yasmine', 'Yasmine', un ? 'La journaliste de Tounsigram. Ses propres Rencontres : filatures et scoops.' : 'Se débloque au chapitre 4 (« En direct de la médina »).', '🎥')}</ul>
+        <p class="money">Sur ordinateur : touche <b>K</b> pour changer de personnage. Celui que tu quittes t’attend là où tu l’as laissé.</p>`;
+      this.note = null;
     } else if (this.app === 'social') {
       body = `${back}${G.social ? G.social.render() : ''}`;
     } else if (this.app === 'sms') {

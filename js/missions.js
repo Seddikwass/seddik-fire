@@ -151,6 +151,7 @@ export class Missions {
         // face the player
         g.c.root.rotation.y = Math.atan2(p.x - g.gv.x, p.z - g.gv.z);
         G.missionPrompt = true;
+        if (G.duo && G.duo.cur !== 'seddik') { G.hud.prompt(`Passe à <b>Seddik</b> (<kbd>K</kbd>) pour parler ${this.NAMES[k]}`); continue; }
         const travel = k === 'moncef' && (!this.zarga || G.save.done.cavale);
         G.hud.prompt(`<kbd>E</kbd> Parler ${this.NAMES[k]}` + (travel ? ' · <kbd>V</kbd> Voyager en louage' : ''));
         if (input.hit('KeyE')) { if (avail) this.start(nx); else this.chat(k); } else if (travel && input.hit('KeyV')) G.hud.toggleTunisia(true, true);

@@ -231,3 +231,8 @@ body.is-touch .toast { max-width: 280px; padding: 6px 12px; } body.is-touch .toa
 @keyframes camflash { 0% { opacity: .95 } 100% { opacity: 0 } }
 body.mresult-on #toasts, body.mresult-on #objective, body.mresult-on #banner { opacity: 0 !important; transition: opacity .3s; }
 body.phone-on #mresult { display: none; }
+#duofx { position: fixed; inset: 0; z-index: 34; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; background: radial-gradient(circle, rgba(255,255,255,0) 30%, rgba(22,12,51,.55) 100%); backdrop-filter: blur(0); }
+#duofx.on { animation: duofx 1.6s ease-out; }
+#duofx b { font: 400 clamp(48px, 8vw, 96px)/1 'Bebas Neue', Lalezar, sans-serif; color: #fff; letter-spacing: .06em; text-shadow: 0 6px 30px rgba(255,61,110,.6); }
+#duofx small { font: 700 16px Cairo, sans-serif; color: #ffd166; }
+@keyframes duofx { 0% { opacity: 0; backdrop-filter: blur(14px); } 15% { opacity: 1; backdrop-filter: blur(14px); } 60% { opacity: 1; backdrop-filter: blur(0); } 100% { opacity: 0; } }

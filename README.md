@@ -151,3 +151,12 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
   - *Le voleur de harissa* (Am Salah, près du Souk Jara) : poursuite d'une mobylette dans les rues, 120 DT.
   - *Gabès en trois photos* (Amira, place de l'Horloge) : photographier la mosquée Sidi Boulbaba, le port et la station louage, 90 DT.
   - *Le gâteau de mariage* (Tante Sonia, près du Hammam El Bey) : livrer un gâteau à 7 étages, chronométré, sans chocs ni virages brutaux, jusqu'à 180 DT.
+
+## Étape 22 — Le duo Seddik / Yasmine et les Rencontres des régions
+
+- **Deux personnages jouables** (`js/duo.js`), comme Lucia et Jason dans GTA 6 : après « En direct de la médina », touche **K** (ou app **Duo** du téléphone) pour passer de Seddik à **Yasmine**, la journaliste de Tounsigram. Celui qu'on quitte reste là où on l'a laissé. Transition plein écran avec le nom du personnage. Les missions de l'histoire se font avec Seddik.
+- **Rencontre de Yasmine** : *Le scoop du port* (Karim, le cameraman) — filer le 4x4 noir de « Berges Invest » sans se faire repérer (jauge de discrétion), puis filmer le rendez-vous secret, 150 DT.
+- **Rencontres des régions** :
+  - Chenini : *Les séguias bouchées* (Am Brahim) — dégager 4 canaux d'irrigation avant le tour d'eau, 80 DT.
+  - Matmata : *Le chameau fugueur* (Khalti Mbarka) — retrouver Mabrouk, l'approcher à pied avec des dattes et le ramener, 100 DT.
+  - Chott el Fejej : *Le touriste perdu* (gardien du relais) — le chercher dans une zone en 4x4 et le ramener au relais, 110 DT.

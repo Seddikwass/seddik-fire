@@ -120,7 +120,7 @@ export class Player {
       // le pilote est assis sur la selle et suit exactement l'inclinaison de la moto
       const ride = this.c.anim === 'Ride' && HERO && HERO.hipsY != null, hy = ride ? (HERO.hipsY - HERO.minY) * HERO.scale : 0;
       v.body.updateWorldMatrix(true, false);
-      this.c.root.position.set(0, ride ? 1.04 - hy : 0.05, ride ? -0.32 : -0.25).applyMatrix4(v.body.matrixWorld);
+      this.c.root.position.set(0, ride ? 1.04 - hy : 0.42, ride ? -0.32 : -0.42).applyMatrix4(v.body.matrixWorld);
       v.body.getWorldQuaternion(this.c.root.quaternion);
       this.c.update(dt);
     }

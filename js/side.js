@@ -12,6 +12,11 @@ const LOOK = {
   salah: { shirt: '#6b4f3a', shirt2: '#efe6d2', pants: '#3a3127', skin: '#b07a52', hair: '#d8d2c8', shoes: '#3d2b1f', hat: 'chechia' },
   amira: { shirt: '#9b5de5', shirt2: '#f4f1ea', pants: '#1f2a44', skin: '#c68d64', hair: '#2a1a12', shoes: '#f0f0f0' },
   sonia: { shirt: '#d63a6a', shirt2: '#f7d8e0', pants: '#f2efe7', skin: '#c68d64', hair: '#f2efe7', shoes: '#3d2b1f', hat: 'veil' },
+  brahim: { shirt: '#4d7a3a', shirt2: '#e9e0c8', pants: '#5b4a36', skin: '#9a6440', hair: '#d8d2c8', shoes: '#3d2b1f', hat: 'chechia' },
+  mbarka: { shirt: '#b3121c', shirt2: '#f2c21b', pants: '#2a2a6b', skin: '#a8714b', hair: '#f2efe7', shoes: '#3d2b1f', hat: 'veil' },
+  karim: { shirt: '#2b2f3a', shirt2: '#f4f1ea', pants: '#1f2a44', skin: '#b57d55', hair: '#141110', shoes: '#f0f0f0', hat: 'cap' },
+  touriste: { shirt: '#f4d35e', shirt2: '#f4f1ea', pants: '#c9a66c', skin: '#f0c9a8', hair: '#d9b36c', shoes: '#ffffff', hat: 'cap' },
+  suv: { shirt: '#111', shirt2: '#111', pants: '#111', skin: '#a8714b', hair: '#111', shoes: '#111' },
   voleur: { shirt: '#2d2d30', shirt2: '#2d2d30', pants: '#3a3a3f', skin: '#a8714b', hair: '#141110', shoes: '#111', hat: 'cap' },
 };
 
@@ -34,14 +39,21 @@ function follow(pts) {
 export class Side {
   constructor(scene, W, M) {
     this.scene = scene; this.W = W; this.M = M; this.list = [];
-    if (!M.zarga) return;
     // un coin de trottoir près d'un lieu connu
     const corner = (x, z, dx = 1, dz = 1) => {
       let best = null, bd = 1e18;
       for (const n of W.nodes.values()) { const d = (n.x - x) ** 2 + (n.z - z) ** 2; if (d < bd) { bd = d; best = n; } }
       return { x: best.x + dx * 8.6, z: best.z + dz * 8.6, node: best };
     };
-    const defs = [
+    const id = M.V.id;
+    const defs = id === 'chenini' ? [
+      { id: 'side-seguia', who: 'Am Brahim', look: LOOK.brahim, at: corner(PLACES.souk.x + 40, PLACES.souk.z, 1, -1), title: 'Les séguias bouchées', run: () => this.mSeguia() },
+    ] : id === 'matmata' ? [
+      { id: 'side-chameau', who: 'Khalti Mbarka', look: LOOK.mbarka, at: corner(PLACES.place.x, PLACES.place.z, -1, 1), title: 'Le chameau fugueur', run: () => this.mChameau() },
+    ] : id === 'chott' ? [
+      { id: 'side-touriste', who: 'Le gardien du relais', look: LOOK.salah, at: corner(PLACES.station.x, PLACES.station.z, -1, 1), title: 'Le touriste perdu', run: () => this.mTouriste() },
+    ] : !M.zarga ? [] : [
+      { id: 'side-scoop', who: 'Karim', look: LOOK.karim, only: 'yasmine', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Le scoop du port', run: () => this.mScoop() },
       { id: 'side-harissa', who: 'Am Salah', look: LOOK.salah, at: corner(PLACES.souk.x + 40, PLACES.souk.z, 1, -1), title: 'Le voleur de harissa', run: () => this.mHarissa() },
       { id: 'side-photos', who: 'Amira', look: LOOK.amira, at: corner(PLACES.place.x, PLACES.place.z, -1, 1), title: 'Gabès en trois photos', run: () => this.mPhotos() },
       { id: 'side-mariage', who: 'Tante Sonia', look: LOOK.sonia, at: corner(PLACES.hammam.x, PLACES.hammam.z, 1, 1), title: 'Le gâteau de mariage', run: () => this.mMariage() },
@@ -53,7 +65,8 @@ export class Side {
       this.list.push({ ...d, c, icon });
     }
   }
-  avail(d) { return G.save.done.brik && !G.save.done[d.id]; }
+  avail(d) { return G.save.done.brik && !G.save.done[d.id] && (d.only || 'seddik') === ((G.duo && G.duo.cur) || 'seddik'); }
+  def(id) { return this.list.find((d) => d.id === id); }
   update(dt) {
     if (!this.list.length) return;
     const M = this.M, pl = M.player, p = pl.vehicle ? pl.vehicle.pos : pl.pos;
@@ -75,7 +88,7 @@ export class Side {
 
   // ---------- 1. Le voleur de harissa : poursuite d'une mobylette dans les rues ----------
   async mHarissa() {
-    const M = this.M, W = this.W, d = this.list[0];
+    const M = this.M, W = this.W, d = this.def('side-harissa');
     await M.say([
       ['Am Salah', 'Ya Seddik ! Wa7ed sra9li 9wawer el harissa mte3i w hrab 3al mobylette !', 'Seddik ! Un voyou m’a volé mes bocaux de harissa et il s’enfuit en mobylette !'],
       ['Am Salah', 'Harissa dyari, mte3 Gabès, ma tetsamma7ch ! Jibhomli !', 'De la harissa maison de Gabès, ça ne se pardonne pas ! Ramène-les-moi !'],
@@ -135,7 +148,7 @@ export class Side {
       G.hud.prompt(null); flash(); G.sfx.ok && G.sfx.ok();
       G.hud.toast(`📸 Photo ${i}/3`, sp.name);
     }
-    await M.goTo(this.list[1].at.x, this.list[1].at.z, 'Montre les photos à <b>Amira</b>, place de l’Horloge', 5);
+    const am = this.def('side-photos'); await M.goTo(am.at.x, am.at.z, 'Montre les photos à <b>Amira</b>, place de l’Horloge', 5);
     await M.say([
       ['Amira', 'Wow ! Ya3tik essa7a, tsawer behyin barcha !', 'Waouh ! Merci, elles sont magnifiques !'],
       ['Amira', 'Je publie tout de suite. Tu vas voir, Gabès va faire le buzz.', 'Je publie tout de suite. Tu vas voir, Gabès va faire le buzz.'],
@@ -146,7 +159,7 @@ export class Side {
 
   // ---------- 3. Le gâteau de mariage : livraison fragile et chronométrée ----------
   async mMariage() {
-    const M = this.M, d = this.list[2];
+    const M = this.M, d = this.def('side-mariage');
     await M.say([
       ['Tante Sonia', 'Ya Seddik ! El 3ers mte3 bent o5ti el lila, w el gâteau mazel houni !', 'Seddik ! Le mariage de ma nièce c’est ce soir, et le gâteau est encore ici !'],
       ['Tante Sonia', '5outh el camionnette, w ma tkassarch el gâteau, 7 tab9at !', 'Prends la camionnette, et ne casse pas le gâteau : sept étages !'],
@@ -178,7 +191,165 @@ export class Side {
     const pay = 120 + Math.round(cake * 60); addMoney(pay); G.sfx.coin();
     G.social && G.social.post('seddik', 'Livraison spéciale : un gâteau de mariage de 7 étages, zéro miette perdue 🎂💍 Mabrouk !', 2210, '#Mariage #Gabès', 400, true);
   }
+  // ---------- Chenini : les séguias bouchées (dégager 4 canaux avant le tour d'eau) ----------
+  async mSeguia() {
+    const M = this.M, d = this.def('side-seguia');
+    await M.say([
+      ['Am Brahim', 'Ya Seddik, el rih tayyah el jrid fil swe9i. El mé ma t3addech !', 'Seddik, le vent a fait tomber les palmes dans les séguias. L’eau ne passe plus !'],
+      ['Am Brahim', 'Ba3d chwaya dawr el mé mte3 jnenti. Na77i el jrid mel 4 blayes !', 'Bientôt c’est le tour d’eau de mon jardin. Dégage les palmes aux 4 endroits !'],
+    ]);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x8a7a3a, roughness: 0.9, side: THREE.DoubleSide });
+    const spots = [];
+    for (let i = 0; i < 4; i++) {
+      let q; for (let k = 0; k < 40; k++) { q = this.W.randomRoadPoint(M.r); if (spots.every((c) => Math.hypot(c.x - q.x, c.z - q.z) > 60) && Math.hypot(q.x - d.at.x, q.z - d.at.z) < 260) break; }
+      const g = new THREE.Group(); for (let k = 0; k < 6; k++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 3.2), mat); f.rotation.set(-Math.PI / 2 + 0.2, k * 0.6, 0); f.position.y = 0.15 + k * 0.05; g.add(f); }
+      g.position.set(q.x + 7.8, 0, q.z); this.scene.add(g); M.extra.push(g); spots.push({ x: q.x + 7.8, z: q.z, g, ok: false });
+    }
+    M.timeLeft = 170;
+    for (let n = 0; n < 4; n++) {
+      G.hud.blips = spots.filter((s) => !s.ok).map((s) => ({ x: s.x, z: s.z, color: '#4d8a3a', r: 4 }));
+      G.hud.objective(`Dégage les palmes des séguias (${n}/4) — à pied, <kbd>E</kbd>`);
+      let hit = null;
+      await M.until(() => {
+        const p = M.player.pos; hit = spots.find((s) => !s.ok && Math.hypot(p.x - s.x, p.z - s.z) < 3.2);
+        G.hud.blips = spots.filter((s) => !s.ok).map((s) => ({ x: s.x, z: s.z, color: '#4d8a3a', r: 4 }));
+        if (hit && !M.player.vehicle) { G.missionPrompt = true; G.hud.prompt('<kbd>E</kbd> Dégager les palmes'); return input.hit('KeyE'); }
+        return false;
+      });
+      hit.ok = true; hit.g.visible = false; G.sfx.ok && G.sfx.ok(); G.hud.prompt(null);
+      G.hud.toast(`Séguia dégagée ${n + 1}/4`, 'L’eau recommence à couler 💧');
+    }
+    M.timeLeft = null; G.hud.timer(null);
+    await M.goTo(d.at.x, d.at.z, 'Retourne voir <b>Am Brahim</b>', 5);
+    await M.say([['Am Brahim', 'El mé ja ! Rabbi ybarek fik, el jnena t7ayyet.', 'L’eau arrive ! Que Dieu te bénisse, le jardin revit.']]);
+    addMoney(80); G.sfx.coin();
+    G.social && G.social.post('oasis', 'Merci à Seddik qui a dégagé les séguias après la tempête 🌴💧 L’oasis respire !', 1430, '#Chenini #Oasis', 250, true);
+  }
+
+  // ---------- Matmata : le chameau fugueur (le retrouver et le ramener à pied) ----------
+  async mChameau() {
+    const M = this.M, d = this.def('side-chameau');
+    await M.say([
+      ['Khalti Mbarka', 'Ya wlidi, Mabrouk, jmali, hrab mel 7ouch !', 'Mon fils, Mabrouk, mon chameau, s’est enfui de la cour !'],
+      ['Khalti Mbarka', 'Mabrouk y7eb el tmar. Lgah w jibou bechwaya, ma tkhaw9ouch.', 'Il adore les dattes. Trouve-le et ramène-le doucement, sans l’effrayer.'],
+    ]);
+    const camel = makeCamel(); let q; for (let k = 0; k < 40; k++) { q = this.W.randomRoadPoint(M.r); if (Math.hypot(q.x - d.at.x, q.z - d.at.z) > 160) break; }
+    camel.position.set(q.x, 0, q.z); this.scene.add(camel); M.extra.push(camel);
+    let mode = 'wander', t = 0, hd = 0;
+    G.hud.objective('Retrouve <b>Mabrouk le chameau</b> (zone marron sur la carte)');
+    await M.until((dt) => {
+      t += dt; const p = M.player.pos, dist = Math.hypot(p.x - camel.position.x, p.z - camel.position.z);
+      if (mode === 'wander') {
+        if (Math.sin(t * 0.7) > 0.3) { hd += (Math.sin(t * 1.3) * 0.6) * dt; camel.position.x += Math.sin(hd) * 1.1 * dt; camel.position.z += Math.cos(hd) * 1.1 * dt; camel.rotation.y = hd; }
+        if (M.player.vehicle && dist < 14 && M.player.vehicle.speed > 3) { hd = Math.atan2(camel.position.x - p.x, camel.position.z - p.z); camel.position.x += Math.sin(hd) * 5 * dt; camel.position.z += Math.cos(hd) * 5 * dt; camel.rotation.y = hd; if (!this._sp) { this._sp = 1; G.hud.toast('Mabrouk a peur du moteur !', 'Approche-le à pied.', 'alert'); } }
+        G.hud.blips = [{ x: camel.position.x + Math.sin(t * 0.2) * 12, z: camel.position.z + Math.cos(t * 0.2) * 12, color: '#a0703a', r: 9 }];
+        if (dist < 3.5 && !M.player.vehicle) { G.missionPrompt = true; G.hud.prompt('<kbd>E</kbd> Donner des dattes à Mabrouk'); if (input.hit('KeyE')) { mode = 'follow'; G.hud.toast('Mabrouk te suit', 'Ramène-le chez Khalti Mbarka, à pied.'); G.hud.prompt(null); return true; } }
+      }
+      camel.children[0].position.y = 1.55 + Math.abs(Math.sin(t * 3)) * 0.04;
+      return false;
+    });
+    const follow = M.until((dt) => {
+      t += dt; const p = M.player.pos, dx = p.x - camel.position.x, dz = p.z - camel.position.z, dist = Math.hypot(dx, dz);
+      if (dist > 3) { const sp = Math.min(4.5, dist - 2.5); camel.position.x += dx / dist * sp * dt; camel.position.z += dz / dist * sp * dt; camel.rotation.y = Math.atan2(dx, dz); }
+      camel.children[0].position.y = 1.55 + Math.abs(Math.sin(t * 4)) * 0.05;
+      if (dist > 40) M.fail('Mabrouk s’est de nouveau perdu.');
+      return false;
+    }); follow.catch(() => {});
+    await M.goTo(d.at.x, d.at.z, 'Ramène Mabrouk chez <b>Khalti Mbarka</b> (à pied)', 6, true);
+    M.waits = M.waits.filter((w) => w.p !== follow);
+    await M.say([['Khalti Mbarka', 'Mabrouk ! Ya 7abibi ! Ya Seddik, rabbi yfar7ek kima far7tni.', 'Mabrouk ! Mon chéri ! Seddik, que Dieu te rende cette joie.']]);
+    addMoney(100); G.sfx.coin();
+    G.social && G.social.post('info', 'Matmata : Mabrouk, le chameau le plus célèbre du village, est rentré à la maison 🐪❤️', 2980, '#Matmata', 300, true);
+  }
+
+  // ---------- Chott : le touriste perdu (le chercher dans la zone, le ramener au relais) ----------
+  async mTouriste() {
+    const M = this.M, d = this.def('side-touriste');
+    await M.say([
+      ['Le gardien du relais', 'Touriste 5raj ychouf el mirage wa7dou, w ma rja3ch !', 'Un touriste est parti voir le mirage tout seul, et il n’est pas revenu !'],
+      ['Le gardien du relais', 'El chams 9wiya. Hez el 4x4 w lawwej 3lih fil zone.', 'Le soleil tape fort. Prends le 4x4 et cherche-le dans la zone.'],
+    ]);
+    if (!M.player.vehicle) { const car = new Vehicle(this.scene, 'sahara', d.at.x + 3, d.at.z - 5, 0, { color: '#c9a66c' }); M.extra.push(car); }
+    let q; for (let k = 0; k < 40; k++) { q = this.W.randomRoadPoint(M.r); if (Math.hypot(q.x - d.at.x, q.z - d.at.z) > 200) break; }
+    const tx = q.x + 9, tz = q.z + 4, zx = tx + (M.r() - 0.5) * 50, zz = tz + (M.r() - 0.5) * 50;
+    const tour = M.spawn(LOOK.touriste, tx, tz, 0); tour.play('Wave' in tour.actions ? 'Wave' : 'Idle');
+    M.timeLeft = 160;
+    G.hud.objective('Cherche le <b>touriste</b> dans la zone (cercle orange) avant qu’il ne s’épuise');
+    await M.until(() => {
+      const p = M.player.vehicle ? M.player.vehicle.pos : M.player.pos, dist = Math.hypot(p.x - tx, p.z - tz);
+      G.hud.blips = [{ x: zx, z: zz, color: '#ff8a3d', r: 14 }, ...(dist < 45 ? [{ x: tx, z: tz, color: '#ffd166', r: 4 }] : [])];
+      if (dist < 45 && !this._seen) { this._seen = 1; G.hud.toast('Tu le vois !', 'Il fait de grands signes près de la piste.'); }
+      return dist < 7 && M.player.vehicle && M.player.vehicle.speed < 3;
+    });
+    this._seen = 0; tour.root.visible = false;
+    G.hud.toast('Le touriste monte', '« Thank you so much! Water please… »');
+    await M.goTo(d.at.x, d.at.z, 'Ramène le touriste au <b>relais</b>', 8);
+    M.timeLeft = null; G.hud.timer(null);
+    tour.root.visible = true; tour.root.position.set(d.at.x + 2, 0, d.at.z + 1);
+    await M.say([['Le gardien du relais', 'Hamdoullah ! Chrob el mé, ya sa7bi. Ya Seddik, enti batal.', 'Dieu merci ! Bois de l’eau, mon ami. Seddik, tu es un héros.']]);
+    addMoney(110); G.sfx.coin();
+    G.social && G.social.post('info', 'Chott el Fejej : un touriste égaré retrouvé sain et sauf grâce à un pilote de Gabès 🚙☀️', 3540, '#ChottElFejej #Sahara', 300, true);
+  }
+
+  // ---------- Yasmine : le scoop du port (filature discrète d'un 4x4 noir, puis filmer) ----------
+  async mScoop() {
+    const M = this.M, W = this.W, d = this.def('side-scoop');
+    await M.say([
+      ['Karim', 'Yasmine ! El 4x4 el k7el mte3 Belkhodja 5raj tawwa mel tours.', 'Yasmine ! Le 4x4 noir des hommes de Belkhodja vient de quitter les tours.'],
+      ['Karim', 'Tab3ou bel b3id, ma ychoufoukch. W ki yo9fou, sawwar !', 'Suis-le de loin, qu’ils ne te voient pas. Et quand ils s’arrêtent, filme !'],
+      ['Yasmine', 'Hedha el scoop mte3 el 3am. Yalla !', 'C’est le scoop de l’année. Yalla !'],
+    ]);
+    if (!M.player.vehicle) { const b = new Vehicle(this.scene, 'mobylette', d.at.x + 2.5, d.at.z, 0, { color: '#ff3d6e' }); M.extra.push(b); }
+    const R = follow(streetRoute(W, d.at.node, 10, M.r));
+    const suv = new Vehicle(this.scene, 'sahara', R.at(30).x, R.at(30).z, R.at(30).h, { color: '#121316' }); suv.locked = true; suv.ai = { scripted: true }; M.extra.push(suv);
+    const st = { s: 30, v: 0 }; let sus = 0;
+    G.hud.objective('Suis le <b>4x4 noir</b> sans te faire repérer : ni trop près, ni trop loin');
+    await M.until((dt) => {
+      const pos = M.player.vehicle ? M.player.vehicle.pos : M.player.pos, dist = Math.hypot(pos.x - suv.pos.x, pos.z - suv.pos.z);
+      const q = R.at(st.s), want = Math.min(12, Math.sqrt(9 * 9 + 2 * 7 * Math.max(0, q.toCorner - 5)));
+      st.v += Math.max(-12 * dt, Math.min(6 * dt, want - st.v)); st.s += st.v * dt;
+      const n = R.at(st.s); let dh = n.h - suv.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+      suv.h += dh * Math.min(1, dt * 6); suv.steer = Math.max(-0.5, Math.min(0.5, dh));
+      suv.pos.set(n.x, 0, n.z); suv.vel.set(Math.sin(suv.h) * st.v, 0, Math.cos(suv.h) * st.v); suv.sync(dt, W);
+      G.hud.blips = [{ x: suv.pos.x, z: suv.pos.z, color: '#d6402c', r: 5 }];
+      if (dist < 14) sus += dt * 0.35; else sus = Math.max(0, sus - dt * 0.1);
+      G.hud.meter(dist < 14 ? 'Trop près ! Ils te regardent…' : dist > 80 ? 'Tu le perds de vue !' : 'Discrétion', Math.max(0, 1 - sus));
+      if (sus >= 1) M.fail('Ils t’ont repérée.');
+      if (dist > 130) M.fail('Tu as perdu le 4x4.');
+      return st.s >= R.total - 2;
+    });
+    suv.vel.set(0, 0, 0);
+    G.hud.meter(null);
+    const thug = M.spawn(LOOK.suv, suv.pos.x + 2, suv.pos.z + 1, 0), buyer = M.spawn(LOOK.suv, suv.pos.x + 3.5, suv.pos.z + 1.8, Math.PI);
+    thug.play('Talking'); buyer.play('Talking');
+    G.hud.objective('Ils s’arrêtent ! Approche-toi (pas trop) et <b>filme</b> la rencontre');
+    let rec = 0;
+    await M.until((dt) => {
+      const pos = M.player.vehicle ? M.player.vehicle.pos : M.player.pos, dist = Math.hypot(pos.x - suv.pos.x, pos.z - suv.pos.z);
+      const ok = dist > 10 && dist < 40;
+      G.missionPrompt = true; G.hud.prompt(ok ? '<kbd>E</kbd> 🎥 Maintenir pour filmer' : dist <= 10 ? 'Trop près, recule !' : 'Rapproche-toi pour filmer');
+      if (ok && input.down('KeyE')) rec += dt; G.hud.meter('Enregistrement', Math.min(1, rec / 3));
+      if (dist <= 6) M.fail('Ils t’ont repérée.');
+      return rec >= 3;
+    });
+    G.hud.meter(null); G.hud.prompt(null);
+    addMoney(150); G.sfx.coin();
+    G.social && G.social.post('yasmine', 'EXCLUSIF 🎥 Les hommes de « Berges Invest » filmés en plein rendez-vous secret… Qui est l’acheteur ? Enquête en cours.', 15800, '#SauvonsGabès #Scoop', 1500, true);
+  }
 }
+function makeCamel() {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xb58a55, roughness: 0.95 }), dk = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.9 });
+  const body = new THREE.Group(); body.position.y = 1.55; g.add(body);
+  const torso = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), m); torso.scale.set(0.7, 0.62, 1.25); body.add(torso);
+  const hump = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), m); hump.position.set(0, 0.48, -0.05); hump.scale.set(0.8, 0.9, 1.1); body.add(hump);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 1.0, 8), m); neck.position.set(0, 0.35, 0.95); neck.rotation.x = 0.7; body.add(neck);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.52), m); head.position.set(0, 0.82, 1.32); body.add(head);
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.08, 0.7), new THREE.MeshStandardMaterial({ color: 0xb3121c })); saddle.position.set(0, 0.42, -0.45); body.add(saddle);
+  for (const [x, z] of [[-0.25, 0.6], [0.25, 0.6], [-0.25, -0.6], [0.25, -0.6]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 1.45, 6), dk); l.position.set(x, 0.72, z); g.add(l); }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
 function flash() {
   let f = document.getElementById('camflash'); if (!f) { f = document.createElement('div'); f.id = 'camflash'; document.body.appendChild(f); }
   f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');

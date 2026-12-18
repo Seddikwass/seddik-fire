@@ -420,3 +420,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V331 — Histoire : écran VS et carte de Tunisie
 - Avant chaque duel, écran « VS » plein écran : ton pilote face au boss (portraits, voitures), circuit, météo et voiture mise en jeu ; animation d'entrée et grondement de moteur (touchez pour passer, sinon 3 s)
 - Fiche du boss : carte de la Tunisie avec les dix villes des rois — battues en vert, cible actuelle pulsante, route en pointillés de Sfax jusqu'à Tunis
+
+## V332 — Histoire : le boss parle pendant le duel, revanches
+- Pendant un duel, le boss lance des piques par radio (bulle à gauche avec son portrait, jamais au centre de l'écran) : au départ, quand tu le dépasses, quand il te repasse, et au dernier tour
+- Boss déjà battu : bouton « Revanche » pour rejouer le duel (avec l'écran VS) et gagner de l'argent

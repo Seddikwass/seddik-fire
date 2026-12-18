@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V331</span>
+    <span id="build-tag" aria-label="Version">V332</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9674,7 +9674,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V331';
+const GAME_VERSION = 'V332';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15209,13 +15209,14 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
         <div class="s-head"><div class="s-por">${open ? driverSVG(Object.assign({ id: 'sb' + k }, B.look), 96) : '<div class="s-unk">?</div>'}</div>
           <div><small>${L3('LES 10 DE TUNIS', 'THE 10 OF TUNIS', 'العشرة متاع تونس')} · #${rank(k)}</small><h2>${open ? B.nick : '? ? ?'}</h2><p>${open ? B.name + ' · ' + TX(B.city) : L3('Bats le n°' + (rank(k) + 1) + ' pour le découvrir', 'Beat No.' + (rank(k) + 1) + ' to reveal', 'إغلب رقم ' + (rank(k) + 1) + ' باش تكتشفو')}</p></div></div>
         ${open ? `<p class="s-bio">${TX(B.bio)}</p><div class="s-car"><span class="cls ${def.cls}">${def.cls}</span><b>${def.name}</b><em>${L3('Carte grise en jeu', 'Papers on the line', 'الكارت قريز في الرهان')}</em></div><div class="s-steps">${steps}</div>
-        <div class="s-btns"><button class="s-replay">${L3('Revoir la scène', 'Replay scene', 'عاود المشهد')}</button>${nextJ !== null ? `<button class="s-go cta">${stepName(k, nextJ)} ▸</button>` : `<button class="s-go" disabled>✓ ${L3('Battu', 'Beaten', 'مغلوب')}</button>`}</div>` : ''}
+        <div class="s-btns"><button class="s-replay">${L3('Revoir la scène', 'Replay scene', 'عاود المشهد')}</button>${nextJ !== null ? `<button class="s-go cta">${stepName(k, nextJ)} ▸</button>` : `<button class="s-rev cta">${L3('Revanche', 'Rematch', 'روفونش')} ▸</button>`}</div>` : ''}
       </div></div>`;
     const body = $('st-body'); body.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr';
     try { const on = body.querySelector('.sb.on'), L = body.querySelector('.s-list'); if (on && L) L.scrollTop = Math.max(0, on.offsetTop - L.offsetTop - L.clientHeight / 2 + on.offsetHeight / 2); } catch (e) { }
     body.querySelectorAll('.sb').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i > s.b) { try { AU.shot(200, 0.05, 'square', 0.03); } catch (e) { } return; } this.storySel = i; this.renderStory(); });
     const pro = body.querySelector('.s-pro'); if (pro) pro.onclick = () => cut(PROLOGUE, -1, placeOf(-1));
     const rp = body.querySelector('.s-replay'); if (rp) rp.onclick = () => cut(done ? BOSSES[k].intro.concat(BOSSES[k].win) : BOSSES[k].intro, k, placeOf(k));
+    const rev = body.querySelector('.s-rev'); if (rev) rev.onclick = () => { const cf = cfgFor(k, 2); vs(k, cf, () => this.startRace(cf)); };
     const go = body.querySelector('.s-go:not([disabled])'); if (go) go.onclick = () => {
       const run = () => { const c = cfgFor(k, nextJ); if (c.storyBoss !== undefined) vs(k, c, () => this.startRace(c)); else this.startRace(c); };
       if (nextJ === 0 && !s.seen['i' + k]) { s.seen['i' + k] = 1; saveGame(); cut(BOSSES[k].intro, k, placeOf(k), run); } else run(); };
@@ -15226,6 +15227,39 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
   const _show = UI.show;
   UI.show = function (name) { const r = _show.apply(this, arguments); if (name === 'story') try { this.renderStory(); } catch (e) { console.error(e); } return r; };
   const _rm = UI.renderMain; UI.renderMain = function () { const r = _rm.apply(this, arguments); try { const s = ST(); $('m-story-l').textContent = L3('HISTOIRE', 'STORY', 'القصة'); $('m-story-s').textContent = L3('Les 10 de Tunis', 'The 10 of Tunis', 'العشرة متاع تونس') + ' · ' + s.b + '/10'; $('st-title').textContent = L3('HISTOIRE — LES 10 DE TUNIS', 'STORY — THE 10 OF TUNIS', 'القصة — العشرة متاع تونس'); } catch (e) { } return r; };
+  // V332 — le boss parle pendant le duel (bulle radio à gauche, jamais au centre de l'écran)
+  const TAUNT = {
+    start: [S3('Reste derrière moi, et tout ira bien.', 'Stay behind me and you’ll be fine.', 'أبقى وراي، وكل شي يتعدّى.'), S3('Ma ville, mes règles.', 'My city, my rules.', 'مدينتي، قوانيني.')],
+    passed: [S3('Profite… ça ne va pas durer.', 'Enjoy it… it won’t last.', 'تمتّع… ما يدومش.'), S3('Joli dépassement. Le dernier.', 'Nice pass. Your last one.', 'فوتان مزيان. آخر واحد.'), S3('Tu crois m’avoir eu ?', 'You think you’ve got me?', 'تحسابني طحت؟')],
+    passes: [S3('Trop lent !', 'Too slow!', 'بطيء برشا!'), S3('Regarde bien mes feux arrière.', 'Take a good look at my tail lights.', 'شوف مليح الضواو اللوطانية متاعي.'), S3('Retour à ta place.', 'Back where you belong.', 'إرجع لبلاصتك.')],
+    lastAhead: [S3('Pas question de perdre ma carte grise !', 'No way I’m losing my papers!', 'مستحيل نخسر الكارت قريز متاعي!')],
+    lastBehind: [S3('Dis adieu à ta voiture.', 'Say goodbye to your car.', 'ودّع كرهبتك.')],
+  };
+  const BR = { el: null, cd: 0, hide: 0, ahead: null, t: 0, lastLap: false, k: -1 };
+  function bsay(pool) {
+    if (BR.cd > 0) return; const B = BOSSES[BR.k], arr = TAUNT[pool], line = arr[Math.floor(Math.random() * arr.length)];
+    let d = BR.el; if (!d || !document.body.contains(d)) { d = BR.el = document.createElement('div'); d.id = 'boss-radio'; $('hud').appendChild(d); }
+    d.style.setProperty('--bc', B.paint); d.dir = (LANG === 'ar' || LANG === 'tn') ? 'rtl' : 'ltr';
+    d.innerHTML = `<div class="br-por">${driverSVG(Object.assign({ id: 'br' + BR.k }, B.look), 44)}</div><div><b>#${rank(BR.k)} ${B.nick}</b><p>${TX(line)}</p></div>`;
+    d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); BR.hide = 3.6; BR.cd = 7;
+    try { AU.shot(240, 0.08, 'sawtooth', 0.03); } catch (e) { }
+  }
+  const _ugB = updateGame;
+  updateGame = function (dt) {
+    _ugB(dt);
+    try {
+      const cfg = G.cfg; if (!cfg || cfg.storyBoss === undefined || !G.player) { if (BR.el) BR.el.classList.remove('on'); BR.k = -1; return; }
+      if (BR.k !== cfg.storyBoss || BR.t > G.raceT + 1) { BR.k = cfg.storyBoss; BR.ahead = null; BR.cd = 0; BR.lastLap = false; }
+      BR.t = G.raceT || 0; BR.cd -= dt; if (BR.hide > 0 && (BR.hide -= dt) <= 0 && BR.el) BR.el.classList.remove('on');
+      if (G.state !== 'race') return;
+      const boss = G.cars.find(c => c.boss); if (!boss) return;
+      const ahead = (G.player.progress || 0) > (boss.progress || 0);
+      if (BR.ahead === null) { BR.ahead = ahead; if (G.raceT > 1.5) bsay('start'); else BR.ahead = null; return; }
+      if (ahead !== BR.ahead && Math.abs((G.player.progress || 0) - (boss.progress || 0)) > 4) { BR.ahead = ahead; bsay(ahead ? 'passed' : 'passes'); }
+      const lap = (G.laps ? G.laps.length : 0) + 1;
+      if (!BR.lastLap && cfg.laps && lap >= cfg.laps) { BR.lastLap = true; BR.cd = 0; bsay(ahead ? 'lastAhead' : 'lastBehind'); }
+    } catch (e) { }
+  };
   window.SJStory = { BOSSES, cfgFor, cut };
 })();
 </script>
@@ -15275,6 +15309,10 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
 .s-replay{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe4ee}
 .s-go{flex:1;font-style:italic;letter-spacing:.04em}
 .s-card.locked{filter:saturate(.3)}
+#boss-radio{position:absolute;left:max(10px,env(safe-area-inset-left));top:46%;z-index:6;display:flex;gap:9px;align-items:center;max-width:min(340px,42vw);padding:7px 12px 7px 7px;border-radius:12px;background:linear-gradient(100deg,rgba(10,10,16,.88),rgba(10,10,16,.6));border:1px solid rgba(255,255,255,.12);border-inline-start:3px solid var(--bc);opacity:0;transform:translateX(-24px);transition:opacity .25s,transform .25s;pointer-events:none}
+#boss-radio.on{opacity:1;transform:none}
+#boss-radio .br-por{width:44px;height:44px;border-radius:9px;overflow:hidden;flex:0 0 auto;border:2px solid var(--bc)}#boss-radio .br-por svg{width:100%;height:100%}
+#boss-radio b{display:block;font-size:11px;letter-spacing:.1em;color:var(--bc);font-style:italic}#boss-radio p{margin:1px 0 0;font-size:13px;color:#fff;line-height:1.3}
 .s-map{position:absolute;right:4px;top:40px;height:min(86%,300px);opacity:.5;pointer-events:none;z-index:0}
 .s-map .land{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.28);stroke-width:1.4;stroke-linejoin:round}
 .s-map .route{fill:none;stroke:#ff8a3d;stroke-width:1.6;stroke-dasharray:4 4;opacity:.8}

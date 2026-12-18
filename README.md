@@ -160,3 +160,11 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
   - Chenini : *Les séguias bouchées* (Am Brahim) — dégager 4 canaux d'irrigation avant le tour d'eau, 80 DT.
   - Matmata : *Le chameau fugueur* (Khalti Mbarka) — retrouver Mabrouk, l'approcher à pied avec des dattes et le ramener, 100 DT.
   - Chott el Fejej : *Le touriste perdu* (gardien du relais) — le chercher dans une zone en 4x4 et le ramener au relais, 110 DT.
+
+## Étape 23 — L'enquête de Yasmine
+
+- **Pose de pilote pour tous** : la pose moto est maintenant calculée aussi pour le squelette des habitants (Quaternius) ; Yasmine roule assise sur la selle, mains au guidon.
+- **Arc de Yasmine** (3 missions enchaînées, données par Karim, jouables seulement avec Yasmine) :
+  1. *Le scoop du port* — filature du 4x4 noir et vidéo du rendez-vous secret.
+  2. *Les archives de la mairie* — infiltration de nuit autour de la place de l'Horloge, entre deux gardiens (courir fait du bruit), pour récupérer les vrais actes de propriété de 1962. 140 DT.
+  3. *Le témoin* — aller chercher Néjib, l'ancien comptable de Belkhodja, près du lycée et l'amener au studio pendant qu'un 4x4 noir essaie de vous pousser dans le décor. 220 DT, interview exclusive sur Tounsigram.

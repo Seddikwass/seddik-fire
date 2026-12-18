@@ -55,6 +55,6 @@ export class Duo {
     if (!c) return;
     c.root.visible = other === 'seddik' || this.unlocked();
     c.update(dt);
-    if (!this._tip && this.unlocked()) { this._tip = 1; if (!G.save.duoUnlock) { G.save.duoUnlock = 1; writeSave(); setTimeout(() => G.hud.toast('Nouveau : le duo', 'Appuie sur K (ou app Duo du téléphone) pour jouer Yasmine.'), 6000); } }
+    if (!this._tip && this.unlocked()) { this._tip = 1; if (!G.save.duoUnlock && this.cur === 'seddik') { G.save.duoUnlock = 1; writeSave(); setTimeout(() => G.hud.toast('Nouveau : le duo', 'Appuie sur K (ou app Duo du téléphone) pour jouer Yasmine.'), 6000); } }
   }
 }

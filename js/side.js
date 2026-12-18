@@ -53,7 +53,9 @@ export class Side {
     ] : id === 'chott' ? [
       { id: 'side-touriste', who: 'Le gardien du relais', look: LOOK.salah, at: corner(PLACES.station.x, PLACES.station.z, -1, 1), title: 'Le touriste perdu', run: () => this.mTouriste() },
     ] : !M.zarga ? [] : [
-      { id: 'side-scoop', who: 'Karim', look: LOOK.karim, only: 'yasmine', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Le scoop du port', run: () => this.mScoop() },
+      { id: 'side-scoop', who: 'Karim', look: LOOK.karim, only: 'yasmine', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Yasmine · Le scoop du port', run: () => this.mScoop() },
+      { id: 'yas-archives', who: 'Karim', look: LOOK.karim, only: 'yasmine', need: 'side-scoop', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Yasmine · Les archives de la mairie', run: () => this.mArchives() },
+      { id: 'yas-interview', who: 'Karim', look: LOOK.karim, only: 'yasmine', need: 'yas-archives', at: corner(PLACES.cafe.x + 80, PLACES.cafe.z - 40, 1, 1), title: 'Yasmine · Le témoin', run: () => this.mTemoin() },
       { id: 'side-harissa', who: 'Am Salah', look: LOOK.salah, at: corner(PLACES.souk.x + 40, PLACES.souk.z, 1, -1), title: 'Le voleur de harissa', run: () => this.mHarissa() },
       { id: 'side-photos', who: 'Amira', look: LOOK.amira, at: corner(PLACES.place.x, PLACES.place.z, -1, 1), title: 'Gabès en trois photos', run: () => this.mPhotos() },
       { id: 'side-mariage', who: 'Tante Sonia', look: LOOK.sonia, at: corner(PLACES.hammam.x, PLACES.hammam.z, 1, 1), title: 'Le gâteau de mariage', run: () => this.mMariage() },
@@ -65,7 +67,7 @@ export class Side {
       this.list.push({ ...d, c, icon });
     }
   }
-  avail(d) { return G.save.done.brik && !G.save.done[d.id] && (d.only || 'seddik') === ((G.duo && G.duo.cur) || 'seddik'); }
+  avail(d) { return G.save.done.brik && !G.save.done[d.id] && (!d.need || G.save.done[d.need]) && (d.only || 'seddik') === ((G.duo && G.duo.cur) || 'seddik'); }
   def(id) { return this.list.find((d) => d.id === id); }
   update(dt) {
     if (!this.list.length) return;
@@ -336,6 +338,93 @@ export class Side {
     addMoney(150); G.sfx.coin();
     G.social && G.social.post('yasmine', 'EXCLUSIF 🎥 Les hommes de « Berges Invest » filmés en plein rendez-vous secret… Qui est l’acheteur ? Enquête en cours.', 15800, '#SauvonsGabès #Scoop', 1500, true);
   }
+  // ---------- Yasmine 2 : les archives de la mairie (infiltration à pied, de nuit) ----------
+  async mArchives() {
+    const M = this.M, d = this.def('yas-archives');
+    // carrefour de la place de l'Horloge : tout se passe sur les trottoirs autour
+    let N = null, bd = 1e18; for (const n of this.W.nodes.values()) { const q = (n.x - PLACES.place.x) ** 2 + (n.z - PLACES.place.z) ** 2; if (q < bd) { bd = q; N = n; } }
+    const P = { x: N.x - 8.6, z: N.z - 8.6 };
+    await M.say([
+      ['Karim', 'El 3abd elli chrè el 4x4 houwa mas2oul fil baladiya. El wra9 mte3 el aradhi lkol 3andou.', 'L’acheteur du port, c’est un responsable de la mairie. Tous les actes des terrains passent par lui.'],
+      ['Yasmine', 'Ken nal9aw el wra9 el asliyin, el titres mzawrin mte3 Belkhodja yetaf9sou.', 'Si on trouve les actes originaux, les faux titres de Belkhodja ne valent plus rien.'],
+      ['Karim', 'El archives wra el baladiya, place de l’Horloge. Fama 3asses. Rod belek.', 'Les archives sont derrière la mairie, place de l’Horloge. Il y a des gardiens. Fais attention.'],
+    ]);
+    if (G.daynight && G.daynight.hour > 6 && G.daynight.hour < 20) { G.hud.toast('La nuit tombe sur Gabès…', 'Moins de témoins pour Yasmine'); G.daynight.hour = 21.5; }
+    await M.goTo(N.x - 8.6, N.z - 30, 'Va derrière la <b>mairie</b>, place de l’Horloge', 8);
+    const guards = [
+      { c: M.spawn(LOOK.suv, N.x + 8.6, N.z + 20), a: [N.x + 8.6, N.z + 12], b: [N.x + 8.6, N.z + 42], t: 0 },
+      { c: M.spawn(LOOK.suv, N.x + 20, N.z - 8.6), a: [N.x + 12, N.z - 8.6], b: [N.x + 42, N.z - 8.6], t: 0.5 },
+    ];
+    for (const g of guards) { g.c.play('Walk'); }
+    let sus = 0;
+    const patrol = M.until((dt) => {
+      const p = M.player.pos;
+      for (const g of guards) {
+        g.t += dt * 1.3 / Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]);
+        const k = g.t % 2, u = k < 1 ? k : 2 - k, x = g.a[0] + (g.b[0] - g.a[0]) * u, z = g.a[1] + (g.b[1] - g.a[1]) * u;
+        const dx = (g.b[0] - g.a[0]) * (k < 1 ? 1 : -1), dz = (g.b[1] - g.a[1]) * (k < 1 ? 1 : -1);
+        g.c.root.position.set(x, 0.15, z); g.c.root.rotation.y = Math.atan2(dx, dz);
+        const ox = p.x - x, oz = p.z - z, dd = Math.hypot(ox, oz), facing = (ox * Math.sin(g.c.root.rotation.y) + oz * Math.cos(g.c.root.rotation.y)) / (dd || 1);
+        if (dd < 9 && facing > 0.3) sus += dt * (1.3 - dd / 10) * (M.player.moveSpeed > 3 ? 1.6 : 1);
+      }
+      sus = Math.max(0, sus - dt * 0.12);
+      G.hud.meter('Discrétion · marche dans leur dos (courir fait du bruit)', Math.max(0, 1 - sus));
+      G.hud.blips = guards.map((g) => ({ x: g.c.root.position.x, z: g.c.root.position.z, color: '#d6402c', r: 3.5 }));
+      if (sus >= 1) M.fail('Un gardien t’a repérée.');
+      return false;
+    });
+    patrol.catch(() => {});
+    const files = [[N.x - 8.6, N.z + 30, 'le registre foncier de 1962'], [N.x + 8.6, N.z + 48, 'les plans du cadastre'], [N.x + 30, N.z - 8.6, 'la signature de l’adjoint']];
+    for (let i = 0; i < files.length; i++) {
+      const [x, z, what] = files[i];
+      await M.goTo(x, z, `Dossier ${i + 1}/3 : <b>${what}</b> (à pied)`, 2.4, true);
+      G.sfx.coin(); G.hud.toast(`📁 Dossier ${i + 1}/3`, what.charAt(0).toUpperCase() + what.slice(1));
+    }
+    M.waits = M.waits.filter((w) => w.p !== patrol); G.hud.meter(null); G.hud.blips = [];
+    await M.say([['Yasmine', 'Lgitou ! El ardh mte3 el 7ouma msajla bism el 3ayelat men 1962. Belkhodja kdheb.', 'Je l’ai ! Les terrains du quartier sont enregistrés au nom des familles depuis 1962. Belkhodja a menti.']]);
+    await M.goTo(d.at.x, d.at.z, 'Rapporte les documents à <b>Karim</b>', 6);
+    await M.say([['Karim', 'Hedhi el 7a9i9a, b les preuves. Ama lazemna chahed yetkallem.', 'C’est la vérité, preuves à l’appui. Mais il nous faut un témoin qui accepte de parler.']]);
+    addMoney(140); G.sfx.coin();
+    G.social && G.social.post('yasmine', 'Ce soir j’ai tenu entre mes mains les vrais actes de propriété du quartier. Ils datent de 1962. Ils sont au nom des familles. 📁 #LaVérité', 22400, '#SauvonsGabès', 1800, true);
+  }
+
+  // ---------- Yasmine 3 : le témoin (escorte en voiture sous la pression d'un 4x4 qui cherche à percuter) ----------
+  async mTemoin() {
+    const M = this.M, W = this.W, d = this.def('yas-interview'), L = PLACES.lycee, S = PLACES.station;
+    await M.say([
+      ['Karim', 'Néjib, el comptable el 9dim mte3 Belkhodja, y7eb yetkallem. Mestanni fil lycée.', 'Néjib, l’ancien comptable de Belkhodja, accepte de parler. Il se cache près du lycée.'],
+      ['Karim', 'Jibou lel studio fi ma7atta el louage. W rod belek : homa zeda y9allbou 3lih.', 'Amène-le au studio, près de la station louage. Et attention : eux aussi le cherchent.'],
+    ]);
+    const car = new Vehicle(this.scene, 'citadine', d.at.x + 3, d.at.z - 6, 0, { color: '#ff3d6e' }); M.extra.push(car);
+    await M.until(() => M.player.vehicle === car || (G.hud.objective('Monte dans la <b>voiture de Karim</b>'), false));
+    await M.goTo(L.x + 10, L.z, 'Va chercher <b>Néjib</b> près du lycée Ibn Khaldoun', 8);
+    await M.until(() => car.speed < 2 || (G.hud.objective('Arrête-toi pour que <b>Néjib</b> monte'), false));
+    G.hud.toast('Néjib monte', '« Vite, ils sont derrière moi ! »');
+    const hunter = new Vehicle(this.scene, 'sahara', car.pos.x - Math.sin(car.h) * 40, car.pos.z - Math.cos(car.h) * 40, car.h, { color: '#121316' });
+    hunter.locked = true; hunter.ai = { scripted: true }; M.extra.push(hunter); hunter.hp = 100;
+    G.hud.toast('Le 4x4 noir arrive !', 'Ne le laisse pas te pousser dans le décor.', 'alert');
+    car.hp = Math.max(car.hp, 100);
+    const chase = M.until((dt) => {
+      const dx = car.pos.x - hunter.pos.x, dz = car.pos.z - hunter.pos.z, dist = Math.hypot(dx, dz);
+      let dh = Math.atan2(dx, dz) - hunter.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
+      hunter.drive(dist > 8 ? 1 : 0.6, Math.max(-1, Math.min(1, dh * 2.2)), false, dt); hunter.physics(dt, W); hunter.sync(dt, W);
+      G.hud.blips = [{ x: hunter.pos.x, z: hunter.pos.z, color: '#d6402c', r: 5 }];
+      G.hud.meter('État de la voiture', Math.max(0, car.hp / 100));
+      if (car.hp <= 0) M.fail('La voiture est hors d’usage. Néjib s’enfuit à pied.');
+      return false;
+    }); chase.catch(() => {});
+    await M.goTo(S.x - 14, S.z + 10, 'Emmène Néjib au <b>studio</b>, près de la station louage', 9);
+    M.waits = M.waits.filter((w) => w.p !== chase); G.hud.meter(null);
+    hunter.ai = null; hunter.vel.set(0, 0, 0);
+    await M.say([
+      ['Néjib', 'Ena kont n7assab el flous mte3 Belkhodja. Kol chay mzawwer : el titres, el permis, el chra.', 'Je tenais les comptes de Belkhodja. Tout est truqué : les titres, les permis, les achats.'],
+      ['Yasmine', 'Wa9t nensat ? Kamera ? Yalla, nebdew.', 'On est en direct ? Caméra ? C’est parti.'],
+      ['Yasmine', 'Gabès, ce soir, un témoin parle. Et tout le pays va l’entendre.', 'Gabès, ce soir, un témoin parle. Et tout le pays va l’entendre.'],
+    ]);
+    addMoney(220); G.sfx.coin();
+    G.social && G.social.post('yasmine', 'INTERVIEW EXCLUSIVE 🎙️ L’ancien comptable de « Berges Invest » révèle tout. Regardez avant qu’ils ne la fassent supprimer.', 96500, '#SauvonsGabès #Témoin', 6000, true);
+  }
+
 }
 function makeCamel() {
   const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xb58a55, roughness: 0.95 }), dk = new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.9 });

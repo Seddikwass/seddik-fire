@@ -15,6 +15,7 @@ export async function loadCharacters() {
   const clips = {};
   for (const c of gltf.animations) clips[c.name.replace(/^.*\|Man_/, '')] = c;
   BASE = { scene: s, scale: 1.78 / h, minY: box.min.y, clips };
+  try { Object.assign(BASE, ridePose(s, clips, true)); } catch (e) { console.warn('Pose moto (habitants)', e); }
   return BASE;
 }
 
@@ -50,9 +51,12 @@ export async function loadHero(url = 'models/seddik.glb') {
 
 // Pose du pilote de moto : buste penché, bras tendus vers le guidon, cuisses vers l'avant, pieds sur les repose-pieds.
 // On part du T-pose et on oriente chaque os vers une direction cible (dans le repère du personnage, +z = avant).
-function ridePose(s, clips) {
-  let pre = ''; s.traverse((o) => { if (!pre && /Hips$/.test(o.name) && o.children.length) pre = o.name.slice(0, -4); });
-  const B = (n) => s.getObjectByName(pre + n);
+// squelette Quaternius des habitants (et de Yasmine) : mêmes os logiques, autres noms
+const QN = { Hips: 'Hips', Spine: 'Abdomen', Spine1: 'Torso', Neck: 'Neck', Head: 'Head' };
+for (const [L, q] of [['Left', 'L'], ['Right', 'R']]) Object.assign(QN, { [L + 'Arm']: 'UpperArm' + q, [L + 'ForeArm']: 'LowerArm' + q, [L + 'Hand']: 'Palm' + q, [L + 'UpLeg']: 'UpperLeg' + q, [L + 'Leg']: 'LowerLeg' + q, [L + 'Foot']: 'Foot' + q, [L + 'ToeBase']: 'Foot' + q + '_end', [L + 'FootQ']: 'LowerLeg' + q + '_end' });
+function ridePose(s, clips, quat = false) {
+  let pre = ''; if (!quat) s.traverse((o) => { if (!pre && /Hips$/.test(o.name) && o.children.length) pre = o.name.slice(0, -4); });
+  const B = (n) => s.getObjectByName(quat ? (QN[n] || n) : pre + n);
   const bones = []; s.traverse((o) => { if (o.isBone) bones.push(o); });
   const rest = bones.map((b) => b.quaternion.clone());
   s.updateMatrixWorld(true);
@@ -66,7 +70,7 @@ function ridePose(s, clips) {
     aim(L + 'Arm', L + 'ForeArm', new THREE.Vector3(sd * 0.32, -0.5, 0.8));
     aim(L + 'ForeArm', L + 'Hand', new THREE.Vector3(sd * 0.08, -0.2, 1));
     aim(L + 'UpLeg', L + 'Leg', new THREE.Vector3(sd * 0.22, -0.3, 0.93));
-    aim(L + 'Leg', L + 'Foot', new THREE.Vector3(sd * 0.04, -1, -0.12));
+    aim(L + 'Leg', quat ? L + 'FootQ' : L + 'Foot', new THREE.Vector3(sd * 0.04, -1, -0.12));
     aim(L + 'Foot', L + 'ToeBase', new THREE.Vector3(sd * 0.1, -0.25, 1));
   }
   const tracks = bones.map((b) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', [0, 1], [...b.quaternion.toArray(), ...b.quaternion.toArray()]));
@@ -162,6 +166,7 @@ export class Character {
     this.anim = null; this.actions = {};
     this.mocap = !!(look.hero && HERO); // cadence calée sur les captures Mixamo
     const M = look.hero && HERO ? HERO : look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
+    this.meta = M || BASE;
     if (M) {
       const model = SkeletonUtils.clone(M.scene);
       model.scale.multiplyScalar(M.scale); model.position.y = -M.minY * M.scale;

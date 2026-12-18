@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.61 — Dégâts façon Free Fire et coucher de soleil
+- Chiffres de dégâts gros et animés au-dessus des ennemis touchés : blancs, orange au-delà de 50, jaunes avec 💀 pour un tir à la tête (réactivés pour tous, désactivables dans les options).
+- Sur les cartes de jour, la lumière se réchauffe pendant la partie jusqu’au coucher du soleil.
+
 ## v3.60 — Réalisme Free Fire (repart de la v3.52)
 - Butin coloré selon la rareté : bleu (rare), violet (épique), orange (légendaire) ; halo au sol, onde lumineuse et colonne de lumière pour l’épique et le légendaire.
 - Éclair des tirs qui éclaire le sol autour du tireur (très visible la nuit).

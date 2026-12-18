@@ -1,9 +1,9 @@
 // Seddik: on foot and at the wheel
 import * as THREE from 'three';
 import { G } from './game.js';
-import { Character, LOOKS } from './people.js';
+import { Character, LOOKS, HERO } from './people.js';
 import { input } from './input.js';
-import { clamp, wrapAngle, pick } from './util.js';
+import { clamp, wrapAngle, pick, lerp } from './util.js';
 
 const JACK = [['Hé ! Hedhi karhbti !', "Hé ! C'est ma voiture !"], ['Ya sarra9 !', 'Au voleur !'], ['Taw nkallem el police !', "J'appelle la police !"]];
 
@@ -31,8 +31,8 @@ export class Player {
       v.ai = null; v.vel.set(0, 0, 0);
       if (G.police) G.police.raise(1, 'Voiture prise à un conducteur');
     }
-    this.vehicle = v; v.driver = 'player';
-    if (v.def.bike) { this.c.root.visible = true; this.c.play('Sitting', 0.2); } else this.c.root.visible = false;
+    this.vehicle = v; v.driver = 'player'; v.root.visible = true;
+    if (v.def.bike) { this.c.root.visible = true; this.c.play(this.c.actions.Ride ? 'Ride' : 'Sitting', 0.2); } else this.c.root.visible = false;
     G.sfx.door(); G.events.emit('enter', v);
     if (G.sfx.radioOn) setTimeout(() => G.hud.radio(G.sfx.radioOn ? G.sfx.station : null, true), 600);
   }
@@ -58,9 +58,21 @@ export class Player {
     const fx = Math.sin(camYaw), fz = Math.cos(camYaw), rx = -fz, rz = fx;
     let mx = fx * a.y + rx * a.x, mz = fz * a.y + rz * a.x; const ml = Math.hypot(mx, mz);
     const run = input.down('ShiftLeft', 'ShiftRight') || (input.touch && ml > 0.85);
-    const target = ml > 0.1 ? (run ? 6.8 : 2.6) * Math.min(1, ml) : 0;
-    this.moveSpeed += clamp(target - this.moveSpeed, -20 * dt, 14 * dt);
-    if (ml > 0.1) { mx /= ml; mz /= ml; this.heading += wrapAngle(Math.atan2(mx, mz) - this.heading) * Math.min(1, dt * 12); }
+    const mc = this.c.mocap;
+    const target = ml > 0.1 ? (run ? (mc ? 5.4 : 6.8) : (mc ? 1.9 : 2.6)) * Math.min(1, ml) : 0;
+    // inertie réaliste : on accélère et on freine progressivement
+    this.moveSpeed += clamp(target - this.moveSpeed, -(mc ? 9 : 20) * dt, (mc ? 6.5 : 14) * dt);
+    let turn = 0;
+    if (ml > 0.1) {
+      mx /= ml; mz /= ml;
+      const diff = wrapAngle(Math.atan2(mx, mz) - this.heading);
+      // demi-tour sur place quand on est lent, virages plus larges en courant
+      const maxRate = mc ? (this.moveSpeed > 3.5 ? 5.2 : 9) : 1e9;
+      turn = clamp(diff * Math.min(1, dt * 10), -maxRate * dt, maxRate * dt);
+      if (mc && Math.abs(diff) > 2.4 && this.moveSpeed > 3) this.moveSpeed *= 1 - Math.min(1, dt * 4); // on ralentit pour se retourner
+      this.heading += turn;
+    }
+    this.lean = lerp(this.lean || 0, mc ? clamp(-turn / Math.max(dt, 1e-3) * this.moveSpeed * 0.012, -0.16, 0.16) : 0, Math.min(1, dt * 6));
     const hx = Math.sin(this.heading), hz = Math.cos(this.heading);
     this.pos.x += hx * this.moveSpeed * dt; this.pos.z += hz * this.moveSpeed * dt;
     if (input.hit('Space') && this.grounded && !G.hud.dlg) { this.vy = 5.6; this.grounded = false; this.c.play(this.moveSpeed > 4 ? 'RunningJump' : 'Jump', 0.1, true); }
@@ -80,13 +92,14 @@ export class Player {
     if (this.pos.y <= gy) { this.pos.y = gy; if (!this.grounded) this.grounded = true; this.vy = 0; }
     if (this.down > 0) { this.down -= dt; if (this.down <= 0.6 && this.c.anim === 'Death') this.c.play('Standing', 0.3, true); this.moveSpeed = 0; }
     else if (this.grounded) {
-      const mc = this.c.mocap;
-      if (this.moveSpeed > 4.2) { this.c.play('Run', 0.2); this.c.speed(mc ? Math.min(1.7, this.moveSpeed / 3.9) : this.moveSpeed / 6.5); }
+      const cur = this.c.actions[this.c.anim], busy = ['Jump', 'RunningJump', 'Standing'].includes(this.c.anim) && cur && cur.isRunning();
+      if (mc && !G.hud.dlg && !(this._clap && ['Clapping', 'Dance'].includes(this.c.anim)) && !busy) this.c.locomote(this.moveSpeed, dt);
+      else if (this.moveSpeed > 4.2) { this.c.play('Run', 0.2); this.c.speed(mc ? Math.min(1.7, this.moveSpeed / 3.9) : this.moveSpeed / 6.5); }
       else if (this.moveSpeed > 0.4) { this.c.play('Walk', 0.2); this.c.speed(mc ? Math.min(1.5, this.moveSpeed / 1.65) : this.moveSpeed / 1.9); }
       else if (G.hud.dlg && this.c.actions.Talking) this.c.play('Talking', 0.3);
       else if (!this._clap || !['Clapping', 'Dance'].includes(this.c.anim)) { this._clap = false; this.c.play('Idle', 0.25); }
     }
-    this.c.root.position.copy(this.pos); this.c.root.rotation.y = this.heading;
+    this.c.root.position.copy(this.pos); this.c.root.rotation.set(0, this.heading, this.lean || 0);
     this.c.update(dt);
     // vehicle prompt
     this.near = this.nearestVehicle();
@@ -103,7 +116,14 @@ export class Player {
     if (input.hit('KeyF')) this.exit();
     if (input.hit('KeyR')) { const st = G.sfx.radioNext(); G.hud.radio(st); }
     this.pos.copy(v.pos); this.heading = v.h;
-    if (v.def.bike) { this.c.root.position.set(v.pos.x, v.root.position.y + 0.05, v.pos.z); this.c.root.position.addScaledVector(new THREE.Vector3(Math.sin(v.h), 0, Math.cos(v.h)), -0.25); this.c.root.rotation.set(0, v.h, 0); this.c.root.rotation.z = v.lean; this.c.update(dt); }
+    if (v.def.bike) {
+      // le pilote est assis sur la selle et suit exactement l'inclinaison de la moto
+      const ride = this.c.anim === 'Ride' && HERO && HERO.hipsY != null, hy = ride ? (HERO.hipsY - HERO.minY) * HERO.scale : 0;
+      v.body.updateWorldMatrix(true, false);
+      this.c.root.position.set(0, ride ? 1.04 - hy : 0.05, ride ? -0.32 : -0.25).applyMatrix4(v.body.matrixWorld);
+      v.body.getWorldQuaternion(this.c.root.quaternion);
+      this.c.update(dt);
+    }
     if (!G.missionPrompt) G.hud.prompt(input.touch ? null : '<kbd>F</kbd> Descendre · <kbd>H</kbd> Klaxon · <kbd>R</kbd> Radio');
   }
 }

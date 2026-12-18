@@ -38,6 +38,7 @@ export async function loadHero(url = 'models/seddik.glb') {
     // vraies captures de mouvement Mixamo (repos, marche, course, discussion, danse) : elles remplacent les animations de base
     Object.assign(clips, await mixamoClips(s));
     HERO = { scene: s, scale: 1.8 / h, minY: box.min.y, clips };
+    try { Object.assign(HERO, ridePose(s, clips)); } catch (e) { console.warn('Pose moto', e); }
   } catch (e) { console.warn('Héros Mixamo :', e); HERO = null; }
   // les passants aussi marchent, courent et attendent avec les captures Mixamo
   try {
@@ -45,6 +46,33 @@ export async function loadHero(url = 'models/seddik.glb') {
     if (mc.Idle) BASE.clips.Idle = mc.Idle; // (marche/course : les passants Mixamo et le héros ont déjà la capture complète)
   } catch (e) { console.warn('Mocap passants :', e); }
   return HERO;
+}
+
+// Pose du pilote de moto : buste penché, bras tendus vers le guidon, cuisses vers l'avant, pieds sur les repose-pieds.
+// On part du T-pose et on oriente chaque os vers une direction cible (dans le repère du personnage, +z = avant).
+function ridePose(s, clips) {
+  let pre = ''; s.traverse((o) => { if (!pre && /Hips$/.test(o.name) && o.children.length) pre = o.name.slice(0, -4); });
+  const B = (n) => s.getObjectByName(pre + n);
+  const bones = []; s.traverse((o) => { if (o.isBone) bones.push(o); });
+  const rest = bones.map((b) => b.quaternion.clone());
+  s.updateMatrixWorld(true);
+  const wp = (o) => o.getWorldPosition(new THREE.Vector3()), wq = (o) => o.getWorldQuaternion(new THREE.Quaternion());
+  const setWorld = (b, q) => { const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); b.quaternion.copy(pq.multiply(q)); b.updateMatrixWorld(true); };
+  const aim = (n, c, dir) => { const b = B(n), ch = B(c); if (!b || !ch) return; const cur = wp(ch).sub(wp(b)).normalize(); setWorld(b, new THREE.Quaternion().setFromUnitVectors(cur, dir.clone().normalize()).multiply(wq(b))); };
+  const tilt = (n, ang) => { const b = B(n); if (!b) return; setWorld(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), ang).multiply(wq(b))); };
+  const hipsY = wp(B('Hips')).y;
+  tilt('Spine', 0.32); tilt('Spine1', 0.08); tilt('Neck', -0.25); tilt('Head', -0.15);
+  for (const [sd, L] of [[1, 'Left'], [-1, 'Right']]) {
+    aim(L + 'Arm', L + 'ForeArm', new THREE.Vector3(sd * 0.32, -0.5, 0.8));
+    aim(L + 'ForeArm', L + 'Hand', new THREE.Vector3(sd * 0.08, -0.2, 1));
+    aim(L + 'UpLeg', L + 'Leg', new THREE.Vector3(sd * 0.22, -0.3, 0.93));
+    aim(L + 'Leg', L + 'Foot', new THREE.Vector3(sd * 0.04, -1, -0.12));
+    aim(L + 'Foot', L + 'ToeBase', new THREE.Vector3(sd * 0.1, -0.25, 1));
+  }
+  const tracks = bones.map((b) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', [0, 1], [...b.quaternion.toArray(), ...b.quaternion.toArray()]));
+  clips.Ride = new THREE.AnimationClip('Ride', 1, tracks);
+  bones.forEach((b, i) => b.quaternion.copy(rest[i])); s.updateMatrixWorld(true);
+  return { hipsY };
 }
 
 const MOCAP = [['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
@@ -169,10 +197,33 @@ export class Character {
     if (look.hat === 'cap') { const c = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(look.shirt === '#2a3f6b' ? '#1f2a3f' : '#2b2b2b')); c.position.set(0, 1.76, 0); this.root.add(c); this.hat = c; }
     if (look.hat === 'veil') { const c = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62), mat('#f4f1ea', 0.95)); c.position.set(0, 1.69, -0.02); this.root.add(c); this.hat = c; }
   }
+  // Locomotion fluide (style GTA) : repos, marche et course jouent ensemble, mélangées selon la vitesse,
+  // avec la même phase de pas -> plus de saut d'animation ni de pieds qui glissent.
+  locomote(v, dt) {
+    const I = this.actions.Idle, Wk = this.actions.Walk, Rn = this.actions.Run;
+    if (!I || !Wk || !Rn || Wk === Rn) return false;
+    if (this.anim !== 'loco') {
+      const prev = this.actions[this.anim]; if (prev) prev.fadeOut(0.25);
+      for (const a of [I, Wk, Rn]) { a.reset(); a.setLoop(THREE.LoopRepeat); a.enabled = true; a.setEffectiveTimeScale(1); a.setEffectiveWeight(0); a.play(); }
+      this.anim = 'loco'; this.lk = 0; this.phase = this.phase || 0;
+    }
+    const L = this.loco || { vw: 1.7, vr: 3.6 };
+    const t = Math.min(1, Math.max(0, (v - L.vw) / (L.vr - L.vw)));
+    const natural = L.vw + (L.vr - L.vw) * t, freq = (1 / Wk.getClip().duration) * (1 - t) + (1 / Rn.getClip().duration) * t;
+    const rate = v > 0.05 ? Math.min(1.4, Math.max(0.55, v / natural)) : 0;
+    this.phase = (this.phase + dt * freq * rate) % 1;
+    const move = Math.min(1, v / 0.9);
+    this.lk = Math.min(1, this.lk + dt * 4);
+    Wk.time = this.phase * Wk.getClip().duration; Rn.time = this.phase * Rn.getClip().duration;
+    Wk.setEffectiveTimeScale(0); Rn.setEffectiveTimeScale(0); I.setEffectiveTimeScale(1);
+    I.setEffectiveWeight(this.lk * (1 - move)); Wk.setEffectiveWeight(this.lk * move * (1 - t)); Rn.setEffectiveWeight(this.lk * move * t);
+    return true;
+  }
   play(name, fade = 0.25, once = false, speed = 1) {
     const a = this.actions[name]; if (!a) return;
     a.timeScale = speed;
     if (this.anim === name) return;
+    if (this.anim === 'loco') for (const k of ['Idle', 'Walk', 'Run']) { const b = this.actions[k]; if (b && b !== a) b.fadeOut(fade); }
     const prev = this.actions[this.anim];
     a.reset(); a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
     if (prev) a.crossFadeFrom(prev, fade, false);

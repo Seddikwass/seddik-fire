@@ -23,7 +23,7 @@ import { villeById } from './governorates.js';
 import { storyState } from './story.js';
 import { loadHero, loadCharacters, loadMixamoPeople, Peds } from './people.js';
 import { loadMixamo, Habitants } from './mixamo.js';
-import { Vehicle, collideVehicles } from './vehicles.js';
+import { Vehicle, collideVehicles, loadCarModels } from './vehicles.js';
 import { Traffic, Police } from './traffic.js';
 import { Player } from './player.js';
 import { Missions } from './missions.js';
@@ -141,6 +141,7 @@ async function boot() {
   const mixP = loadMixamo();
   try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
   loading('Seddik se prépare…', 0.5); await loadHero();
+  if (G.quality !== 'bas') { loading('Les voitures arrivent…', 0.55); await loadCarModels(); }
   try { const m = await loadMixamoPeople(); if (m.length) console.info('Mixamo :', m.length, 'personnes animées'); } catch (e) { console.warn('Mixamo', e); }
   const mixGeos = await mixP;
 
@@ -148,6 +149,7 @@ async function boot() {
   for (const p of W.parked) new Vehicle(scene, p.type, p.x, p.z, p.h);
   new Vehicle(scene, 'mobylette', 15, 277, Math.PI / 2, { color: '#1d5fb0' });
   new Vehicle(scene, 'taxi', -30, 277.5, -Math.PI / 2);
+  new Vehicle(scene, 'gazelle', 2, 277.5, -Math.PI / 2, { locked: true, color: '#b3121c' }); // la sportive en vitrine (à gagner au garage)
   if (!zarga) new Vehicle(scene, 'mobylette', 93, -205, Math.PI / 2, { color: '#c8102e' });
   G.hud = new Hud(W); G.phone = new Phone(); G.gps = new Gps(W);
   G.sfx = new Sfx();

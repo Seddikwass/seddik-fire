@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { G } from './game.js';
 import { box, cyl, sph, paint, merge, clamp, lerp, pick } from './util.js';
 import { roofSignTex } from './textures.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { carShell, wheelGeo as wheelParts, motoParts } from './carbody.js';
 import { GOVS } from './governorates.js';
 
@@ -100,6 +102,34 @@ function suv(L, Wd, col, r = 0.43) {
 }
 const TRIMC = '#141416';
 
+// Modèle 3D détaillé de La Gazelle (sportive) : « Ferrari 458 Italia » de vicent091036, CC BY 4.0, logos retirés
+const CARS = {};
+export async function loadCarModels() {
+  try {
+    const dl = new DRACOLoader().setDecoderPath('lib/draco/');
+    const g = await new GLTFLoader().setDRACOLoader(dl).loadAsync('models/gazelle.glb');
+    const s = g.scene;
+    // pas de logos de marque : écussons jaunes masqués, emblèmes chromés avant/arrière découpés
+    s.traverse((o) => { if (/^(yellow_trim|centre|steering_centre)/.test(o.name)) o.visible = false; });
+    const chrome = s.getObjectByName('chrome');
+    if (chrome && chrome.geometry) {
+      const g = chrome.geometry.index ? chrome.geometry.toNonIndexed() : chrome.geometry, P = g.attributes.position, keep = [];
+      for (let t = 0; t < P.count; t += 3) {
+        let cx = 0, cy = 0, cz = 0; for (let k = 0; k < 3; k++) { cx += P.getX(t + k) / 3; cy += P.getY(t + k) / 3; cz += P.getZ(t + k) / 3; }
+        if (!(Math.abs(cy) < 0.11 && Math.abs(cx) > 1.85 && cz > -0.08)) keep.push(t);
+      }
+      const ng = new THREE.BufferGeometry();
+      for (const [name, a] of Object.entries(g.attributes)) { const arr = new a.array.constructor(keep.length * 3 * a.itemSize); keep.forEach((t, i) => { for (let k = 0; k < 3 * a.itemSize; k++) arr[i * 3 * a.itemSize + k] = a.array[t * a.itemSize + k]; }); ng.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize, a.normalized)); }
+      chrome.geometry = ng;
+    }
+    s.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; const m = o.material; if (m && m.name === 'Glass_Gray') { m.transparent = true; m.opacity = 0.55; } } });
+    s.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(s);
+    CARS.gazelle = { scene: s, box };
+    dl.dispose();
+  } catch (e) { console.warn('Modèle Gazelle', e); }
+}
+
 export class Vehicle {
   constructor(scene, type, x, z, h, opt = {}) {
     mats();
@@ -136,12 +166,27 @@ export class Vehicle {
     this.wheels = [];
     if (d.bike) wpos = [[0, r, 0.68, 1], [0, r, -0.62, 0]];
     else { const wx = Wd / 2 - 0.12, wz = L * 0.32; wpos = [[wx, r, wz, 1], [-wx, r, wz, 1], [wx, r, -wz, 0], [-wx, r, -wz, 0]]; }
-    const wg = wheel(r, d.bike ? 0.09 : 0.24);
+    const wg = wheel(r, d.bike ? 0.13 : 0.24);
     for (const [wx, wy, wz, front] of wpos) {
       const wm = new THREE.Mesh(wg, bodyMat); wm.position.set(wx, wy, wz); wm.rotation.order = 'YXZ'; wm.castShadow = true; wm.front = front; this.body.add(wm); this.wheels.push(wm);
     }
+    if (CARS[type] && !d.bike) this.useModel(CARS[type]);
     this.root.position.copy(this.pos); this.root.rotation.y = h;
     scene.add(this.root); G.vehicles.push(this);
+  }
+  // remplace la carrosserie procédurale par le modèle 3D (mêmes dimensions, roues animées)
+  useModel(M) {
+    const m = M.scene.clone(true), sz = M.box.getSize(new THREE.Vector3());
+    const len = Math.max(sz.x, sz.z), k = this.def.len / len;
+    if (sz.x > sz.z) m.rotation.y = Math.PI / 2;
+    m.scale.setScalar(k); m.position.y = -M.box.min.y * k;
+    const body = new THREE.MeshPhysicalMaterial({ color: this.color || '#c0662b', metalness: 0.6, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.3 });
+    const lm = lampMat();
+    m.traverse((o) => { if (!o.isMesh || !o.material) return; const n = o.material.name; if (n === 'Body_Color') o.material = body; else if (n === 'Taillight_Glass') o.material = lm.back; else if (n === 'Projector_Glass') o.material = lm.front; });
+    for (const c of this.body.children.slice()) c.visible = false;
+    this.body.add(m); this.model = m; this.bodyPaint = body;
+    const W = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map((n) => m.getObjectByName(n));
+    if (W.every(Boolean)) { this.wheels = W; W.forEach((w, i) => { w.rotation.order = 'YXZ'; w.front = i < 2 ? 1 : 0; }); }
   }
   get speed() { return Math.hypot(this.vel.x, this.vel.z); }
   forwardSpeed() { return this.vel.x * Math.sin(this.h) + this.vel.z * Math.cos(this.h); }
@@ -151,10 +196,12 @@ export class Vehicle {
     if (this.air) { this.throttle = thr; return; } // flying off a ramp: no grip
     let vf = this.forwardSpeed();
     if (this.hp <= 0 && !(thr < 0 && vf > 0.5)) thr = 0;
-    const target = st * d.steer / (1 + Math.abs(vf) * 0.12);
-    this.steer += (target - this.steer) * Math.min(1, dt * 7);
-    const wb = Math.max(1.3, d.len * 0.62), cap = (d.bike ? 2.6 : 2.1) * (hb ? 1.35 : 1);
-    this.h += clamp((vf / wb) * Math.tan(this.steer) * (hb ? 1.4 : 1), -cap, cap) * dt;
+    // moto : direction plus douce à haute vitesse (on tourne en se penchant), voiture : comme avant
+    const target = st * d.steer / (1 + Math.abs(vf) * (d.bike ? 0.26 : 0.12));
+    this.steer += (target - this.steer) * Math.min(1, dt * (d.bike ? 4.5 : 7));
+    const wb = Math.max(1.3, d.len * 0.62), cap = (d.bike ? 1.75 : 2.1) * (hb ? 1.35 : 1);
+    this.yawRate = clamp((vf / wb) * Math.tan(this.steer) * (hb ? 1.4 : 1), -cap, cap);
+    this.h += this.yawRate * dt;
     const fx = Math.sin(this.h), fz = Math.cos(this.h), rx = -fz, rz = fx;
     vf = this.vel.x * fx + this.vel.z * fz; let vl = this.vel.x * rx + this.vel.z * rz;
     if (thr > 0) vf += vf < -0.5 ? d.accel * 2.4 * dt * thr : d.accel * thr * dt * (1 - Math.max(0, vf) / d.maxSpeed);
@@ -192,7 +239,7 @@ export class Vehicle {
     if (!this.paintable || !this.mesh || !this.color) return false;
     const from = new THREE.Color(this.color), to = new THREE.Color(hex), c = this.mesh.geometry.attributes.color;
     for (let i = 0; i < c.count; i++) if (Math.abs(c.getX(i) - from.r) < 1e-4 && Math.abs(c.getY(i) - from.g) < 1e-4 && Math.abs(c.getZ(i) - from.b) < 1e-4) c.setXYZ(i, to.r, to.g, to.b);
-    c.needsUpdate = true; this.color = hex; return true;
+    c.needsUpdate = true; this.color = hex; if (this.bodyPaint) this.bodyPaint.color.set(hex); return true;
   }
   onHit(impact, other) {
     if (this.driver !== 'player') return;
@@ -213,10 +260,13 @@ export class Vehicle {
     const acc = (vf - this.prevVf) / Math.max(dt, 1e-3); this.prevVf = vf;
     this.pitch = lerp(this.pitch, clamp(-acc * 0.004, -0.05, 0.05), Math.min(1, dt * 5));
     this.body.rotation.x = this.air ? this.air.pitch : ramp ? -0.17 : this.pitch;
-    if (this.def.bike) { this.lean = lerp(this.lean, -this.steer * clamp(Math.abs(vf) / 10, 0, 1) * 0.6, Math.min(1, dt * 6)); this.body.rotation.z = this.lean; }
+    if (this.def.bike) { // inclinaison physique : tan(angle) = vitesse × vitesse de lacet / g
+      const want = this.driver || this.ai ? -Math.atan(clamp((this.yawRate || 0) * vf / 9.81, -1.1, 1.1)) : -0.1; // béquille
+      this.lean = lerp(this.lean, clamp(want, -0.75, 0.75), Math.min(1, dt * 5)); this.body.rotation.z = this.lean;
+    }
     else this.body.rotation.z = lerp(this.body.rotation.z, clamp(this.steer * vf * 0.004, -0.04, 0.04), Math.min(1, dt * 5));
     this.spin += (vf / this.def.wheelR) * dt;
-    for (const w of this.wheels) { w.rotation.x = this.spin; w.rotation.y = w.front ? this.steer : 0; }
+    for (const w of this.wheels) { w.rotation.x = this.spin; w.rotation.y = w.front ? this.steer * (this.def.bike ? 0.5 : 1) : 0; }
     if (this.siren) {
       const on = this.sirenOn, ph = Math.floor(G.time * 6) % 2;
       this.siren[0].material.emissiveIntensity = on && ph ? 3 : 0;

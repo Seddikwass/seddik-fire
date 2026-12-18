@@ -112,24 +112,40 @@ export function wheelGeo(r, w) {
   return list;
 }
 
-// moto 125 moderne : cadre, réservoir, carénage, selle biplace, fourche inversée, échappement
+// moto 125 moderne type « roadster » : silhouette fuselée d'une seule pièce (réservoir, écope, coque arrière),
+// selle étagée, moteur et radiateur, fourche inversée dorée, mono-amortisseur rouge, échappement sous moteur, phare LED
 export function motoParts(col) {
-  const p = [];
-  p.push(box(0.07, 0.07, 0.95, 0, 0.6, 0.03, '#2b2d31', 0, 0.22));                     // cadre
-  p.push(box(0.05, 0.05, 0.55, 0.08, 0.42, -0.25, '#3a3c40', 0, -0.35), box(0.05, 0.05, 0.55, -0.08, 0.42, -0.25, '#3a3c40', 0, -0.35)); // bras oscillant
-  p.push(sph(0.2, 0, 0.86, 0.2, col, 14, 10, 0.75));                                       // réservoir
-  p.push(box(0.34, 0.24, 0.42, 0, 0.62, 0.12, '#26272b'));                                // moteur
-  p.push(cyl(0.07, 0.07, 0.3, 10, 0, 0.5, 0.05, '#55585e', Math.PI / 2));
-  p.push(box(0.28, 0.08, 0.6, 0, 0.92, -0.28, '#141414', 0, -0.08), box(0.24, 0.1, 0.3, 0, 0.99, -0.55, '#141414', 0, -0.2)); // selle
-  p.push(box(0.26, 0.16, 0.5, 0, 0.84, -0.45, col, 0, -0.25));                             // coque arrière
-  p.push(box(0.03, 0.62, 0.05, 0.09, 0.66, 0.6, '#c9a14a', 0, -0.4), box(0.03, 0.62, 0.05, -0.09, 0.66, 0.6, '#c9a14a', 0, -0.4)); // fourche dorée
-  p.push(box(0.36, 0.3, 0.18, 0, 1.0, 0.6, col, 0, -0.5));                                // carénage avant
-  p.push(box(0.3, 0.16, 0.02, 0, 1.18, 0.56, '#3d4a56', 0, -0.7));                         // bulle
-  p.push(box(0.68, 0.035, 0.035, 0, 1.08, 0.46, '#1d1d1d'));                               // guidon
-  for (const sd of [-1, 1]) p.push(box(0.04, 0.05, 0.1, sd * 0.34, 1.08, 0.46, RUBBER), box(0.08, 0.02, 0.05, sd * 0.24, 1.12, 0.48, '#2c2c2c'));
-  p.push(box(0.26, 0.04, 0.34, 0, 0.88, 0.64, '#202020'), box(0.24, 0.04, 0.3, 0, 0.86, -0.62, '#202020'));   // garde-boue
-  p.push(cyl(0.05, 0.065, 0.55, 10, 0.17, 0.48, -0.35, '#9ea2a8', 0, Math.PI / 2 - 0.25)); // échappement
-  p.push(box(0.04, 0.04, 0.12, 0.14, 0.4, 0.1, '#333'), box(0.04, 0.04, 0.12, -0.14, 0.4, 0.1, '#333'));    // repose-pieds
-  p.push(box(0.16, 0.06, 0.02, 0, 0.62, -0.75, '#f2f2f2'), box(0.14, 0.045, 0.022, 0, 0.62, -0.751, '#0c0c0c'));
+  const p = [], D = '#1c1d20', M = '#3b3e44';
+  // carénage principal (couleur)
+  p.push(ext([[-0.9, 0.96], [-0.62, 0.88], [-0.3, 0.86], [-0.05, 0.92], [0.1, 1.04], [0.3, 1.1], [0.5, 1.04], [0.6, 0.96], [0.5, 0.82], [0.3, 0.76], [0.05, 0.74], [-0.25, 0.74], [-0.55, 0.8], [-0.85, 0.88]], 0.34, col, 0.06));
+  // flancs noirs (écopes) et sabot moteur
+  p.push(ext([[0.08, 0.95], [0.42, 1.0], [0.55, 0.86], [0.35, 0.74], [0.1, 0.74]], 0.4, D, 0.03));
+  p.push(ext([[-0.2, 0.3], [0.3, 0.3], [0.38, 0.42], [0.2, 0.5], [-0.2, 0.48]], 0.3, '#24262a', 0.03));
+  // selle étagée pilote + passager
+  p.push(ext([[-0.42, 0.9], [-0.05, 0.94], [-0.02, 0.99], [-0.4, 0.97]], 0.3, '#111', 0.03));
+  p.push(ext([[-0.8, 0.98], [-0.5, 0.95], [-0.48, 1.02], [-0.78, 1.04]], 0.24, '#151515', 0.03));
+  // moteur, cylindre, radiateur
+  p.push(box(0.3, 0.3, 0.4, 0, 0.55, 0.0, M), cyl(0.09, 0.09, 0.36, 12, 0, 0.6, 0.18, '#5b5f66', Math.PI / 2));
+  p.push(box(0.36, 0.3, 0.05, 0, 0.66, 0.36, '#2a2c30', 0, -0.25));
+  for (let i = 0; i < 5; i++) p.push(box(0.37, 0.012, 0.055, 0, 0.54 + i * 0.055, 0.365 - i * 0.014, '#55585e', 0, -0.25));
+  // bras oscillant, mono-amortisseur rouge, chaîne
+  for (const sd of [-1, 1]) p.push(box(0.04, 0.06, 0.62, sd * 0.1, 0.42, -0.33, '#2b2d31', 0, -0.12));
+  p.push(cyl(0.035, 0.035, 0.34, 8, 0, 0.66, -0.2, '#c81e1e', 0, 0.9), cyl(0.012, 0.012, 0.62, 4, 0.13, 0.38, -0.32, '#777', 0, Math.PI / 2 - 0.1));
+  // fourche inversée dorée + tés + guidon
+  for (const sd of [-1, 1]) p.push(cyl(0.032, 0.032, 0.58, 10, sd * 0.1, 0.64, 0.6, '#d4a73c', 0, -0.42), cyl(0.026, 0.026, 0.3, 8, sd * 0.1, 0.95, 0.48, '#bfc3c8', 0, -0.42));
+  p.push(box(0.28, 0.04, 0.1, 0, 1.08, 0.44, '#2a2a2a'), box(0.7, 0.03, 0.03, 0, 1.12, 0.42, '#1d1d1d'));
+  for (const sd of [-1, 1]) {
+    p.push(cyl(0.022, 0.022, 0.12, 8, sd * 0.38, 1.12, 0.42, '#141414', Math.PI / 2));     // poignées
+    p.push(cyl(0.008, 0.008, 0.2, 4, sd * 0.3, 1.2, 0.42, '#222'), box(0.1, 0.05, 0.02, sd * 0.33, 1.3, 0.42, '#25303a')); // rétros
+    p.push(box(0.06, 0.03, 0.1, sd * 0.17, 0.42, 0.08, '#555'));                             // repose-pieds
+  }
+  // tableau de bord TFT, garde-boues, support de plaque, échappement court sous le moteur
+  p.push(box(0.16, 0.1, 0.03, 0, 1.16, 0.5, '#0a0a0a', 0, -0.6), box(0.13, 0.07, 0.032, 0, 1.16, 0.5, '#2f6f8f', 0, -0.6));
+  p.push(ext([[0.48, 0.68], [0.7, 0.7], [0.88, 0.6], [0.86, 0.56], [0.68, 0.64], [0.5, 0.63]], 0.14, D, 0.02));
+  p.push(box(0.03, 0.22, 0.03, 0, 0.82, -0.88, '#222', 0, -0.5), box(0.2, 0.12, 0.012, 0, 0.72, -0.94, '#f2f2f2', 0, 0.3), box(0.18, 0.1, 0.014, 0, 0.72, -0.941, '#0c0c0c', 0, 0.3));
+  p.push(cyl(0.055, 0.07, 0.36, 12, 0.06, 0.3, -0.12, '#3a3c40', 0, Math.PI / 2 - 0.08), cyl(0.04, 0.04, 0.03, 10, 0.06, 0.31, -0.3, '#111', 0, Math.PI / 2));
+  // phare LED (double bandeau) et feu arrière : émissifs la nuit
+  p.front = [box(0.22, 0.05, 0.03, 0, 1.02, 0.63, '#fff4cf', 0, -0.4), box(0.06, 0.1, 0.03, 0, 0.95, 0.65, '#fff4cf', 0, -0.4)];
+  p.back = [box(0.16, 0.04, 0.03, 0, 0.97, -0.91, '#c41e1e', 0, 0.2)];
   return p;
 }

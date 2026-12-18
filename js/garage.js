@@ -11,7 +11,7 @@ export const SHOP = [
   { type: 'citadine', price: 350, pitch: 'La petite voiture du quotidien, simple et fiable.' },
   { type: 'camionnette', price: 550, pitch: 'Pour livrer les oranges de Nabeul et tout le reste.' },
   { type: 'sahara', price: 950, pitch: 'Un 4x4 haut, solide, fait pour les routes du sud.' },
-  { type: 'gazelle', price: 1800, pitch: 'Le coupé le plus rapide de Gabès. Bandes blanches comprises.' },
+  { type: 'gazelle', price: 1800, pitch: 'La sportive la plus rapide de Gabès : V8, cabriolet, finition carbone.' },
 ];
 const SPOT = { x: 139, z: -72, r: 4.2 };
 const SLOTS = [[150, -94], [150, -86], [150, -78], [150, -68]];

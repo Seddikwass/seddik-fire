@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.66 — Corrections visuelles
+- Flaques plus réalistes : eau grise et brillante au lieu de taches bleues.
+- Vapeur des bouches d’égout en nappes douces au lieu de bulles blanches.
+- Reflets de lentille retirés (ils faisaient des ronds blancs sur la carte).
+
 ## v3.65 — Ciel vivant
 - Ombres de grands nuages qui glissent lentement sur la carte pendant toute la partie (jour et coucher de soleil).
 - Reflets du soleil qui balaient régulièrement les toits vitrés des tours, avec un petit éclat en étoile.

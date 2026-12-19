@@ -29,10 +29,10 @@ function puddles(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;bu
     /* bord mouillé plus sombre */
     ctx.globalAlpha=vis2*.45;ctx.fillStyle=night?'#0d0f14':'#2b2620';ctx.beginPath();for(const[x,y,a,b,r]of P.p){ctx.moveTo(x+a*1.18,y);ctx.ellipse(x,y,a*1.18,b*1.25,r,0,TAU)}ctx.fill();
     /* eau qui reflète le ciel */
-    ctx.globalAlpha=vis2*.85;const g=ctx.createLinearGradient(-P.s,-P.s,P.s,P.s);if(night){g.addColorStop(0,'#2a3448');g.addColorStop(1,'#10141d')}else if(dusk){g.addColorStop(0,'#f2b27a');g.addColorStop(.5,'#9b8fa6');g.addColorStop(1,'#4d5870')}else{g.addColorStop(0,rain?'#9aa6b2':'#cfe0ee');g.addColorStop(.55,rain?'#6d7884':'#8fb1cc');g.addColorStop(1,rain?'#4a535c':'#5e7f9c')}
+    ctx.globalAlpha=vis2*.62;const g=ctx.createLinearGradient(-P.s,-P.s,P.s,P.s);if(night){g.addColorStop(0,'#2a3448');g.addColorStop(1,'#10141d')}else if(dusk){g.addColorStop(0,'#f2b27a');g.addColorStop(.5,'#9b8fa6');g.addColorStop(1,'#4d5870')}else{g.addColorStop(0,rain?'#8e98a1':'#a7b3bd');g.addColorStop(.5,rain?'#5f6870':'#6b7782');g.addColorStop(1,rain?'#3c434a':'#40484f')}
     ctx.fillStyle=g;ctx.beginPath();for(const[x,y,a,b,r]of P.p){ctx.moveTo(x+a,y);ctx.ellipse(x,y,a,b,r,0,TAU)}ctx.fill();
     /* nuage et reflet de lumière qui glissent */
-    ctx.save();ctx.clip();ctx.globalAlpha=vis2*(night?.25:.4);ctx.fillStyle='#ffffff';const cx=((t*6+P.x)%(P.s*3))-P.s*1.5;ctx.beginPath();ctx.ellipse(cx,-P.s*.2,P.s*.7,P.s*.25,0,0,TAU);ctx.fill();
+    ctx.save();ctx.clip();ctx.globalAlpha=vis2*(night?.2:.22);ctx.fillStyle='#ffffff';const cx=((t*6+P.x)%(P.s*3))-P.s*1.5;ctx.beginPath();ctx.ellipse(cx,-P.s*.2,P.s*.7,P.s*.25,0,0,TAU);ctx.fill();
     ctx.globalAlpha=vis2*.6;ctx.fillStyle=night?'rgba(255,220,150,.6)':'#ffffff';ctx.beginPath();ctx.ellipse(-P.s*.3,-P.s*.25,P.s*.22,P.s*.05,-.5,0,TAU);ctx.fill();
     if(rain){ctx.strokeStyle='rgba(235,245,255,.7)';ctx.lineWidth=.8;for(let i=0;i<3;i++){const u=(t*1.3+i/3+P.th*7)%1,a=hh(i+(t*1.3+i/3+P.th*7|0),P.x|0)*TAU,rr=hh(P.y|0,i)*P.s*.5;ctx.globalAlpha=vis2*(1-u)*.8;ctx.beginPath();ctx.arc(Math.cos(a)*rr,Math.sin(a)*rr*.6,1+u*7,0,TAU);ctx.stroke()}}
     ctx.restore();ctx.restore()}

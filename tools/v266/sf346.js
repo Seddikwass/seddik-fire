@@ -15,7 +15,7 @@ function bloom(){if(!on()||!supports()||(game.mode!=='play'&&game.mode!=='paused
 function flare(){if(!on()||stats.tod==='night'||document.body.classList.contains('sfRain')||(game.mode!=='play'&&game.mode!=='paused'))return;const s=SUNK||0,src=ctx.canvas,W=src.width,H=src.height,k=.25+.75*s;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='screen';const sx=-W*.05,sy=-H*.12,R=Math.max(W,H)*.75;
   const g=ctx.createRadialGradient(sx,sy,0,sx,sy,R);g.addColorStop(0,'rgba(255,214,150,'+(.3*k)+')');g.addColorStop(.35,'rgba(255,170,90,'+(.14*k)+')');g.addColorStop(1,'rgba(255,150,80,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  /* reflets de lentille le long de l'axe du soleil */const ax=W*.62,ay=H*.62;for(const[t,r,c]of[[.35,.05,'255,220,170'],[.55,.025,'170,220,255'],[.8,.07,'255,190,140'],[1.05,.035,'190,255,220']]){const x=sx+(ax-sx)*t,y=sy+(ay-sy)*t,rr=Math.min(W,H)*r;const h=ctx.createRadialGradient(x,y,0,x,y,rr);h.addColorStop(0,'rgba('+c+','+(.13*k)+')');h.addColorStop(.7,'rgba('+c+','+(.05*k)+')');h.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=h;ctx.beginPath();ctx.arc(x,y,rr,0,TAU);ctx.fill()}
+  /* (v3.66) reflets de lentille retirés : ils faisaient des bulles blanches sur la carte */
   ctx.restore()}
 {const _a=drawSFAtmosphere;drawSFAtmosphere=function(){const r=_a.apply(this,arguments);try{bloom();flare()}catch(e){}return r}}
 setInterval(()=>{try{grade()}catch(e){}},400);

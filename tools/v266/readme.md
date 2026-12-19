@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.65 — Ciel vivant
+- Ombres de grands nuages qui glissent lentement sur la carte pendant toute la partie (jour et coucher de soleil).
+- Reflets du soleil qui balaient régulièrement les toits vitrés des tours, avec un petit éclat en étoile.
+
 ## v3.64 — Style Free Fire
 - Image façon Free Fire activée par défaut : couleurs vives, plein soleil, verts et turquoises éclatants, peu de vignette, plus de brume du matin.
 - Bouton « 🔥 Style Free Fire » dans le lobby pour revenir à l’ancien rendu.

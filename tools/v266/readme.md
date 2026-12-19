@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.67 — Toits réalistes
+- Toits plats en béton texturé : grain et gravier, joints d’étanchéité, fines fissures, taches d’humidité et de rouille (version blanchie à la chaux pour les maisons).
+- Rebord en relief (acrotère) avec ombre intérieure et évacuation d’eau.
+
 ## v3.66 — Corrections visuelles
 - Flaques plus réalistes : eau grise et brillante au lieu de taches bleues.
 - Vapeur des bouches d’égout en nappes douces au lieu de bulles blanches.

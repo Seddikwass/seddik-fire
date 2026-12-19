@@ -445,3 +445,9 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V336 — Câbles au-dessus des rues, linge au vent
 - Câbles électriques et téléphoniques qui traversent la rue d'un lampadaire à l'autre, avec leur affaissement naturel (un ou deux câbles, un poteau sur deux environ)
 - Le linge suspendu devant les fenêtres flotte maintenant au vent (le bas du tissu bouge, le haut reste accroché au fil)
+
+## V337 — Détails de rue
+- Plaques d'égout rondes en fonte sur la chaussée (cadre, couvercle, quadrillage)
+- Avaloirs à grille au pied des trottoirs
+- Poubelles municipales vertes ou grises sur les trottoirs
+- Potelets anti-stationnement à bande blanche autour des passages piétons

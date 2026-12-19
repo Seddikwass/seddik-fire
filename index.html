@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V336</span>
+    <span id="build-tag" aria-label="Version">V337</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -6594,6 +6594,31 @@ function buildTrack(def, quality) {
         }
       }
     }
+    // V337 — détails de chaussée et de trottoir (hachage déterministe, aucun tirage r() en plus) :
+    // plaques d'égout en fonte sur la chaussée, avaloirs au pied des trottoirs, poubelles municipales vertes
+    if (R.detail) { const hh = (i, q) => { const v = Math.sin(i * 12.9898 + q * 78.233) * 43758.5453; return v - Math.floor(v); };
+      for (let i = 20; i < N - 12; i += 37) {
+        if (inTun(i, 8)) continue;
+        const mb = ch(rk(i)), yaw = hd[i], h1 = hh(i, 1), side = hh(i, 2) < 0.5 ? -1 : 1;
+        if (h1 < 0.65) {   // plaque d'égout ronde : cadre et couvercle sombre
+          const d = (Math.floor(h1 * 30) % 3 - 1) * 2.4 + (hh(i, 3) - 0.5) * 0.8, p = pos(i, d, 0);
+          mb.cyl(p[0], p[1] - 0.01, p[2], 0.43, 0.035, 10, [0.16, 0.16, 0.165], 4);
+          mb.cyl(p[0], p[1] - 0.005, p[2], 0.36, 0.045, 10, [0.06, 0.06, 0.065], 4);
+        }
+        {   // avaloir : grille rectangulaire contre la bordure, avec ses barreaux
+          const g = pos(i + 3, side * (W - 0.32), 0);
+          mb.box(g[0], g[1] + 0.012, g[2], 0.5, 0.03, 0.95, [0.2, 0.2, 0.2], 4, yaw);
+          for (let k = -1; k <= 1; k++) { const q = pos(i + 3 + k * 0.12, side * (W - 0.32), 0);
+            mb.box(q[0], q[1] + 0.03, q[2], 0.42, 0.01, 0.05, [0.04, 0.04, 0.045], 4, yaw); }
+        }
+        if (hh(i, 4) < 0.45) {   // poubelle municipale verte à couvercle, sur le trottoir
+          const b = pos(i + 8, -side * (W + 1.05), 0.22), gc = hh(i, 5) < 0.7 ? [0.09, 0.36, 0.17] : [0.42, 0.44, 0.46];
+          mb.box(b[0], b[1] + 0.5, b[2], 0.66, 1.0, 0.62, gc, 0, yaw);
+          mb.box(b[0], b[1] + 1.03, b[2], 0.72, 0.07, 0.7, V3.sc(gc, 0.75), 0, yaw);
+          mb.box(b[0], b[1] + 0.92, b[2], 0.68, 0.05, 0.05, V3.sc(gc, 0.6), 0, yaw);
+        }
+      }
+    }
     // Traversées piétonnes urbaines : passages zébrés et lignes d'arrêt,
     // espacés pour donner une vraie lecture de boulevard sans surcharger le GPU.
     for (let i = 48; i < N - 8; i += 156) {
@@ -6604,6 +6629,11 @@ function buildTrack(def, quality) {
         mb.quad(pos(i, d - 0.34, 0.045), pos(i, d + 0.34, 0.045),
           pos(j, d + 0.34, 0.045), pos(j, d - 0.34, 0.045), [0.88, 0.89, 0.87], 2);
       }
+      if (R.detail) for (const side of [-1, 1]) for (let k = -7; k <= 9; k += 2) { if (k > -2 && k < 4) continue;   // V337 — potelets en fonte à bande blanche
+        const q = pos(i + k, side * (W + 0.45), 0.22);
+        mb.cyl(q[0], q[1], q[2], 0.07, 0.8, 6, [0.12, 0.13, 0.14], 4, 0.06, null, false);
+        mb.cyl(q[0], q[1] + 0.62, q[2], 0.072, 0.08, 6, [0.92, 0.92, 0.9], 0, 0.072, null, false);
+        mb.cyl(q[0], q[1] + 0.8, q[2], 0.06, 0.06, 6, [0.12, 0.13, 0.14], 4, 0.02); }
       const a = i - 2, b = i - 1;
       mb.quad(pos(a, -W + 0.35, 0.052), pos(a, W - 0.35, 0.052),
         pos(b, W - 0.35, 0.052), pos(b, -W + 0.35, 0.052), [0.92, 0.92, 0.9], 2);
@@ -9728,7 +9758,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V336';
+const GAME_VERSION = 'V337';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

@@ -454,3 +454,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 
 ## V338 — Falaises corrigées (montagne et forêt)
 - Les falaises au bord des routes de montagne (Djebel Chambi, Semmama…) et de forêt se terminaient par une dalle grise ouverte qui semblait flotter dans le ciel : elles redescendent maintenant en pente rocheuse derrière leur sommet, comme un vrai relief
+
+## V339 — Balises de virage et public bien placé
+- Montagne : les vieux blocs rouges flottants (avec un carré blanc) au bord des virages deviennent de vraies balises tunisiennes : panneau rouge sur deux poteaux, deux chevrons blancs dans le sens du virage, dos gris
+- Les spectateurs ne sont plus plaqués contre les parois rocheuses : les groupes de supporters se déplacent vers un endroit dégagé, et les tribunes ne sont plus construites au pied des falaises

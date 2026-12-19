@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V338</span>
+    <span id="build-tag" aria-label="Version">V339</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5591,6 +5591,7 @@ function buildTrack(def, quality) {
     }
     for (let i = 20; i < N; i += crowdStep) for (const side of crowdSides) {
       if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;   // V278 — pas de public debout dans la mer
+      if ((theme === 'mountain' || theme === 'forest') && [-30, -20, -10, 0, 10, 20, 30].some(k => cliffU((i + k + N) % N, side) > 0.04)) continue;   // V339 — pas de public collé contre une paroi rocheuse
       const mb = ch(rk(i)), stadium = theme === 'circuit', baseD = stadium ? W + 12 : W + 7.5;
       const count = stadium ? 12 : 9, rows = stadium ? 3 : 2;
       { const ms = T.mspots || (T.mspots = []), dd = side * (baseD - 1.9);   // V321 — spectateurs Mixamo debout devant la tribune
@@ -6752,9 +6753,15 @@ function buildTrack(def, quality) {
     for (let i = 0; i < N; i += 5) {
       const kc = kk[i]; if (Math.abs(kc) < 0.012) continue;
       const side = kc > 0 ? 1 : -1; if (T.cliff(i, side)) continue;
-      const p = pos(i, side * (W + 1.9), 0.9), mb = ch(rk(i));
-      mb.box(p[0], p[1], p[2], 0.06, 0.8, 1.3, [0.85, 0.08, 0.06], 0, hd[i]);
-      const q = pos(i, side * (W + 1.85), 1.1); mb.box(q[0], q[1], q[2], 0.07, 0.4, 0.3, [0.95, 0.95, 0.95], 0, hd[i]);
+      // V339 — vraie balise de virage tunisienne : panneau rouge sur deux poteaux, deux chevrons blancs qui indiquent le sens du virage
+      const mb = ch(rk(i)), c = pos(i, side * (W + 1.9), 1.05), ux = tx[i], uz = tz[i], nx = -rx[i] * side, nz = -rz[i] * side;
+      const P = (u, v, k) => [c[0] + ux * u + nx * k, c[1] + v, c[2] + uz * u + nz * k];
+      for (const u of [-0.45, 0.45]) { const g = pos(i, side * (W + 1.93), 0); bar(mb, [g[0] + ux * u, g[1] - 0.2, g[2] + uz * u], [g[0] + ux * u, g[1] + 1.4, g[2] + uz * u], 0.035, [0.6, 0.61, 0.62], 4, 0.035, 5); }
+      mb.quad(P(-0.65, -0.38, 0.02), P(0.65, -0.38, 0.02), P(0.65, 0.38, 0.02), P(-0.65, 0.38, 0.02), [0.82, 0.06, 0.05], 0);
+      mb.quad(P(0.65, -0.38, 0), P(-0.65, -0.38, 0), P(-0.65, 0.38, 0), P(0.65, 0.38, 0), [0.55, 0.56, 0.57], 4);
+      for (const o of [-0.3, 0.12]) { const w = 0.13;   // chevron « > » orienté dans le sens de la course
+        mb.quad(P(o, 0.27, 0.03), P(o + w, 0.27, 0.03), P(o + 0.22 + w, 0, 0.03), P(o + 0.22, 0, 0.03), [0.97, 0.97, 0.95], 0);
+        mb.quad(P(o + 0.22, 0, 0.03), P(o + 0.22 + w, 0, 0.03), P(o + w, -0.27, 0.03), P(o, -0.27, 0.03), [0.97, 0.97, 0.95], 0); }
     }
     distantRing(0.4, [0.36, 0.38, 0.45], [0.95, 0.96, 1.0], 160, 420, true);
   }
@@ -9354,7 +9361,11 @@ function mxPeople(T) {
   const pantsL = [[0.15, 0.17, 0.3], [0.1, 0.1, 0.12], [0.36, 0.3, 0.22], [0.2, 0.24, 0.36]], hijabs = [[0.12, 0.2, 0.4], [0.55, 0.12, 0.2], [0.9, 0.88, 0.84], [0.2, 0.36, 0.3], [0.08, 0.08, 0.09]];
   const fanLook = k => { const hj = k % 4 === 1; return { suit: jit(shirts[k % 5], Math.random, 0.06), pants: pantsL[k % 4], skin: skins[(k + 1) % 4], hairC: [0.06, 0.04, 0.03], short: k % 3 !== 0, long: k % 3 === 2 && !hj, hijab: hj ? hijabs[k % 5] : null, cap: !hj && k % 5 === 3 ? [0.86, 0.06, 0.08] : null, beard: !hj && k % 4 === 2, shoes: k % 2 ? [0.9, 0.9, 0.88] : [0.08, 0.08, 0.1], sole: [0.9, 0.9, 0.88] }; };
   for (let k = 0; k < 10; k++) place(12 + k * 1.3, -(W + 3.2), 0, fanLook(k), 'fan', k * 0.53);
-  if (R.detail) for (let g = 1; g <= 4; g++) { const s0 = T.L * g / 5; for (let k = 0; k < 7; k++) place(s0 + k * 1.5, (g % 2 ? -1 : 1) * (W + 3.6 + (k % 2) * 0.9), 0, fanLook(k + g * 3), 'fan', k * 0.41 + g); }
+  // V339 — groupe de supporters déplacé le long de la piste s'il tombe au pied d'une paroi rocheuse (terrain qui monte fort derrière)
+  const steep = (s, sd) => { if (!T.groundY) return false; for (let k = 0; k < 10; k += 3) { const a = T.at(((s + k * 1.5) % T.L + T.L) % T.L, {}), d0 = W + 3.6, g0 = T.groundY(a.x + a.rx * sd * d0, a.z + a.rz * sd * d0);
+      for (const e of [3, 6, 10]) if (T.groundY(a.x + a.rx * sd * (d0 + e), a.z + a.rz * sd * (d0 + e)) > g0 + 1.2 + e * 0.3) return true; } return false; };
+  const goodS = (s, sd) => { for (const o of [0, 25, -25, 50, -50, 80, -80, 120, -120]) if (!steep(s + o, sd)) return s + o; return s; };
+  if (R.detail) for (let g = 1; g <= 4; g++) { const s0 = goodS(T.L * g / 5, g % 2 ? -1 : 1); for (let k = 0; k < 7; k++) place(s0 + k * 1.5, (g % 2 ? -1 : 1) * (W + 3.6 + (k % 2) * 0.9), 0, fanLook(k + g * 3), 'fan', k * 0.41 + g); }
   if (R.detail) {   // V250 — cercle de breakdance (b-boys Mixamo) près de la ligne d'arrivée, entouré de spectateurs qui tapent dans les mains
     const bb = [{ suit: [0.1, 0.1, 0.12], pants: [0.2, 0.22, 0.3], skin: skins[2], hairC: [0.05, 0.04, 0.03], cap: [0.95, 0.3, 0.05], shoes: [0.95, 0.95, 0.95], sole: [0.9, 0.1, 0.1] },
                 { suit: [0.9, 0.85, 0.15], pants: [0.08, 0.08, 0.1], skin: skins[0], hairC: [0.05, 0.04, 0.03], short: true, shoes: [0.1, 0.1, 0.1] },
@@ -9759,7 +9770,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V338';
+const GAME_VERSION = 'V339';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14938,7 +14949,9 @@ body.final-lap #h-lap{color:#ffd24a}
   const H = (k) => { const v = Math.sin(k * 91.17 + 7.3) * 43758.5453; return v - Math.floor(v); };
   function layout(T) {
     const nc = F.d.chars.length, base = ['stand', 'clap', 'stand', 'wave', 'stand'];
-    return (T.mspots || []).map((q, k) => { let y = q.y; try { if (T.groundY) { const g = T.groundY(q.x, q.z); if (g > y - 1.5 && g < y + 1.5) y = g; } } catch (e) { }
+    // V339 — on retire les supporters plaqués contre une paroi (le terrain monte fort juste derrière eux)
+    const wall = (q) => { try { if (!T.groundY) return false; const l = Math.hypot(q.fx, q.fz) || 1; for (const d of [2.5, 5, 8]) if (T.groundY(q.x - q.fx / l * d, q.z - q.fz / l * d) > q.y + 1.2 + d * 0.25) return true; } catch (e) { } return false; };
+    return (T.mspots || []).filter(q => !wall(q)).map((q, k) => { let y = q.y; try { if (T.groundY) { const g = T.groundY(q.x, q.z); if (g > y - 1.5 && g < y + 1.5) y = g; } } catch (e) { }
       return { x: q.x, y, z: q.z, fx: q.fx, fz: q.fz, c: Math.floor(H(k) * nc) % nc, sc: 0.95 + H(k + 0.5) * 0.12, ph: H(k + 0.25) * 6.28, base: base[k % base.length], look: 0, ex: 0, jt: H(k * 3) * 0.6 }; });
   }
   window.SJFans = {

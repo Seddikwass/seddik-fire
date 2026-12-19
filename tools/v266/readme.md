@@ -1,5 +1,9 @@
 # Seddik Fire
 
+## v3.68 — Façades usées
+- Traînées de pluie sous les fenêtres, salissures au pied des murs, trace sombre sous le toit, plaques de crépi abîmé.
+- Graffitis tunisiens sur certains murs (TOUNES, 7OUMA, YALLA, تونس…), en perspective sur la façade.
+
 ## v3.67 — Toits réalistes
 - Toits plats en béton texturé : grain et gravier, joints d’étanchéité, fines fissures, taches d’humidité et de rouille (version blanchie à la chaux pour les maisons).
 - Rebord en relief (acrotère) avec ombre intérieure et évacuation d’eau.

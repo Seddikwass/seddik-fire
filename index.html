@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V337</span>
+    <span id="build-tag" aria-label="Version">V338</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5355,8 +5355,9 @@ function buildTrack(def, quality) {
     else if (theme === 'mountain' || theme === 'forest') {
       const amp = theme === 'forest' ? 0.55 : 1;
       const u = cliffU(i, side), t = clamp((u - 0.05) / 0.3, 0, 1), s = t * t * (3 - 2 * t), uu = Math.max(0.3, u) * amp;
-      const val = [[W + 1.2, h - 0.02, 3], [W + 3.5, h - 0.05, 0], [W + 12, h - 1.6, 1], [W + 38, lerp(h, yG, 0.55), 1], [W + 95, yG, 2]];
-      const cl = [[W + 1.2, h - 0.02, 3], [W + 3.5, h - 0.05, 0], [W + 8, h + uu * 4.5, 4], [W + 22, h + uu * 20, 4], [W + 60, h + uu * 42, 5]];
+      // V338 — la falaise retombe en pente rocheuse derrière son sommet : plus de dalle flottante ouverte vers le ciel
+      const val = [[W + 1.2, h - 0.02, 3], [W + 3.5, h - 0.05, 0], [W + 12, h - 1.6, 1], [W + 38, lerp(h, yG, 0.55), 1], [W + 95, yG, 2], [W + 96, yG, 2]];
+      const cl = [[W + 1.2, h - 0.02, 3], [W + 3.5, h - 0.05, 0], [W + 8, h + uu * 4.5, 4], [W + 22, h + uu * 20, 4], [W + 60, h + uu * 42, 5], [W + 60 + 12 + uu * 42 * 1.1, Math.min(yG, h) - 2, 1]];
       pr = val.map((v, q) => [lerp(v[0], cl[q][0], s), lerp(v[1], cl[q][1], s), s > 0.5 ? cl[q][2] : v[2]]);
     } else {
       if (side === T.inSide) pr = [[W + 1.2, h - 0.02, 3], [W + 4, h - 0.05, 0], [W + 42, h - 0.9, 1], [W + 95, yG, 2]];
@@ -9758,7 +9759,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V337';
+const GAME_VERSION = 'V338';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

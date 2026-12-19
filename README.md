@@ -451,3 +451,6 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Avaloirs à grille au pied des trottoirs
 - Poubelles municipales vertes ou grises sur les trottoirs
 - Potelets anti-stationnement à bande blanche autour des passages piétons
+
+## V338 — Falaises corrigées (montagne et forêt)
+- Les falaises au bord des routes de montagne (Djebel Chambi, Semmama…) et de forêt se terminaient par une dalle grise ouverte qui semblait flotter dans le ciel : elles redescendent maintenant en pente rocheuse derrière leur sommet, comme un vrai relief

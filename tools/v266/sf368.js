@@ -24,7 +24,7 @@ try{const _w=drawWalls;drawWalls=function(b,sc,ty){const r=_w.apply(this,argumen
     /* graffiti */
     const gq=hh((b.x|0)+i*101,(b.y|0)+i*57);if(gq<.35&&L>60&&/^(res|shop|market|house|port)/.test(b.st)){const word=TAGS[Math.floor(hh(b.x|0,i)*TAGS.length)],col=TCOL[Math.floor(hh(i,b.y|0)*TCOL.length)],t0=.12+hh(i+5,b.x|0)*.4,t1=Math.min(.95,t0+Math.min(.6,90/L));
       const o=P(t0,.06),ex=P(t1,.06),ey=P(t0,.06+Math.min(.34,.9/fl));const ax=ex[0]-o[0],ay=ex[1]-o[1],bx=ey[0]-o[0],by=ey[1]-o[1];
-      ctx.save();ctx.transform(ax,ay,bx,by,o[0],o[1]);ctx.scale(1,-1);ctx.translate(0,-1);ctx.font='900 .8px "Saira Stencil One",Impact,sans-serif';ctx.textBaseline='middle';
+      ctx.save();ctx.transform(ax,ay,bx,by,o[0],o[1]);ctx.scale(1,-1);ctx.translate(0,-1);if(-(ax*by-bx*ay)<0){ctx.translate(1,0);ctx.scale(-1,1)}ctx.font='900 .8px "Saira Stencil One",Impact,sans-serif';ctx.textBaseline='middle';
       const tw=ctx.measureText(word).width||1;ctx.scale(Math.min(1/tw,1.6),1);ctx.lineWidth=.12;ctx.strokeStyle='rgba(15,15,20,.75)';ctx.strokeText(word,.04,.5);ctx.fillStyle=col;ctx.globalAlpha=.85;ctx.fillText(word,.04,.5);ctx.restore()}
     ctx.restore()}}catch(x){}return r}}catch(e){}
 }

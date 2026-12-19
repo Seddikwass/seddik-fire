@@ -1,5 +1,8 @@
 # Seddik Fire
 
+## v3.69 — Graffitis lisibles
+- Correctif : les graffitis ne s’affichent plus en miroir sur certains murs.
+
 ## v3.68 — Façades usées
 - Traînées de pluie sous les fenêtres, salissures au pied des murs, trace sombre sous le toit, plaques de crépi abîmé.
 - Graffitis tunisiens sur certains murs (TOUNES, 7OUMA, YALLA, تونس…), en perspective sur la façade.

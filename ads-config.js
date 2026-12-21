@@ -4,6 +4,6 @@
 window.SF_ADS = {
   appId:    'ca-app-pub-5407470300305605~2602019007', /* ID d'application AdMob (contient « ~ ») */
   rewarded: 'ca-app-pub-3940256099942544/5224354917', /* bloc « Avec récompense » : doubler l'XP, bonus +300 XP */
-  interstitial: 'ca-app-pub-3940256099942544/1033173712', /* bloc « Interstitiel » : entre deux parties (1 partie sur 3) */
+  interstitial: 'ca-app-pub-5407470300305605/5882788467', /* bloc « Interstitiel » : entre deux parties (1 partie sur 3) */
   test: true
 };

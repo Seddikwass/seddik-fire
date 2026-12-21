@@ -64,7 +64,10 @@ jobs:
           set -e
           trim(){ printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
           KP=$(trim "$KP"); KK=$(trim "$KK"); KA=$(trim "$KA")
-          printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > upload.jks 2>/dev/null || { echo "::error::ANDROID_KEYSTORE_BASE64 n'est pas un texte base64 valide (recopie tout le fichier ANDROID_KEYSTORE_BASE64.txt)"; exit 1; }
+          CLEAN=$(printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=')
+          echo "Secret ANDROID_KEYSTORE_BASE64 : ${#KS} caractères reçus, ${#CLEAN} utiles (attendu : 2868), début ${CLEAN:0:6}, fin ${CLEAN: -4}"
+          printf '%s' "$CLEAN" | base64 -d > upload.jks 2>/tmp/b64 || true
+          [ -s upload.jks ] && [ "$(head -c 4 upload.jks | od -An -tx1 | tr -d ' ')" = "feedfeed" ] || { echo "::error::ANDROID_KEYSTORE_BASE64 invalide : ${#CLEAN} caractères utiles au lieu de 2868 (début ${CLEAN:0:6}, attendu /u3+7Q ; fin ${CLEAN: -4}, attendu jw==)"; exit 1; }
           echo "Clé décodée : $(stat -c %s upload.jks) octets"
           keytool -list -keystore upload.jks -storepass "$KP" >/tmp/kl 2>&1 || { echo "::error::ANDROID_KEYSTORE_PASSWORD ne correspond pas à la clé (ou clé abîmée) : $(grep -o 'keytool error.*' /tmp/kl | head -1)"; exit 1; }
           grep -qi "^$KA," /tmp/kl || { echo "::error::ANDROID_KEY_ALIAS introuvable dans la clé. Alias présents : $(grep -o '^[^,]*,' /tmp/kl | tr -d ',' | tr '\n' ' ')"; exit 1; }

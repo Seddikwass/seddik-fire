@@ -67,7 +67,7 @@ jobs:
           cmdline-tools-version: latest
           packages: platform-tools
       - name: Install Android platform
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses && "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses && "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - name: Set up Python for the team voice
         uses: actions/setup-python@v5
         with:
@@ -100,6 +100,8 @@ jobs:
           cp icons/*.png www/icons/
           if [ -d audio ]; then cp -r audio www/; fi
           if [ -d img ]; then cp -r img www/; fi
+          if [ -d models ]; then cp -r models www/; fi
+          cp privacy.html www/ 2>/dev/null || true
       - name: Inject AdMob identifiers into the game
         run: |
           python3 - <<'PY'
@@ -401,9 +403,17 @@ jobs:
           path.write_text(source, encoding="utf-8")
           print("Android TTS service visibility and microphone permission declared")
           PY
-      - name: Set Android version (V200)
+      - name: Set Android version and Google Play target API
         run: |
-          sed -i -E 's/versionCode [0-9]+/versionCode 250/; s/versionName "[^"]*"/versionName "2.5.0"/' android/app/build.gradle
+          # versionCode augmente à chaque compilation (Google Play refuse deux envois avec le même numéro)
+          VC=$((1000 + ${{ github.run_number }}))
+          GV=$(grep -o "GAME_VERSION = 'V[0-9]*'" index.html | grep -o '[0-9]*' | head -1)
+          VN="3.${GV:-0}"
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"$VN\"/" android/app/build.gradle
+          # Google Play exige Android 16 (API 36) pour les nouvelles applications depuis le 31 août 2026
+          sed -i -E 's/compileSdkVersion = [0-9]+/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]+/targetSdkVersion = 36/' android/variables.gradle
+          grep -n 'version' android/app/build.gradle
+          grep -n 'SdkVersion' android/variables.gradle
           grep -n 'version' android/app/build.gradle
       - name: Build installable debug APK
         run: |

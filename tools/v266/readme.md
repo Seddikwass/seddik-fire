@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.70 — Vie des rues
+- Poteaux électriques en bois le long des routes de toutes les cartes, avec câbles doubles qui pendent et se balancent (en relief, avec leur ombre au sol).
+- En ville, fils tendus entre les lampadaires.
+- Devant une maison sur deux : bonbonnes de gaz bleues, vespa garée, chaises de café en plastique, bidons d’huile d’olive ou pots de géraniums.
+
 ## v3.69 — Graffitis lisibles
 - Correctif : les graffitis ne s’affichent plus en miroir sur certains murs.
 

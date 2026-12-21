@@ -452,6 +452,7 @@ jobs:
           gh release create apk-latest super-seddik-joud.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SUPER SEDDIK & JOUD — APK Android (test)" --notes "APK de test (debug). Désinstaller l'ancienne version avant d'installer."
       - name: Build signed release (AAB for Google Play + APK)
         env:
+          GH_TOKEN: ${{ github.token }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -459,7 +460,11 @@ jobs:
         run: |
           for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do if [ -n "${!v}" ]; then echo "secret $v : présent"; else echo "secret $v : ABSENT"; fi; done
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "No signing secrets: signed release skipped (debug APK only)."
+            echo "No signing secrets: building an UNSIGNED release bundle (signed outside GitHub)."
+            cd android && ./gradlew bundleRelease && cd ..
+            mkdir -p release-unsigned && cp android/app/build/outputs/bundle/release/app-release.aab release-unsigned/super-seddik-joud-unsigned.aab
+            gh release delete aab-unsigned --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+            gh release create aab-unsigned release-unsigned/super-seddik-joud-unsigned.aab --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "AAB non signé (interne)" --notes "Fichier technique non signé, à ne pas envoyer tel quel sur Google Play."
             exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"

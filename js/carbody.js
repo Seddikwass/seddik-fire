@@ -24,14 +24,15 @@ function extShape(sh, width, hex, bevel = 0.05) {
 const lerpZ = (a, b, y) => a[0] + (b[0] - a[0]) * ((y - a[1]) / (b[1] - a[1]));
 
 // thin glass panel lying on the segment a→b of the profile, pushed outward a little
-function pane(a, b, width, inset = 0.06, out = 0.018, th = 0.025) {
+function pane(a, b, width, inset = 0.06, out = 0.018, th = 0.025, hex = GLASS, x = 0) {
   const dz = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dz, dy), tz = dz / l, ty = dy / l;
   let nz = ty, ny = -tz; // normal (pointing outward for a front→rear, bottom→top windshield)
   const ctr = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   if ((nz * (ctr[0] - 0) + ny * 0) < 0 && Math.abs(nz) > Math.abs(ny)) { /* keep */ }
   const p0 = [a[0] + tz * inset, a[1] + ty * inset], p1 = [b[0] - tz * inset, b[1] - ty * inset];
   const off = (p, k) => [p[0] + nz * k, p[1] + ny * k];
-  return ext([off(p0, out), off(p1, out), off(p1, out + th), off(p0, out + th)], width, GLASS, 0.01);
+  const g = ext([off(p0, out), off(p1, out), off(p1, out + th), off(p0, out + th)], width, hex, 0.01);
+  return x ? g.translate(x, 0, 0) : g;
 }
 
 /*
@@ -61,19 +62,42 @@ export function carShell(L, Wd, r, col, s) {
   // ---- habitacle en retrait
   const cw = Wd - 2 * s.inset;
   const A = [s.cowl[0], s.cowl[1] - 0.04], B = s.wsTop, C = s.roofR, D = [s.cabR[0], s.cabR[1] - 0.04];
-  p.push(ext([A, B, [B[0] - 0.08, B[1] + 0.02], [C[0] + 0.1, C[1] + 0.01], C, D], cw, col, 0.05));
-  // vitres latérales (légèrement plus larges que l'habitacle) découpées par les montants
   const wb = s.belt + 0.04, wt = Math.min(B[1], C[1]) - 0.07;
   const fz0 = lerpZ(A, B, wb) - 0.07, fz1 = lerpZ(A, B, wt) - 0.07, rz0 = lerpZ(C, D, wb) + 0.07, rz1 = lerpZ(C, D, wt) + 0.07;
-  const sideW = cw + 0.03;
-  if (s.bp != null) {
-    p.push(ext([[fz0, wb], [fz1, wt], [s.bp + 0.05, wt], [s.bp + 0.05, wb]], sideW, GLASS, 0.008));
-    p.push(ext([[s.bp - 0.05, wb], [s.bp - 0.05, wt], [rz1, wt], [rz0, wb]], sideW, GLASS, 0.008));
-    if (s.cp != null) p.push(ext([[s.cp - 0.05, wb], [s.cp - 0.05, wt], [rz1 - 0.02, wt], [rz0 - 0.02, wb]], sideW + 0.002, GLASS, 0.008));
-  } else p.push(ext([[fz0, wb], [fz1, wt], [rz1, wt], [rz0, wb]], sideW, GLASS, 0.008));
-  // pare-brise et lunette arrière
-  p.push(pane(A, B, cw - 0.1, 0.05));
-  if (s.rearGlass !== false) p.push(pane(C, D, cw - 0.12, 0.05));
+  const glass = (p.glass = []);
+  p.seat = { y: s.belt, z: s.cowl[0] - 0.85, x: cw * 0.24 };
+  if (G.quality === 'bas') {
+    // économie : habitacle plein, vitres opaques
+    p.push(ext([A, B, [B[0] - 0.08, B[1] + 0.02], [C[0] + 0.1, C[1] + 0.01], C, D], cw, col, 0.05));
+    const sideW = cw + 0.03;
+    if (s.bp != null) {
+      p.push(ext([[fz0, wb], [fz1, wt], [s.bp + 0.05, wt], [s.bp + 0.05, wb]], sideW, GLASS, 0.008), ext([[s.bp - 0.05, wb], [s.bp - 0.05, wt], [rz1, wt], [rz0, wb]], sideW, GLASS, 0.008));
+    } else p.push(ext([[fz0, wb], [fz1, wt], [rz1, wt], [rz0, wb]], sideW, GLASS, 0.008));
+    p.push(pane(A, B, cw - 0.1, 0.05));
+    if (s.rearGlass !== false) p.push(pane(C, D, cw - 0.12, 0.05));
+  } else {
+    // habitacle creux : toit, montants, vraies vitres teintées (on voit l'intérieur et le conducteur)
+    const hx = cw / 2 - 0.045, IN = '#1c1d20', SEAT = '#2b2624';
+    p.push(pane([B[0] - 0.04, B[1]], [C[0] + 0.04, C[1]], cw, 0, 0.0, 0.07, col));           // toit
+    for (const sd of [-1, 1]) {
+      p.push(pane(A, B, 0.09, 0, 0, 0.06, col, sd * hx));                                    // montants A
+      p.push(pane(C, D, 0.14, 0, 0, 0.06, col, sd * hx));                                    // montants C
+      if (s.bp != null) p.push(box(0.09, wt - wb + 0.12, 0.13, sd * hx, (wb + wt) / 2, s.bp, col));
+      if (s.cp != null) p.push(box(0.09, wt - wb + 0.12, 0.11, sd * hx, (wb + wt) / 2, s.cp, col));
+      // vitres latérales : deux fines plaques
+      const side = (pts) => glass.push(ext(pts, 0.03, GLASS, 0.004).translate(sd * (cw / 2 + 0.005), 0, 0));
+      if (s.bp != null) { side([[fz0, wb], [fz1, wt], [s.bp + 0.05, wt], [s.bp + 0.05, wb]]); side([[s.bp - 0.05, wb], [s.bp - 0.05, wt], [rz1, wt], [rz0, wb]]); }
+      else side([[fz0, wb], [fz1, wt], [rz1, wt], [rz0, wb]]);
+    }
+    glass.push(pane(A, B, cw - 0.12, 0.05));
+    if (s.rearGlass !== false) glass.push(pane(C, D, cw - 0.16, 0.05)); else p.push(pane(C, D, cw - 0.1, 0.02, 0, 0.06, col));
+    // intérieur : planche de bord, volant, sièges, banquette, ciel de toit
+    p.push(box(cw - 0.08, 0.02, Math.abs(A[0] - D[0]), 0, s.belt + 0.012, (A[0] + D[0]) / 2, IN));
+    p.push(box(cw - 0.1, 0.1, 0.3, 0, s.belt + 0.05, A[0] - 0.42, IN));
+    p.push(cyl(0.15, 0.15, 0.035, 14, cw * 0.24, s.belt + 0.17, A[0] - 0.62, '#111', 0, Math.PI / 2 - 0.5));
+    for (const sx of [-1, 1]) p.push(box(0.46, 0.1, 0.46, sx * cw * 0.24, s.belt + 0.05, s.cowl[0] - 0.85, SEAT), box(0.46, 0.3, 0.1, sx * cw * 0.24, s.belt + 0.18, s.cowl[0] - 1.1, SEAT, 0, -0.12), box(0.24, 0.09, 0.08, sx * cw * 0.24, s.belt + 0.37, s.cowl[0] - 1.13, SEAT));
+    if (s.bp != null && s.bp - 0.5 > D[0] + 0.3) p.push(box(cw - 0.12, 0.3, 0.12, 0, s.belt + 0.16, Math.max(D[0] + 0.25, s.bp - 0.75), SEAT, 0, -0.12));
+  }
   // ---- détails : calandre, phares étirés, feux, rétros, poignées, plaques, bas de caisse, antenne
   const hw = Wd / 2;
   p.push(box(Wd * 0.46, 0.13, 0.05, 0, s.nose[0] - 0.08, hz + 0.02, TRIM));               // calandre

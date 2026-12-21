@@ -216,7 +216,9 @@ export class Character {
     const t = Math.min(1, Math.max(0, (v - L.vw) / (L.vr - L.vw)));
     const natural = L.vw + (L.vr - L.vw) * t, freq = (1 / Wk.getClip().duration) * (1 - t) + (1 / Rn.getClip().duration) * t;
     const rate = v > 0.05 ? Math.min(1.4, Math.max(0.55, v / natural)) : 0;
-    this.phase = (this.phase + dt * freq * rate) % 1;
+    const ph0 = this.phase; this.phase = (this.phase + dt * freq * rate) % 1;
+    // deux appuis par cycle : on déclenche un pas quand la phase franchit 0 ou 0,5
+    if (v > 0.5 && this.onStep && (Math.floor(ph0 * 2) !== Math.floor(this.phase * 2))) this.onStep(t > 0.5);
     const move = Math.min(1, v / 0.9);
     this.lk = Math.min(1, this.lk + dt * 4);
     Wk.time = this.phase * Wk.getClip().duration; Rn.time = this.phase * Rn.getClip().duration;
@@ -235,8 +237,28 @@ export class Character {
     a.play(); this.anim = name;
   }
   speed(s) { const a = this.actions[this.anim]; if (a) a.timeScale = s; }
-  update(dt) { if (this.mixer) this.mixer.update(dt); }
+  update(dt) {
+    if (this.mixer) this.mixer.update(dt);
+    this.lookAtPlayer(dt);
+  }
+  // les passants tournent la tête vers Seddik quand il passe près d'eux (comme dans GTA)
+  lookAtPlayer(dt) {
+    const pl = G.player; if (!pl || pl.c === this || !this.root.visible) return;
+    if (this.head === undefined) { this.head = null; this.root.traverse((o) => { if (!this.head && o.isBone && /Head$/.test(o.name)) this.head = o; }); }
+    if (!this.head) return;
+    const P = pl.vehicle ? pl.vehicle.pos : pl.pos, dx = P.x - this.root.position.x, dz = P.z - this.root.position.z, d2 = dx * dx + dz * dz;
+    let want = 0, rel = 0;
+    if (d2 < 64) { rel = wrapAngle(Math.atan2(dx, dz) - this.root.rotation.y); if (Math.abs(rel) < 1.9) want = 1 - Math.sqrt(d2) / 8; }
+    this.lookW = (this.lookW || 0) + (want - (this.lookW || 0)) * Math.min(1, dt * 3);
+    if (this.lookW < 0.02) return;
+    this.lookRel = (this.lookRel ?? rel) + wrapAngle(rel - (this.lookRel ?? rel)) * Math.min(1, dt * 5);
+    const a = clamp(this.lookRel, -1.1, 1.1) * this.lookW;
+    this.root.updateMatrixWorld(true);
+    const pq = this.head.parent.getWorldQuaternion(_q1).invert(), axis = _v1.set(0, 1, 0).applyQuaternion(pq);
+    this.head.quaternion.premultiply(_q2.setFromAxisAngle(axis, a));
+  }
 }
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3();
 
 // ---------------- pedestrians ----------------
 const LINES_DODGE = [

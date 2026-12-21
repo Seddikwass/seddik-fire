@@ -28,7 +28,7 @@ export class Player {
     if (v.ai) { // a traffic car: the driver gets out, angry
       G.hud.bubble(v.root, ...pick(JACK, Math.random), 3);
       const t = G.traffic.list.indexOf(v); if (t >= 0) G.traffic.list.splice(t, 1);
-      v.ai = null; v.vel.set(0, 0, 0);
+      v.ai = null; v.vel.set(0, 0, 0); if (v.driverMesh) v.driverMesh.visible = false;
       if (G.police) G.police.raise(1, 'Voiture prise à un conducteur');
     }
     this.vehicle = v; v.driver = 'player'; v.root.visible = true;
@@ -93,6 +93,12 @@ export class Player {
     if (this.down > 0) { this.down -= dt; if (this.down <= 0.6 && this.c.anim === 'Death') this.c.play('Standing', 0.3, true); this.moveSpeed = 0; }
     else if (this.grounded) {
       const cur = this.c.actions[this.c.anim], busy = ['Jump', 'RunningJump', 'Standing'].includes(this.c.anim) && cur && cur.isRunning();
+      if (!this.c.onStep) this.c.onStep = (run) => {
+        const id = G.ville && G.ville.id, onRoad = G.world && G.world.onRoad ? G.world.onRoad(this.pos.x, this.pos.z) : true;
+        const sand = this.pos.z > 300 || (!onRoad && (id === 'chott' || id === 'matmata'));
+        G.sfx.step && G.sfx.step(sand ? 'sable' : !onRoad && id === 'chenini' ? 'terre' : 'pave', 1, run);
+      };
+      if (!mc && this.moveSpeed > 0.5) { this.stepT = (this.stepT || 0) - dt * (this.moveSpeed > 4.2 ? 3.1 : 1.9); if (this.stepT <= 0) { this.stepT = 1; this.c.onStep(this.moveSpeed > 4.2); } }
       if (mc && !G.hud.dlg && !(this._clap && ['Clapping', 'Dance'].includes(this.c.anim)) && !busy) this.c.locomote(this.moveSpeed, dt);
       else if (this.moveSpeed > 4.2) { this.c.play('Run', 0.2); this.c.speed(mc ? Math.min(1.7, this.moveSpeed / 3.9) : this.moveSpeed / 6.5); }
       else if (this.moveSpeed > 0.4) { this.c.play('Walk', 0.2); this.c.speed(mc ? Math.min(1.5, this.moveSpeed / 1.65) : this.moveSpeed / 1.9); }

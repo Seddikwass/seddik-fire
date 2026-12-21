@@ -173,3 +173,13 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 
 - **Changement de personnage : touche X** (la touche K reste le mode photo). Une mission peut demander de changer en pleine action (`G.duo.allow`).
 - **Opération Jasmin** (Karim, après « Le témoin », avec Yasmine) : de nuit, Yasmine se poste face à l'entrepôt du port et filme l'arrivée du convoi de Belkhodja. Repérée, elle appelle Seddik : on **passe à Seddik** (X), au volant de La Rouge, qui a 45 s pour venir la chercher avant que les hommes de main ne l'attrapent. Puis fuite jusqu'au poste de police avec les deux 4x4 noirs aux trousses. Belkhodja est arrêté au port. 500 DT, publications Tounsigram.
+
+## Étape 25 — Passe de détails
+
+- **Voitures habitées** : habitacle creux (toit, montants A/B/C), vraies vitres teintées semi-transparentes et réfléchissantes, planche de bord, volant, sièges avec appuie-tête, banquette arrière ; **conducteurs visibles** dans la circulation et les voitures de police (ils disparaissent quand Seddik prend la voiture). En qualité « économie », habitacle plein comme avant.
+- **Feux stop** qui s'intensifient au freinage, **feux de recul** blancs en marche arrière (chaque voiture a ses propres feux).
+- **Bruits de pas** synchronisés avec la foulée (pavé, sable de la plage), plus forts en courant.
+- **Les passants tournent la tête** vers Seddik quand il passe près d'eux.
+- **Caméra à l'épaule** à pied (personnage légèrement à gauche de l'écran), recentrée pendant les dialogues.
+- **Lampadaires** : halos de lumière doux, sans arêtes nettes. **La nuit**, une lumière d'appoint discrète éclaire le personnage (moyen/ultra).
+- Le voleur de harissa roule en vraie position de pilote ; la camionnette du mariage n'a plus de cagettes autour du gâteau.

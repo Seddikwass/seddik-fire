@@ -178,6 +178,8 @@ async function boot() {
   const cam = { yaw: Math.PI, pitch: 0.28, dist: 5.2, lastMouse: -10, pos: new THREE.Vector3() }; G.camRig = cam;
   G.camSnap = true;
   const tgt = new THREE.Vector3(), want = new THREE.Vector3();
+  // la nuit, une lumière d'appoint discrète suit le personnage (lisibilité, comme au cinéma)
+  const fill = G.quality === 'bas' ? null : new THREE.PointLight(0xc4d4ff, 0, 9, 1.6); if (fill) scene.add(fill);
   // dialogue shot: over the shoulder, on whoever is talking
   const cineLook = new THREE.Vector3(), cineHead = new THREE.Vector3();
   function cineShot(dt, v) {
@@ -237,6 +239,9 @@ async function boot() {
     } else {
       dist = 4.6; height = 1.55;
       tgt.set(pl.pos.x, pl.pos.y + height, pl.pos.z);
+      // caméra à l'épaule (personnage légèrement à gauche de l'écran, comme dans GTA)
+      cam.sh = lerp(cam.sh || 0, G.hud.dlg ? 0 : 0.42, Math.min(1, dt * 3));
+      tgt.x -= Math.cos(cam.yaw) * cam.sh; tgt.z += Math.sin(cam.yaw) * cam.sh;
       if (G.time - cam.lastMouse > 2.5 && pl.moveSpeed > 3) cam.yaw += wrapAngle(pl.heading - cam.yaw) * Math.min(1, dt * 0.8);
     }
     if (cineShot(dt, v)) return;
@@ -251,6 +256,9 @@ async function boot() {
     camera.lookAt(tgt);
     const fov = v ? 62 + Math.min(14, v.speed * 0.35) : 62; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = lerp(camera.fov, fov, Math.min(1, dt * 3)); camera.updateProjectionMatrix(); }
     G.camYaw = cam.yaw;
+    const nt = G.daynight ? G.daynight.night : 0;
+    if (fill) fill.intensity = 7 * nt; // (toujours « visible » : basculer la visibilité recompilerait les shaders)
+    if (fill && nt > 0.05) { const P = v ? v.pos : pl.pos; fill.position.set(lerp(P.x, cam.pos.x, 0.35), (v ? v.root.position.y : pl.pos.y) + 2.4, lerp(P.z, cam.pos.z, 0.35)); }
   }
 
   // ---------- title screen ----------

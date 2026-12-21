@@ -76,6 +76,14 @@ export class Sfx {
     this.radioOut = r; void out;
   }
   crash(imp) { this.noiseHit(0.35, Math.min(0.5, imp * 0.03), 300); this.noiseHit(0.15, Math.min(0.3, imp * 0.02), 2500, 0.02); }
+  // pas : impact sourd + frottement, le timbre change selon le sol (pavé, sable, terre)
+  step(surface = 'pave', vol = 1, run = false) {
+    if (!this.ctx) return;
+    const v = 0.05 * vol * (run ? 1.4 : 1), j = 0.9 + Math.random() * 0.2;
+    if (surface === 'sable') { this.noiseHit(0.12, v * 1.1, 900 * j); this.noiseHit(0.06, v * 0.5, 2600 * j, 0.02); }
+    else if (surface === 'terre') { this.noiseHit(0.08, v, 420 * j); this.noiseHit(0.05, v * 0.4, 1600 * j, 0.015); }
+    else { this.noiseHit(0.05, v * 1.2, 260 * j); this.noiseHit(0.035, v * 0.6, 3200 * j, 0.01); }
+  }
   coin() { this.tone(988, 0.08, 'square', 0.08); this.tone(1319, 0.18, 'square', 0.08, 0.08); }
   ok() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.12, i * 0.1)); }
   bad() { this.tone(220, 0.4, 'sawtooth', 0.1, 0, -80); }

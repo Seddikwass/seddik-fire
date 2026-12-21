@@ -50,6 +50,9 @@ function lampMat() {
   if (!lampMats) lampMats = { front: new THREE.MeshStandardMaterial({ color: 0xfff4cf, emissive: 0xfff0c8, emissiveIntensity: 0.05, roughness: 0.2 }), back: new THREE.MeshStandardMaterial({ color: 0x7a0a0e, emissive: 0xff1a0c, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.2, envMapIntensity: 0.4 }) };
   return lampMats;
 }
+let GLASSM = null;
+// verre teinté légèrement transparent et très réfléchissant
+function glassMat() { return GLASSM || (GLASSM = new THREE.MeshPhysicalMaterial({ color: 0x1a2630, metalness: 0.1, roughness: 0.04, transparent: true, opacity: 0.5, envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false, side: THREE.DoubleSide })); }
 export function setCarLights(night) { const m = lampMat(); m.front.emissiveIntensity = 0.05 + night * 3.2; m.back.emissiveIntensity = 0.1 + night * 1.8; }
 // ---- carrosseries réalistes (profils extrudés, voir carbody.js) ----
 function sedan(L, Wd, col, opt = {}, r = 0.33) {
@@ -69,12 +72,12 @@ function van(L, Wd, col, stripe, r = 0.36) {
   lamps(p, L, Wd, 0.88);
   return p;
 }
-function pickup(L, Wd, col, r = 0.36) {
+function pickup(L, Wd, col, r = 0.36, empty = false) {
   const p = carShell(L, Wd, r, col, { bot: 0.36, nose: [0.78, 1.02], cowl: [L * 0.22, 1.08], belt: 1.1, wsTop: [L * 0.06, 1.78], roofR: [-L * 0.1, 1.8], cabR: [-L * 0.13, 1.1], deck: 1.1, tail: 0.8, bp: -L * 0.02, inset: 0.06, handles: [L * 0.0], rearGlass: true });
   const hw = Wd / 2;
   for (const sd of [-1, 1]) p.push(box(0.06, 0.12, L * 0.34, sd * (hw - 0.03), 1.16, -L * 0.31, col));
   p.push(box(Wd - 0.1, 0.06, L * 0.34, 0, 1.0, -L * 0.31, '#2a2a2c'));
-  for (let i = 0; i < 4; i++) { p.push(box(0.6, 0.4, 0.5, -0.4 + (i % 2) * 0.8, 1.23, -L * 0.2 - Math.floor(i / 2) * 0.6, '#8a643f')); for (let k = 0; k < 4; k++) p.push(sph(0.1, -0.52 + (i % 2) * 0.8 + (k % 2) * 0.22, 1.48, -L * 0.2 - Math.floor(i / 2) * 0.6 + (k > 1 ? 0.12 : -0.12), k % 2 ? '#d9822b' : '#4c8a3a', 6, 4)); }
+  if (!empty) for (let i = 0; i < 4; i++) { p.push(box(0.6, 0.4, 0.5, -0.4 + (i % 2) * 0.8, 1.23, -L * 0.2 - Math.floor(i / 2) * 0.6, '#8a643f')); for (let k = 0; k < 4; k++) p.push(sph(0.1, -0.52 + (i % 2) * 0.8 + (k % 2) * 0.22, 1.48, -L * 0.2 - Math.floor(i / 2) * 0.6 + (k > 1 ? 0.12 : -0.12), k % 2 ? '#d9822b' : '#4c8a3a', 6, 4)); }
   lamps(p, L, Wd, 0.86);
   return p;
 }
@@ -147,12 +150,14 @@ export class Vehicle {
     else if (type === 'louage') { parts = van(L, Wd, '#f4f4f2', '#c8102e', r); const g = opt.dest || pick(GOVS, Math.random); this.dest = g; this.sign = roofSignTex(g.fr.toUpperCase(), g.ar, '#c8102e', '#ffffff'); }
     else {
       const col = opt.color || { camionnette: pick(['#2f5d8a', '#e8e3d6', '#5a6b4a'], Math.random), mobylette: '#2a6fb5', gazelle: '#c0662b', sahara: '#c9a66c' }[type] || pick(CIVIL, Math.random);
-      parts = type === 'camionnette' ? pickup(L, Wd, col, r) : type === 'mobylette' ? moby(col) : type === 'gazelle' ? coupe(L, Wd, col, r) : type === 'sahara' ? suv(L, Wd, col, r) : sedan(L, Wd, col, {}, r);
+      parts = type === 'camionnette' ? pickup(L, Wd, col, r, opt.empty) : type === 'mobylette' ? moby(col) : type === 'gazelle' ? coupe(L, Wd, col, r) : type === 'sahara' ? suv(L, Wd, col, r) : sedan(L, Wd, col, {}, r);
       this.color = col;
     }
     if (type === 'taxi' || type === 'police') parts.push(box(type === 'police' ? 1.2 : 0.7, 0.16, 0.28, 0, 1.47, -L * 0.04, type === 'police' ? '#222' : '#f6f1e1'));
     const m = new THREE.Mesh(merge(parts), bodyMat); m.castShadow = true; m.receiveShadow = true; this.body.add(m); this.mesh = m;
-    if (parts.front) { const lm = lampMat(); this.body.add(new THREE.Mesh(merge(parts.front), lm.front), new THREE.Mesh(merge(parts.back), lm.back)); }
+    if (parts.glass && parts.glass.length) { const gm = new THREE.Mesh(merge(parts.glass), glassMat()); gm.renderOrder = 1; this.body.add(gm); this.glass = gm; }
+    this.seat = parts.seat;
+    if (parts.front) { const lm = lampMat(); this.backMat = lm.back.clone(); this.body.add(new THREE.Mesh(merge(parts.front), lm.front), new THREE.Mesh(merge(parts.back), this.backMat)); }
     if (this.sign) {
       const sm = new THREE.MeshBasicMaterial({ map: this.sign });
       const w = type === 'louage' ? 1.4 : 0.66, hgt = type === 'louage' ? 0.5 : 0.24, y = type === 'louage' ? 2.0 : 1.47, z = type === 'louage' ? L * 0.26 : -L * 0.04;
@@ -174,6 +179,16 @@ export class Vehicle {
     this.root.position.copy(this.pos); this.root.rotation.y = h;
     scene.add(this.root); G.vehicles.push(this);
   }
+  // conducteur visible derrière le pare-brise (silhouette légère : tête, cou, buste, bras sur le volant)
+  addDriver(r = Math.random) {
+    if (this.def.bike || this.driverMesh) return;
+    const st = this.seat || { x: this.def.wid * 0.22, y: 0.95, z: 0 }, x = st.x, z = st.z + 0.05, y0 = st.y - 0.42;
+    const skin = pick(['#c68d64', '#a8714b', '#8a5a3a', '#d9a27a'], r), shirt = pick(['#2b2f3a', '#f4f1ea', '#6b4f3a', '#2f5d8a', '#7a2f1f', '#3a5a3a'], r);
+    const g = merge([box(0.42, 0.5, 0.26, x, y0 + 0.25, z, shirt), box(0.1, 0.1, 0.1, x, y0 + 0.55, z + 0.01, skin), sph(0.12, x, y0 + 0.72, z + 0.02, skin, 10, 8),
+      sph(0.125, x, y0 + 0.77, z - 0.01, r() < 0.5 ? '#1a1210' : '#3a3a3a', 10, 6, 0.6),
+      box(0.09, 0.09, 0.42, x - 0.17, y0 + 0.36, z + 0.24, shirt, 0, -0.35), box(0.09, 0.09, 0.42, x + 0.17, y0 + 0.36, z + 0.24, shirt, 0, -0.35)]);
+    this.driverMesh = new THREE.Mesh(g, bodyMat); this.body.add(this.driverMesh);
+  }
   // remplace la carrosserie procédurale par le modèle 3D (mêmes dimensions, roues animées)
   useModel(M) {
     const m = M.scene.clone(true), sz = M.box.getSize(new THREE.Vector3());
@@ -182,7 +197,7 @@ export class Vehicle {
     m.scale.setScalar(k); m.position.y = -M.box.min.y * k;
     const body = new THREE.MeshPhysicalMaterial({ color: this.color || '#c0662b', metalness: 0.6, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.3 });
     const lm = lampMat();
-    m.traverse((o) => { if (!o.isMesh || !o.material) return; const n = o.material.name; if (n === 'Body_Color') o.material = body; else if (n === 'Taillight_Glass') o.material = lm.back; else if (n === 'Projector_Glass') o.material = lm.front; });
+    m.traverse((o) => { if (!o.isMesh || !o.material) return; const n = o.material.name; if (n === 'Body_Color') o.material = body; else if (n === 'Taillight_Glass') o.material = this.backMat || (this.backMat = lm.back.clone()); else if (n === 'Projector_Glass') o.material = lm.front; });
     for (const c of this.body.children.slice()) c.visible = false;
     this.body.add(m); this.model = m; this.bodyPaint = body;
     const W = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map((n) => m.getObjectByName(n));
@@ -195,6 +210,7 @@ export class Vehicle {
     const d = this.def;
     if (this.air) { this.throttle = thr; return; } // flying off a ramp: no grip
     let vf = this.forwardSpeed();
+    this.braking = hb || (thr < -0.05 && vf > 0.8) || (thr > 0.05 && vf < -0.8); this.reversing = vf < -0.5 && thr < 0;
     if (this.hp <= 0 && !(thr < 0 && vf > 0.5)) thr = 0;
     // moto : direction plus douce à haute vitesse (on tourne en se penchant), voiture : comme avant
     const target = st * d.steer / (1 + Math.abs(vf) * (d.bike ? 0.26 : 0.12));
@@ -252,6 +268,11 @@ export class Vehicle {
     G.shake = Math.max(G.shake || 0, Math.min(0.6, impact * 0.05));
   }
   sync(dt, W) {
+    if (this.backMat) { // feux stop : plus intenses au freinage, blancs en marche arrière
+      const base = lampMat().back.emissiveIntensity, b = this.braking ? 2.8 : 0;
+      this.backMat.emissiveIntensity = base + b; this.backMat.emissive.setHex(this.reversing ? 0xfff2e0 : 0xff1a0c);
+      if (!this.driver && !this.ai) this.braking = this.reversing = false;
+    }
     const ramp = !this.air && G.stunts ? G.stunts.lift(this.pos.x, this.pos.z) : 0;
     const gy = this.air ? this.air.y : W.heightAt(this.pos.x, this.pos.z) + ramp;
     this.root.position.set(this.pos.x, this.air || ramp ? gy : lerp(this.root.position.y, gy, Math.min(1, dt * 10)), this.pos.z);

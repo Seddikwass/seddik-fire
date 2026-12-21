@@ -901,7 +901,16 @@ export function buildWorld(scene, V = ZARGA) {
     const cg = new THREE.ConeGeometry(2.2, 6.2, 18, 1, true); cg.translate(0, 3.1, 0);
     const ca = cg.attributes.position, cc = new Float32Array(ca.count * 3);
     for (let i = 0; i < ca.count; i++) { const k = (ca.getY(i) / 6.2) ** 2; cc.set([k, k * 0.82, k * 0.55], i * 3); } cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
-    const cm = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide, fog: false });
+    // halo doux : la lumière s'estompe vers les bords du cône (pas d'arête nette), et vers le haut
+    const cm = new THREE.ShaderMaterial({
+      uniforms: { opacity: { value: 0 } }, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+      vertexShader: `varying vec3 vC; varying vec3 vN; varying vec3 vV;
+        void main() { vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+          vV = normalize(cameraPosition - wp.xyz); vC = color; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: `uniform float opacity; varying vec3 vC; varying vec3 vN; varying vec3 vV;
+        void main() { float f = pow(abs(dot(normalize(vN), normalize(vV))), 2.2); gl_FragColor = vec4(vC * f * opacity * 1.6, 1.0); }`,
+    });
+    Object.defineProperty(cm, 'opacity', { get() { return this.uniforms ? this.uniforms.opacity.value : 0; }, set(v) { if (this.uniforms) this.uniforms.opacity.value = v; } });
     const cones = new THREE.InstancedMesh(cg, cm, lamps.length);
     lamps.forEach(([x, z, ry], i) => { dummy.position.set(x + Math.sin(ry) * 1.55, 0, z + Math.cos(ry) * 1.55); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); cones.setMatrixAt(i, dummy.matrix); });
     cones.renderOrder = 2; cones.visible = false; cones.userData.noAO = true; scene.add(cones); W.lampCones = cones;

@@ -14,7 +14,7 @@ export class Traffic {
     for (let i = 0; i < count; i++) {
       const [a, b] = this.r() < 0.5 ? pick(W.edges, this.r) : pick(W.edges, this.r).slice().reverse();
       const v = new Vehicle(scene, pick(types, this.r), 0, 0, 0);
-      v.ai = { from: a, to: b, next: null, speed: 0, cruise: 9 + this.r() * 5, honk: 0, bump: 0 };
+      v.ai = { from: a, to: b, next: null, speed: 0, cruise: 9 + this.r() * 5, honk: 0, bump: 0 }; v.addDriver(this.r);
       this.place(v, a, b, 0.2 + this.r() * 0.6);
       this.list.push(v);
     }
@@ -99,7 +99,7 @@ export class Police {
       const [a, b] = pick(this.W.edges, this.r); const t = 0.3 + this.r() * 0.4;
       const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, d = Math.hypot(x - focus.x, z - focus.z);
       if (d < 100 || d > 180) continue;
-      const v = new Vehicle(this.scene, 'police', x, z, Math.atan2(focus.x - x, focus.z - z));
+      const v = new Vehicle(this.scene, 'police', x, z, Math.atan2(focus.x - x, focus.z - z)); v.addDriver();
       v.cop = { stuck: 0, rev: 0 }; v.sirenOn = true; this.cars.push(v); return v;
     }
   }

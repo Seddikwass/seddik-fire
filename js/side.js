@@ -100,7 +100,8 @@ export class Side {
     if (!M.player.vehicle) { const b = new Vehicle(this.scene, 'mobylette', d.at.x + 2.5, d.at.z, 0, { color: '#c8102e' }); M.extra.push(b); }
     const R = follow(streetRoute(W, d.at.node, 14, M.r));
     const thief = new Vehicle(this.scene, 'mobylette', R.at(6).x, R.at(6).z, R.at(6).h, { color: '#2a2d31' }); M.extra.push(thief);
-    const rider = M.spawn(LOOK.voleur, thief.pos.x, thief.pos.z); rider.play('Sitting');
+    const rider = M.spawn(LOOK.voleur, thief.pos.x, thief.pos.z); const ride = !!rider.actions.Ride && rider.meta && rider.meta.hipsY != null; rider.play(ride ? 'Ride' : 'Sitting');
+    const ry = ride ? 1.04 - (rider.meta.hipsY - rider.meta.minY) * rider.meta.scale : 0.42;
     const st = { s: 6, v: 0 }; let caught = 0, stun = 0;
     G.hud.objective('Rattrape le <b>voleur en mobylette</b> (point rouge) et colle-le pour l’arrêter'); G.hud.meter('Voleur rattrapé', 0);
     await M.until((dt) => {
@@ -112,7 +113,7 @@ export class Side {
       const n = R.at(st.s); let dh = n.h - thief.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI;
       thief.h += dh * Math.min(1, dt * 6); thief.steer = Math.max(-0.5, Math.min(0.5, dh)); thief.yawRate = dh * 3;
       thief.pos.set(n.x, 0, n.z); thief.vel.set(Math.sin(thief.h) * st.v, 0, Math.cos(thief.h) * st.v); thief.ai = thief.ai || { scripted: true }; thief.sync(dt, W);
-      thief.body.updateWorldMatrix(true, false); rider.root.position.set(0, 0.2, -0.3).applyMatrix4(thief.body.matrixWorld); thief.body.getWorldQuaternion(rider.root.quaternion);
+      thief.body.updateWorldMatrix(true, false); rider.root.position.set(0, ry, -0.32).applyMatrix4(thief.body.matrixWorld); thief.body.getWorldQuaternion(rider.root.quaternion);
       G.hud.blips = [{ x: thief.pos.x, z: thief.pos.z, color: '#d6402c', r: 5 }]; G.hud.setTarget({ x: thief.pos.x, z: thief.pos.z });
       if (dist < 6 && M.player.vehicle) { caught += dt; if (stun <= 0 && caught > 0.3) stun = 0.6; } else caught = Math.max(0, caught - dt * 0.3);
       G.hud.meter('Voleur rattrapé', Math.min(1, caught / 2.2));
@@ -167,7 +168,7 @@ export class Side {
       ['Tante Sonia', 'Ya Seddik ! El 3ers mte3 bent o5ti el lila, w el gâteau mazel houni !', 'Seddik ! Le mariage de ma nièce c’est ce soir, et le gâteau est encore ici !'],
       ['Tante Sonia', '5outh el camionnette, w ma tkassarch el gâteau, 7 tab9at !', 'Prends la camionnette, et ne casse pas le gâteau : sept étages !'],
     ]);
-    const van = new Vehicle(this.scene, 'camionnette', d.at.x + 3, d.at.z - 6, 0, { color: '#f4f4f2' }); M.extra.push(van);
+    const van = new Vehicle(this.scene, 'camionnette', d.at.x + 3, d.at.z - 6, 0, { color: '#f4f4f2', empty: true }); M.extra.push(van);
     { // la benne : on remplace les cagettes par un gâteau à 7 étages
       const cakeG = new THREE.Group(), cm = new THREE.MeshStandardMaterial({ color: 0xfbf4ea, roughness: 0.6 }), pm = new THREE.MeshStandardMaterial({ color: 0xf2a6c0, roughness: 0.5 });
       for (let k = 0; k < 7; k++) { const r = 0.55 - k * 0.065; const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.16, 20), cm); t.position.y = 1.12 + k * 0.17; const b = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 6, 20), pm); b.rotation.x = Math.PI / 2; b.position.y = t.position.y + 0.08; cakeG.add(t, b); }

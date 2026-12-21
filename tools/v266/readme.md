@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.71 — Préparation Google Play et AdMob
+- Appli Android : Capacitor 8, cible Android 16 (API 36), plugin AdMob branché (ID d’application dans le manifeste, réglages dans `ads-config.js`).
+- Pubs interstitielles entre deux parties (au plus 1 partie sur 3, toutes les 4 minutes, jamais pendant le jeu ni la première partie) en plus des pubs avec récompense existantes.
+- Nouveau workflow « version Play Store » : AAB et APK signés avec la clé d’envoi, versionCode automatique.
+
 ## v3.70 — Vie des rues
 - Poteaux électriques en bois le long des routes de toutes les cartes, avec câbles doubles qui pendent et se balancent (en relief, avec leur ombre au sol).
 - En ville, fils tendus entre les lampadaires.

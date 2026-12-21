@@ -1,0 +1,76 @@
+name: Seddik Fire — version Play Store (AAB signé)
+
+# Lancement manuel : GitHub > Actions > « Seddik Fire — version Play Store » > Run workflow.
+# Secrets nécessaires (Settings > Secrets and variables > Actions) :
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Construire l'AAB signé pour Google Play
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+          accept-android-sdk-licenses: true
+      - name: Outils Android
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Vérifier les secrets de signature
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KK: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for v in KS KP KA KK; do [ -n "${!v}" ] || { echo "::error::Secret manquant ($v). Ajoute les 4 secrets ANDROID_* dans Settings > Secrets and variables > Actions."; exit 1; }; done
+      - name: Dépendances
+        run: npm install
+      - name: Fichiers du jeu
+        run: npm run build:web
+      - name: Projet Android
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: AdMob, voix et numéro de version
+        run: bash tools/android/prepare.sh
+      - name: Construire l'AAB (release)
+        working-directory: android
+        run: ./gradlew bundleRelease assembleRelease --no-daemon
+      - name: Signer l'AAB et l'APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KK: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > upload.jks
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab out/seddik-fire-${VERSION_CODE}.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$KP" -keypass "$KK" out/seddik-fire-${VERSION_CODE}.aab "$KA"
+          jarsigner -verify out/seddik-fire-${VERSION_CODE}.aab | tail -1
+          BT=$ANDROID_SDK_ROOT/build-tools/36.0.0
+          $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk out/aligned.apk
+          $BT/apksigner sign --ks upload.jks --ks-pass "pass:$KP" --ks-key-alias "$KA" --key-pass "pass:$KK" --out out/seddik-fire-${VERSION_CODE}.apk out/aligned.apk
+          rm -f out/aligned.apk upload.jks
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seddik-fire-play-store-${{ github.run_number }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30

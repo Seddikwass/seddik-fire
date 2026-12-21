@@ -8,11 +8,12 @@
     "build:android": "npm run build:web && cap sync android"
   },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0",
-    "@capacitor-community/text-to-speech": "^6.0.0"
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor-community/admob": "~8.5.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^8.7.1"
   }
 }

@@ -1,4 +1,5 @@
 name: Build SUPER SEDDIK & JOUD Android APK
+# Compilation signée Google Play : secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
 
 on:
   workflow_dispatch:

@@ -61,15 +61,28 @@ jobs:
           KA: ${{ secrets.ANDROID_KEY_ALIAS }}
           KK: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KS" | base64 -d > upload.jks
+          set -e
+          trim(){ printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
+          KP=$(trim "$KP"); KK=$(trim "$KK"); KA=$(trim "$KA")
+          printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > upload.jks 2>/dev/null || { echo "::error::ANDROID_KEYSTORE_BASE64 n'est pas un texte base64 valide (recopie tout le fichier ANDROID_KEYSTORE_BASE64.txt)"; exit 1; }
+          echo "Clé décodée : $(stat -c %s upload.jks) octets"
+          keytool -list -keystore upload.jks -storepass "$KP" >/tmp/kl 2>&1 || { echo "::error::ANDROID_KEYSTORE_PASSWORD ne correspond pas à la clé (ou clé abîmée) : $(grep -o 'keytool error.*' /tmp/kl | head -1)"; exit 1; }
+          grep -qi "^$KA," /tmp/kl || { echo "::error::ANDROID_KEY_ALIAS introuvable dans la clé. Alias présents : $(grep -o '^[^,]*,' /tmp/kl | tr -d ',' | tr '\n' ' ')"; exit 1; }
+          SDK=${ANDROID_SDK_ROOT:-$ANDROID_HOME}; BT=$SDK/build-tools/36.0.0
+          [ -x "$BT/apksigner" ] || BT=$(ls -d $SDK/build-tools/* | sort -V | tail -1)
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          [ -f "$AAB" ] || { echo "::error::AAB introuvable"; ls -R android/app/build/outputs || true; exit 1; }
           mkdir -p out
-          cp android/app/build/outputs/bundle/release/app-release.aab out/seddik-fire-${VERSION_CODE}.aab
-          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$KP" -keypass "$KK" out/seddik-fire-${VERSION_CODE}.aab "$KA"
+          cp "$AAB" out/seddik-fire-${VERSION_CODE}.aab
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore upload.jks -storepass "$KP" -keypass "$KK" out/seddik-fire-${VERSION_CODE}.aab "$KA" >/tmp/js 2>&1 || { echo "::error::Signature de l'AAB refusée (ANDROID_KEY_PASSWORD ?) : $(tail -2 /tmp/js | tr '\n' ' ')"; exit 1; }
           jarsigner -verify out/seddik-fire-${VERSION_CODE}.aab | tail -1
-          BT=$ANDROID_SDK_ROOT/build-tools/36.0.0
-          $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk out/aligned.apk
-          $BT/apksigner sign --ks upload.jks --ks-pass "pass:$KP" --ks-key-alias "$KA" --key-pass "pass:$KK" --out out/seddik-fire-${VERSION_CODE}.apk out/aligned.apk
-          rm -f out/aligned.apk upload.jks
+          if [ -n "$APK" ]; then
+            "$BT/zipalign" -p -f 4 "$APK" out/aligned.apk
+            "$BT/apksigner" sign --ks upload.jks --ks-pass "pass:$KP" --ks-key-alias "$KA" --key-pass "pass:$KK" --out out/seddik-fire-${VERSION_CODE}.apk out/aligned.apk || echo "::warning::APK non signé (l'AAB, lui, est prêt)"
+            rm -f out/aligned.apk out/*.idsig
+          fi
+          rm -f upload.jks
           ls -la out
       - uses: actions/upload-artifact@v4
         with:

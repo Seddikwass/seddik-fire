@@ -455,6 +455,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do if [ -n "${!v}" ]; then echo "secret $v : présent"; else echo "secret $v : ABSENT"; fi; done
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "No signing secrets: signed release skipped (debug APK only)."
             exit 0

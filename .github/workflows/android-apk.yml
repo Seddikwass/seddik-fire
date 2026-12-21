@@ -468,12 +468,21 @@ jobs:
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           rm -f "$RUNNER_TEMP/upload.jks"
           mkdir -p ../release
-          cp app/build/outputs/bundle/release/app-release.aab ../release/super-seddik-joud-v200.aab
-          cp app/build/outputs/apk/release/app-release.apk ../release/super-seddik-joud-v200.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../release/super-seddik-joud-google-play.aab
+          cp app/build/outputs/apk/release/app-release.apk ../release/super-seddik-joud-signe.apk
       - name: Publish signed release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: super-seddik-joud-v200-google-play-release
+          name: super-seddik-joud-google-play
           path: release/
           if-no-files-found: ignore
           retention-days: 30
+      - name: Publish Google Play bundle as a GitHub release
+        if: ${{ hashFiles('release/super-seddik-joud-google-play.aab') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VN=$(grep -o 'versionName "[^"]*"' android/app/build.gradle | cut -d'"' -f2)
+          VC=$(grep -o 'versionCode [0-9]*' android/app/build.gradle | grep -o '[0-9]*')
+          gh release delete play-store-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create play-store-latest release/super-seddik-joud-google-play.aab --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "SUPER SEDDIK & JOUD — fichier Google Play (.aab) $VN" --notes "Fichier signé à envoyer dans la Play Console (Test fermé). Version $VN, versionCode $VC." 

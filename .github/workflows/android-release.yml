@@ -5,6 +5,9 @@ name: Seddik Fire — version Play Store (AAB signé)
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/play-release.txt']
 
 permissions:
   contents: read

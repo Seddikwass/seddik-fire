@@ -1,0 +1,6 @@
+/* ===== v3.72 — Finale ===== */
+#sfFin{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.8);z-index:36;pointer-events:none;text-align:center;opacity:0;color:#fff;font-family:system-ui,sans-serif;text-shadow:0 3px 10px rgba(0,0,0,.8)}
+#sfFin small{display:block;font:900 14px/1 system-ui;letter-spacing:8px;color:#ff5a4a}
+#sfFin b{display:block;font:900 clamp(28px,6vw,52px)/1.05 "Saira Stencil One",Impact,sans-serif;letter-spacing:2px;background:linear-gradient(180deg,#fff,#ffb3a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sfFin.on{animation:sfFn 3.2s ease-out both}
+@keyframes sfFn{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}10%{opacity:1;transform:translate(-50%,-50%) scale(.96)}18%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}

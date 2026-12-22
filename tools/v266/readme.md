@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.72 — Action et suspense
+- Tireurs d’élite qui te visent : laser rouge, point rouge sur toi, reflet de lunette qui scintille, petit « bip » d’alerte, et flèche « SNIPER » au bord de l’écran s’ils sont hors champ.
+- Rayons de soleil qui traversent les arbres en forêt (jour et coucher de soleil).
+- Finale à 3 survivants ou moins : grande bannière « FINALE », son grave, bords de l’écran qui battent en rouge comme un cœur.
+
 ## v3.71 — Préparation Google Play et AdMob
 - Appli Android : Capacitor 8, cible Android 16 (API 36), plugin AdMob branché (ID d’application dans le manifeste, réglages dans `ads-config.js`).
 - Pubs interstitielles entre deux parties (au plus 1 partie sur 3, toutes les 4 minutes, jamais pendant le jeu ni la première partie) en plus des pubs avec récompense existantes.

@@ -458,3 +458,7 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V339 — Balises de virage et public bien placé
 - Montagne : les vieux blocs rouges flottants (avec un carré blanc) au bord des virages deviennent de vraies balises tunisiennes : panneau rouge sur deux poteaux, deux chevrons blancs dans le sens du virage, dos gris
 - Les spectateurs ne sont plus plaqués contre les parois rocheuses : les groupes de supporters se déplacent vers un endroit dégagé, et les tribunes ne sont plus construites au pied des falaises
+
+## V340 — Gomme sur la piste, retours de flamme
+- Vraies traces de pneus sur l'asphalte dès le départ : marques de freinage noires avant les virages serrés (sur la trajectoire extérieure), traces de dérive en sortie de virage, burn-outs derrière chaque place de la grille
+- Retours de flamme à l'échappement (orange et bleu) avec un « pop » sec au passage de rapport à haut régime et au lâcher d'accélérateur, pour le joueur et les rivaux proches

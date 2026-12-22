@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V339</span>
+    <span id="build-tag" aria-label="Version">V340</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -9770,7 +9770,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V339';
+const GAME_VERSION = 'V340';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15507,5 +15507,94 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
 .sc-skip{position:absolute;inset-inline-end:18px;border-radius:999px;padding:5px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#dfe4ee;font-size:11px;font-weight:800;letter-spacing:.1em}
 @media (max-height:460px){.sc-bar{height:7vh}.sc-por{width:64px;height:64px}.sc-box{padding:9px 12px;bottom:calc(7vh + 14px)}.sc-place{top:calc(7vh + 8px)}.sc-foot{bottom:calc(7vh - 30px)}}
 </style>
+<script>(()=>{
+/* V340 — vraies traces de gomme sur l'asphalte : marques de freinage noires avant les virages serrés,
+   traces de dérive en sortie de virage et marques de burn-out sur la grille de départ.
+   Posées au début de chaque course (avant le passage du joueur), sans texte à l'écran. */
+  const orig = window.setupRace; if (typeof orig !== 'function') return;
+  function build() {
+    const T = G.T; if (!T || !R.gl || typeof Skids !== 'function') return;
+    if (!G.marks) G.marks = new Skids(4200); else G.marks.clear();
+    if (G.skids && !G.skids._v340) { const d0 = G.skids.draw.bind(G.skids); G.skids.draw = function () { if (G.marks) G.marks.draw(); d0(); }; G.skids._v340 = 1; }
+    const M = G.marks, W = T.W || 6, L = T.L, a = {}, b = {}; let key = 1;
+    const strip = (s0, s1, d0, d1, hw, al, wob) => {
+      key++; const n = Math.max(2, Math.ceil(Math.abs(s1 - s0) / 1.6)), ph = Math.random() * 6;
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, s = s0 + (s1 - s0) * t, d = d0 + (d1 - d0) * t + wob * Math.sin(t * 7 + ph);
+        T.at(s, a); const x = a.x + a.rx * d, z = a.z + a.rz * d, y = a.y + 0.04;
+        const f = al * Math.min(1, t * 5 + 0.1, (1 - t) * 2.2 + 0.08) * (0.8 + Math.random() * 0.25);
+        M.add(key, x - a.rx * hw, y, z - a.rz * hw, x + a.rx * hw, y, z + a.rz * hw, f);
+      }
+      M.stop(key);
+    };
+    const pair = (s0, s1, d0, d1, al, wob, tw) => { strip(s0, s1, d0 - tw, d1 - tw, 0.15, al, wob); strip(s0, s1, d0 + tw, d1 + tw, 0.15, al, wob); };
+    // virages : variation de cap sur ±9 m
+    const turns = [];
+    for (let s = 0; s < L; s += 3) { T.at(s - 9, a); T.at(s + 9, b); const tr = a.tx * b.tz - a.tz * b.tx; turns.push([s, tr]); }
+    const cand = turns.filter((q, k) => { const p = turns[(k - 1 + turns.length) % turns.length][1], n = turns[(k + 1) % turns.length][1]; return Math.abs(q[1]) > 0.15 && Math.abs(q[1]) >= Math.abs(p) && Math.abs(q[1]) >= Math.abs(n); })
+      .sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
+    const apex = []; for (const c of cand) { if (apex.length >= 14) break; if (Math.abs(T.dS(L - 10, c[0])) > 45 && apex.every(q => Math.abs(T.dS(q[0], c[0])) > 70)) apex.push(c); }
+    for (const [sA, tr] of apex) {
+      const out = tr > 0 ? -1 : 1, sev = Math.max(0, Math.min(1, (Math.abs(tr) - 0.12) / 0.45)), lenB = 26 + sev * 34;
+      const nb = 2 + (Math.random() < 0.5 + sev * 0.4 ? 1 : 0);
+      for (let k = 0; k < nb; k++) {   // freinage en ligne droite, sur la trajectoire extérieure
+        const dl = out * W * (0.45 + Math.random() * 0.25) + (Math.random() - 0.5) * 1.2, e = sA - 10 - Math.random() * 10;
+        pair(e - lenB * (0.55 + Math.random() * 0.45), e, dl, dl * 0.75, 0.6 + sev * 0.3, 0.08 + Math.random() * 0.1, 0.78);
+      }
+      if (Math.random() < 0.35 + sev * 0.5) {   // dérive : de la corde vers l'extérieur en sortie
+        const di = -out * W * 0.45, dout = out * W * (0.55 + Math.random() * 0.2);
+        pair(sA - 6, sA + 30 + sev * 18, di, dout, 0.42 + sev * 0.25, 0.35, 0.85);
+      }
+    }
+    // grille : burn-out des voitures au départ
+    for (let k = 0; k < 10; k++) {
+      const s = L - 10 - Math.floor(k / 2) * 9 - 1.35, d = k % 2 ? 3.8 : -3.8, len = 5 + Math.random() * 9;
+      pair(s, s + len, d, d + (Math.random() - 0.5) * 0.6, 0.7 + Math.random() * 0.25, 0.12, 0.8);
+    }
+  }
+  window.setupRace = function () { const r = orig.apply(this, arguments); try { build(); } catch (e) { console.warn('V340 traces', e); } return r; };
+})()</script>
+<script>(()=>{
+/* V340 — retours de flamme à l'échappement : petite flamme orange et bleue avec un « pop » sec au passage
+   de rapport à haut régime et quand on lâche l'accélérateur, pour le joueur et les rivaux proches. Sans texte. */
+  const orig = window.updateGame; if (typeof orig !== 'function') return;
+  const GE = [0, 0.14, 0.28, 0.43, 0.59, 0.77, 1.3], A = [0, 0, 0], B = [0, 0, 0];
+  function pop(vol) {
+    try { if (!AU.on || !AU.ctx || !AU.nb) return; const ctx = AU.ctx, t = ctx.currentTime;
+      const s = ctx.createBufferSource(); s.buffer = AU.nb; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 500; f.Q.value = 1.4;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      s.connect(f); f.connect(g); g.connect(AU.out); s.start(t, Math.random() * 0.5); s.stop(t + 0.1);
+      if (Math.random() < 0.5) AU.shot(85 + Math.random() * 30, 0.07, 'sawtooth', vol * 0.35);
+    } catch (e) { }
+  }
+  function flame(c, big) {
+    const m = c.model; if (!m || m.cyc || !G.glow) return; const M = c.M || (typeof carMatrix === 'function' ? carMatrix(c) : null); if (!M) return;
+    const ex = m.exhaust && m.exhaust.length ? m.exhaust : [[0, m.tailY - 0.25, -m.L / 2 - 0.05]];
+    for (const e of ex) {
+      localToWorld(M, e[0], e[1], e[2], A); localToWorld(M, e[0], e[1], e[2] - 1, B); const dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2];
+      const n = big ? 7 : 4;
+      for (let k = 0; k < n; k++) { const t = Math.random(), sp = 1.5 + Math.random() * 3;
+        G.glow.emit(A[0] - dx * 0.15, A[1], A[2] - dz * 0.15, c.vx + dx * sp + (Math.random() - 0.5) * 0.6, dy * sp + Math.random() * 0.4, c.vz + dz * sp + (Math.random() - 0.5) * 0.6,
+          0.09 + Math.random() * 0.1, big ? 0.5 : 0.34, -1.5, 1.0, 0.42 + t * 0.35, t < 0.25 ? 0.9 : 0.12, 1, 0.4, 0); }
+    }
+  }
+  window.updateGame = function (dt) {
+    const r = orig.apply(this, arguments);
+    try {
+      if (G.state !== 'race' || !G.cars || !dt) return r; const p = G.player; if (!p) return r;
+      for (const c of G.cars) {
+        if (c.wreck || !c.model || c.kind === "cop") continue;
+        if (c !== p && (c.x - p.x) ** 2 + (c.z - p.z) ** 2 > 70 * 70) continue;
+        const ev = c.model.ev || (c.st && c.st.ev); if (ev) continue;
+        const sf = c.v / ((c.st && c.st.vmax) || 62); let g = 1; while (g < 6 && sf > GE[g]) g++;
+        const pg = c._v340g || g, pv = c._v340v === undefined ? c.v : c._v340v; c._v340g = g; c._v340v = c.v; c._v340t = Math.max(0, (c._v340t || 0) - dt);
+        if (c._v340t > 0 || c.flame) continue;
+        const shift = g > pg && c.v > 9, lift = c.v > 18 && c.v < pv - 0.04 * dt * 60 && !c.brake && Math.random() < 0.06;
+        if (shift || lift) { flame(c, shift); c._v340t = shift ? 0.35 : 0.22; if (c === p) pop(shift ? 0.22 : 0.14); else if ((c.x - p.x) ** 2 + (c.z - p.z) ** 2 < 25 * 25) pop(0.07); }
+      }
+    } catch (e) { }
+    return r;
+  };
+})()</script>
 </body>
 </html>

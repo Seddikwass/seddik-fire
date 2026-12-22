@@ -15694,7 +15694,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
         if (G.glow && Math.floor(H.t * 2.2) !== H.k) { H.k = Math.floor(H.t * 2.2); const c = H.k % 2; G.glow.emit(H.p[0], H.p[1] - 0.2, H.p[2], 0, 0, 0, 0.16, 1.6, 2, c ? 1 : (w === 'pol' ? 0.1 : 1), c ? 0.08 : (w === 'pol' ? 0.25 : 1), c ? 0.05 : 1, 0.9, 0, 0); }
       } else H.on = false;
       // étincelles : point le plus bas côté intérieur du virage
-      if (G.state === 'race' && G.glow) for (const c of G.cars) { const m = c.model; if (!m || typeof m.style !== 'string' || !m.style.startsWith('moto_') || !(c.v > 14) || Math.abs(c.roll || 0) < 0.72 || (c.x - p.x) ** 2 + (c.z - p.z) ** 2 > 3600) continue;
+      if (G.state === 'race' && G.glow) for (const c of G.cars) { const m = c.model; if (!m || typeof m.style !== 'string' || !m.style.startsWith('moto_') || !(c.v > 14) || Math.abs(c.roll || 0) < 0.72 || ((G.time || 0) * 0.55 + (c.uid || 0) * 0.37) % 1 > 0.2 || (c.x - p.x) ** 2 + (c.z - p.z) ** 2 > 3600) continue;
         const M = c.M || carMatrix(c); localToWorld(M, 0.3, 0.26, -0.1, Q); localToWorld(M, -0.3, 0.26, -0.1, Q2); const q = Q[1] < Q2[1] ? Q : Q2;
         for (let j = 0; j < 2; j++) G.glow.emit(q[0], c.y + 0.05, q[2], c.vx * 0.55 + (Math.random() - 0.5) * 2, 0.6 + Math.random() * 1.8, c.vz * 0.55 + (Math.random() - 0.5) * 2, 0.25 + Math.random() * 0.25, 0.07, -0.05, 1, 0.72, 0.3, 1, 1.2, 9); }
     } catch (e) { }

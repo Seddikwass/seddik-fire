@@ -65,7 +65,7 @@ def gun(k,par=None):
         elif t=='lens':
             lathe([(e['x']-1,e['r']),(e['x']+.8,e['r']*.92),(e['x']+2,e['r']*.6),(e['x']+2.4,.1)],e['y'],mat('lens',0x1a3f8c,.04,.6,emit=0x3a7ad8,es=.35,coat=1),g)
         elif t=='slots':
-            for q in range(int(e['n'])):x=e['x']+q*e['dx'];poly([(x+e['sk'],e['y']),(x+e['w']+e['sk'],e['y']),(x+e['w'],e['y']+e['h']),(x,e['y']+e['h'])],.5,23.4+z,dk,g,.3)
+            for q in range(int(e['n'])):x=e['x']+q*e['dx'];poly([(x+e['sk'],e['y']),(x+e['w']+e['sk'],e['y']),(x+e['w'],e['y']+e['h']),(x,e['y']+e['h'])],.5,23.4+z if e['h']>3 else 8.5,dk,g,.3)
         elif t=='rail':
             box((e['x']+e['w']/2,0,-(e['y']+3)),(e['w'],13,4),gm(e['c']),g,bv=.6)
             x=e['x']+3
@@ -101,7 +101,7 @@ if __name__=='__main__':
         g=gun(k);bpy.context.view_layer.update();mn=Vector((1e9,)*3);mx=-mn
         for o in g.children_recursive:
             for v in o.bound_box:q=o.matrix_world@Vector(v);mn=Vector(map(min,mn,q));mx=Vector(map(max,mx,q))
-        T_=math.radians(14);cx=(mn.x+mx.x)/2;cz=(mn.z+mx.z)/2;w_=mx.x-mn.x+16;h_=(mx.z-mn.z)*math.cos(T_)+30*math.sin(T_)+18
+        T_=math.radians(float(A_[3]) if len(A_)>3 else 14);cx=(mn.x+mx.x)/2;cz=(mn.z+mx.z)/2;w_=mx.x-mn.x+16;h_=(mx.z-mn.z)*math.cos(T_)+30*math.sin(T_)+18
         PX_=900 if w_>230 else 560;sc.render.resolution_x=PX_;sc.render.resolution_y=int(PX_*h_/w_);c.ortho_scale=max(w_,h_);co.location=(cx,-900*math.cos(T_),cz+900*math.sin(T_));co.rotation_euler=(math.pi/2-T_,0,0)
-        sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGBA';sc.render.filepath='/tmp/gun_%s.png'%k;bpy.ops.render.render(write_still=True)
+        sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGBA';PF=A_[4] if len(A_)>4 else 'gun';sc.render.filepath='/tmp/%s_%s.png'%(PF,k);bpy.ops.render.render(write_still=True);print('GUNM',k,PX_/w_,cx,cz,sc.render.resolution_x,sc.render.resolution_y,mx.x)
         for o in list(g.children_recursive)+[g]:bpy.data.objects.remove(o,do_unlink=True)

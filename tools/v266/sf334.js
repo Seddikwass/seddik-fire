@@ -1,19 +1,19 @@
 /* ===== v3.34 (+3.43 galerie) — Personnages Mixamo comme joueur : 10 personnages rendus depuis leurs fichiers FBX, au choix de chaque joueur ===== */
 {
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
-const CHARS=[{id:'ch35',n:['Opérateur SWAT','SWAT operator','عنصر SWAT']},{id:'swat',n:['Agente SWAT','SWAT agent','عونة SWAT']},{id:'heraklios',n:['Héraklios','Heraklios','هيراكليوس']},
+const CHARS=[{id:'seddik',n:['Commandant Seddik','Commander Seddik','القائد الصدّيق']},{id:'ch35',n:['Opérateur SWAT','SWAT operator','عنصر SWAT']},{id:'swat',n:['Agente SWAT','SWAT agent','عونة SWAT']},{id:'heraklios',n:['Héraklios','Heraklios','هيراكليوس']},
   {id:'erika',n:["Erika l'Archère",'Erika the Archer','إيريكا الرامية']},{id:'survivor',n:['Le Survivant','The Survivor','الناجي']},{id:'ch24',n:["Ninja de l'ombre",'Shadow ninja','نينجا الظل']},
   {id:'ch32',n:['Le Prisonnier','The Prisoner','السجين']},{id:'ch42',n:['Karim','Karim','كريم']},{id:'ch22',n:['Yasmine','Yasmine','ياسمين']},{id:'ch26',n:['Salma','Salma','سلمى']}];
 const CH={id:'',meta:null,imgs:[],img:null,ok:false,list:CHARS,cache:{}};self.SFCH=CH;
 const nm=c=>SL(c.n[0],c.n[1],c.n[2]);
+/* nouveau héros (3.85) : proposé une fois à tout le monde, reste modifiable au lobby */
+if(!stats.hero85){stats.hero85=1;stats.p3d='seddik';try{saveStats()}catch(e){}}
 const cur=()=>{if(stats.p3d===undefined)stats.p3d=stats.ch35===0?'':'ch35';return stats.p3d};
 function load(id){if(!id){CH.ok=false;CH.id='';return}if(CH.id===id&&(CH.ok||CH.loading))return;CH.id=id;CH.ok=false;const c=CH.cache[id];if(c&&c.ok){Object.assign(CH,{meta:c.meta,imgs:c.imgs,img:c.imgs[0],ok:true});return}
-  CH.loading=1;const st={meta:null,imgs:[],n:0,ok:false};CH.cache[id]=st;const done=()=>{if(st.meta&&st.n===5){st.ok=true;if(CH.id===id){Object.assign(CH,{meta:st.meta,imgs:st.imgs,img:st.imgs[0],ok:true});CH.loading=0}}};
-  fetch('assets/mixamo/'+id+'_meta.json').then(r=>r.json()).then(m=>{st.meta=m;done()}).catch(()=>{console.warn('meta introuvable',id);CH.loading=0});
-  for(let k=0;k<5;k++){const im=new Image();im.onload=()=>{st.imgs[k]=im;st.n++;done()};im.onerror=()=>{console.warn('planche introuvable',id,k+1);CH.loading=0};im.src='assets/mixamo/'+id+'_'+(k+1)+'.webp'}}
+  CH.ok=true;CH.loading=0;if(self.SFSETS)self.SFSETS.load(id)}
 load(cur());
 const on=()=>CH.ok&&cur()!=='';
-{const _m=sfMxDraw;sfMxDraw=function(c,e){if(!(e===player&&on()&&typeof mxOn==='function'&&mxOn()))return _m.apply(this,arguments);
+{const _m=sfMxDraw;sfMxDraw=function(c,e){if(1)return _m.apply(this,arguments);
   const sm=MX.meta,si=MX.imgs,s1=MX.img,sk=e.sk;MX.meta=CH.meta;MX.imgs=CH.imgs;MX.img=CH.img;
   if(sk){const k=Object.assign({},sk);k.top=null;k.base=null;e.sk=k}
   try{return _m.apply(this,arguments)}finally{MX.meta=sm;MX.imgs=si;MX.img=s1;e.sk=sk}}}

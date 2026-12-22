@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v3.85 — Nouveaux soldats et nouveaux mouvements
+
+- **Commandant Seddik** : nouveau héros par défaut (camouflage désert, sac au drapeau tunisien), `tools/blender/hero.py`.
+- **Soldats vus du ciel** : 11 personnages rendus avec Blender (`mo.py`, `top.py`, `packt.py`) ; jambes et buste séparés, pieds verrouillés au sol, tir et rechargement en courant ; morts et réception tirées des clips Mixamo.
+- **Armes en main** : 16 modèles 3D vus sous l'angle du jeu (`gtop.webp`), flamme au bout du canon.
+- **Véhicules** : jeep ouverte, pick-up armé et blindé refaits (`veh.py`, `veh5.webp`).
+- **Correction** : les personnages du lobby de la v3.84 étaient presque tous noirs (textures non chargées au rendu).
+
 ## v3.84 — Lobby 3D, armes 3D et nuit réaliste
 
 - **Lobby et écran de fin (v3.83)** : décor 3D calculé avec Blender (`tools/blender/scene.py`), version jour et version nuit selon l'heure choisie ; les 10 personnages tournent sur l'estrade, arme en main (`exp.py`, `turn3.py`).

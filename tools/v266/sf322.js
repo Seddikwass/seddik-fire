@@ -35,8 +35,7 @@ function smoke(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;buil
     for(let i=0;i<N;i++){const u=((TIME*(.16+(s.h%5)*.012))+i/N)%1,z=s.z+u*150*W.rise,dr=u*u*90*W.s+u*14,
         swirl=Math.sin(TIME*.9+i*2.3+s.h)*u*10,x0=s.x+wx*dr-wy*swirl,y0=s.y+wy*dr+wx*swirl,sc=1+PK*z,x=cam.x+(x0-cam.x)*sc,y=cam.y+(y0-cam.y)*sc+PTY*z,
         r=(s.kind==='tab'?5:6)+u*(s.kind==='tab'?28:34),a=(u<.12?u/.12:1)*(1-u)*(s.kind==='tab'?.75:.65);
-      ctx.fillStyle='rgba(0,0,0,'+(a*.28).toFixed(3)+')';ctx.beginPath();ctx.arc(x0+u*30,y0+u*36,r*.9,0,TAU);ctx.fill();
-      const g=ctx.createRadialGradient(x-r*.3,y-r*.3,0,x,y,r);g.addColorStop(0,'rgba('+base+','+a.toFixed(3)+')');g.addColorStop(.55,'rgba('+base+','+(a*.7).toFixed(3)+')');g.addColorStop(1,'rgba('+base+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}}}
+if(typeof SFSPR==='undefined'||!SFSPR)continue;ctx.globalAlpha=a*(night?.4:.85);ctx.save();ctx.translate(x,y);ctx.rotate(i*2.1+TIME*.12);const q=r*1.25;ctx.drawImage((s.kind==='tab'?SFSPR.grey:SFSPR.white)[i&1],-q,-q,q*2,q*2);ctx.restore()}}ctx.globalAlpha=1}
 {const _d=drawScorches;drawScorches=function(){const r=_d.apply(this,arguments);try{tabouna()}catch(e){}return r}}
 {const _b=drawBirds;drawBirds=function(){try{smoke()}catch(e){}return _b.apply(this,arguments)}}
 }

@@ -14,7 +14,7 @@ function mk(white){const c=document.createElement('canvas');c.width=c.height=256
   /* fissures fines */
   g.strokeStyle=white?'rgba(110,100,90,.35)':'rgba(35,33,30,.4)';g.lineWidth=.8;for(let i=0;i<6;i++){let x=R()*256,y=R()*256;g.beginPath();g.moveTo(x,y);for(let j=0;j<5;j++){x+=(R()-.5)*26;y+=(R()-.5)*26;g.lineTo(x,y)}g.stroke()}
   return c}
-const FLAT=/^(res|tower|shop|market|house|med|farm|port)/;
+const FLAT=/^(tower|market)/;
 function roofs(){if(LOWD||!Q.hi||(game.mode!=='play'&&game.mode!=='paused'))return;if(!PAT){PAT=ctx.createPattern(mk(0),'repeat');PATW=ctx.createPattern(mk(1),'repeat')}
   const nt=stats.tod==='night';
   for(const b of blds){if(b.tun||!FLAT.test(b.st||'')||b._co)continue;if(b.al!=null&&b.al<.6)continue;if(b.w<30||b.h<30)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;

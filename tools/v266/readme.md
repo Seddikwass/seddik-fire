@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.77 — Toits, explosions et mur de feu
+- Toits redessinés : patios à fontaine et zellige, coupoles, voûtes, terrasses en tomettes avec pergola, jardins, toits en tuiles à quatre pans, piscines, tôles avec verrières.
+- Explosions : boule de feu, fumée qui monte, onde de poussière, débris qui retombent. Nouveaux éclairs de tir.
+- Tempête de feu : mur de flammes en relief, braises, fumée ; sirène quand la zone avance et quand l’avion de largage arrive.
+- Les balles qui frôlent le joueur assombrissent les bords ; fumée rouge réaliste au-dessus du largage.
+
 ## v3.74 — Image nette et armurerie
 - 16 armes entièrement redessinées (acier, bois veiné, lunettes, chargeurs) : dans les mains, au sol et dans l’interface.
 - Carte « nouvelle arme » au ramassage, avec la couleur de rareté.

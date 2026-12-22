@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V342</span>
+    <span id="build-tag" aria-label="Version">V343</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -3223,6 +3223,7 @@ function getWheel(style, r, w) {
       mb.quad(P(xi - sx * 0.02, a0, rr * 0.9), P(xi - sx * 0.02, a1, rr * 0.9), P(xi - sx * 0.02, a1, 0.02), P(xi - sx * 0.02, a0, 0.02), rec, 0);
     }
   }
+  if (w < 0.21 && !knob) for (const sx of [-1, 1]) for (let i = 0; i < seg; i++) { const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2, x = sx * (hw + 0.004); mb.quad(P(x, a0, rr + 0.012), P(x, a1, rr + 0.012), P(x, a1, rr - 0.004), P(x, a0, rr - 0.004), [0.85, 0.08, 0.05], 0); }   // V343 — liseré rouge de jante (motos)
   for (const sx of [-1, 1]) {
     const x0 = sx * (hw - 0.02), xi = sx * (hw - (style === 'dish' ? 0.11 : 0.06));
     const spoke = (a, wd, x1, rIn, rOut, col) => { const d = wd / 2; mb.quad(P(x1, a - d / rIn * 0.12, rIn), P(x1, a + d / rIn * 0.12, rIn), P(xi, a + d * 0.6, rOut), P(xi, a - d * 0.6, rOut), col, 23); };
@@ -3779,6 +3780,36 @@ function autoSmoothPaint(a) {
     for (const i of L) { let sx = 0, sy = 0, sz = 0; const ix = N0[i * 3], iy = N0[i * 3 + 1], iz = N0[i * 3 + 2];
       for (const j of L) { const jx = N0[j * 3], jy = N0[j * 3 + 1], jz = N0[j * 3 + 2]; if (ix * jx + iy * jy + iz * jz > 0.67) { sx += jx; sy += jy; sz += jz; } }
       const l = Math.hypot(sx, sy, sz); if (l > 1e-6) { const o = i * STRIDE; a[o + 3] = sx / l; a[o + 4] = sy / l; a[o + 5] = sz / l; } } }
+}
+// V343 — livrées de course : bandes, flèches latérales et numéro sur les portes (épousent la carrosserie)
+const DIG = ['1111110', '0110000', '1101101', '1111001', '0110011', '1011011', '1011111', '1110000', '1111111', '1111011'];
+function carLivery(m, v) {
+  const S = STYLES[m.style]; if (!S || !m.style) return null; const G2 = carGeo(S, m.style), sk = carSkin(G2, true), RG = sk.RG, secs = sk.secs, mb = new MB(), hL = G2.hL, n = RG.length;
+  const COL = [[0.93, 0.93, 0.9], [0.05, 0.05, 0.06], [0.95, 0.72, 0.08], [0.08, 0.3, 0.75], [0.9, 0.35, 0.05]], c1 = COL[v % 5], kind = v % 3, num = 3 + (v * 37) % 95, off = 0.0075;
+  const painted = i => { const z = (secs[i].z + secs[i + 1].z) / 2; return !(z > G2.zF - G2.fs && z < G2.zF + 0.04) && !(z > G2.zR - 0.02 && z < G2.zR + G2.rs) && !S.glassRoof && !(S.bed && z < G2.zR); };
+  const top = (i, x) => { const r = RG[i]; for (let e = 8; e < 16; e++) { const a = r[e], b = r[e + 1]; if (Math.abs(x) <= a[0] + 1e-6 && Math.abs(x) >= b[0] - 1e-6) { const t = (a[0] - Math.abs(x)) / ((a[0] - b[0]) || 1e-6); return [x, a[1] + (b[1] - a[1]) * t + off, r[0][2]]; } } return [x, r[16][1] + off, r[0][2]]; };
+  const band = (x0, x1, c) => { for (let i = 2; i < n - 3; i++) { if (!painted(i)) continue; const A = top(i, x0), B = top(i + 1, x0), C = top(i + 1, x1), D = top(i, x1); if (Math.abs(A[1] - B[1]) > 0.35) continue; mb.quad(A, B, C, D, c, 0); } };
+  if (kind === 0) { band(0.07, 0.27, c1); band(-0.27, -0.07, c1); } else if (kind === 1) { band(0.16, 0.46, c1); band(0.5, 0.54, c1); } else band(-0.36, 0.36, c1);
+  // flancs : x à une hauteur donnée
+  const side = (z, y, sx) => { const s = G2.prof(z), hs = s.ys - s.yb, u = clamp((y - s.yb) / hs, 0, 1), x = u < 0.38 ? s.wl : u < 0.7 ? lerp(s.wl, lerp(s.wl, s.w, 0.55) * 0.997, (u - 0.38) / 0.32) : lerp(lerp(s.wl, s.w, 0.55) * 0.997, s.w * 0.988, (u - 0.7) / 0.3); return [sx * (x + 0.016), y, z]; };
+  const zm0 = G2.zr + G2.ra + 0.1, zm1 = G2.zf - G2.ra - 0.1, pm = G2.prof((zm0 + zm1) / 2), yb = pm.yb, hs = pm.ys - pm.yb, NN = 10;
+  for (const sx of [-1, 1]) {
+    for (let k = 0; k < NN; k++) { const z0 = lerp(zm0, zm1, k / NN), z1 = lerp(zm0, zm1, (k + 1) / NN), hA = t => yb + hs * (kind === 2 ? 0.16 : 0.1 + 0.22 * t), hB = t => yb + hs * (kind === 2 ? 0.34 : 0.22 + 0.62 * (1 - t) * (kind === 0 ? 1 : 0.55));
+      const t0 = k / NN, t1 = (k + 1) / NN; if (hB(t0) > hA(t0)) mb.quad(side(z0, hA(t0), sx), side(z1, hA(t1), sx), side(z1, Math.max(hA(t1), hB(t1)), sx), side(z0, hB(t0), sx), c1, 0); }
+    // numéro : rond blanc, chiffres noirs à segments
+    const zc = lerp(zm0, zm1, 0.6), rr = Math.min(hs * 0.42, 0.25), yc = yb + hs * 0.55; const lift = q => [q[0] + sx * 0.007, q[1], q[2]];
+    for (let k = 0; k < 18; k++) { const a0 = k / 18 * 6.2832, a1 = (k + 1) / 18 * 6.2832; mb.tri(lift(side(zc, yc, sx)), lift(side(zc + Math.cos(a0) * rr, yc + Math.sin(a0) * rr, sx)), lift(side(zc + Math.cos(a1) * rr, yc + Math.sin(a1) * rr, sx)), [0.94, 0.94, 0.92], 0); }
+    const str = String(num), w = rr * 0.5, hD = rr * 1.0, th = rr * 0.16, up = q => [q[0] + sx * 0.013, q[1], q[2]];
+    for (let d = 0; d < str.length; d++) { const cz = ((str.length - 1) / 2 - d) * (w + th * 1.5) * sx * -1 * -1, sg = DIG[+str[d]]; const seg = (u0, v0, u1, v1) => { const Z = u => zc + cz - sx * u, q = (u, vv) => up(side(Z(u), yc + vv, sx)); mb.quad(q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1), [0.03, 0.03, 0.035], 0); };
+      const W2 = w / 2, H2 = hD / 2, T2 = th / 2;
+      if (sg[0] === '1') seg(-W2, H2 - th, W2, H2); if (sg[1] === '1') seg(W2 - th, 0, W2, H2); if (sg[2] === '1') seg(W2 - th, -H2, W2, 0); if (sg[3] === '1') seg(-W2, -H2, W2, -H2 + th); if (sg[4] === '1') seg(-W2, -H2, -W2 + th, 0); if (sg[5] === '1') seg(-W2, 0, -W2 + th, H2); if (sg[6] === '1') seg(-W2, -T2, W2, T2); }
+  }
+  return R.upload(mb);
+}
+const LIVS = {};
+function drawLivery(c, M) {
+  const m = c.model; if (c.kind !== 'ai' || c.uid === undefined || !m || m.bike || !STYLES[m.style] || c.storyBoss) return; const v = (c.uid || 0) % 15, k = m.style + '_' + v;
+  if (LIVS[k] === undefined) { try { LIVS[k] = carLivery(m, v); } catch (e) { LIVS[k] = null; } } if (LIVS[k]) R.draw(LIVS[k], M);
 }
 function finishModel(mb, o) {
   try { autoSmoothPaint(mb.a); } catch (e) { }
@@ -5151,6 +5182,16 @@ const FONT = {
   I: ['01110', '00100', '00100', '00100', '00100', '00100', '01110'], K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
   '@': ['01110', '10001', '10111', '10101', '10111', '10000', '01111'],
   ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  G: ['01111', '10000', '10000', '10011', '10001', '10001', '01111'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+  N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
 };
 
 /* ---------- constructeurs de décors ---------- */
@@ -5237,6 +5278,18 @@ function addTuft(mb, x, y, z, h, col, r, nb) {
 }
 // V248 — reliefs réalistes
 // sommet de montagne : maillage polaire avec arêtes, ravines, pentes rocheuses, pied boisé et neige sur les crêtes
+// V343 — massif rocheux : arêtes et ravins qui rayonnent depuis le sommet, pied évasé, teinte du pays (plus de pyramide blanche)
+function massif(mb, x, y, z, s, h, snow, g0) {
+  const SA = IS_TOUCH ? 26 : 38, SR = IS_TOUCH ? 7 : 10, k0 = (x * 0.013 + z * 0.017) % 50, P = [], hot = g0 && g0[0] > g0[1] * 1.12, RK = hot ? [0.6, 0.46, 0.34] : [0.43, 0.41, 0.37], LO = hot ? [0.58, 0.44, 0.31] : [0.29, 0.34, 0.22];
+  for (let i = 0; i <= SA; i++) { const a = (i % SA) / SA * 6.2832, L = [];
+    for (let q = 0; q <= SR; q++) { const t = q / SR, ca = Math.cos(a), sa = Math.sin(a), rg = 1 - Math.abs(vnoise3(ca * 2.1 + k0, t * 1.3, sa * 2.1)), r2 = 1 - Math.abs(vnoise3(ca * 5.2 + k0, t * 3.1 + 7, sa * 5.2));
+      const e = 0.62 * rg + 0.38 * r2, d = s * (1 - t) * (0.72 + 0.42 * e), hh = h * (Math.pow(t, 1.35) * (0.86 + 0.14 * rg) + 0.1 * (e - 0.5) * Math.sin(t * Math.PI)), kk = hh / h;
+      let c = V3.lerp(LO, RK, Math.min(1, Math.max(0, kk * 1.8 - 0.15))); c = V3.sc(c, (0.7 + 0.42 * e) * (0.95 + 0.08 * Math.sin(hh * 0.16 + rg * 4)));
+      if (snow && kk > 0.7) c = V3.lerp(c, [0.9, 0.92, 0.96], Math.min(1, (kk - 0.7) * 6) * (0.45 + 0.55 * e));
+      L.push([[x + ca * d, y + hh, z + sa * d], c]); }
+    P.push(L); }
+  for (let i = 1; i <= SA; i++) for (let q = 0; q < SR; q++) { const A = P[i - 1][q], B = P[i][q], C = P[i][q + 1], D = P[i - 1][q + 1]; mb.quad(A[0], B[0], C[0], D[0], A[1], 10, B[1], C[1], D[1]); }
+}
 function addPeak(mb, x, y, z, s, h, col, r, snow) {
   const SEG = 24, RING = 13, ph = r() * 6.28, k1 = 3 + Math.floor(r() * 3), k2 = 7 + Math.floor(r() * 4), skew = (r() - 0.5) * 0.5, V = [];
   for (let i = 0; i <= RING; i++) { const t = i / RING, row = [];
@@ -6435,13 +6488,24 @@ function buildTrack(def, quality) {
         else {   // V297 — de jour : vraie vitre sombre qui reflète la rue et le ciel, intérieur à peine éclairé, soubassement et bandeau
           const gi = r() < 0.5 ? [0.05, 0.055, 0.06] : [0.07, 0.065, 0.055];
           mb.quad(P(fx, 0.55, z0), P(fx, 0.55, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(gi, 0.7), 3, V3.sc(gi, 0.7), V3.sc(gi, 1.5), V3.sc(gi, 1.5));
+          if (R.detail) {   // V343 — boutique ouverte : intérieur chaud, étagères garnies, comptoir ; ou rideau métallique baissé
+            const hs = q => { const v = Math.sin(x * 1.37 + z * 2.11 + k * 7.7 + q * 3.31) * 43758.5453; return v - Math.floor(v); }, zw = z1 - z0, fo = d => fx + front * d;
+            if (hs(1) < 0.24) { const q0 = P(fo(0.03), 0.5, (z0 + z1) / 2); mb.box(q0[0], q0[1], q0[2], 0.04, 2.6, zw, [[0.42, 0.45, 0.48], [0.2, 0.36, 0.52], [0.3, 0.42, 0.34]][Math.floor(hs(2) * 3)], 21, yaw); }
+            else { const wl = [[0.62, 0.5, 0.34], [0.55, 0.56, 0.55], [0.66, 0.56, 0.42]][Math.floor(hs(3) * 3)];
+              mb.quad(P(fo(0.012), 0.55, z0), P(fo(0.012), 0.55, z1), P(fo(0.012), 3.1, z1), P(fo(0.012), 3.1, z0), V3.sc(wl, 0.42), 15, V3.sc(wl, 0.42), V3.sc(wl, 0.8), V3.sc(wl, 0.8));
+              const GD = [[0.62, 0.12, 0.1], [0.75, 0.55, 0.12], [0.14, 0.38, 0.55], [0.2, 0.45, 0.2], [0.7, 0.68, 0.62], [0.55, 0.3, 0.14], [0.5, 0.2, 0.42]], n = Math.max(3, Math.floor(zw / 0.42));
+              for (let sh = 0; sh < 3; sh++) { const y0 = 0.72 + sh * 0.66; mb.quad(P(fo(0.018), y0 - 0.05, z0 + 0.06), P(fo(0.018), y0 - 0.05, z1 - 0.06), P(fo(0.018), y0, z1 - 0.06), P(fo(0.018), y0, z0 + 0.06), [0.2, 0.15, 0.1], 15);
+                for (let g = 0; g < n; g++) { if (hs(20 + sh * 11 + g) < 0.16) continue; const za = z0 + 0.1 + (zw - 0.2) * g / n, zb = za + (zw - 0.2) / n * (0.55 + 0.35 * hs(50 + g + sh)), hg = 0.2 + 0.3 * hs(70 + g * 3 + sh), cg = V3.lerp(V3.sc(GD[Math.floor(hs(90 + g + sh * 5) * 7)], 0.68), [0.34, 0.28, 0.2], 0.28);
+                  mb.quad(P(fo(0.022), y0, za), P(fo(0.022), y0, zb), P(fo(0.022), y0 + hg, zb), P(fo(0.022), y0 + hg, za), cg, 15); } } } }
           const lp = P(fx + front * 0.005, 2.9, (z0 + z1) / 2); mb.box(lp[0], lp[1], lp[2], 0.02, 0.08, (z1 - z0) * 0.8, V3.sc(sc, 0.5), 2, yaw);
           const kb = P(fx + front * 0.03, 0.0, (z0 + z1) / 2); mb.box(kb[0], kb[1], kb[2], 0.08, 0.55, z1 - z0, [0.3, 0.3, 0.31], 18, yaw);
         }
         const pm = P(front * (hx + 0.1), 0.4, -hz + 1.2 + k * pw); mb.box(pm[0], pm[1], pm[2], 0.12, 2.85, 0.18, [0.08, 0.08, 0.09], 4, yaw);
       }
       const pe = P(front * (hx + 0.1), 0.4, hz - 1.2); mb.box(pe[0], pe[1], pe[2], 0.12, 2.85, 0.18, [0.08, 0.08, 0.09], 4, yaw);
-      if (!(def.env && def.env.night)) { const fc = [[0.12, 0.14, 0.18], [0.55, 0.1, 0.08], [0.9, 0.88, 0.82], [0.1, 0.3, 0.5]][Math.floor(r() * 4)], fb = P(front * (hx + 0.12), 3.15, 0); mb.box(fb[0], fb[1], fb[2], 0.12, 0.42, 2 * hz - 2.2, fc, 4, yaw); }
+      if (!(def.env && def.env.night)) { const fc = [[0.12, 0.14, 0.18], [0.55, 0.1, 0.08], [0.9, 0.88, 0.82], [0.1, 0.3, 0.5]][Math.floor(r() * 4)], fb = P(front * (hx + 0.12), 3.15, 0); mb.box(fb[0], fb[1], fb[2], 0.12, 0.42, 2 * hz - 2.2, fc, 4, yaw);
+        if (R.detail && typeof textQuads === 'function') { const NM = ['CAFE', 'PATISSERIE', 'PHARMACIE', 'EPICERIE', 'LIBRAIRIE', 'TABAC', 'COIFFEUR', 'FRIPE', 'BOULANGERIE', 'ARTISANAT', 'BIJOUTERIE', 'FRICASSE', 'HANOUT', 'TELECOM'], hv = Math.abs(Math.sin(x * 3.17 + z * 1.93) * 43758.5453) % 1, nm = NM[Math.floor(hv * NM.length)], px = Math.min(0.05, (2 * hz - 3) / (nm.length * 6)), tl = nm.length * 6 * px;
+          const o = P(front * (hx + 0.2), 3.2, front * -tl / 2 * -1), u1 = P(front * (hx + 0.2), 3.2, front * -tl / 2 * -1 - front), rv = [u1[0] - o[0], 0, u1[2] - o[2]]; textQuads(mb, nm, o, rv, [0, 1, 0], px, fc[0] > 0.8 ? [0.12, 0.13, 0.16] : [0.93, 0.92, 0.88], 15); } }
       if (r() < 0.6) {
         const aw = [[0.55, 0.1, 0.08], [0.1, 0.32, 0.55], [0.12, 0.38, 0.2], [0.6, 0.45, 0.15]][Math.floor(r() * 4)];
         mb.quad(P(fx, 3.45, -hz + 1.1), P(fx, 3.45, hz - 1.1), P(front * (hx + 1.3), 2.95, hz - 1.1), P(front * (hx + 1.3), 2.95, -hz + 1.1), aw, 0);
@@ -6824,7 +6888,7 @@ function buildTrack(def, quality) {
       const x = cx + (r() - 0.5) * (rad * 2 + 1800), z = cz + (r() - 0.5) * (rad * 2 + 1800), s = 150 + r() * 190;   // V306 — massifs larges (pente ~35° au lieu d'aiguilles)
       if (!placeOK(x, z, s + 40)) continue;
       const h = 115 + r() * 185, col = jit([0.38, 0.36, 0.34], r, 0.08);
-      if (R.detail) { addPeak(ch(ok(x, z)), x, yG - 5, z, s, h, col, r, h > 200); continue; }
+      if (R.detail) { addPeak(new MB(), x, yG - 5, z, s, h, col, r, h > 200); massif(ch(ok(x, z)), x, yG - 8, z, s * 1.35, h, def.id === 'atlas', cols[0]); continue; }
       ch(ok(x, z)).cyl(x, yG - 5, z, s, h, 7, col, 17, 0, h > 200 ? [0.95, 0.96, 1] : V3.sc(col, 1.3), false);
     }
     for (let i = 0; i < N; i += 5) {
@@ -7117,26 +7181,22 @@ function buildTrack(def, quality) {
   }
   function distantRing(fogMul, c0, c1, h0, h1, snow) {   // V275 — deux chaînes découpées, brume vers l'horizon, neige au sommet seulement
     const mb = ch('always'), HZ = def.env.fog || [0.7, 0.75, 0.8], mix = (u, v, t) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t, u[2] + (v[2] - u[2]) * t];
-    const SNOW = [0.93, 0.95, 0.99], ROCK = snow ? V3.sc(c0, 1.22) : c1;
-    for (const [R0, hm, hz, ph] of [[rad + 1180, 1.0, 0.38, def.seed * 0.71 + 1.3], [rad + 760, 0.66, 0.0, def.seed * 0.37]]) {
-      const seg = 160, rows = [0, 0.5, 0.8, 1], P = [];
-      for (let s = 0; s <= seg; s++) {
-        const ss = s % seg, a = ss / seg * Math.PI * 2;
-        const big = 0.5 + 0.5 * Math.sin(ss * 0.118 + ph) * Math.sin(ss * 0.043 + ph * 1.7);
-        const teeth = Math.abs(Math.sin(ss * 0.93 + ph * 3.1)) * 0.2 + Math.abs(Math.sin(ss * 2.41 + ph)) * 0.09;
-        const hh = (h0 + (h1 - h0) * Math.min(1.08, big * 0.95 + teeth)) * hm, rr = R0 + Math.sin(ss * 0.29 + ph) * 80;
-        const capped = snow && hh > (h0 + (h1 - h0) * 0.42) * hm;
-        P.push(rows.map(t => {
-          const d = rr + 120 * t, y = t === 0 ? yG - 10 : yG + hh * t;
-          let col = t === 0 ? V3.sc(c0, 0.82) : t < 0.6 ? c0 : t < 0.9 ? mix(c0, ROCK, 0.6) : capped ? SNOW : ROCK;
-          col = mix(col, HZ, hz * (0.6 + 0.4 * t));
-          return [[cx + Math.cos(a) * d, y, cz + Math.sin(a) * d], col];
-        }));
-      }
-      for (let s = 1; s <= seg; s++) for (let q = 0; q < rows.length - 1; q++) {
-        const A = P[s - 1][q], B = P[s][q], C = P[s][q + 1], D = P[s - 1][q + 1];
-        mb.quad(A[0], B[0], C[0], D[0], A[1], 10, B[1], C[1], D[1]);
-      }
+    // V343 — vrai relief : crêtes ramifiées, ravines et strates sculptées par un bruit « ridgé », neige réservée au Chambi
+    const SNOW = [0.9, 0.92, 0.96], snowOn = snow && def.id === 'atlas', hot = theme === 'desert' || (cols && cols[0][0] > cols[0][1] * 1.12);
+    const RK = snow ? (hot ? [0.62, 0.48, 0.36] : [0.42, 0.4, 0.36]) : c1, LO = snow ? (hot ? [0.56, 0.43, 0.31] : [0.31, 0.35, 0.25]) : c0;
+    const ridge = (x, z) => { let a = 1, f = 1, t = 0, w = 1; for (let o = 0; o < 4; o++) { let v = 1 - Math.abs(vnoise3(x * f, 3.7 + o * 5.1 + (def.seed % 17), z * f)); v = v * v * w; w = Math.min(1, v * 1.6); t += v * a; a *= 0.5; f *= 2.05; } return t / 1.6; };
+    for (const [R0, hm, hz, ph, dep] of [[rad + 1250, 1.0, 0.42, 11.3, 420], [rad + 760, 0.6, 0.1, 47.9, 330]]) {
+      const seg = R.detail ? (IS_TOUCH ? 170 : 260) : 110, rows = R.detail ? (IS_TOUCH ? 8 : 12) : 5, P = [];
+      for (let s = 0; s <= seg; s++) { const a = (s % seg) / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), L = [];
+        for (let q = 0; q <= rows; q++) { const t = q / rows, d = R0 + dep * t, x = ca * d, z = sa * d;
+          const bump = Math.sin(Math.min(1, t * 1.12) * Math.PI * 0.62), big = 0.45 + 0.55 * (0.5 + 0.5 * vnoise3(ca * 2.3 + ph, 1.5, sa * 2.3)), rr = ridge(x / 340 + ph, z / 340);
+          const h = (h0 * 0.55 + (h1 - h0 * 0.55) * big * Math.min(1.1, rr * 1.12)) * hm * Math.pow(Math.max(0, bump), 1.15), k = h / (h1 * hm);
+          const st = 0.93 + 0.1 * Math.sin(h * 0.11 + vnoise3(x / 90, 2, z / 90) * 3), gul = 0.72 + 0.42 * Math.min(1, rr * 1.1);
+          let col = mix(V3.sc(LO, 0.9), RK, Math.min(1, Math.max(0, k * 1.9 - 0.25))); col = V3.sc(col, st * gul);
+          if (snowOn && k > 0.62) col = mix(col, SNOW, Math.min(1, (k - 0.62) * 7) * (0.5 + 0.5 * gul));
+          L.push([[cx + x, q === 0 ? yG - 12 : yG + h - 4, cz + z], mix(col, HZ, hz * (0.55 + 0.45 * t))]); }
+        P.push(L); }
+      for (let s = 1; s <= seg; s++) for (let q = 0; q < rows; q++) { const A = P[s - 1][q], B = P[s][q], C = P[s][q + 1], D = P[s - 1][q + 1]; mb.quad(A[0], B[0], C[0], D[0], A[1], 10, B[1], C[1], D[1]); }
     }
   }
   // sol
@@ -9483,6 +9543,7 @@ function drawCar(c, M, far) {
   // de près : habitacle, pilote au volant et vitres transparentes
   const inside = m.shell && R.detail && !(c.camD > 45);
   R.draw(inside ? m.shell : m.body, M);
+  if (R.detail && !(c.camD > 70)) drawLivery(c, M);
   if (inside) R.draw(driverMesh(c.drv, 'car'), M4.mul(M, m.seatM, DRM));
   const steer = c.kind === 'player' ? G.steer : clamp(c.dv * 0.15, -0.6, 0.6), frontSteer = -steer;
   R.setRim(c.rimC || RIM0);
@@ -9504,6 +9565,11 @@ const WETM = new Float32Array(16);
 function makeEnv(b, weather) {
   const e = Object.assign({}, b);
   e.expo = b.expo || (b.night ? 1.74 : 1.0);
+  if (!b.night && weather !== 'night') {   // V343 — balance des blancs : l'heure dorée reste chaude, mais le blanc reste blanc et le bitume gris (fini l'image toute rouge ou tout orange)
+    const wb = (c, k) => { const mx = Math.max(c[0], c[1], c[2]); const o = c.map(v => Math.max(v, mx * k + v * (1 - k) * 0.55)); o[1] = Math.max(o[1], (o[0] + o[2]) * 0.5 * 0.985); return o; };
+    e.hor = wb(b.hor, 0.62); e.fog = wb(b.fog, 0.62); e.sunCol = wb(b.sunCol, 0.6); e.gnd = wb(b.gnd, 0.42);
+    const g = b.grade; if (g) e.grade = GR(g.lift.map(v => v * 0.6), g.gain.map(v => 1 + (v - 1) * 0.45), g.con * 0.9);
+  }
   e.shadows = !b.night && !b.rain;
   e.fogDen = (b.fogDen || 0.002) * (b.rain ? 0.92 : b.night ? 0.88 : 0.66);   // V291 — air plus limpide de jour : les décors lointains restent visibles
   // Ambiance nocturne relevée : détails plus lisibles sur les carrosseries, chaussées et façades.
@@ -9849,7 +9915,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V342';
+const GAME_VERSION = 'V343';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15709,6 +15775,29 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     localToWorld(M, 0.14, 2.35, -6.35, q); const c2 = Math.cos(a * 2.3), s2 = Math.sin(a * 2.3);
     M4.basisTo(H.R2, q[0], q[1], q[2], Z[0] * c2 + ux * s2, Z[1] * c2 + uy * s2, Z[2] * c2 + uz * s2, ux * c2 - Z[0] * s2, uy * c2 - Z[1] * s2, uz * c2 - Z[2] * s2); R.draw(g.r2, H.R2);
   } };
+})()</script>
+<script>(()=>{
+/* V343 — tempête de sable : sur les circuits du désert, le vent se lève au dernier tour. L'horizon disparaît,
+   des nappes de sable traversent la piste, le vent souffle. Visibilité réduite mais la route reste lisible. Aucun texte. */
+  const S = { cars: null, on: false, k: 0, base: null, t: 0, w: 0 };
+  const orig = window.updateGame; if (typeof orig !== 'function') return;
+  window.updateGame = function (dt) {
+    const r = orig.apply(this, arguments);
+    try {
+      const c = G.cfg, p = G.player, e = G.env; if (!dt || !c || !p || !G.T || !e) return r;
+      if (S.cars !== G.cars) { S.cars = G.cars; S.k = 0; S.base = null; S.on = (G.T.theme || G.T.def.theme) === 'desert' && !e.night && !e.rain && c.mode === 'race' && !c.online && (c.storm || Math.random() < 0.7); }
+      if (!S.on || !(G.state === 'race' || G.state === 'finish')) return r;
+      const laps = c.laps || 1; if (p.progress < (laps > 1 ? laps - 1 : 0.45) * G.T.L) return r;
+      if (!S.base) S.base = { d: e.fogDen, f: e.fog.slice(), h: e.hor.slice(), s: e.sunCol.slice(), sk: e.sky.slice() };
+      S.k = Math.min(1, S.k + dt / 14); S.t += dt; const g = 0.86 + 0.14 * Math.sin(S.t * 0.7) * Math.sin(S.t * 0.23 + 1), k = S.k * g, B = S.base, SD = [0.82, 0.66, 0.46], m = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+      e.fogDen = B.d + 0.0105 * k; e.fog = m(B.f, SD, 0.75 * k); e.hor = m(B.h, SD, 0.7 * k); e.sky = m(B.sk, [0.6, 0.5, 0.38], 0.6 * k); e.sunCol = B.s.map(v => v * (1 - 0.38 * k));
+      if (G.smoke) { S.w += dt * 34 * k; const a = G.T.at(p.s || 0), W = G.T.W || 7;
+        while (S.w > 1) { S.w--; const ah = 9 + Math.random() * 40, lat = -(W + 6 + Math.random() * 10), q = G.T.at(G.T.wrap((p.s || 0) + ah)), v = 11 + Math.random() * 9, c0 = 0.8 + Math.random() * 0.2;
+          G.smoke.emit(q.x + q.rx * lat, q.y + 0.2 + Math.random() * 1.1, q.z + q.rz * lat, q.rx * v + p.vx * 0.25, 0.1 + Math.random() * 0.4, q.rz * v + p.vz * 0.25, 1.7 + Math.random() * 0.9, 1.6 + Math.random() * 1.4, 1.6, 0.84 * c0, 0.68 * c0, 0.48 * c0, 0.34, 0.05, 0); } }
+      S.n = (S.n || 0) - dt; if (S.n <= 0 && AU.on && AU.ctx) { S.n = 0.8; AU.noise(AU.ctx.currentTime + 0.02, 'lowpass', 420 + 260 * Math.sin(S.t), 0.05 * k, 1.5); }
+    } catch (err) { }
+    return r;
+  };
 })()</script>
 </body>
 </html>

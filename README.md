@@ -477,3 +477,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Ficus des villes et du littoral : rameaux de feuilles autour de chaque touffe
 - Hélicoptère de la télévision au dernier tour, de la police pendant les poursuites
 - Ligne d'arrêt des passages piétons ramenée à 50 cm
+
+## V343 — Livrées de course, boutiques, montagnes, tempête de sable
+- Rivaux : livrées de course (bandes, flèches latérales, numéro de porte) qui épousent la carrosserie ; liseré rouge sur les jantes des motos
+- Villes de jour : boutiques ouvertes avec étagères garnies, rideaux métalliques baissés, enseignes (CAFE, PATISSERIE, PHARMACIE, HANOUT…)
+- Montagnes : chaînes et massifs sculptés (crêtes, ravins, strates), neige seulement au Djebel Chambi
+- Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
+- Désert : tempête de sable au dernier tour (environ 7 courses sur 10)

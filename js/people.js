@@ -375,7 +375,22 @@ export class Peds {
       p.c.play('Walk', 0); return;
     }
   }
+  // dès que le modèle Mixamo « Survivor » est chargé, une partie des passants devient de vraies personnes
+  // animées par capture de mouvement (en économie : 3 seulement, pour garder le téléphone fluide)
+  upgrade() {
+    if (this.upgraded || !HEROES.survivor) return;
+    this.upgraded = true;
+    const every = G.quality === 'bas' ? 6 : 3;
+    this.list.forEach((p, i) => {
+      if (i % every !== 1 || p.c.mocap) return;
+      const old = p.c, c = new Character({ ...old.look, heroKey: 'survivor', mixamo: undefined });
+      this.scene.add(c.root); c.root.position.copy(old.root.position); c.root.rotation.copy(old.root.rotation); c.root.visible = old.root.visible;
+      const hue = (i * 0.137) % 1; c.root.traverse((o) => { if (o.isMesh && o.material && !Array.isArray(o.material)) { o.material = o.material.clone(); o.material.color.setHSL(hue, 0.22, 0.8); } }); // un peu de variété dans les tenues
+      this.scene.remove(old.root); p.c = c; if (p.state === 'walk') c.play('Walk', 0);
+    });
+  }
   update(dt, focus) {
+    this.upgrade();
     const vehicles = G.vehicles;
     for (const p of this.list) {
       const root = p.c.root;
@@ -390,7 +405,7 @@ export class Peds {
         root.position.y = 0.15;
         const hd = Math.atan2(q.dx * p.dir, q.dz * p.dir);
         root.rotation.y += wrapAngle(hd - root.rotation.y) * Math.min(1, dt * 6);
-        p.c.play('Walk'); p.c.speed(p.speed / 1.35);
+        p.c.play('Walk'); p.c.speed(p.speed / (p.c.mocap ? 1.65 : 1.35));
         // react to vehicles
         for (const v of vehicles) {
           const sp = Math.hypot(v.vel.x, v.vel.z); if (sp < 3) continue;

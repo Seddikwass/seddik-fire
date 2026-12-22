@@ -208,3 +208,8 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 - **Hommes de main de Belkhodja** (vigiles, gros bras, 4x4 noirs) : modèle Mixamo **Survivor** (`models/survivor.glb`).
 - **Grenades** chez Am Lassaad (lot de 3) : lancer en cloche, rebonds, explosion au bout de 2 s (même souffle que les voitures : dégâts, éclats, fumée, réactions en chaîne).
 - Note : l'animation « Throw Grenade » envoyée est un lancer allongé au sol ; elle n'est pas utilisée pour l'instant (lancer debout à la place).
+
+## Étape 29 — Passants Mixamo
+
+- Une partie des passants (1 sur 3, 1 sur 6 en économie) devient le personnage Mixamo **Survivor** avec les vraies captures de mouvement (marche, course, panique), légère variation de couleur des tenues pour éviter les clones. Les autres gardent la silhouette simple.
+- Pour plus de variété : déposer d'autres personnages Mixamo selon `models/mixamo/LISEZMOI.md`.

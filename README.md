@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V346 — décors propres à chaque circuit, port éclairé, patrouille aérienne
+
+- Désert : campements berbères, ksour à ghorfas, arches de roche, oriflammes, dunes proches.
+- Circuit de Carthage : panneaux, paddock, grande roue, dégagements peints.
+- Port de Radès : éclairage refait, engins, marquages, guirlandes de feux.
+- Forêt et montagne : maisons, tas de rondins. Circuits de jour : montgolfières, air plus limpide.
+- Départ et arrivée : cinq avions de voltige avec fumigènes rouges et blancs (sans armement).
+
 ## V345 — public, pilotes et avarie
 
 - Vitres plus claires, plafond intérieur corrigé, pilotes animés (voitures et motos).

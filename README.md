@@ -484,3 +484,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Montagnes : chaînes et massifs sculptés (crêtes, ravins, strates), neige seulement au Djebel Chambi
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
+
+## V344 — Camions, bus, louage et rétro refaits, terrasses de café, départ musclé
+- Camions : cabine moderne (déflecteur, pare-brise panoramique, calandre, optiques LED, ailes, marchepieds, rétroviseurs), caisse « TUNIS CARGO », feux arrière à trois blocs
+- Fourgon et louage : vraie carrosserie avec capot, pare-brise incliné et feux verticaux ; louage avec enseigne et galerie chargée
+- Bus : bouclier et optiques modernes, girouette « TUNIS SOUSSE », feux arrière ronds
+- Rétro : pare-chocs chromés galbés, calandre à barrettes, feux arrière ronds
+- Vélos de route : flancs de pneu beiges
+- Villes : terrasses de café (tables, chaises, parasols) ; littoral : collines naturelles à l'horizon
+- Départ : fumée des roues motrices, motos rivales qui lèvent la roue avant

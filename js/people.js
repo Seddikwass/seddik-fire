@@ -22,24 +22,34 @@ export async function loadCharacters() {
 // Seddik, le héros : personnage Mixamo (Ch06) fourni par Wassim. Ses animations viennent du personnage
 // de base, transférées sur son squelette au chargement (marche, course, saut, coup de poing, etc.).
 export let HERO = null;
+// personnages Mixamo jouables (Seddik, Yasmine) : modèle + captures de mouvement transférées sur leur squelette
+export const HEROES = {};
+async function buildHero(url, height) {
+  const g = await new GLTFLoader().loadAsync(url);
+  const s = g.scene;
+  s.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) { m.metalness = 0; m.roughness = 1; m.envMapIntensity = 0.7; if (m.normalScale) m.normalScale.set(0.8, 0.8); }
+  });
+  s.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(s, true), h = box.max.y - box.min.y || 1;
+  const clips = retargetClips(SkeletonUtils.clone(BASE.scene), BASE.clips, s, { noAlign: ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftShoulder', 'RightShoulder'] });
+  Object.assign(clips, await mixamoClips(s));
+  const H = { scene: s, scale: height / h, minY: box.min.y, clips };
+  try { Object.assign(H, ridePose(s, clips)); Object.assign(H, aimPose(s, clips) || {}); } catch (e) { console.warn('Poses', e); }
+  return H;
+}
+export async function loadHeroModel(key) {
+  if (HEROES[key] || !BASE) return HEROES[key];
+  const def = { yasmine: ['models/yasmine.glb', 1.68] }[key]; if (!def) return null;
+  try { HEROES[key] = await buildHero(...def); } catch (e) { console.warn('Personnage', key, e); }
+  return HEROES[key];
+}
 export async function loadHero(url = 'models/seddik.glb') {
   if (!BASE) return null;
   try {
-    const g = await new GLTFLoader().loadAsync(url);
-    const s = g.scene;
-    s.traverse((o) => {
-      if (!o.isMesh) return;
-      o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
-      for (const m of Array.isArray(o.material) ? o.material : [o.material]) { m.metalness = 0; m.roughness = 1; m.envMapIntensity = 0.7; if (m.normalScale) m.normalScale.set(0.8, 0.8); }
-    });
-    s.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(s, true), h = box.max.y - box.min.y || 1;
-    const src = SkeletonUtils.clone(BASE.scene);
-    const clips = retargetClips(src, BASE.clips, s, { noAlign: ['Hips', 'Spine', 'Spine1', 'Neck', 'Head', 'LeftShoulder', 'RightShoulder'] });
-    // vraies captures de mouvement Mixamo (repos, marche, course, discussion, danse) : elles remplacent les animations de base
-    Object.assign(clips, await mixamoClips(s));
-    HERO = { scene: s, scale: 1.8 / h, minY: box.min.y, clips };
-    try { Object.assign(HERO, ridePose(s, clips)); Object.assign(HERO, aimPose(s, clips) || {}); } catch (e) { console.warn('Pose moto', e); }
+    HERO = HEROES.seddik = await buildHero(url, 1.8);
   } catch (e) { console.warn('Héros Mixamo :', e); HERO = null; }
   // les passants aussi marchent, courent et attendent avec les captures Mixamo
   try {
@@ -186,8 +196,9 @@ export class Character {
     this.root = new THREE.Group();
     this.look = look;
     this.anim = null; this.actions = {};
-    this.mocap = !!(look.hero && HERO); // cadence calée sur les captures Mixamo
-    const M = look.hero && HERO ? HERO : look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
+    const HM = look.hero ? HERO : look.heroKey ? HEROES[look.heroKey] : null;
+    this.mocap = !!HM; // cadence calée sur les captures Mixamo
+    const M = HM ? HM : look.mixamo != null && MIX.length ? MIX[look.mixamo % MIX.length] : null;
     this.meta = M || BASE;
     if (M) {
       const model = SkeletonUtils.clone(M.scene);

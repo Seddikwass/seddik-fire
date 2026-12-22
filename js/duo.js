@@ -2,10 +2,10 @@
 // Yasmine, la journaliste de Tounsigram, et inversement (touche X, ou app Duo du téléphone).
 // Le personnage qu'on quitte reste là où il était, et vit sa vie en attendant.
 import { G, writeSave } from './game.js';
-import { Character } from './people.js';
+import { Character, HEROES, loadHeroModel } from './people.js';
 import { PLACES } from './world.js';
 
-export const YASMINE = { shirt: '#ff3d6e', shirt2: '#f4f1ea', pants: '#223049', skin: '#c68d64', hair: '#1a1210', shoes: '#f0f0f0' };
+export const YASMINE = { shirt: '#ff3d6e', shirt2: '#f4f1ea', pants: '#223049', skin: '#c68d64', hair: '#1a1210', shoes: '#f0f0f0', heroKey: 'yasmine' };
 export const NAMES = { seddik: 'Seddik', yasmine: 'Yasmine' };
 
 export class Duo {
@@ -16,6 +16,8 @@ export class Duo {
     this.spot = { yasmine: { x, z, h: Math.PI } };
     this.enabled = !!(G.ville && G.ville.id === 'zarga');
     if (this.enabled) this.place('yasmine');
+    // Yasmine : vrai personnage Mixamo (chargé en arrière-plan, remplace la silhouette dès qu'il est prêt)
+    if (this.enabled) loadHeroModel('yasmine').then((H) => { if (H) this.upgrade = true; });
   }
   unlocked() { return this.enabled && !!G.save.done.live; }
   place(k) {
@@ -54,6 +56,11 @@ export class Duo {
   }
   update(dt) {
     if (!this.enabled) return;
+    if (this.upgrade && this.chars.yasmine && !this.chars.yasmine.mocap && this.cur !== 'yasmine') {
+      this.upgrade = false; const old = this.chars.yasmine; this.scene.remove(old.root);
+      const c = (this.chars.yasmine = new Character(YASMINE)); this.scene.add(c.root);
+      c.root.position.copy(old.root.position); c.root.rotation.copy(old.root.rotation); c.play('Idle', 0);
+    }
     const other = this.cur === 'seddik' ? 'yasmine' : 'seddik', c = this.chars[other];
     if (!c) return;
     c.root.visible = !this.hidden && (other === 'seddik' || this.unlocked());

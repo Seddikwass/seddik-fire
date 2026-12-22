@@ -193,3 +193,9 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 - **Graphismes** : profondeur de champ cinéma pendant les dialogues, reflets d'objectif du soleil, chaussée mouillée et réfléchissante sous la pluie.
 - **Carte** redessinée façon vue satellite (2× plus détaillée) : ombres des immeubles, toits, trottoirs, marquages au sol, mer en dégradé avec vagues et écume.
 - Correctif : plus de « T-pose » d'une fraction de seconde en sortant d'un dialogue.
+
+## Étape 27 — Yasmine en vrai personnage Mixamo
+
+- **Yasmine** est maintenant un personnage Mixamo réaliste (« Michelle », `models/yasmine.glb`, textures WebP) avec les mêmes captures de mouvement que Seddik : repos, marche, course mélangées, discussion, danse, pose de pilote, visée. Chargée en arrière-plan à Gabès ; la silhouette simple sert en attendant.
+- Code : `buildHero()` / `loadHeroModel(key)` dans `people.js`, `look.heroKey` pour choisir le modèle.
+- Pour remplacer Seddik ou ajouter des passants Mixamo : voir `models/mixamo/LISEZMOI.md` (télécharger les FBX sur mixamo.com et les déposer, le jeu les charge tout seul).

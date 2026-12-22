@@ -1747,7 +1747,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V350</span>
+    <span id="build-tag" aria-label="Version">V351</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -3196,7 +3196,7 @@ function getWheel(style, r, w) {
   const key = style + '_' + r + '_' + w; if (WHEELS[key]) return WHEELS[key];
   let knob = false; if (style[0] === 'k') { knob = true; style = style.slice(1); }   // V234 — pneus tout-terrain à crampons (quads)
   if (style === 'spk' || style === 'deep' || style === 'bdisc' || style === 'tri') return (WHEELS[key] = R.upload(bikeWheelMB(style, r, w)));
-  const moto = w < 0.21 && r > 0.25;   // V347 — roues de moto ajourées
+  const moto = (w < 0.21 && r > 0.25) || (w < 0.15 && r > 0.2);   // V347 — roues de moto ajourées
   const mb = new MB(), seg = 32, hw = w / 2, P = (x, a, rr) => [x, Math.cos(a) * rr, Math.sin(a) * rr];
   const tire = [0.055, 0.055, 0.06], wall = [0.085, 0.085, 0.09], rimW = [1, 1, 1], rimD = [0.42, 0.42, 0.42], rec = [0.07, 0.07, 0.075];
   const rr = r * (style === 'dish' ? 0.66 : 0.7);
@@ -3941,6 +3941,17 @@ function buildMoto(kind) {
   const ringX = (x, z, rad) => { const n = 24, ri = rad * 0.66, q = (rr, a, e) => [x + e * 0.004, r + Math.cos(a) * rr, z + Math.sin(a) * rr], ST = [0.5, 0.5, 0.53]; for (let k = 0; k < n; k++) { const a0 = k / n * 6.2832, a1 = (k + 1) / n * 6.2832; for (const e of [-1, 1]) mb.quad(q(ri, a0, e), q(rad, a0, e), q(rad, a1, e), q(ri, a1, e), k % 2 ? ST : V3.sc(ST, 0.72), 4); }
     for (let k = 0; k < 6; k++) { const a = k * 1.0472; bar(mb, q(rad * 0.2, a, 0), q(ri * 1.03, a + 0.35, 0), 0.007, GOLD, 4, 0.007, 4); } };   // V347 — disque ventilé ajouré sur araignée dorée
   const brakes = (z, rad, cal) => { rad *= 0.88; for (const sx of [-1, 1]) { ringX(sx * 0.075, z, rad); mb.box(sx * 0.085, r + rad * 0.35, z - rad * 0.75, 0.04, rad * 0.5, 0.1, cal, 0); } };
+  // V351 — vrai moteur : carter, couvercles vissés, cylindre à ailettes, culasse, collecteurs bleuis, berceau, radiateur, chaîne
+  const engine = (y, z, o = {}) => { const CA = [0.27, 0.27, 0.29], AL2 = [0.6, 0.61, 0.64], n = 7, tl = o.tilt || 0.32, hc = o.h || 0.24, w = o.w || 0.2, cz = t => z + 0.06 + tl * t * hc, yb = y + 0.14;
+    bar(mb, [-0.135, y + 0.07, z + 0.02], [0.135, y + 0.07, z + 0.02], 0.145, CA, 4, 0.145, 18); bar(mb, [-0.12, y + 0.1, z - 0.19], [0.12, y + 0.1, z - 0.19], 0.105, CA, 4, 0.105, 16); mb.box(0, y - 0.085, z - 0.05, 0.22, 0.09, 0.32, V3.sc(CA, 0.8), 4);
+    for (const e of [-1, 1]) { bar(mb, [e * 0.135, y + 0.07, z + 0.02], [e * 0.162, y + 0.07, z + 0.02], 0.115, AL2, 4, 0.1, 18); bar(mb, [e * 0.162, y + 0.07, z + 0.02], [e * 0.168, y + 0.07, z + 0.02], 0.055, o.ac || [0.75, 0.1, 0.08], 4, 0.05, 14); for (let k = 0; k < 7; k++) { const a = k * 0.8976; sphere(mb, e * 0.162, y + 0.07 + Math.cos(a) * 0.092, z + 0.02 + Math.sin(a) * 0.092, 0.009, [0.2, 0.2, 0.21], 4, -Math.PI / 2, Math.PI / 2, 5); } }
+    mb.quad([-w * 0.42, yb, cz(0) - 0.09], [w * 0.42, yb, cz(0) - 0.09], [w * 0.42, yb + hc, cz(1) - 0.09], [-w * 0.42, yb + hc, cz(1) - 0.09], CA, 4); for (let k = 0; k < n; k++) { const t = (k + 0.4) / n; mb.box(0, yb + t * hc, cz(t), w + 0.04, hc / n * 0.42, 0.23, AL2, 4); mb.box(0, yb + (t + 0.4 / n) * hc, cz(t), w - 0.02, hc / n * 0.7, 0.18, [0.1, 0.1, 0.11], 4); }
+    mb.box(0, yb + hc, cz(1), w + 0.03, 0.075, 0.23, [0.16, 0.16, 0.17], 4); mb.box(0, yb + hc + 0.075, cz(1), w, 0.03, 0.18, o.ac || [0.75, 0.1, 0.08], 4, 0, 0.85, 0.85);
+    for (const e of o.twin ? [-1, 1] : [1]) { const x = o.twin ? e * 0.055 : 0.03, q = [[x, yb + hc * 0.72, cz(0.8) + 0.11], [x * 1.4, yb + hc * 0.55, cz(0.8) + 0.21], [x * 1.6, y + 0.02, z + 0.3], [x * 1.5 + 0.03, y - 0.09, z + 0.16], [0.1, y - 0.09, z - 0.12]], C = [[0.5, 0.42, 0.32], [0.42, 0.38, 0.5], [0.5, 0.5, 0.55], TI]; for (let k = 0; k < 4; k++) bar(mb, q[k], q[k + 1], 0.024, C[k], 4, 0.024, 8); }
+    if (!o.noFrame) for (const e of [-1, 1]) { const q = [[e * 0.03, o.fy || 0.92, 0.46], [e * 0.1, y + 0.12, z + 0.34], [e * 0.13, y - 0.12, z + 0.24], [e * 0.13, y - 0.12, z - 0.24], [e * 0.12, y + 0.2, z - 0.32]]; for (let k = 0; k < 4; k++) bar(mb, q[k], q[k + 1], 0.017, o.fc || [0.09, 0.09, 0.1], 4, 0.017, 7); bar(mb, [e * 0.15, y - 0.06, z - 0.22], [e * 0.25, y - 0.06, z - 0.22], 0.014, AL2, 4, 0.014, 6); }
+    if (o.rad) { mb.box(0, yb + 0.02, z + 0.36, 0.3, 0.26, 0.035, [0.05, 0.05, 0.055], 4); for (let k = 0; k < 6; k++) mb.box(0, yb + 0.05 + k * 0.037, z + 0.38, 0.27, 0.01, 0.006, [0.34, 0.35, 0.37], 4); for (const e of [-1, 1]) bar(mb, [e * 0.13, yb + 0.04, z + 0.35], [e * 0.09, yb + 0.16, z + 0.14], 0.013, [0.04, 0.04, 0.045], 0, 0.013, 6); }
+    chain(y + 0.1, z - 0.19); };
+  const chain = (y, z) => { const x = -0.115, R1 = 0.045, R2 = r * 0.36, K = [0.33, 0.3, 0.24]; for (const e of [-1, 1]) bar(mb, [x, y + e * R1, z], [x, r + e * R2, zr], 0.009, K, 4, 0.009, 4); const q = (rr, a) => [x, r + Math.cos(a) * rr, zr + Math.sin(a) * rr]; for (let k = 0; k < 24; k++) { const a0 = k / 24 * 6.2832, a1 = (k + 1) / 24 * 6.2832; mb.quad(q(R2 * 0.8, a0), q(R2 * (k % 2 ? 1.02 : 0.96), a0), q(R2 * (k % 2 ? 1.02 : 0.96), a1), q(R2 * 0.8, a1), GOLD, 4); } };
   if (kind === 'sport') {
     // sportive : carénage intégral, bulle, fourche inversée dorée, silencieux latéral, coque arrière effilée
     L = 2.08; r = 0.31; zf = 0.71; zr = -0.72; H = 1.18; rim = 'five'; ww = 0.17;
@@ -3974,7 +3985,7 @@ function buildMoto(kind) {
     add(loftSE([{ z: 0.79, yb: 0.95, yt: 1.14, w: 0.26 }, { z: 0.63, yb: 0.9, yt: 1.3, w: 0.42 }, { z: 0.46, yb: 0.92, yt: 1.27, w: 0.38 }], P, 1, 2.6));
     add(loftSE([{ z: 0.66, yb: 1.27, yt: 1.31, w: 0.34 }, { z: 0.58, yb: 1.29, yt: 1.42, w: 0.33 }, { z: 0.5, yb: 1.32, yt: 1.56, w: 0.29 }], GL, 3, 2.2));
     discZ(mb, 0, 1.0, 0.795, 0.058, HEAD, 15); discZ(mb, 0, 1.13, 0.79, 0.046, HEAD, 15);
-    mb.box(0, 0.3, 0.02, 0.32, 0.4, 0.58, MET, 4); mb.box(0, 0.24, 0.05, 0.36, 0.05, 0.64, ALU, 4);
+    engine(0.36, 0.0, { h: 0.27, twin: 1, rad: 1, fy: 1.0, ac: [0.55, 0.56, 0.6] }); mb.box(0, 0.19, 0.06, 0.3, 0.035, 0.56, ALU, 4);
     for (const sx of [-1, 1]) {
       add(loftSE([{ z: -0.26, yb: 0.42, yt: 0.84, w: 0.18, x: sx * 0.33 }, { z: -0.3, yb: 0.4, yt: 0.86, w: 0.2, x: sx * 0.34 }, { z: -0.76, yb: 0.4, yt: 0.86, w: 0.2, x: sx * 0.34 }, { z: -0.8, yb: 0.42, yt: 0.84, w: 0.18, x: sx * 0.33 }], [0.36, 0.37, 0.4], 4, 7, 12));
       bar(mb, [sx * 0.09, r, zf], [sx * 0.09, 1.15, 0.5], 0.03, [0.14, 0.14, 0.15], 4); bar(mb, [sx * 0.08, 1.15, 0.48], [sx * 0.42, 1.19, 0.42], 0.016, BLK, 0);
@@ -4001,15 +4012,15 @@ function buildMoto(kind) {
       add(loftSE([{ z: -0.56, yb: 0.86, yt: 0.99, w: 0.24 }, { z: -0.84, yb: 0.88, yt: 1.0, w: 0.22 }, { z: -1.02, yb: 0.92, yt: 1.0, w: 0.16 }], P, 1, 3));
       mb.box(0, 0.96, -0.98, 0.2, 0.1, 0.06, BLK, 0);   // trousse de navigation arrière
     } else {
-      add(loftSE([{ z: 0.86, yb: 0.92, yt: 0.96, w: 0.14 }, { z: 0.78, yb: 0.82, yt: 1.12, w: 0.3 }, { z: 0.72, yb: 0.82, yt: 1.12, w: 0.3 }], [0.96, 0.96, 0.96], 0, 2.4));   // plaque numéro avant
-      discZ(mb, 0, 1.0, 0.86, 0.045, HEAD, 15);
+      add(loftSE([{ z: 0.835, yb: 0.86, yt: 1.14, w: 0.17 }, { z: 0.8, yb: 0.81, yt: 1.2, w: 0.25 }, { z: 0.73, yb: 0.83, yt: 1.18, w: 0.23 }], P, 1, 4));   // V351 — masque avant, plaque et double optique LED
+      mb.box(0, 0.9, 0.836, 0.15, 0.075, 0.012, BLK, 0); for (const sx of [-1, 1]) mb.box(sx * 0.036, 0.915, 0.844, 0.055, 0.042, 0.006, HEAD, 15); mb.box(0, 1.005, 0.836, 0.14, 0.1, 0.01, [0.95, 0.95, 0.93], 0); mb.box(0, 1.02, 0.843, 0.018, 0.07, 0.004, BLK, 0);
       add(loftSE([{ z: 0.34, yb: 0.76, yt: 0.96, w: 0.22 }, { z: 0.06, yb: 0.74, yt: 1.0, w: 0.26 }, { z: -0.12, yb: 0.82, yt: 0.96, w: 0.2 }], P, 1, 2.6));
       for (const sx of [-1, 1]) mb.box(sx * 0.15, 0.82, -0.62, 0.02, 0.16, 0.36, [0.96, 0.96, 0.96], 0);   // plaques latérales
       add(loftSE([{ z: -0.5, yb: 0.9, yt: 0.98, w: 0.2 }, { z: -1.02, yb: 0.96, yt: 1.0, w: 0.12 }], P, 1, 3));
     }
     add(loftSE([{ z: ral ? -0.02 : 0.1, yb: ral ? 0.95 : 0.93, yt: ral ? 1.04 : 1.0, w: 0.26 }, { z: -0.4, yb: 0.94, yt: 1.02, w: 0.27 }, { z: -0.78, yb: 0.95, yt: 1.02, w: 0.2 }], BLK, 0, 3));
     add(loftSE([{ z: 1.16, yb: 0.82, yt: 0.85, w: 0.13 }, { z: 0.92, yb: 0.86, yt: 0.9, w: 0.16 }, { z: 0.7, yb: 0.85, yt: 0.89, w: 0.15 }], P, 1, 2.2, 10));   // garde-boue avant haut
-    mb.box(0, 0.36, 0.02, 0.28, 0.38, 0.5, MET, 4); mb.box(0, 0.22, 0.06, 0.32, 0.05, 0.62, ALU, 4);
+    engine(sm ? 0.36 : 0.42, 0.0, { h: 0.25, rad: 1, fy: 1.02, fc: ral ? [0.09, 0.09, 0.1] : [0.6, 0.07, 0.06], ac: [0.85, 0.5, 0.08] }); mb.box(0, sm ? 0.2 : 0.25, 0.06, 0.26, 0.03, 0.46, [0.1, 0.1, 0.11], 4);
     for (const sx of [-1, 1]) {
       bar(mb, [sx * 0.09, r, zf], [sx * 0.09, 1.16, 0.52], 0.034, ral ? GOLD : [0.14, 0.14, 0.15], 4); bar(mb, [sx * 0.08, 1.16, 0.5], [sx * 0.42, 1.2, 0.44], 0.016, BLK, 0);
       mb.box(sx * 0.42, 1.2, 0.5, 0.04, 0.1, 0.16, [1, 0.5, 0.06], 0);   // protège-mains
@@ -4026,8 +4037,7 @@ function buildMoto(kind) {
     add(loftSE([{ z: -0.1, yb: 0.85, yt: 0.93, w: 0.28 }, { z: -0.45, yb: 0.86, yt: 0.95, w: 0.27 }, { z: -0.6, yb: 0.9, yt: 0.98, w: 0.22 }], BLK, 0, 3));
     add(loftSE([{ z: -0.55, yb: 0.9, yt: 1.0, w: 0.2 }, { z: -0.92, yb: 0.98, yt: 1.03, w: 0.1 }], P, 1, 3));
     add(loftSE([{ z: 1.0, yb: 0.6, yt: 0.63, w: 0.12 }, { z: 0.8, yb: 0.66, yt: 0.7, w: 0.14 }, { z: 0.6, yb: 0.6, yt: 0.63, w: 0.12 }], P, 1, 2.2, 10));
-    mb.box(0, 0.26, 0.04, 0.34, 0.36, 0.46, MET, 4); for (let k = 0; k < 5; k++) mb.box(0, 0.42 + k * 0.05, 0.12 - k * 0.02, 0.38, 0.018, 0.3, ALU, 4);
-    mb.box(0, 0.45, 0.36, 0.34, 0.26, 0.05, [0.06, 0.06, 0.07], 4);
+    engine(0.32, 0.02, { h: 0.26, twin: 1, rad: 1, noFrame: 1, w: 0.24 });
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.05, 0.96, 0.44], [sx * 0.15, 0.56, -0.22], 0.016, TRL, 4); bar(mb, [sx * 0.05, 0.9, 0.42], [sx * 0.15, 0.36, 0.08], 0.016, TRL, 4); bar(mb, [sx * 0.15, 0.56, -0.22], [sx * 0.15, 0.36, 0.08], 0.016, TRL, 4); }
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.085, r, zf], [sx * 0.085, 1.0, 0.46], 0.027, GOLD, 4); bar(mb, [sx * 0.07, 1.06, 0.44], [sx * 0.37, 1.07, 0.4], 0.015, BLK, 0); mb.box(sx * 0.39, 1.06, 0.4, 0.06, 0.04, 0.12, BLK, 0); bar(mb, [sx * 0.24, 1.08, 0.44], [sx * 0.3, 1.2, 0.45], 0.01, BLK, 0); mb.box(sx * 0.31, 1.2, 0.45, 0.1, 0.06, 0.03, BLK, 0); }
     sphere(mb, 0, 0.98, 0.58, 0.11, BLK, 4, -Math.PI / 2, Math.PI / 2, 10); discZ(mb, 0, 0.98, 0.665, 0.085, HEAD, 15);
@@ -4044,7 +4054,8 @@ function buildMoto(kind) {
     add(loftSE([{ z: -0.5, yb: 0.6, yt: 0.66, w: 0.32 }, { z: -0.8, yb: 0.66, yt: 0.72, w: 0.34 }, { z: -1.12, yb: 0.5, yt: 0.56, w: 0.3 }], P, 1, 3));
     add(loftSE([{ z: 1.18, yb: 0.42, yt: 0.45, w: 0.14 }, { z: 1.02, yb: 0.66, yt: 0.7, w: 0.2 }, { z: 0.8, yb: 0.62, yt: 0.65, w: 0.18 }], P, 1, 2.2, 10));
     for (const sx of [-1, 1]) add(loftSE([{ z: -0.5, yb: 0.36, yt: 0.62, w: 0.15, x: sx * 0.3 }, { z: -0.56, yb: 0.34, yt: 0.66, w: 0.17, x: sx * 0.31 }, { z: -0.92, yb: 0.36, yt: 0.64, w: 0.16, x: sx * 0.31 }, { z: -0.98, yb: 0.4, yt: 0.6, w: 0.13, x: sx * 0.3 }], LEA, 0, 5, 12));
-    mb.box(0, 0.22, 0.0, 0.3, 0.24, 0.44, MET, 4);
+    bar(mb, [-0.13, 0.33, 0], [0.13, 0.33, 0], 0.13, MET, 4, 0.13, 18); mb.box(0, 0.2, -0.05, 0.24, 0.1, 0.46, MET, 4); for (const e of [-1, 1]) for (let k = 0; k < 7; k++) { const t = 0.3 + k * 0.095, y2 = 0.36 + 0.36 * t, z2 = e * (0.05 + 0.19 * t); bar(mb, [0, y2, z2], [0, y2 + 0.014, z2 + e * 0.007], 0.125, [0.62, 0.63, 0.66], 4, 0.125, 14); }   // V351 — bicylindre à ailettes
+    chain(0.34, -0.2);
     bar(mb, [0, 0.36, 0.05], [0, 0.72, 0.24], 0.09, ALU, 4); bar(mb, [0, 0.36, -0.05], [0, 0.72, -0.24], 0.09, ALU, 4); discX(mb, 0.12, 0.34, 0.0, 0.11, CHR, 4, 16, 0.02);
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.1, r, zf], [sx * 0.1, 1.0, 0.5], 0.03, CHR, 4); bar(mb, [sx * 0.06, 1.04, 0.5], [sx * 0.28, 1.2, 0.4], 0.016, CHR, 4); bar(mb, [sx * 0.28, 1.2, 0.4], [sx * 0.42, 1.12, 0.3], 0.016, CHR, 4); mb.box(sx * 0.44, 1.11, 0.29, 0.06, 0.04, 0.12, BLK, 0); bar(mb, [sx * 0.24, 0.36, 0.5], [sx * 0.32, 0.36, 0.5], 0.02, CHR, 4); }
     sphere(mb, 0, 0.98, 0.58, 0.13, CHR, 4, -Math.PI / 2, Math.PI / 2, 12); discZ(mb, 0, 0.98, 0.69, 0.1, HEAD, 15);
@@ -4065,7 +4076,7 @@ function buildMoto(kind) {
     bar(mb, [0, 0.4, 0.52], [0, 0.98, 0.44], 0.035, MET, 4);
     discZ(mb, 0, 0.98, 0.585, 0.052, HEAD, 15);
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.25, 1.02, 0.42], [sx * 0.34, 1.02, 0.4], 0.02, BLK, 0); bar(mb, [sx * 0.2, 1.05, 0.44], [sx * 0.24, 1.2, 0.46], 0.01, ALU, 4); mb.box(sx * 0.25, 1.19, 0.46, 0.1, 0.06, 0.03, BLK, 0); }
-    discX(mb, 0.07, r, zf, 0.13, DISC, 4, 14, 0.005);
+    ringX(0.07, zf, 0.095);
     mb.box(0, 0.52, -0.865, 0.18, 0.05, 0.02, RED, 5);
     bar(mb, [0.13, r, -0.3], [0.15, r + 0.06, -0.74], 0.045, ALU, 4);
     heads = [[0, 0.98, 0.6]]; exhaust = [[0.15, r + 0.06, -0.76]];
@@ -5271,6 +5282,9 @@ const FONT = {
   V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
   Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
   Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
+  Q: ['01110', '10001', '10001', '10001', '10101', '10010', '01101'],
+  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
 };
 
 /* ---------- constructeurs de décors ---------- */
@@ -5922,12 +5936,12 @@ function buildTrack(def, quality) {
   buildLandmarks();   // V226 : les monuments réservent leur place, les immeubles et décors s'écartent pour les laisser visibles
   // V350 — ouvrage qui enjambe la route : on choisit une ligne droite dégagée, loin des tribunes, et on réserve son emprise avant de planter le décor
   const ROMAN = ['dougga', 'sbeitla', 'bulla_regia', 'zaghouan', 'kef', 'takrouna', 'kerkouane', 'haouaria', 'circuit'], RAIL = ['atlas', 'tabarka_forest', 'chebika', 'ichkeul', 'semmama_piste', 'aindraham', 'gafsa_phosphate'];
-  if (R.detail) { const kind = ROMAN.includes(def.id) ? 'aqua' : RAIL.includes(def.id) ? 'rail' : theme === 'port' ? null : 'gate', L0 = kind === 'aqua' ? 46 : kind === 'rail' ? 74 : W + 6; let best = null;
-    if (kind) for (const [kMax, dy] of [[0.004, 5], [0.009, 9], [0.02, 16]]) { for (let k = 0; k < N && !best; k++) { const i = Math.floor(N * 0.3 + k) % N; if (i < 70 || i > N - 70) continue; const st = theme === 'circuit' ? 30 : 56, m = ((i - 20) % st + st) % st; if (Math.abs(m - st / 2) > 5) continue; if (theme === 'circuit' && i < 175) continue; if (theme === 'city' && (i % 48 !== 16 || inTun(i, 24))) continue; let ok2 = true;
-        for (let q = -7; q <= 7 && ok2; q++) { const j = (i + q + N) % N; if (Math.abs(kk[j]) > kMax || (kind !== 'gate' && (T.cliff(j, 1) || T.cliff(j, -1)))) ok2 = false; }
-        if (ok2 && kind !== 'gate') for (const sd of [-1, 1]) for (let d = W + 14; d <= L0 + 8 && ok2; d += 8) { if (theme === 'coast' && sd === -T.inSide) break; const q = pos(i, sd * d); if (T.roadDist(q[0], q[2], W + 16) < W + 12 || Math.abs(T.groundY(q[0], q[2]) - py[i]) > dy || T.resv.some(e => (e[0] - q[0]) ** 2 + (e[1] - q[2]) ** 2 < (e[2] + 7) ** 2)) ok2 = false; }
+  if (R.detail) { const kind = ROMAN.includes(def.id) ? 'aqua' : RAIL.includes(def.id) ? 'rail' : theme === 'port' ? 'rtg' : 'gate', L0 = kind === 'aqua' ? 46 : kind === 'rail' ? 74 : W + 6; let best = null;
+    if (kind) for (const [kMax, dy] of [[0.004, 5], [0.009, 9], [0.02, 16]]) { for (let k = 0; k < N && !best; k++) { const i = Math.floor(N * 0.3 + k) % N; if (i < 70 || i > N - 70) continue; const st = theme === 'circuit' ? 30 : 56, m = ((i - 20) % st + st) % st; if (Math.abs(m - st / 2) > 5) continue; if (theme === 'circuit' && i < 175) continue; if (theme === 'city' && (i % 48 !== 16 || inTun(i, 24))) continue; if (kind === 'rtg' && i % 36 !== 18) continue; let ok2 = true;
+        for (let q = -7; q <= 7 && ok2; q++) { const j = (i + q + N) % N; if (Math.abs(kk[j]) > kMax || (kind !== 'gate' && kind !== 'rtg' && (T.cliff(j, 1) || T.cliff(j, -1)))) ok2 = false; }
+        if (ok2 && kind !== 'gate' && kind !== 'rtg') for (const sd of [-1, 1]) for (let d = W + 14; d <= L0 + 8 && ok2; d += 8) { if (theme === 'coast' && sd === -T.inSide) break; const q = pos(i, sd * d); if (T.roadDist(q[0], q[2], W + 16) < W + 12 || Math.abs(T.groundY(q[0], q[2]) - py[i]) > dy || T.resv.some(e => (e[0] - q[0]) ** 2 + (e[1] - q[2]) ** 2 < (e[2] + 7) ** 2)) ok2 = false; }
         if (ok2) best = { i, kind, L: L0 }; } if (best) break; }
-    if (best) { T.cross = best; if (best.kind !== 'gate') for (const sd of [-1, 1]) for (let d = W + 9; d <= best.L + 6; d += 7) { const q = pos(best.i, sd * d); T.resv.push([q[0], q[2], 5]); } } }
+    if (best) { T.cross = best; if (best.kind !== 'gate' && best.kind !== 'rtg') for (const sd of [-1, 1]) for (let d = W + 9; d <= best.L + 6; d += 7) { const q = pos(best.i, sd * d); T.resv.push([q[0], q[2], 5]); } } }
   buildRoadside();
   if (theme === 'city') buildCity();
   if (theme === 'desert') buildDesert();
@@ -7344,7 +7358,11 @@ function buildTrack(def, quality) {
     if (T.cross) { const X = T.cross, i = X.i, mb = ch(rk(i)), mbs = d => mb, yw = hd[i], y00 = py[i], R3 = [rx[i], 0, rz[i]], PP = (d, y, w = 0) => { const q = pos(i, d); return [q[0] + tx[i] * w, y00 + y, q[2] + tz[i] * w]; }, BX = (d, y, w, sx, sy, sz, c, m) => { const q = PP(d, y, w); mb.box(q[0], q[1], q[2], sx, sy, sz, c, m, yw); }, gd = d => { const q = pos(i, d); return T.groundY(q[0], q[2]) - y00; };
       const arch = (a, b, ys, rise, top, th, c, m, n = 12) => { const cx2 = (a + b) / 2, hw = (b - a) / 2; for (let k = 0; k < n; k++) { const a0 = Math.PI * (1 - k / n), a1 = Math.PI * (1 - (k + 1) / n), d0 = cx2 + Math.cos(a0) * hw, d1 = cx2 + Math.cos(a1) * hw, y0 = ys + Math.sin(a0) * rise, y1 = ys + Math.sin(a1) * rise; for (const e of [-1, 1]) { mb.quad(PP(d0, y0, e * th), PP(d1, y1, e * th), PP(d1, top, e * th), PP(d0, top, e * th), c, m); mb.quad(PP(d0, y0, e * (th + 0.06)), PP(d1, y1, e * (th + 0.06)), PP(d1, y1 + 0.42, e * (th + 0.06)), PP(d0, y0 + 0.42, e * (th + 0.06)), V3.sc(c, k % 2 ? 0.82 : 0.94), m); } mb.quad(PP(d0, y0, -th), PP(d1, y1, -th), PP(d1, y1, th), PP(d0, y0, th), V3.sc(c, 0.62), m); } };
       const ms = T.mspots || (T.mspots = []), crowd = (y, n, st) => { for (let k = 0; k < n; k++) { const q = PP((k - (n - 1) / 2) * st, y, -0.35); ms.push({ x: q[0], y: q[1], z: q[2], fx: -tx[i], fz: -tz[i] }); } };
-      if (X.kind === 'gate') { const ci = theme === 'city', co = theme === 'coast', c = co ? [0.76, 0.75, 0.72] : ci ? (def.env.night ? [0.5, 0.42, 0.32] : [0.72, 0.62, 0.46]) : [0.74, 0.53, 0.32], BL = [0.06, 0.28, 0.62], D = W + (ci ? 2.5 : 3.6), H = 10.4, NM = { corniche: 'SIDI BOU SAID', tunis: 'TUNIS', tunis_jour: 'TUNIS', carthage_nuit: 'CARTHAGE', el_jem: 'EL JEM', tozeur_oasis: 'TOZEUR', sahara: 'DOUZ', erg_douz: 'DOUZ', ghilane_raid: 'KSAR GHILANE' }, nm = NM[def.id] || def.id.toUpperCase().replace(/_/g, ' ');
+      if (X.kind === 'rtg') { const YL = [0.92, 0.62, 0.06], DK = [0.09, 0.09, 0.1], D = W + 3.9, H = 12.4;   // V351 — portique de manutention sur pneus : il déplace un conteneur au-dessus de la route
+        for (const sd of [-1, 1]) { for (const w of [-4.2, 4.2]) { BX(sd * D, 1.2, w, 0.75, H - 1.2, 0.75, YL, 18); for (const e of [-0.85, 0.85]) { const a = PP(sd * (D - 0.35), 0.72, w + e), b = PP(sd * (D + 0.35), 0.72, w + e); bar(mb, a, b, 0.72, [0.04, 0.04, 0.045], 0, 0.72, 16); bar(mb, PP(sd * (D - 0.38), 0.72, w + e), PP(sd * (D + 0.38), 0.72, w + e), 0.32, YL, 0, 0.32, 10); } BX(sd * D, 1.15, w, 0.9, 0.5, 2.9, DK, 4); for (let q = 0; q < 4; q++) BX(sd * D, 1.7 + q * 0.5, w, 0.79, 0.25, 0.79, q % 2 ? [0.95, 0.95, 0.92] : [0.8, 0.06, 0.06], 0); } BX(sd * D, 6.6, 0, 0.45, 0.45, 8, YL, 18); BX(sd * D, H, 0, 0.9, 0.9, 9.8, YL, 18); }
+        for (const w of [-4.2, 4.2]) { BX(0, H, w, 2 * D + 3, 1.1, 0.7, YL, 18); for (const e of [-0.37, 0.37]) BX(0, H + 0.25, w + e, 2 * D + 2.6, 0.1, 0.02, DK, 0); for (let u = -D; u <= D; u += 4.2) { BX(u, H - 0.18, w, 0.7, 0.16, 0.4, [1, 0.92, 0.74], 15); } } T.lamps.push({ p: PP(0, H - 1, 0), c: [1, 0.88, 0.62], r: 40, k: 1.8 });
+        for (const e of [-1, 1]) { const len = 12 * 6 * 0.15, rv = [R3[0] * -e, 0, R3[2] * -e]; textQuads(mb, 'PORT DE RADES', PP(e * len / 2, H + 0.08, e * 4.58), rv, [0, 1, 0], 0.13, [0.08, 0.08, 0.09], 0); } X.H = H; X.D = D; }
+      else if (X.kind === 'gate') { const ci = theme === 'city', co = theme === 'coast', c = co ? [0.76, 0.75, 0.72] : ci ? (def.env.night ? [0.5, 0.42, 0.32] : [0.72, 0.62, 0.46]) : [0.74, 0.53, 0.32], BL = [0.06, 0.28, 0.62], D = W + (ci ? 2.5 : 3.6), H = 10.4, NM = { corniche: 'SIDI BOU SAID', tunis: 'TUNIS', tunis_jour: 'TUNIS', carthage_nuit: 'CARTHAGE', el_jem: 'EL JEM', tozeur_oasis: 'TOZEUR', sahara: 'DOUZ', erg_douz: 'DOUZ', ghilane_raid: 'KSAR GHILANE' }, nm = NM[def.id] || def.id.toUpperCase().replace(/_/g, ' ');
         for (const sd of [-1, 1]) { const g = Math.min(0, gd(sd * D)) - 0.6; BX(sd * D, g, 0, 3.6, H - g, 4.2, c, 18); BX(sd * D, g, 0, 3.9, 1.5 - g, 4.5, V3.sc(c, 0.72), 17); BX(sd * D, H, 0, 4, 0.4, 4.6, V3.sc(c, 1.06), 18); for (const u of [-1.55, 0, 1.55]) for (const e of [-2, 2]) BX(sd * D + u, H + 0.4, e, 0.75, 0.9, 0.5, c, 18);
           if (co) { const q = PP(sd * D, H + 0.4); mb.dome(q[0], q[1], q[2], 1.5, 1.7, 1.5, 14, 5, BL, 4, [0.1, 0.4, 0.75]); }
           for (const e of [-1, 1]) { const w = e * 2.13; if (co) for (const y of [3.2, 8.7]) BX(sd * D, y, e * 2.1, 3.7, 0.5, 0.12, BL, 27); const FQ = (u, y) => PP(sd * D + u, y, w); mb.quad(FQ(-0.45, 5.2), FQ(0.45, 5.2), FQ(0.45, 6.6), FQ(-0.45, 6.6), [0.05, 0.05, 0.06], 0); for (let k = 0; k < 6; k++) { const a0 = k / 6 * Math.PI, a1 = (k + 1) / 6 * Math.PI; mb.tri(FQ(0, 6.6), FQ(Math.cos(a0) * 0.45, 6.6 + Math.sin(a0) * 0.45), FQ(Math.cos(a1) * 0.45, 6.6 + Math.sin(a1) * 0.45), [0.05, 0.05, 0.06], 0); }
@@ -9881,7 +9899,7 @@ function renderWorld(dtv) {
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
   if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
-  if (window.SJHeli) try { SJHeli.draw(); if (window.SJJets) SJJets.draw(); if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); } catch (e) { }
+  if (window.SJHeli) try { SJHeli.draw(); if (window.SJJets) SJJets.draw(); if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); if (window.SJBits) SJBits.draw(); } catch (e) { }
   if (window.SJCrew) try { SJCrew.draw(); } catch (e) { }
   if (window.SJFans) try { SJFans.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
@@ -10149,7 +10167,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V350';
+const GAME_VERSION = 'V351';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15298,6 +15316,7 @@ body.final-lap #h-lap{color:#ffd24a}
     const mb = new MB(), A = mb.a;
     for (let t = 0; t < I.length; t++) { const k = I[t] * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
       A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, C[k] / 255, C[k + 1] / 255, C[k + 2] / 255, 0, 0); }
+    if (pose === 'wave' && (v === 2 || v === 4)) { const hx = P[hm * 3] / 1000, hy = P[hm * 3 + 1] / 1000, hz = P[hm * 3 + 2] / 1000; mb.box(hx, hy - 0.03, hz + 0.02, 0.085, 0.17, 0.012, [0.05, 0.05, 0.06], 0); mb.box(hx, hy - 0.02, hz + 0.0125, 0.074, 0.15, 0.003, [0.45, 0.7, 0.95], 15); mb.box(hx + 0.022, hy + 0.105, hz + 0.0275, 0.018, 0.018, 0.004, [1, 1, 0.95], 15); }   // V351 — téléphone levé pour filmer
     extras(mb, d, P, S0, v); F.hand[key] = [P[hm * 3] / 1000, P[hm * 3 + 1] / 1000, P[hm * 3 + 2] / 1000];
     return (F.m[key] = R.upload(mb));
   }
@@ -16212,6 +16231,21 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
       if (S.h > X.a + 5 && S.h < X.b - 5 && Math.random() < 0.6) { T.at(s0, A); const d = S.h - S.dir * 1.6; G.smoke.emit(A.x + A.rx * d, A.y + X.top + 4.4, A.z + A.rz * d, A.rx * S.dir * 3 + (Math.random() - 0.5), 2.4 + Math.random(), A.rz * S.dir * 3 + (Math.random() - 0.5), 1.9 + Math.random(), 0.8, 2.1, 0.86, 0.86, 0.88, 0.5, 0.8, 0); }
     } catch (e) { } return r; };
   window.SJTrain = { S, draw() { if (!S.on || !G.T || !G.T.cross) return; const T = G.T, X = T.cross, m = S.m || (S.m = build()); T.at(X.i * T.ds, A); const e = G.cam.eye; if ((A.x - e[0]) ** 2 + (A.z - e[2]) ** 2 > 330 * 330) return; for (let k = 0; k < NW; k++) { const d = S.h - S.dir * (LW * k + 5.5); if (d < X.a - 6.5 || d > X.b + 6.5) continue; M4.basisTo(S.M, A.x + A.rx * d, A.y + X.top + 0.2, A.z + A.rz * d, A.rx * S.dir, 0, A.rz * S.dir, 0, 1, 0); R.draw(m[k ? 1 : 0], S.M); } } };
+})()</script>
+<script>(()=>{
+/* V351 — conteneur suspendu qui traverse au-dessus de la route au port, et débris de carrosserie qui volent lors des chocs entre voitures. */
+  const S = { cars: null, d: [], m: null, box: null, M: new Float32Array(16) }, A = {}, orig = window.updateGame; if (typeof orig !== 'function') return;
+  const piece = k => { const mb = new MB(), P = [1, 1, 1], K = [0.05, 0.05, 0.055]; if (k === 0) { mb.quad([-0.34, 0, -0.12], [0.34, 0.05, -0.12], [0.3, 0.09, 0.14], [-0.3, 0.02, 0.12], P, 1); mb.quad([-0.3, 0.005, 0.12], [0.3, 0.075, 0.14], [0.34, 0.035, -0.12], [-0.34, -0.015, -0.12], K, 0); } else if (k === 1) { mb.box(0, 0, 0, 0.42, 0.03, 0.12, K, 0); mb.box(0.12, 0.03, 0, 0.1, 0.05, 0.06, [0.4, 0.4, 0.42], 4); } else if (k === 2) { mb.box(0, 0, 0, 0.16, 0.07, 0.11, P, 1); mb.quad([-0.07, 0.01, 0.058], [0.07, 0.01, 0.058], [0.07, 0.06, 0.058], [-0.07, 0.06, 0.058], [0.7, 0.8, 0.9], 4); } else mb.tri([-0.09, 0, -0.06], [0.1, 0.02, 0], [-0.02, 0.05, 0.09], [0.75, 0.05, 0.04], 5); return R.upload(mb); };
+  window.updateGame = function (dt) { const r = orig.apply(this, arguments);
+    try { if (S.cars !== G.cars) { S.cars = G.cars; S.d.length = 0; for (const c of G.cars || []) { c.dbH = c.lastHit; c.dbT = -9; } } if (!dt || !G.T || SAVE.settings.quality === 'low') return r;
+      if (G.state === 'race') for (const c of G.cars) { if (c.lastHit === c.dbH) continue; c.dbH = c.lastHit; if (!c.model || c.model.bike || c.model.cyc || c.model.rider || G.time - (c.dbT || -9) < 3 || !(c.v > 9)) continue; c.dbT = G.time; const n = 2 + Math.floor(Math.random() * 3), sg = Math.random() < 0.5 ? -1 : 1, s = Math.sin(c.h), k = Math.cos(c.h), hw = (c.W || 1.8) * 0.45, hl = (c.L || 4) * 0.42 * (Math.random() < 0.5 ? -1 : 1);
+        for (let q = 0; q < n && S.d.length < 18; q++) S.d.push({ k: Math.floor(Math.random() * 4), x: c.x + s * hl + k * hw * sg, y: c.y + 0.6, z: c.z + k * hl - s * hw * sg, g: c.y + 0.03, vx: c.vx * (0.45 + Math.random() * 0.3) + k * sg * (1 + Math.random() * 3), vy: 2 + Math.random() * 3, vz: c.vz * (0.45 + Math.random() * 0.3) - s * sg * (1 + Math.random() * 3), a: Math.random() * 6, b: Math.random() * 6, wa: (Math.random() - 0.5) * 22, wb: (Math.random() - 0.5) * 16, t: 7, p: c.paint }); }
+      for (let i = S.d.length - 1; i >= 0; i--) { const q = S.d[i]; q.t -= dt; if (q.t <= 0) { S.d.splice(i, 1); continue; } q.vy -= 11 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.a += q.wa * dt; q.b += q.wb * dt; if (q.y < q.g) { q.y = q.g; if (q.vy < -1.2) { q.vy *= -0.38; q.vx *= 0.7; q.vz *= 0.7; q.wa *= 0.6; q.wb *= 0.5; } else { q.vy = 0; const f = Math.exp(-dt * 3.2); q.vx *= f; q.vz *= f; q.wa *= f; q.wb = 0; q.b += (Math.round(q.b / Math.PI) * Math.PI - q.b) * Math.min(1, dt * 9); } } }
+    } catch (e) { } return r; };
+  window.SJBits = { S, draw() { const T = G.T; if (!T) return; const X = T.cross;
+    if (X && X.kind === 'rtg') { T.at(X.i * T.ds, A); const e = G.cam.eye; if ((A.x - e[0]) ** 2 + (A.z - e[2]) ** 2 < 260 * 260) { if (!S.box) { const mb = new MB(), RD = [0.72, 0.07, 0.07], DK = [0.08, 0.08, 0.09], YL = [0.92, 0.62, 0.06]; mb.box(0, 0, 0, 6.06, 2.6, 2.44, RD, 18); for (let u = -2.7; u <= 2.8; u += 0.45) for (const w of [-1.235, 1.235]) mb.box(u, 0.15, w, 0.18, 2.3, 0.05, V3.sc(RD, 0.8), 0); textQuads(mb, 'TUNIS CARGO', [2.55, 1.1, -1.29], [-1, 0, 0], [0, 1, 0], 0.078, [0.95, 0.94, 0.9], 0); textQuads(mb, 'TUNIS CARGO', [-2.55, 1.1, 1.29], [1, 0, 0], [0, 1, 0], 0.078, [0.95, 0.94, 0.9], 0); mb.box(0, 2.62, 0, 6.1, 0.28, 0.7, YL, 0); for (const u of [-2.6, 2.6]) for (const w of [-0.9, 0.9]) bar(mb, [u * 0.4, 2.85, w * 0.6], [u * 0.42, 5.4, w * 0.9], 0.03, DK, 4, 0.03, 4); mb.box(0, 5.3, 0, 3.2, 0.6, 8.9, DK, 4); mb.box(1.2, 4.2, 2.9, 1.3, 1.2, 1.3, YL, 0); mb.box(1.2, 4.35, 2.2, 1.1, 0.8, 0.06, [0.1, 0.16, 0.2], 3); S.box = R.upload(mb); }
+        const t = (G.time || 0) * 0.32, d = Math.sin(t) * (X.D - 4.4), sw = 0.03 * Math.sin((G.time || 0) * 1.7); M4.basisTo(S.M, A.x + A.rx * d, A.y + X.H - 5.2, A.z + A.rz * d, A.tx, 0, A.tz, A.rx * sw, 1, A.rz * sw); R.draw(S.box, S.M); } }
+    if (!S.d.length) return; if (!S.m) S.m = [0, 1, 2, 3].map(piece); R.setDirt(0, 0, [0, 0, 0]); R.setBrake(0); for (const q of S.d) { if (q.p) R.setPaint(q.p); const ca = Math.cos(q.a), sa = Math.sin(q.a), cb = Math.cos(q.b), sb = Math.sin(q.b); M4.basisTo(S.M, q.x, q.y, q.z, sa, 0, ca, ca * sb, cb, -sa * sb); R.draw(S.m[q.k], S.M); } } };
 })()</script>
 </body>
 </html>

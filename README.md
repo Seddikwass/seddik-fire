@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V351 — Vrais moteurs de moto, portique du port, débris
+
+- Motos : `engine()` (carter, cylindre à ailettes, collecteurs, radiateur, berceau, chaîne) ; masque d'enduro à LED ; roues de scooter ajourées.
+- Port de Radès : portique sur pneus, conteneur qui traverse au-dessus de la route.
+- Chocs entre voitures : débris de carrosserie qui rebondissent.
+- Public : téléphones levés. Police : lettres Q, W, X (la porte de Sfax affichait « SFA »).
+
 ## V350 — Portes de ville, aqueducs romains, viaduc et petit train rouge
 
 - `T.cross` : un ouvrage enjambe la route sur chaque circuit sauf le port. Porte au nom de la ville (désert, côte, villes), aqueduc (sites romains, Carthage), viaduc (montagne, forêt, Gafsa).

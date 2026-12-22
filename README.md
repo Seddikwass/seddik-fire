@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V349 — Façades retournées, vraies villes de jour, tifo, copilotes, départ plus fluide
+
+- Correction : maisons de la côte et entrepôts du port tournaient le dos à la route.
+- Villes de jour : immeubles d'habitation clairs à la place des gratte-ciel noirs.
+- Départ et arrivée : tifo géant au-dessus de la tribune, canons à confettis.
+- Voitures de rallye : copilote et rampe de quatre phares. Moto sportive : signature LED et ailerons.
+- Fluidité : tenues du public fabriquées pendant le compte à rebours, trois variantes au lieu de cinq sur téléphone.
+
 ## V348 — Plages vivantes, feux arrière enveloppants, écusson des pilotes, tête-à-queue
 
 - Côte : parasols, transats, barques peintes, cabanes de sauveteur, pontons ; murs blancs moins brûlés.

@@ -64,10 +64,10 @@ function paint(b,k,nt,S){const w=b.w+6,h=b.h+6,c=document.createElement('canvas'
 let mid=null;const MAXHI=()=>MOBF?20:36;
 /* de loin : vignettes légères gardées pour toute la partie ; de près : version détaillée. Temps de dessin limité par image. */
 function roofs(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;const nt=stats.tod==='night'?1:0,key=MAP.id+nt+'|'+blds.length;if(mid!==key){mid=key;CA.clear();TH.clear();for(const b of blds)b._rk=null}
-  const T0=performance.now(),near=cam.z>.55&&!player?.inPlane,ok=()=>performance.now()-T0<5;let nh=0;
+  let used=0;const near=cam.z>.55&&!player?.inPlane,ok=()=>used<5,pt=(b,k,nt,S)=>{const t=performance.now(),c=paint(b,k,nt,S);used+=performance.now()-t+.5;return c};let nh=0;
   for(const b of blds){if(b.tun||b._co||b.lh||b.w<70||b.h<60)continue;const a=b.al==null?1:b.al;if(a<.03||!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)*.75))continue;const k=b._rk||(b._rk=kind(b)||'-');if(k==='-')continue;
-    let c=null;if(near&&nh<MAXHI()){nh++;c=CA.get(b);if(c){CA.delete(b);CA.set(b,c)}else if(ok()){c=paint(b,k,nt,S);CA.set(b,c);while(CA.size>MAXHI())CA.delete(CA.keys().next().value)}}
-    if(!c){c=TH.get(b);if(!c&&ok()){c=paint(b,k,nt,.7);TH.set(b,c)}}if(!c)continue;
+    let c=null;if(near&&nh<MAXHI()){nh++;c=CA.get(b);if(c){CA.delete(b);CA.set(b,c)}else if(ok()){c=pt(b,k,nt,S);CA.set(b,c);while(CA.size>MAXHI())CA.delete(CA.keys().next().value)}}
+    if(!c){c=TH.get(b);if(!c&&ok()){c=pt(b,k,nt,.7);TH.set(b,c)}}if(!c)continue;
     const _h=b.fh||FH,sc=1+PK*_h;ctx.save();ctx.translate(cam.x*(1-sc),cam.y*(1-sc)+PTY*_h);ctx.scale(sc,sc);ctx.globalAlpha=a;ctx.drawImage(c,b.x-3,b.y-3,b.w+6,b.h+6);ctx.restore()}}
 {const _b=drawBirds;drawBirds=function(){try{roofs()}catch(e){}return _b.apply(this,arguments)}}
 }

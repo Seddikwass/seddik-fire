@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.79 — Souk, port et remparts en 3D
+- Souks : 8 sortes d'étals (agrumes, épices, dattes, légumes, poteries, tissus, poissons, cuivres), kilims, sacs d'épices, poteries.
+- Médinas : murailles de pierre à créneaux, tours rondes ; silos métalliques.
+- Ports : barques, chalutiers, yachts et cargos en 3D, pontons en bois toujours visibles au-dessus de l'eau. Parasols et transats.
+- Zone rouge : avions de chasse et bombes qui tombent. Battement grave quand un ennemi te prend pour cible.
+- Correction : sur un appareil lent, certains toits pouvaient rester blancs.
+
 ## v3.78 — Nature et véhicules en 3D
 - Arbres rendus en 3D feuille par feuille (oliviers, orangers, pins, chênes, buissons fleuris), palmiers à dattes, figuiers de Barbarie, rochers.
 - Véhicules à conduire, voitures garées, circulation, taxis et louages refaits en 3D : vitres, phares, chromes, chargement.

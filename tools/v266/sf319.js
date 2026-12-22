@@ -5,7 +5,7 @@ const HULL=[['#2f6fb5','#f2f2ee'],['#f2f2ee','#2f6fb5'],['#e8b53a','#2f6fb5'],['
 const deep=(x,y)=>{if(!isWater(x,y))return false;for(let i=0;i<6;i++){const a=i*TAU/6;if(!isWater(x+Math.cos(a)*55,y+Math.sin(a)*55))return false}return true};
 function spawn(){for(let t=0;t<14;t++){const x=V.x0-300+Math.random()*(V.x1-V.x0+600),y=V.y0-300+Math.random()*(V.y1-V.y0+600);if(vis(x,y,-30))continue;if(!deep(x,y))continue;
     return{x,y,a:Math.random()*TAU,sp:28+Math.random()*16,c:HULL[Math.floor(Math.random()*HULL.length)],L:62+Math.random()*14,wake:[],t:0,ph:Math.random()*6,turn:0,gl:[0,1,2].map(i=>({ph:Math.random()*6,r:28+i*10,h:i*2.1}))}}return null}
-function boat(b,night){const bob=Math.sin(TIME*1.6+b.ph)*.06,L=b.L,W=L*.36;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a+bob);
+function boat(b,night){if(self.sfBoat4&&self.sfBoat4(b))return;const bob=Math.sin(TIME*1.6+b.ph)*.06,L=b.L,W=L*.36;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a+bob);
   ctx.fillStyle='rgba(0,40,60,.28)';ctx.beginPath();ctx.ellipse(4,6,L*.52,W*.6,0,0,TAU);ctx.fill();
   ctx.fillStyle=b.c[0];ctx.beginPath();ctx.moveTo(L*.55,0);ctx.quadraticCurveTo(L*.25,-W*.62,-L*.45,-W*.5);ctx.lineTo(-L*.5,W*.5);ctx.quadraticCurveTo(L*.25,W*.62,L*.55,0);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.stroke();
   ctx.strokeStyle=b.c[1];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L*.5,0);ctx.quadraticCurveTo(L*.22,-W*.5,-L*.42,-W*.4);ctx.moveTo(L*.5,0);ctx.quadraticCurveTo(L*.22,W*.5,-L*.42,W*.4);ctx.stroke();

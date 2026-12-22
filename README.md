@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V347 — Villes en fête, vraies faces avant, motos à jantes ajourées, assaut final
+
+- Villes : guirlandes, barrières et public, colonnes d'affiches, boutiques ouvertes et éclairées la nuit, feuillages visibles la nuit.
+- Voitures : calandres (barrettes, nid d'abeille, verticale), entrées d'air, lames LED, monogramme ; schnorkel et barres de toit recalés.
+- Motos : jantes à branches ou à rayons, disques de frein ajourés.
+- Pilotes : visière miroir et bandes de casque.
+- Suspense : assaut à la nitro des deux rivaux les plus proches dans le dernier tiers du dernier tour.
+
 ## V346 — décors propres à chaque circuit, port éclairé, patrouille aérienne
 
 - Désert : campements berbères, ksour à ghorfas, arches de roche, oriflammes, dunes proches.

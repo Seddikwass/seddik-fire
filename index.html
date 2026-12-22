@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V346</span>
+    <span id="build-tag" aria-label="Version">V347</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -3195,6 +3195,7 @@ function getWheel(style, r, w) {
   const key = style + '_' + r + '_' + w; if (WHEELS[key]) return WHEELS[key];
   let knob = false; if (style[0] === 'k') { knob = true; style = style.slice(1); }   // V234 — pneus tout-terrain à crampons (quads)
   if (style === 'spk' || style === 'deep' || style === 'bdisc' || style === 'tri') return (WHEELS[key] = R.upload(bikeWheelMB(style, r, w)));
+  const moto = w < 0.21 && r > 0.25;   // V347 — roues de moto ajourées
   const mb = new MB(), seg = 32, hw = w / 2, P = (x, a, rr) => [x, Math.cos(a) * rr, Math.sin(a) * rr];
   const tire = [0.055, 0.055, 0.06], wall = [0.085, 0.085, 0.09], rimW = [1, 1, 1], rimD = [0.42, 0.42, 0.42], rec = [0.07, 0.07, 0.075];
   const rr = r * (style === 'dish' ? 0.66 : 0.7);
@@ -3220,11 +3221,16 @@ function getWheel(style, r, w) {
       mb.quad(P(x, a0, rr + 0.01), P(x, a1, rr + 0.01), P(x * 0.97, a1, rr * 0.93), P(x * 0.97, a0, rr * 0.93), rimW, 23);
       const xi = sx * (hw - (style === 'dish' ? 0.11 : 0.06));
       mb.quad(P(x * 0.97, a0, rr * 0.93), P(x * 0.97, a1, rr * 0.93), P(xi, a1, rr * 0.9), P(xi, a0, rr * 0.9), rimD, 23);
-      mb.quad(P(xi - sx * 0.02, a0, rr * 0.9), P(xi - sx * 0.02, a1, rr * 0.9), P(xi - sx * 0.02, a1, 0.02), P(xi - sx * 0.02, a0, 0.02), rec, 0);
+      if (moto) { if (sx > 0) mb.quad(P(-xi, a0, rr * 0.9), P(xi, a0, rr * 0.9), P(xi, a1, rr * 0.9), P(-xi, a1, rr * 0.9), rimD, 23); } else mb.quad(P(xi - sx * 0.02, a0, rr * 0.9), P(xi - sx * 0.02, a1, rr * 0.9), P(xi - sx * 0.02, a1, 0.02), P(xi - sx * 0.02, a0, 0.02), rec, 0);
     }
   }
   if (w < 0.21 && !knob) for (const sx of [-1, 1]) for (let i = 0; i < seg; i++) { const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2, x = sx * (hw + 0.004); mb.quad(P(x, a0, rr + 0.012), P(x, a1, rr + 0.012), P(x, a1, rr - 0.004), P(x, a0, rr - 0.004), [0.85, 0.08, 0.05], 0); }   // V343 — liseré rouge de jante (motos)
-  for (const sx of [-1, 1]) {
+  if (moto) {
+    const wire = style === 'ten' || style === 'mesh', AL = [0.72, 0.73, 0.76], hb = hw * 0.62, ro = rr * 0.91;
+    for (let i = 0; i < 14; i++) { const a0 = i / 14 * 6.2832, a1 = (i + 1) / 14 * 6.2832, rh = r * 0.13; mb.quad(P(-hb, a0, rh), P(hb, a0, rh), P(hb, a1, rh), P(-hb, a1, rh), AL, 4); for (const e of [-1, 1]) { mb.tri([e * hb, 0, 0], P(e * hb, a0, rh), P(e * hb, a1, rh), [0.4, 0.4, 0.43], 4); mb.tri([e * (hb + 0.004), 0, 0], P(e * (hb + 0.004), a0, rh * 0.4), P(e * (hb + 0.004), a1, rh * 0.4), [0.1, 0.1, 0.11], 4); } }
+    if (wire) for (let k = 0; k < 32; k++) { const a = k / 32 * 6.2832, sd = k % 2 ? 1 : -1, tw = (k >> 1) % 2 ? 0.42 : -0.42; bar(mb, P(sd * hb * 0.8, a + tw, r * 0.12), P(sd * 0.012, a, ro), 0.0042, AL, 4, 0.0042, 4); }
+    else for (let k = 0; k < 5; k++) for (const e of [-1, 1]) { const a = k / 5 * 6.2832; bar(mb, P(0, a, r * 0.1), P(0, a + e * 0.1, ro * 0.55), 0.021, rimW, 23, 0.016, 6); bar(mb, P(0, a + e * 0.1, ro * 0.55), P(0, a + e * 0.27, ro), 0.016, rimW, 23, 0.018, 6); }
+  } else for (const sx of [-1, 1]) {
     const x0 = sx * (hw - 0.02), xi = sx * (hw - (style === 'dish' ? 0.11 : 0.06));
     const spoke = (a, wd, x1, rIn, rOut, col) => { const d = wd / 2; mb.quad(P(x1, a - d / rIn * 0.12, rIn), P(x1, a + d / rIn * 0.12, rIn), P(xi, a + d * 0.6, rOut), P(xi, a - d * 0.6, rOut), col, 23); };
     if (style === 'five') for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; spoke(a - 0.09, 0.16, x0, r * 0.18, rr * 0.92, rimW); spoke(a + 0.09, 0.16, x0, r * 0.18, rr * 0.92, rimW); }
@@ -3453,7 +3459,7 @@ function buildCarModel(styleName, extra = {}) {
     for (const sx of [-1, 1]) { mb.box(sx * NF.hw * 0.6, ly - 0.06, hL - 0.005, NF.hw * 0.62, 0.1, 0.035, TRIM, 0); mb.box(sx * NF.hw * 0.6, ly - 0.045, hL + 0.012, NF.hw * 0.56, 0.07, 0.01, head, 15); }
     heads = [[NF.hw * 0.6, ly - 0.01, hL], [-NF.hw * 0.6, ly - 0.01, hL]];
   }
-  if (!S.round && !S.rect) {
+  if (!S.round && !S.rect && S.bot > 0.4) {
     // modules optiques modernes : cerclage, lentille projecteur et signature LED
     for (const sx of [-1, 1]) {
       const hx = sx * NF.hw * 0.6, hy = NF.top - 0.06;
@@ -3474,6 +3480,27 @@ function buildCarModel(styleName, extra = {}) {
     }
     // buses de lave-glace discrets sur le capot
     for (const sx of [-1, 1]) nd.box(sx * 0.19, pw.top + 0.012, zw + 0.12, 0.035, 0.012, 0.025, [0.16, 0.17, 0.18], 4);
+  }
+  // V347 — vraie face avant : calandre (4 dessins), entrées d'air latérales à lame LED, monogramme
+  if (!S.round && !S.rect && !S.chrome && !/^(vanx|louagex)$/.test(styleName)) {
+    let hk = 0; for (const ch2 of styleName) hk = (hk * 31 + ch2.charCodeAt(0)) >>> 0; const kind = S.ev ? 9 : S.bot > 0.4 ? 2 : hk % 2 ? 1 : 0, z = hL + 0.012, BK = [0.022, 0.023, 0.026], FR = [0.3, 0.31, 0.33], rN = G.rrN;
+    // la calandre part au-dessus de la plaque puis épouse l'arrondi du capot : t = longueur le long de la surface
+    const yg = Math.min(NF.bot + 0.195, NF.top - 0.012), fl = NF.top - yg, am = Math.min(1.05, Math.max(0.35, (0.23 - fl) / rN)), H = fl + rN * am, gw = NF.hw * (kind === 2 ? 1.2 : 1.26);
+    const t00 = Math.max(0, NF.bot + 0.2 - NF.top), SF = (x, t, e) => { t += t00; if (t <= fl) return [x, yg + t, z - 0.004 + e]; const an = (t - fl) / rN; return [x, NF.top + Math.sin(an) * (rN + e + 0.006), hL - rN + Math.cos(an) * (rN + e + 0.006)]; };
+    const wd = t => gw / 2 * (0.84 + 0.16 * Math.min(1, t / H * 1.6)), patch = (m0, x0, x1, t0, t1, e, c, m, n = 1) => { for (let q = 0; q < n; q++) { const u0 = t0 + (t1 - t0) * q / n, u1 = t0 + (t1 - t0) * (q + 1) / n; m0.quad(SF(x0(u0), u0, e), SF(x1(u0), u0, e), SF(x1(u1), u1, e), SF(x0(u1), u1, e), c, m); } };
+    if (kind < 9) {
+      patch(mb, t => -wd(t), t => wd(t), 0, H, 0, BK, 0, 6);
+      if (kind === 0) for (let k = 0; k < 5; k++) { const t = H * (0.1 + k * 0.19); patch(nd, u => -wd(u) * 0.97, u => wd(u) * 0.97, t, t + H * 0.055, 0.005, FR, 4); }
+      if (kind === 1) for (let r2 = 0; r2 < 5; r2++) for (let k = -8; k <= 8; k++) { const t = H * (0.1 + r2 * 0.2), x = (k + (r2 % 2) * 0.5) * gw / 18, w = gw / 42, h = H * 0.07; if (Math.abs(x) + w > wd(t) * 0.97) continue; nd.quad(SF(x - w, t, 0.005), SF(x, Math.max(0, t - h), 0.005), SF(x + w, t, 0.005), SF(x, t + h, 0.005), FR, 4); }
+      if (kind === 2) for (let k = -3; k <= 3; k++) patch(nd, () => k * gw * 0.13 - gw * 0.024, () => k * gw * 0.13 + gw * 0.024, H * 0.06, H * 0.94, 0.006, FR, 4, 3);
+      for (const [t0, t1] of [[H - 0.011, H + 0.004], [-0.002, 0.01]]) patch(mb, u => -wd(u) - 0.008, u => wd(u) + 0.008, Math.max(0, t0), t1, 0.007, FR, 4);
+      for (const sx of [-1, 1]) patch(mb, u => sx * wd(u) - 0.007, u => sx * wd(u) + 0.007, 0, H, 0.007, FR, 4, 5);
+    }
+    { const tb = kind === 9 ? H * 0.8 : H * 0.55, o = SF(0, tb, 0.012), u = SF(0, tb + 0.01, 0.012), l = Math.hypot(u[1] - o[1], u[2] - o[2]), uy = (u[1] - o[1]) / l, uz = (u[2] - o[2]) / l, ds2 = (dx, rr, e, c, m) => { const Pp = a => { const X = dx + Math.cos(a) * rr, Y = Math.sin(a) * rr; return [X, o[1] + uy * Y - uz * e, o[2] + uz * Y + uy * e]; }, C0 = [dx, o[1] - uz * e, o[2] + uy * e]; for (let k = 0; k < 18; k++) mb.tri(C0, Pp(k * 0.34907), Pp((k + 1) * 0.34907), c, m); };
+      ds2(0, 0.05, 0.002, CHROME, 4); ds2(0, 0.041, 0.006, [0.72, 0.03, 0.05], 0); ds2(0.003, 0.022, 0.01, [0.92, 0.92, 0.9], 0); ds2(0.011, 0.017, 0.014, [0.72, 0.03, 0.05], 0); }
+    for (const sx of [-1, 1]) { const xa = sx * 0.3, xb = sx * NF.hw * 0.97, ya = NF.bot + 0.03, yb = NF.bot + 0.15, a = [xa, ya, z], b = [xb, ya + 0.02, z - 0.004], c = [xb, yb + 0.03, z - 0.004], d = [xa + sx * 0.03, yb, z];
+      if (sx > 0) mb.quad(a, b, c, d, BK, 0); else mb.quad(b, a, d, c, BK, 0); for (const t of [0.35, 0.68]) nd.box((xa + xb) / 2, ya + (yb - ya) * t, z + 0.004, Math.abs(xb - xa) * 0.86, 0.008, 0.006, FR, 4);
+      if (kind !== 2) mb.box(sx * (NF.hw * 0.97 - 0.035), ya + 0.03, z + 0.006, 0.02, 0.1, 0.008, [0.8, 0.92, 1], 15); }
   }
   // calandre, prise d'air basse, plaques à la tunisienne
   const fh = NF.top - NF.bot;
@@ -3577,7 +3604,7 @@ function buildCarModel(styleName, extra = {}) {
   if (S.scoop) mb.box(0, yt(hL * 0.2) - 0.03, hL * 0.2, 0.7, 0.12, 0.95, CARBON, 4, 0, 0.8, 0.8);
   if (S.canards) for (const sx of [-1, 1]) mb.box(sx * NF.hw * 0.95, NF.bot + 0.1, hL - 0.14, 0.26, 0.025, 0.2, CARBON, 4, sx * 0.25);
   if (S.intakes) for (const sx of [-1, 1]) { const z = (zr + zR) / 2 + 0.1, s = G.prof(z); mb.box(sx * (s.wl * 0.985 + 0.004), s.yb + (s.ys - s.yb) * 0.3, z, 0.03, (s.ys - s.yb) * 0.45, 0.7, TRIM, 0); }
-  if (S.rails) for (const sx of [-1, 1]) mb.box(sx * G.xRoof * 0.88, roofY - 0.005, (zR + rs + zF - fs) / 2, 0.05, 0.06, (zF - fs - zR - rs) * 0.9 + 0.3, [0.15, 0.15, 0.16], 4);
+  if (S.rails) for (const sx of [-1, 1]) mb.box(sx * G.xRoof * 0.88, roofY - 0.005, (zR + rs + zF - fs) / 2, 0.05, 0.06, (zF - fs - zR - rs) * 0.9, [0.15, 0.15, 0.16], 4);
   if (S.rally) {
     mb.box(0, roofY - 0.01, (zR + zF) / 2 + 0.2, 0.4, 0.1, 0.5, WHITE, 1, 0, 0.8, 0.8);
     for (const sx of [-1, 1]) for (const zc of [zr, zf]) mb.box(sx * hW * 0.8, 0.06, zc - ra - 0.02, 0.36, 0.3, 0.015, [0.85, 0.1, 0.1], 0);
@@ -3603,7 +3630,10 @@ function buildCarModel(styleName, extra = {}) {
     bar(mb, [-NF.hw * 0.6, y1, hL + 0.12], [NF.hw * 0.6, y1, hL + 0.12], 0.035, BB, 4); bar(mb, [-NF.hw * 0.86, y0 + 0.12, hL + 0.1], [NF.hw * 0.86, y0 + 0.12, hL + 0.1], 0.04, BB, 4);
   }
   if (S.spare) { const cy = TF.cy + 0.05; discZ(mb, 0, cy, -hL - 0.2, r * 0.98, [0.05, 0.05, 0.055], 0, 18, -1); discZ(mb, 0, cy, -hL - 0.205, r * 0.6, [0.2, 0.2, 0.22], 4, 18, -1); discZ(mb, 0, cy, -hL - 0.21, r * 0.2, [0.42, 0.42, 0.45], 4, 12, -1); }
-  if (S.snorkel) bar(mb, [-hW * 1.02, yt(hL * 0.42) - 0.08, hL * 0.42], [-hW * 0.9, roofY - 0.02, zF - fs * 0.8], 0.045, [0.08, 0.08, 0.09], 0);
+  if (S.snorkel) {   // V347 — schnorkel posé contre l'aile puis le montant de pare-brise
+    const SK = [0.08, 0.08, 0.09], pa = G.prof(zF + 0.12), xa = -(pa.x8 + 0.03), xr = -(G.xRoof + 0.05), q = [[xa, pa.y8 - 0.16, zF + 0.3], [xa, pa.y8 + 0.04, zF + 0.06], [(xa + xr) / 2, (pa.y8 + roofY) / 2 + 0.03, zF - fs * 0.5 + 0.05], [xr, roofY - 0.02, zF - fs + 0.03], [xr, roofY + 0.15, zF - fs - 0.02]];
+    for (let k = 0; k < q.length - 1; k++) bar(mb, q[k], q[k + 1], 0.036, SK, 0, 0.036, 8); mb.box(q[4][0], q[4][1] - 0.02, q[4][2] + 0.02, 0.1, 0.13, 0.12, SK, 0); mb.box(q[4][0], q[4][1], q[4][2] + 0.083, 0.08, 0.09, 0.006, [0.3, 0.3, 0.32], 4);
+  }
   // pick-up : bâche sur la benne, ridelles, arceau
   if (S.bed) {
     const z0 = -hL + 0.1, z1 = zR - 0.08, zm = (z0 + z1) / 2, ybed = yt(zm), bw = wf(zm) * hW;
@@ -3902,7 +3932,9 @@ function buildMoto(kind) {
   const HEAD = [1, 0.97, 0.9], GL = [0.05, 0.07, 0.09], DISC = [0.3, 0.3, 0.32], GOLD = [0.78, 0.62, 0.22], TI = [0.5, 0.5, 0.55];
   const add = o => mb.append(o);
   let L, r, zf, zr, H, heads, exhaust, rim, ww;
-  const brakes = (z, rad, cal) => { for (const sx of [-1, 1]) { discX(mb, sx * 0.075, r, z, rad, DISC, 4, 18, 0.006); mb.box(sx * 0.085, r + rad * 0.35, z - rad * 0.75, 0.04, rad * 0.5, 0.1, cal, 0); } };
+  const ringX = (x, z, rad) => { const n = 24, ri = rad * 0.66, q = (rr, a, e) => [x + e * 0.004, r + Math.cos(a) * rr, z + Math.sin(a) * rr], ST = [0.5, 0.5, 0.53]; for (let k = 0; k < n; k++) { const a0 = k / n * 6.2832, a1 = (k + 1) / n * 6.2832; for (const e of [-1, 1]) mb.quad(q(ri, a0, e), q(rad, a0, e), q(rad, a1, e), q(ri, a1, e), k % 2 ? ST : V3.sc(ST, 0.72), 4); }
+    for (let k = 0; k < 6; k++) { const a = k * 1.0472; bar(mb, q(rad * 0.2, a, 0), q(ri * 1.03, a + 0.35, 0), 0.007, GOLD, 4, 0.007, 4); } };   // V347 — disque ventilé ajouré sur araignée dorée
+  const brakes = (z, rad, cal) => { rad *= 0.88; for (const sx of [-1, 1]) { ringX(sx * 0.075, z, rad); mb.box(sx * 0.085, r + rad * 0.35, z - rad * 0.75, 0.04, rad * 0.5, 0.1, cal, 0); } };
   if (kind === 'sport') {
     // sportive : carénage intégral, bulle, fourche inversée dorée, silencieux latéral, coque arrière effilée
     L = 2.08; r = 0.31; zf = 0.71; zr = -0.72; H = 1.18; rim = 'five'; ww = 0.17;
@@ -3917,7 +3949,7 @@ function buildMoto(kind) {
     bar(mb, [0.15, 0.3, -0.12], [0.2, 0.5, -0.66], 0.065, TI, 4); bar(mb, [0.2, 0.5, -0.66], [0.205, 0.52, -0.7], 0.045, BLK, 0);
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.08, r, zf], [sx * 0.08, 0.99, 0.5], 0.026, GOLD, 4); bar(mb, [sx * 0.07, 0.93, 0.49], [sx * 0.3, 0.9, 0.44], 0.016, BLK, 0); mb.box(sx * 0.32, 0.88, 0.43, 0.06, 0.04, 0.04, BLK, 0); }
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.22, 0.98, 0.62], [sx * 0.3, 1.05, 0.62], 0.012, BLK, 0); mb.box(sx * 0.32, 1.04, 0.62, 0.12, 0.06, 0.04, BLK, 0); }
-    brakes(zf, 0.2, GOLD); discX(mb, 0.085, r, zr, 0.14, DISC, 4, 14, 0.005);
+    brakes(zf, 0.2, GOLD); ringX(0.085, zr, 0.14);
     for (const sx of [-1, 1]) bar(mb, [sx * 0.1, r, zr], [sx * 0.11, 0.38, -0.12], 0.035, MET, 4, 0.05);
     bar(mb, [0.12, r + 0.02, zr], [0.12, 0.36, 0.08], 0.012, BLK, 0); discX(mb, 0.12, 0.36, 0.08, 0.06, BLK, 0, 10, 0.004);
     mb.box(0, 0.58, -0.98, 0.18, 0.12, 0.012, BLK, 0); mb.box(0, 0.86, -0.885, 0.12, 0.035, 0.02, RED, 5);
@@ -3944,7 +3976,7 @@ function buildMoto(kind) {
       bar(mb, [sx * 0.24, 1.18, 0.56], [sx * 0.3, 1.3, 0.56], 0.012, BLK, 0); mb.box(sx * 0.31, 1.28, 0.56, 0.1, 0.06, 0.04, BLK, 0);
     }
     add(loftSE([{ z: -0.72, yb: 0.98, yt: 1.24, w: 0.34 }, { z: -0.76, yb: 0.96, yt: 1.27, w: 0.38 }, { z: -1.04, yb: 0.96, yt: 1.27, w: 0.38 }, { z: -1.07, yb: 0.98, yt: 1.24, w: 0.34 }], [0.36, 0.37, 0.4], 4, 7, 12));
-    brakes(zf, 0.22, [0.15, 0.15, 0.16]); discX(mb, 0.085, r, zr, 0.15, DISC, 4, 14, 0.005);
+    brakes(zf, 0.22, [0.15, 0.15, 0.16]); ringX(0.085, zr, 0.15);
     bar(mb, [0.16, 0.38, -0.05], [0.21, 0.78, -0.62], 0.055, TI, 4); mb.box(0, 0.95, -0.99, 0.1, 0.04, 0.02, RED, 5);
     heads = [[0, 1.06, 0.8]]; exhaust = [[0.21, 0.78, -0.66]];
   } else if (kind === 'rally' || kind === 'enduro' || kind === 'supermoto') {
@@ -3976,7 +4008,7 @@ function buildMoto(kind) {
       bar(mb, [sx * 0.11, r + 0.02, zr], [sx * 0.12, 0.44, -0.06], 0.03, ALU, 4, 0.05);
     }
     bar(mb, [0, 0.5, -0.2], [0, 0.92, -0.4], 0.04, [0.9, 0.55, 0.1], 4);   // amortisseur arrière
-    brakes(zf, 0.2, [0.15, 0.15, 0.16]); discX(mb, 0.085, r, zr, 0.14, DISC, 4, 14, 0.005);
+    brakes(zf, 0.2, [0.15, 0.15, 0.16]); ringX(0.085, zr, 0.14);
     bar(mb, [0.14, 0.4, -0.05], [0.2, 0.88, -0.66], 0.05, TI, 4); mb.box(0, ral ? 0.95 : 0.93, -1.0, 0.09, 0.04, 0.02, RED, 5);
     heads = [[0, ral ? 1.08 : 1.0, 0.82]]; exhaust = [[0.2, 0.88, -0.7]];
   } else if (kind === 'naked') {
@@ -3991,7 +4023,7 @@ function buildMoto(kind) {
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.05, 0.96, 0.44], [sx * 0.15, 0.56, -0.22], 0.016, TRL, 4); bar(mb, [sx * 0.05, 0.9, 0.42], [sx * 0.15, 0.36, 0.08], 0.016, TRL, 4); bar(mb, [sx * 0.15, 0.56, -0.22], [sx * 0.15, 0.36, 0.08], 0.016, TRL, 4); }
     for (const sx of [-1, 1]) { bar(mb, [sx * 0.085, r, zf], [sx * 0.085, 1.0, 0.46], 0.027, GOLD, 4); bar(mb, [sx * 0.07, 1.06, 0.44], [sx * 0.37, 1.07, 0.4], 0.015, BLK, 0); mb.box(sx * 0.39, 1.06, 0.4, 0.06, 0.04, 0.12, BLK, 0); bar(mb, [sx * 0.24, 1.08, 0.44], [sx * 0.3, 1.2, 0.45], 0.01, BLK, 0); mb.box(sx * 0.31, 1.2, 0.45, 0.1, 0.06, 0.03, BLK, 0); }
     sphere(mb, 0, 0.98, 0.58, 0.11, BLK, 4, -Math.PI / 2, Math.PI / 2, 10); discZ(mb, 0, 0.98, 0.665, 0.085, HEAD, 15);
-    brakes(zf, 0.2, GOLD); discX(mb, 0.085, r, zr, 0.13, DISC, 4, 14, 0.005);
+    brakes(zf, 0.2, GOLD); ringX(0.085, zr, 0.13);
     for (const sx of [-1, 1]) bar(mb, [sx * 0.1, r, zr], [sx * 0.11, 0.38, -0.12], 0.035, ALU, 4, 0.05);
     bar(mb, [0.1, 0.24, -0.1], [0.15, 0.36, -0.5], 0.05, TI, 4); bar(mb, [0.15, 0.36, -0.5], [0.16, 0.38, -0.6], 0.065, BLK, 0);
     mb.box(0, 0.96, -0.95, 0.1, 0.035, 0.02, RED, 5);
@@ -4010,7 +4042,7 @@ function buildMoto(kind) {
     sphere(mb, 0, 0.98, 0.58, 0.13, CHR, 4, -Math.PI / 2, Math.PI / 2, 12); discZ(mb, 0, 0.98, 0.69, 0.1, HEAD, 15);
     for (const dy of [0, 0.12]) bar(mb, [0.16, 0.28 + dy, 0.12], [0.22, 0.34 + dy, -1.05], 0.045, CHR, 4);
     bar(mb, [0, 0.72, -0.62], [0, 1.08, -0.72], 0.016, CHR, 4); mb.box(0, 1.02, -0.72, 0.22, 0.14, 0.03, BLK, 0);
-    brakes(zf, 0.18, CHR); discX(mb, 0.085, r, zr, 0.14, DISC, 4, 14, 0.005); mb.box(0, 0.62, -1.12, 0.14, 0.05, 0.02, RED, 5);
+    brakes(zf, 0.18, CHR); ringX(0.085, zr, 0.14); mb.box(0, 0.62, -1.12, 0.14, 0.05, 0.02, RED, 5);
     heads = [[0, 0.98, 0.7]]; exhaust = [[0.22, 0.4, -1.07]];
   } else {
     // scooter : tablier galbé, plancher plat, coque arrière arrondie, phare rond au guidon, top-case
@@ -6519,23 +6551,24 @@ function buildTrack(def, quality) {
       const fx = front * (hx + 0.08);
       const sc = r() < 0.5 ? [1, 0.75, 0.45] : [0.8, 0.9, 1];
       // vitrine : vitres séparées par des montants, lumière plus forte en haut, store en toile au-dessus
-      const span = 2 * hz - 2.4, np = Math.max(1, Math.round(span / 2.6)), pw = span / np;
+      const nk = def.env && def.env.night ? 0.42 : 1, span = 2 * hz - 2.4, np = Math.max(1, Math.round(span / 2.6)), pw = span / np;
       for (let k = 0; k < np; k++) {
         const z0 = -hz + 1.2 + k * pw + 0.09, z1 = z0 + pw - 0.18;
         if (def.env && def.env.night) mb.quad(P(fx, 0.5, z0), P(fx, 0.5, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(sc, 0.1), 2, V3.sc(sc, 0.1), V3.sc(sc, 0.27), V3.sc(sc, 0.27));
-        else {   // V297 — de jour : vraie vitre sombre qui reflète la rue et le ciel, intérieur à peine éclairé, soubassement et bandeau
+        {   // V347 — la nuit aussi, les boutiques sont ouvertes et éclairées
+          if (!(def.env && def.env.night)) {   // V297 — de jour : vraie vitre sombre qui reflète la rue et le ciel, intérieur à peine éclairé, soubassement et bandeau
           const gi = r() < 0.5 ? [0.05, 0.055, 0.06] : [0.07, 0.065, 0.055];
-          mb.quad(P(fx, 0.55, z0), P(fx, 0.55, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(gi, 0.7), 3, V3.sc(gi, 0.7), V3.sc(gi, 1.5), V3.sc(gi, 1.5));
+          mb.quad(P(fx, 0.55, z0), P(fx, 0.55, z1), P(fx, 3.1, z1), P(fx, 3.1, z0), V3.sc(gi, 0.7), 3, V3.sc(gi, 0.7), V3.sc(gi, 1.5), V3.sc(gi, 1.5)); }
           if (R.detail) {   // V343 — boutique ouverte : intérieur chaud, étagères garnies, comptoir ; ou rideau métallique baissé
             const hs = q => { const v = Math.sin(x * 1.37 + z * 2.11 + k * 7.7 + q * 3.31) * 43758.5453; return v - Math.floor(v); }, zw = z1 - z0, fo = d => fx + front * d;
             if (hs(1) < 0.24) { const q0 = P(fo(0.03), 0.5, (z0 + z1) / 2); mb.box(q0[0], q0[1], q0[2], 0.04, 2.6, zw, [[0.42, 0.45, 0.48], [0.2, 0.36, 0.52], [0.3, 0.42, 0.34]][Math.floor(hs(2) * 3)], 21, yaw); }
             else { const wl = [[0.62, 0.5, 0.34], [0.55, 0.56, 0.55], [0.66, 0.56, 0.42]][Math.floor(hs(3) * 3)];
-              mb.quad(P(fo(0.012), 0.55, z0), P(fo(0.012), 0.55, z1), P(fo(0.012), 3.1, z1), P(fo(0.012), 3.1, z0), V3.sc(wl, 0.42), 15, V3.sc(wl, 0.42), V3.sc(wl, 0.8), V3.sc(wl, 0.8));
+              mb.quad(P(fo(0.012), 0.55, z0), P(fo(0.012), 0.55, z1), P(fo(0.012), 3.1, z1), P(fo(0.012), 3.1, z0), V3.sc(wl, 0.42 * nk), 15, V3.sc(wl, 0.42 * nk), V3.sc(wl, 0.8 * nk), V3.sc(wl, 0.8 * nk));
               const GD = [[0.62, 0.12, 0.1], [0.75, 0.55, 0.12], [0.14, 0.38, 0.55], [0.2, 0.45, 0.2], [0.7, 0.68, 0.62], [0.55, 0.3, 0.14], [0.5, 0.2, 0.42]], n = Math.max(3, Math.floor(zw / 0.42));
               for (let sh = 0; sh < 3; sh++) { const y0 = 0.72 + sh * 0.66; mb.quad(P(fo(0.018), y0 - 0.05, z0 + 0.06), P(fo(0.018), y0 - 0.05, z1 - 0.06), P(fo(0.018), y0, z1 - 0.06), P(fo(0.018), y0, z0 + 0.06), [0.2, 0.15, 0.1], 15);
-                for (let g = 0; g < n; g++) { if (hs(20 + sh * 11 + g) < 0.16) continue; const za = z0 + 0.1 + (zw - 0.2) * g / n, zb = za + (zw - 0.2) / n * (0.55 + 0.35 * hs(50 + g + sh)), hg = 0.2 + 0.3 * hs(70 + g * 3 + sh), cg = V3.lerp(V3.sc(GD[Math.floor(hs(90 + g + sh * 5) * 7)], 0.68), [0.34, 0.28, 0.2], 0.28);
+                for (let g = 0; g < n; g++) { if (hs(20 + sh * 11 + g) < 0.16) continue; const za = z0 + 0.1 + (zw - 0.2) * g / n, zb = za + (zw - 0.2) / n * (0.55 + 0.35 * hs(50 + g + sh)), hg = 0.2 + 0.3 * hs(70 + g * 3 + sh), cg = V3.lerp(V3.sc(GD[Math.floor(hs(90 + g + sh * 5) * 7)], 0.68), [0.34, 0.28, 0.2], 0.28).map(v => v * (nk + (1 - nk) * 0.12));
                   mb.quad(P(fo(0.022), y0, za), P(fo(0.022), y0, zb), P(fo(0.022), y0 + hg, zb), P(fo(0.022), y0 + hg, za), cg, 15); } } } }
-          const lp = P(fx + front * 0.005, 2.9, (z0 + z1) / 2); mb.box(lp[0], lp[1], lp[2], 0.02, 0.08, (z1 - z0) * 0.8, V3.sc(sc, 0.5), 2, yaw);
+          const lp = P(fx + front * 0.005, 2.9, (z0 + z1) / 2); mb.box(lp[0], lp[1], lp[2], 0.02, 0.08, (z1 - z0) * 0.8, V3.sc(sc, 0.5 * nk), 2, yaw);
           const kb = P(fx + front * 0.03, 0.0, (z0 + z1) / 2); mb.box(kb[0], kb[1], kb[2], 0.08, 0.55, z1 - z0, [0.3, 0.3, 0.31], 18, yaw);
         }
         const pm = P(front * (hx + 0.1), 0.4, -hz + 1.2 + k * pw); mb.box(pm[0], pm[1], pm[2], 0.12, 2.85, 0.18, [0.08, 0.08, 0.09], 4, yaw);
@@ -7301,6 +7334,21 @@ function buildTrack(def, quality) {
         const F = 3.05 * f; mb.quad(P(F, 0.6, -0.55), P(F, 0.6, 0.55), P(F, 2.8, 0.55), P(F, 2.8, -0.55), [0.05, 0.27, 0.5], 0); for (const z of [-2.5, 2.5]) { mb.quad(P(F, 1.5, z - 0.62), P(F, 1.5, z + 0.62), P(F, 2.7, z + 0.62), P(F, 2.7, z - 0.62), WT, 0); mb.quad(P(F + 0.02 * f, 1.6, z - 0.5), P(F + 0.02 * f, 1.6, z + 0.5), P(F + 0.02 * f, 2.6, z + 0.5), P(F + 0.02 * f, 2.6, z - 0.5), def.env.rain || def.env.night ? [1, 0.68, 0.3] : [0.1, 0.14, 0.18], def.env.rain || def.env.night ? 15 : 0); } const h = P(-1.3, 4, 2.4); mb.box(h[0], h[1], h[2], 0.7, 2.2, 0.7, [0.5, 0.45, 0.4], 17, hd[i]); });
       scatter(9, 7, 11, 3.5, 300, (p, i, side, k, mb) => { const P = localP(p[0], p[1], p[2], hd[i]); for (let l = 0; l < 3; l++) for (let q = 0; q < 4 - l; q++) { const x = (q - (3 - l) / 2) * 0.62, y = 0.28 + l * 0.52; bar(mb, P(x, y, -2.1), P(x, y, 2.1), 0.3, [0.34, 0.22, 0.13], 0, 0.29, 8); for (const e of [-2.11, 2.11]) for (let a = 0; a < 8; a++) { const a0 = a * 0.7854, a1 = a0 + 0.7854; mb.tri(P(x, y, e), P(x + Math.cos(a0) * 0.29, y + Math.sin(a0) * 0.29, e), P(x + Math.cos(a1) * 0.29, y + Math.sin(a1) * 0.29, e), [0.78, 0.58, 0.36], 0); } } });
     }
+    if (theme === 'city') {   // V347 — la ville en fête : guirlandes, barrières et public, colonnes d'affiches lumineuses
+      const night = !!def.env.night, clear = i => !inTun(i, 6) && !inTun((i + N) % N, 6), POL = [0.2, 0.21, 0.23], y0 = 0.18;
+      for (let i = 32, g = 0; i < N - 24; i += 48, g++) { if (!clear(i)) continue; const mb = ch(rk(i)), a = pos(i, -(W + 3.75), y0), b = pos(i, W + 3.75, y0), H = 8.2; for (const q of [a, b]) { bar(mb, q, [q[0], q[1] + H, q[2]], 0.06, POL, 4, 0.04, 6); mb.cyl(q[0], q[1], q[2], 0.13, 0.35, 8, POL, 4); mb.box(q[0], q[1] + H, q[2], 0.16, 0.16, 0.16, [0.8, 0.62, 0.2], 4); }
+        const n = Math.round((2 * W + 7.5) / 0.62), at = (t, dz) => { const q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + H - 1.35 * 4 * t * (1 - t), lerp(a[2], b[2], t)]; return [q[0] + tx[i] * dz, q[1], q[2] + tz[i] * dz]; };
+        for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, A = at(t0, 0), B = at(t1, 0); bar(mb, A, B, 0.012, POL, 0, 0.012, 3);
+          const L0 = at(t0 + 0.12 / n, 0), L1 = at(t1 - 0.12 / n, 0), sw = 0.1 * Math.sin(k * 1.7 + g), M1 = at((t0 + t1) / 2, sw); M1[1] -= 0.62; mb.tri(L0, L1, M1, k % 2 ? RD : WT, 0);
+          if (night && k % 2 === 0) mb.box(A[0], A[1] - 0.16, A[2], 0.24, 0.26, 0.24, [[1, 0.8, 0.42], [1, 0.3, 0.2], [0.35, 0.85, 1]][(k >> 1) % 3], 15); } }
+      for (let i = 48, g = 0; i < N - 40; i += 48, g++) { const side = g % 2 ? 1 : -1; if (!clear(i)) continue; const mb = ch(rk(i)), ST = [0.62, 0.64, 0.67], d = side * (W + 0.75);
+        for (let q = -2; q < 2; q++) { const u = al => posT(i, d, y0, (q + al) * 2.3); const A = u(0.04), B = u(0.96), up = (p2, y) => [p2[0], p2[1] + y, p2[2]]; for (const y of [0.18, 1.08]) bar(mb, up(A, y), up(B, y), 0.022, ST, 4, 0.022, 5); for (const e of [A, B]) bar(mb, e, up(e, 1.08), 0.022, ST, 4, 0.022, 5); for (let k = 1; k < 12; k++) { const e = u(0.04 + 0.92 * k / 12); bar(mb, up(e, 0.18), up(e, 1.08), 0.009, ST, 4, 0.009, 3); } }
+        const ms = T.mspots || (T.mspots = []); for (let k = 0; k < 6; k++) { const h = hr(i * 3 + k * 1.7), al = (k - 2.5) * 1.5 + (h - 0.5) * 0.5, p2 = posT(i, side * (W + 1.55 + (k % 2) * 0.75 + h * 0.2), y0, al); ms.push({ x: p2[0], y: p2[1], z: p2[2], fx: -rx[i] * side, fz: -rz[i] * side }); } }
+      const AF = [['TUNISIE', RD], ['CAFE', [0.36, 0.19, 0.08]], ['JOUD', [0.05, 0.24, 0.5]], ['MEDINA', [0.06, 0.42, 0.44]], ['SEDDIK', [0.08, 0.08, 0.1]]];
+      for (let i = 20, g = 0; i < N - 20; i += 80, g++) { const side = g % 2 ? 1 : -1; if (!clear(i)) continue; const mb = ch(rk(i)), c = pos(i, side * (W + 3), y0), A = AF[g % 5], P = localP(c[0], c[1], c[2], hd[i]); mb.box(c[0], c[1], c[2], 0.16, 0.62, 0.12, POL, 4, hd[i]); mb.box(c[0], c[1] + 0.6, c[2], 1.34, 2.0, 0.2, [0.12, 0.13, 0.14], 4, hd[i]);
+        for (const e of [-1, 1]) { const z = e * 0.106, F = (x, y) => P(x * e, y, z), m = night ? 15 : 0, bc = night ? V3.sc(A[1], 1.25) : A[1]; mb.quad(F(-0.6, 0.68), F(0.6, 0.68), F(0.6, 2.52), F(-0.6, 2.52), bc, m); const z2 = e * 0.11, F2 = (x, y) => P(x * e, y, z2); mb.quad(F2(-0.6, 0.68), F2(0.6, 0.68), F2(0.6, 1.0), F2(-0.6, 1.0), WT, m); for (let k = 0; k < 16; k++) { const a0 = k / 16 * 6.2832, a1 = (k + 1) / 16 * 6.2832; mb.tri(F2(0, 1.42), F2(Math.cos(a0) * 0.3, 1.42 + Math.sin(a0) * 0.3), F2(Math.cos(a1) * 0.3, 1.42 + Math.sin(a1) * 0.3), [0.98, 0.78, 0.24], m); }
+          const px = Math.min(0.036, 1.08 / (A[0].length * 6)), O = P(-A[0].length * 3 * px * e, 2.02, e * 0.114), X = P(1, 0, 0), X0 = P(0, 0, 0); textQuads(mb, A[0], O, [(X[0] - X0[0]) * e, 0, (X[2] - X0[2]) * e], [0, 1, 0], px, WT, m); } }
+    }
     if (theme === 'port') {
       const ins = T.inSide, YL = [0.95, 0.72, 0.08];
       // lampadaires de quai, lignes jaunes, balises et cheminement
@@ -7320,6 +7368,7 @@ function buildTrack(def, quality) {
     for (const l of T.lamps) { const k = gk(Math.floor(l.p[0] / LC), Math.floor(l.p[2] / LC)); let a = LG.get(k); if (!a) { a = []; LG.set(k, a); } a.push(l); }
     const R2 = 60 * 60;
     for (const [key, mb] of chunks) {
+      if (key[0] === 'D' || key[0] === 'F') { const q = mb.a; for (let v = 0; v < q.length; v += STRIDE) if (q[v + 9] > 19.5 && q[v + 9] < 20.5) q[v + 10] = Math.max(q[v + 10], 0.3); }
       if (key === 'always' || key[0] === 'G' || key[0] === 'D' || key[0] === 'F') continue;
       const a = mb.a;
       for (let v = 0; v < a.length; v += STRIDE) {
@@ -7333,7 +7382,7 @@ function buildTrack(def, quality) {
             sum += (1 / (1 + d2 * kq) - 1 / (1 + lr * lr * kq)) * (0.35 + 0.65 * fac) * (l.k || (l.c[2] > 0.5 ? 1.3 : 1)) * (0.15 + 0.85 * dn);
           }
         }
-        a[v + 10] = Math.min(1.6, sum);
+        a[v + 10] = Math.min(1.6, a[v + 9] > 19.5 && a[v + 9] < 20.5 ? Math.max(sum, 0.34) : sum);   // V347 — les feuillages gardent un reflet de la ville
       }
     }
   }
@@ -10039,7 +10088,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V346';
+const GAME_VERSION = 'V347';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15054,9 +15103,14 @@ body.final-lap #h-lap{color:#ffd24a}
         else if (cyc && u > 0.38 && u < 0.5) mode = 2;
         if (mode === 1) { const f = 0.7 + r / 500; CC[k] = 30 * f; CC[k + 1] = 31 * f; CC[k + 2] = 35 * f; } else if (mode === 2) { CC[k] = 226; CC[k + 1] = 226; CC[k + 2] = 222; } }
     }
+    // V347 — casque : visière miroir bleutée, bande blanche et rouge, coque vernie
+    const HM = new Uint8Array(n); { const Q = POSES[pose] || POSES.car; let top = 0, cx = 0, cz = 0, cn = 0; for (let i = 0; i < n; i++) if (Math.abs(P[i * 3]) < 140 && P[i * 3 + 1] > top && Math.abs(P[i * 3 + 2] / 1000 - Q.head[2]) < 0.45) top = P[i * 3 + 1];
+      for (let i = 0; i < n; i++) if (P[i * 3 + 1] > top - 160 && Math.abs(P[i * 3]) < 160 && Math.abs(P[i * 3 + 2] / 1000 - Q.head[2]) < 0.45) { cx += P[i * 3]; cz += P[i * 3 + 2]; cn++; } if (cn) { cx /= cn; cz /= cn; if (CC === C) CC = new Uint8Array(C); }
+      if (cn && !Q.cyc) for (let i = 0; i < n; i++) { const k = i * 3, x = P[k] - cx, y = P[k + 1] - (top - 130), z = P[k + 2] - cz; if (y < -125 || Math.hypot(x, y, z) > 215 || C[k] + C[k + 1] + C[k + 2] > 330) continue;
+        const l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1, nz = N[k + 2] / l; HM[i] = 1; if (nz > 0.3 && y > -42 && y < 48) { CC[k] = 26; CC[k + 1] = 58; CC[k + 2] = 104; HM[i] = 2; } else if (Math.abs(x) < 17 && y > 20) { CC[k] = CC[k + 1] = CC[k + 2] = 232; } else if (Math.abs(x) < 36 && y > 20) { CC[k] = 205; CC[k + 1] = 18; CC[k + 2] = 26; } } }
     const mb = new MB(), A = mb.a;
-    for (let t = 0; t < I.length; t++) { const i = I[t], k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
-      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, CC[k] / 255, CC[k + 1] / 255, CC[k + 2] / 255, 0, 0); }
+    for (let t = 0; t < I.length; t++) { const i = I[t], k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1, t0 = t - t % 3, mt = HM[I[t0]] === 2 && HM[I[t0 + 1]] === 2 && HM[I[t0 + 2]] === 2 ? 4 : 0;
+      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, CC[k] / 255, CC[k + 1] / 255, CC[k + 2] / 255, mt, 0); }
     return R.upload(mb);
   }
   window.SJPilot = { ready: () => !!PJ.data, get: (pose) => { if (!PJ.data || !PJ.data.poses[pose]) return null; return PJ.mesh[pose] || (PJ.mesh[pose] = build(pose)); },
@@ -16023,6 +16077,19 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
       if (!J.snd && J.d > -70) { J.snd = true; if (AU.on && AU.ctx) { const t = AU.ctx.currentTime; AU.noise(t, 'lowpass', 700, 0.16, 2.6); AU.noise(t + 0.25, 'bandpass', 1500, 0.035, 1.8); } }
     } catch (e) { } return r; };
   window.SJJets = { J, draw() { if (!J.on) return; const m = J.m || (J.m = build()); for (const M of J.M) R.draw(m, M); } };
+})()</script>
+<script>(()=>{
+/* V347 — assaut final : dans le dernier tiers du dernier tour, les deux rivaux les plus proches lâchent toute leur nitro.
+   Flammes bleues, sifflement, accélération brève. Jamais en ligne. Aucun texte à l'écran. */
+  const orig = window.updateGame, Q = [0, 0, 0]; if (typeof orig !== 'function') return; const S = { cars: null, l: null, t: 0, done: false };
+  window.updateGame = function (dt) { const r = orig.apply(this, arguments);
+    try { const g = G.cfg, p = G.player; if (S.cars !== G.cars) { S.cars = G.cars; S.l = null; S.done = false; }
+      if (!dt || S.done || !g || !p || !G.T || g.mode !== 'race' || g.online || G.state !== 'race') return r; const L = G.T.L, laps = g.laps || 1;
+      if (!S.l) { if (p.progress < (laps - 0.34) * L) return r; const c2 = G.cars.filter(c => c.kind === 'ai' && !c.wreck && !c.finished && c.model && !c.model.cyc && Math.abs(c.progress - p.progress) < 90).sort((a, b) => Math.abs(a.progress - p.progress) - Math.abs(b.progress - p.progress)).slice(0, 2); if (!c2.length) return r; S.l = c2.map((c, k) => ({ c, v: Math.max(c.v, 20) * 1.1, d: k * 0.8 })); S.t = 0; if (AU.on && AU.ctx) AU.noise(AU.ctx.currentTime, 'bandpass', 2400, 0.03, 1.6); }
+      S.t += dt; if (S.t > 4.8) { S.done = true; return r; }
+      for (const q of S.l) { const t = S.t - q.d, c = q.c; if (t < 0 || t > 3.6 || c.wreck || c.brake) continue; if (c.v > 12 && c.v < q.v) { const f = Math.min(q.v / c.v, 1 + dt * 0.16); c.v *= f; c.vx *= f; c.vz *= f; }
+        const M = carMatrix(c), b = c.model.bike, hl = (c.model.L || 4.2) / 2; for (const sx of b ? [0.12] : [-0.42, 0.42]) { localToWorld(M, sx, b ? 0.5 : 0.34, -hl - 0.1, Q); for (let j = 0; j < 2; j++) G.glow.emit(Q[0], Q[1], Q[2], c.vx * 0.86 + (Math.random() - 0.5) * 0.8, 0.2 + Math.random() * 0.4, c.vz * 0.86 + (Math.random() - 0.5) * 0.8, 0.1 + Math.random() * 0.06, b ? 0.2 : 0.32, -0.6, 0.22, 0.5 + Math.random() * 0.25, 1, 0.9, 0.4, 0); } }
+    } catch (e) { } return r; };
 })()</script>
 </body>
 </html>

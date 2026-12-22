@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V350 — Portes de ville, aqueducs romains, viaduc et petit train rouge
+
+- `T.cross` : un ouvrage enjambe la route sur chaque circuit sauf le port. Porte au nom de la ville (désert, côte, villes), aqueduc (sites romains, Carthage), viaduc (montagne, forêt, Gafsa).
+- Train : il franchit le viaduc à l'approche du joueur, avec sifflet et vapeur.
+- Colonnades sur les sites romains, phare détaillé, supporters en haut des portes et des aqueducs.
+- Pilote qui regarde vers la corde, bandes de couleur sur les pneus.
+- `bakeLamps` : éclairage de nuit sorti de `buildTrack`, plus rapide. Bandeaux « LIVE » et « FINAL LAP » retirés pendant la course.
+
 ## V349 — Façades retournées, vraies villes de jour, tifo, copilotes, départ plus fluide
 
 - Correction : maisons de la côte et entrepôts du port tournaient le dos à la route.

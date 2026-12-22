@@ -21,8 +21,8 @@ function ripples(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;if
   ctx.save();ctx.lineCap='round';const ca=Math.cos(ang),sa=Math.sin(ang);
   for(let gy=Math.floor(V.y0/G)*G;gy<V.y1;gy+=G)for(let gx=Math.floor(V.x0/G)*G;gx<V.x1;gx+=G){const cx=gx+G/2,cy=gy+G/2;if(!sandOK(cx,cy))continue;const h=hh(gx/G|0,gy/G|0);
     for(let k=0;k<4;k++){const off=((k*20+wind+h*20)%G)-G/2,px=cx-sa*off,py=cy+ca*off,L=26+h*18;const x0=px-ca*L,y0=py-sa*L,x1=px+ca*L,y1=py+sa*L,bend=5+h*5;
-      const fade=1-Math.abs(off)/(G/2);ctx.strokeStyle='rgba(120,85,45,'+((night?.06:.17+s*.08)*fade).toFixed(3)+')';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(px+sa*bend,py-ca*bend,x1,y1);ctx.stroke();
-      ctx.strokeStyle='rgba(255,240,205,'+((night?.04:.2)*fade).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0-sa*1.6,y0+ca*1.6);ctx.quadraticCurveTo(px+sa*(bend-1.6),py-ca*(bend-1.6),x1-sa*1.6,y1+ca*1.6);ctx.stroke()}}
+      const fade=1-Math.abs(off)/(G/2);ctx.strokeStyle='rgba(120,85,45,'+((night?.06:.1+s*.06)*fade).toFixed(3)+')';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(px+sa*bend,py-ca*bend,x1,y1);ctx.stroke();
+      ctx.strokeStyle='rgba(255,240,205,'+((night?.04:.1)*fade).toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0-sa*1.6,y0+ca*1.6);ctx.quadraticCurveTo(px+sa*(bend-1.6),py-ca*(bend-1.6),x1-sa*1.6,y1+ca*1.6);ctx.stroke()}}
   ctx.restore()}
 {const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{lure();lands()}catch(e){}return r}}
 {const _d=drawScorches;drawScorches=function(){try{ripples()}catch(e){}const r=_d.apply(this,arguments);try{landRing()}catch(e){}return r}}

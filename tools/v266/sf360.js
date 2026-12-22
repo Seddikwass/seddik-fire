@@ -10,7 +10,7 @@ function loot(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;const
     ctx.globalAlpha=(nt?.7:.65)*(.6+.15*r);ctx.drawImage(glow(c),it.x-R,it.y-R*.8,R*2,R*1.6);const ph=(TIME*.8+(it.ph||0))%1;ctx.globalAlpha=(1-ph)*(nt?.8:.7);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(it.x,it.y,12+ph*22,9+ph*16,0,0,TAU);ctx.stroke()}
   ctx.restore()}
 function beams(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;const nt=stats.tod==='night';ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
-  for(const it of items){if(!it.alive)continue;const r=rar(it);if(r<2||!vis(it.x,it.y,90))continue;const c=RC[r],z=70+r*20,sc=1+PK*z,x2=cam.x+(it.x-cam.x)*sc,y2=cam.y+(it.y-cam.y)*sc+PTY*z,pu=.7+.3*Math.sin(TIME*2.4+(it.ph||0));
+  for(const it of items){if(!it.alive)continue;const r=rar(it);if(r<2||!vis(it.x,it.y,90))continue;const _b=bldAt(it.x,it.y);if(_b&&!(_b.al<.5))continue;const c=RC[r],z=70+r*20,sc=1+PK*z,x2=cam.x+(it.x-cam.x)*sc,y2=cam.y+(it.y-cam.y)*sc+PTY*z,pu=.7+.3*Math.sin(TIME*2.4+(it.ph||0));
     const g=ctx.createLinearGradient(it.x,it.y,x2,y2);g.addColorStop(0,c+'cc');g.addColorStop(1,c+'00');ctx.strokeStyle=g;ctx.globalAlpha=(nt?.8:.7)*pu;
     ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(x2,y2);ctx.stroke();ctx.lineWidth=3.2;ctx.globalAlpha=(nt?1:.8)*pu;ctx.strokeStyle=g;ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(x2,y2);ctx.stroke();
     if(Math.random()<.04&&parts.length<480)parts.push({x:it.x+rand(-6,6),y:it.y+rand(-4,4),vx:0,vy:-rand(14,26),l:1.1,m:1.1,s:rand(1.2,2),c:c,g:0})}

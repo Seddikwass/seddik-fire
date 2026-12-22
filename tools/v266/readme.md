@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.74 — Image nette et armurerie
+- 16 armes entièrement redessinées (acier, bois veiné, lunettes, chargeurs) : dans les mains, au sol et dans l’interface.
+- Carte « nouvelle arme » au ramassage, avec la couleur de rareté.
+- Image plus nette : effet de lueur réservé à la nuit, résolution moyenne plus haute, couleurs de jour sans voile jaune.
+- Décors remis à leur place : plus de parasols en forêt ou au désert, plus de linge sur les bases militaires et les sociétés, plus d’herbe sur les routes et les places.
+- Sable plus propre ; plus de colonne de lumière à travers un toit fermé.
+
 ## v3.72 — Action et suspense
 - Tireurs d’élite qui te visent : laser rouge, point rouge sur toi, reflet de lunette qui scintille, petit « bip » d’alerte, et flèche « SNIPER » au bord de l’écran s’ils sont hors champ.
 - Rayons de soleil qui traversent les arbres en forêt (jour et coucher de soleil).

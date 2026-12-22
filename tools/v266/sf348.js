@@ -7,10 +7,10 @@ const COL=[['#e8493a','#fff4e6'],['#2f7fd8','#ffffff'],['#f2b632','#ffffff'],['#
 const TWC=['#e63946','#457b9d','#f4a261','#2a9d8f','#e9c46a','#8e44ad','#ff6b6b'];
 function roadNear(x,y,m){if(typeof roads==='undefined')return false;for(const r of roads)for(let i=1;i<r.length;i++){const[ax,ay]=r[i-1],[bx,by]=r[i],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;let t=((x-ax)*dx+(y-ay)*dy)/L;t=t<0?0:t>1?1:t;if(Math.hypot(ax+dx*t-x,ay+dy*t-y)<m)return true}return false}
 function treeNear(x,y,m){for(const t of trees)if(Math.abs(t.x-x)<m+t.r&&Math.abs(t.y-y)<m+t.r&&Math.hypot(t.x-x,t.y-y)<m+t.r*.6)return true;return false}
-function build(){B.g=[];B.tw=[];B.ball=[];let n=0;seed=(String(MAP.id).split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646)+1;
+function build(){B.g=[];B.tw=[];B.ball=[];const th=mapTheme();if(th==='desert'||th==='wood')return;let n=0;seed=(String(MAP.id).split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646)+1;
   for(let y=150;y<WS-150;y+=64)for(let x=150;x<WS-150;x+=64){const px=x+(rnd()-.5)*30,py=y+(rnd()-.5)*30;if(rnd()>.42)continue;if(isWater(px,py))continue;
     let nx=0,ny=0,near=false,hit=false;for(let i=0;i<8;i++){const a=i*TAU/8,c=Math.cos(a),s=Math.sin(a);if(isWater(px+c*30,py+s*30)){near=true;break}if(isWater(px+c*70,py+s*70)||isWater(px+c*115,py+s*115)){hit=true;nx+=c;ny+=s}}
-    if(near||!hit)continue;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+    if(near||!hit)continue;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;if(!isWater(px+nx*240,py+ny*240)||!isWater(px+nx*420,py+ny*420))continue;
     if((self.SFCO||[]).some(o=>px>o.px-30&&px<o.px+o.pw+30&&py>o.py-30&&py<o.py+o.ph+30))continue;if(bldAt(px,py)||bldAt(px-nx*30,py-ny*30)||roadNear(px,py,46)||treeNear(px,py,26))continue;
     if(B.g.some(g=>Math.hypot(g.x-px,g.y-py)<95))continue;
     const life=n%9===4&&B.g.filter(g=>g.life).length<3;

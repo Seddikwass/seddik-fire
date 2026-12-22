@@ -1,0 +1,3 @@
+/* ===== v3.73 — Armes détaillées dans l'interface ===== */
+.slot .gi{height:34px;max-width:66%;opacity:1;margin:-3px 0 -5px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.slot.on .gi{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--tc) 70%,transparent)) drop-shadow(0 2px 2px rgba(0,0,0,.6))}

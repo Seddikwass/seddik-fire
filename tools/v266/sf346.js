@@ -8,11 +8,11 @@ function grade(){let el=document.getElementById('sfGrade');if(!el){el=document.c
   const set=c=>{el.className=c;document.body.dataset.sfg=c};
   const play=game.mode==='play'||game.mode==='paused';if(!play||!on()){set('');return}
   const night=stats.tod==='night',s=SUNK||0,rain=document.body.classList.contains('sfRain');set('on '+(night?'night':s>.55?'gold':'day')+(rain?' rain':''))}
-function bloom(){if(!on()||!supports()||(game.mode!=='play'&&game.mode!=='paused'))return;const src=ctx.canvas,W=Math.max(64,src.width>>3),H=Math.max(36,src.height>>3);
+function bloom(){if(!on()||!supports()||(game.mode!=='play'&&game.mode!=='paused')||stats.tod!=='night')return;const src=ctx.canvas,W=Math.max(64,src.width>>3),H=Math.max(36,src.height>>3);
   if(!BL.cv){BL.cv=document.createElement('canvas');BL.g=BL.cv.getContext('2d')}if(BL.cv.width!==W||BL.cv.height!==H){BL.cv.width=W;BL.cv.height=H}
-  const night=stats.tod==='night',s=SUNK||0;BL.f++;if(BL.f%2===0){const g=BL.g;g.globalCompositeOperation='copy';g.filter=night?'brightness(.9) contrast(4.2) saturate(1.5) blur(2px)':'brightness(.85) contrast(4) saturate(1.3) blur(2px)';g.drawImage(src,0,0,W,H);g.filter='none'}
+  const night=stats.tod==='night',s=SUNK||0;BL.f++;if(BL.f%5===1){const g=BL.g;g.globalCompositeOperation='copy';g.filter=night?'brightness(.9) contrast(4.2) saturate(1.5) blur(2px)':'brightness(.85) contrast(4) saturate(1.3) blur(2px)';g.drawImage(src,0,0,W,H);g.filter='none'}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='screen';ctx.globalAlpha=night?.32:(.09+.08*s);ctx.imageSmoothingEnabled=true;ctx.drawImage(BL.cv,0,0,src.width,src.height);ctx.restore()}
-function flare(){if(!on()||stats.tod==='night'||document.body.classList.contains('sfRain')||(game.mode!=='play'&&game.mode!=='paused'))return;const s=SUNK||0,src=ctx.canvas,W=src.width,H=src.height,k=.25+.75*s;
+function flare(){if(!on()||stats.tod==='night'||document.body.classList.contains('sfRain')||(game.mode!=='play'&&game.mode!=='paused'))return;const s=SUNK||0,src=ctx.canvas,W=src.width,H=src.height,k=.08+.92*s;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='screen';const sx=-W*.05,sy=-H*.12,R=Math.max(W,H)*.75;
   const g=ctx.createRadialGradient(sx,sy,0,sx,sy,R);g.addColorStop(0,'rgba(255,214,150,'+(.3*k)+')');g.addColorStop(.35,'rgba(255,170,90,'+(.14*k)+')');g.addColorStop(1,'rgba(255,150,80,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   /* (v3.66) reflets de lentille retirés : ils faisaient des bulles blanches sur la carte */

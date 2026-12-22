@@ -1,0 +1,11 @@
+/* ===== v3.80 — Armes évolutives ===== */
+.slot .gi.ev1{filter:sepia(1) hue-rotate(170deg) saturate(3.2) brightness(1.15) drop-shadow(0 0 5px #4fb0ff)!important}
+.slot .gi.ev2{filter:sepia(1) hue-rotate(-8deg) saturate(4) brightness(1.25) drop-shadow(0 0 6px #ffc93a)!important}
+#sfEvo{position:fixed;left:50%;top:20%;transform:translate(-50%,-14px) scale(.9);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:12px;padding:6px 18px 6px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(8,12,20,.9),rgba(8,12,20,.62));border:1px solid var(--ev);box-shadow:0 0 26px -4px var(--ev);--ev:#4fb0ff}
+#sfEvo.l2{--ev:#ffc93a}
+#sfEvo img{height:40px;filter:drop-shadow(0 0 8px var(--ev))}
+#sfEvo span{display:flex;flex-direction:column}
+#sfEvo small{font:800 9px system-ui,sans-serif;letter-spacing:.12em;color:var(--ev)}
+#sfEvo b{font:900 italic 17px system-ui,sans-serif;color:#fff;white-space:nowrap}
+#sfEvo.on{animation:sfEvo 3s ease both}
+@keyframes sfEvo{0%{opacity:0;transform:translate(-50%,-14px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1.06)}16%{transform:translate(-50%,0) scale(1)}84%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(.98)}}

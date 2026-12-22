@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.80 — Intérieurs en 3D et armes évolutives
+- Mobilier 3D dans les maisons, magasins, centre commercial, cafés, hôtels, casernes, commissariats, bureaux, fermes et entrepôts ; images des intérieurs plus nettes.
+- Fontaines, sacs de sable, radars tournants et canons antiaériens sur les bases, hélicoptères sur les immeubles à héliport.
+- Armes évolutives : 2 éliminations avec la même arme = acier bleu, 4 = or, avec balles de la même couleur.
+
 ## v3.79 — Souk, port et remparts en 3D
 - Souks : 8 sortes d'étals (agrumes, épices, dattes, légumes, poteries, tissus, poissons, cuivres), kilims, sacs d'épices, poteries.
 - Médinas : murailles de pierre à créneaux, tours rondes ; silos métalliques.

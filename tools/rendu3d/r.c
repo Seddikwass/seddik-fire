@@ -247,7 +247,28 @@ static void life2(void){AO_=calloc(2048*2048,4);AX=AY=AH=0;JF=fopen("home.json",
  CELL("co",24,54,5,.62f,T,coucht());CELL("te",28,28,5,.6f,T,teat());CELL("tv",48,13,5,.6f,T,tele());CELL("nu",14,14,5,.6f,T,nuit());CELL("ar",47,16,5,.6f,T,armo());CELL("fr",23,24,5,.6f,T,frig());CELL("di",46,24,5,.6f,T,dine());CELL("wc",14,20,5,.6f,T,wc());CELL("do",28,28,5,.6f,T,douche());CELL("la",20,14,5,.6f,T,lava());CELL("vf",40,16,5,.58f,T2,vitf());CELL("ca",45,19,5,.6f,T,caisse());CELL("ch",18,22,5,.6f,T,chich());CELL("cs",20,11,5,.62f,T,casier());CELL("rt",60,13,5,.7f,T,ratel());CELL("mu",14,10,5,.62f,T,muni());CELL("fn",27,17,5,.62f,T,foin());CELL("tr",50,34,5,.62f,T,trac());CELL("sh",55,22,4,.66f,SUN,sac(0));CELL("sv",22,55,4,.66f,SUN,sac(1));
  for(int i=0;i<3;i++){sd=i*7+3;sprintf(b,"pl%d",i);CELL(b,26,26,5,.62f,T,leafpot(0,0,12,i==1));}
  fputc('}',JF);fclose(JF);save("home.raw",AO_,2048,AY+AH);}
-int main(int ac,char**av){int SS=3;if(strchr(av[1],'l'))life();if(strchr(av[1],'h'))life2();
+
+/* ---------- matieres du sol, raccord parfait (v3.81) ---------- */
+#define PER 256.f
+static float ph_(float x,float y,int p){int i=floorf(x),j=floorf(y);float u=x-i,w=y-j;u=u*u*(3-2*u);w=w*w*(3-2*w);
+#define HP(a,b) hsh((((a)%p)+p)%p+p*7,(((b)%p)+p)%p)
+ return (HP(i,j)*(1-u)+HP(i+1,j)*u)*(1-w)+(HP(i,j+1)*(1-u)+HP(i+1,j+1)*u)*w;}
+static float pf(float x,float y,int p){float v=0,a=.5f,q=0;for(int o=0;o<4;o++){v+=a*ph_(x/PER*p,y/PER*p,p);q+=a;a*=.5f;p*=2;}return v/q;}
+static float (*HF)(float,float,V*);
+static float hSand(float x,float y,V*c){float w=pf(x,y,3)*30+pf(x,y,8)*9;float r=sinf((x*.35f+y*.94f+w)*2*PI/8.f);float m=cl(pf(x,y,4)*2.6f-.7f,0,1);float k=.46f+.09f*(pf(x,y,64)-.5f)*2+.1f*(hsh((int)(x*3+999),(int)(y*3+999))-.5f);*c=v(k,k,k);return pf(x,y,4)*7+(1-fabsf(r))*1.0f*m+pf(x,y,40)*.8f;}
+static float hSoil(float x,float y,V*c){float f=pf(x,y,10),g=pf(x,y,34);float cr=fabsf(pf(x,y,13)-.5f);float k=.34f+.3f*(pf(x,y,24)-.5f)+.12f*(hsh((int)(x*3+999),(int)(y*3+999))-.5f);float z=f*5+g*2.2f+pf(x,y,90)*.9f;if(cr<.012f&&pf(x+90,y,5)>.5f){z-=1;k*=.55f;}*c=v(k,k,k);return z;}
+static float hAsph(float x,float y,V*c){float cr=fabsf(pf(x,y,7)-.5f),cr2=fabsf(pf(x+70,y+31,16)-.5f);float k=.2f+.05f*(pf(x,y,5)-.5f)*2+.03f*(hsh((int)(x*4+999),(int)(y*4+999))-.5f);float z=pf(x,y,6)*1.2f;(void)cr;(void)cr2;*c=v(k,k,k);return z;}
+static float hConc(float x,float y,V*c){float cr=fabsf(pf(x+13,y+7,6)-.5f);float k=.42f+.1f*(pf(x,y,7)-.5f)*2+.06f*(pf(x,y,40)-.5f)*2+.06f*(hsh((int)(x*4+999),(int)(y*4+999))-.5f);float z=pf(x,y,30)*.7f+pf(x,y,8);(void)cr;*c=v(k,k,k);return z;}
+static float hGr(float x,float y,V*c){float k=.12f+.1f*pf(x,y,20);*c=v(k,k,k);return pf(x,y,6)*4;}
+static void field(void){float e=.25f;V d;for(int y=0;y<H;y++)for(int x=0;x<W;x++){float X=(x-W*.5f)/U+PER*2,Y=(y-H*.5f)/U+PER*2;V c;float z=HF(X,Y,&c);V n=nrm(v(-(HF(X+e,Y,&d)-HF(X-e,Y,&d))/(2*e),-(HF(X,Y+e,&d)-HF(X,Y-e,&d))/(2*e),1));put(x,y,z+6,c,n,0,0);}}
+#define WRAP(cx,cy) for(int _a=-1;_a<=1;_a++)for(int _b=-1;_b<=1;_b++){float X=(cx)+_a*PER,Y=(cy)+_b*PER;if(fabsf(X)>166||fabsf(Y)>166)continue;
+static void sol(int k){unsigned s0=k*91+7;sd=s0;V d;float (*F[5])(float,float,V*)={hSand,hGr,hSoil,hAsph,hConc};HF=F[k];field();
+ int np=k==0?170:k==2?900:k==3?42000:k==4?260:0;for(int i=0;i<np;i++){float x=RR(-128,128),y=RR(-128,128),r=k==3?RR(.35f,.8f):k==0?RR(.3f,1.1f):k==4?RR(.25f,.5f):RR(.35f,1.9f)*(R()<.12f?1.7f:1),a=R()*6.28f,q=RR(.6f,1);float g=k==3?RR(.14f,.42f):k==0?RR(.3f,.62f):RR(.26f,.6f);V c=v(g,g,g);float z=HF(x+PER*2,y+PER*2,&d)+6;WRAP(x,y) ell(v(X,Y,z+(k==3?-.12f:.1f)*r),v(cosf(a)*r,sinf(a)*r,0),v(-sinf(a)*r*q,cosf(a)*r*q,0),v(0,0,r*(k==3?.5f:.75f)),c,k==3?.25f:.05f,0);}}
+ if(k==1){for(int i=0;i<70000;i++){float x=RR(-128,128),y=RR(-128,128),dn=pf(x+PER*2,y+PER*2,9);if(R()>dn*2.2f-.1f)continue;float a=pf(x+PER*2+50,y+PER*2,5)*12+RR(-1.1f,1.1f),L=RR(3.2f,7.5f)*(.55f+dn),t=RR(.1f,1.0f);float z=HF(x+PER*2,y+PER*2,&d)+6;float g=RR(.22f,.5f)*(.7f+.5f*dn);V c=v(g,g,g);WRAP(x,y) leaf(v(X,Y,z+L*.4f*sinf(t)+dn*3),a,t,L*.6f,.3f,c,v(0,0,1),.45f,.35f);}}}
+ if(k==2)for(int i=0;i<420;i++){float x=RR(-128,128),y=RR(-128,128),a=R()*6.28f,L=RR(1,3.4f);float z=HF(x+PER*2,y+PER*2,&d)+7.4f;float g=RR(.5f,.75f);WRAP(x,y) leaf(v(X,Y,z),a,RR(-.1f,.2f),L,.28f,v(g,g,g),v(0,0,1),.4f,0);}}
+}
+static void ground4(void){unsigned char*o=calloc(640*640*5,4);for(int k=0;k<5;k++){init(1280,1280,4);sol(k);EX=.8f;shade(o+640*640*4*k,640,0,0,2,k==1?v(-.5f,-.6f,.62f):v(-.6f,-.66f,.42f),k==1);}FILE*f=fopen("sol.raw","wb");fwrite(o,1,640*640*20,f);fclose(f);}
+int main(int ac,char**av){int SS=3;if(strchr(av[1],'l'))life();if(strchr(av[1],'h'))life2();if(strchr(av[1],'g'))ground4();
  if(strchr(av[1],'t')){int S=288,ow=S*6,oh=S*7;unsigned char*o=calloc(ow*oh,4);for(int k=0;k<7;k++)for(int j=0;j<6;j++){init(S*SS,S*SS,S*SS*.5f/(k==5?1.03f:k==6?1.36f:1.0f));tree(k,j);EX=k==5?.5f:k==6?.62f:k==0?.62f:k==2?.8f:.6f;shade(o,ow,j*S,k*S,SS,SUN,1);}save("trees.raw",o,ow,oh);free(o);}
  if(strchr(av[1],'v')){int m[5][4]={{0,0,308,185},{310,0,258,174},{570,0,198,168},{770,0,357,207},{1129,0,337,218}};int K=2,ow=1468*K,oh=218*K;unsigned char*o=calloc(ow*oh,4);for(int t=0;t<5;t++){init(m[t][2]*K*SS,m[t][3]*K*SS,4*K*SS);crew(t);EX=.56f;shade(o,ow,m[t][0]*K,m[t][1]*K,SS,v(-.3f,-.38f,.87f),0);}save("veh.raw",o,ow,oh);free(o);}
  if(strchr(av[1],'p')){int K=2,ow=1536*K,oh=584*K;unsigned char*o=calloc(ow*oh,4);for(int c=0;c<3;c++)for(int k=0;k<4;k++){init(128*K*SS,128*K*SS,64*K*SS);rock(c,k);EX=.72f;shade(o,ow,(c*4+k)*128*K,0,SS,SUN,0);}

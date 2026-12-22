@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.82 — Sol HD, boss « Le Chacal » et mur de sable
+
+- **Sol HD (v3.81)** : cinq textures en relief (sable, herbe, terre, bitume, béton) calculées par `tools/rendu3d/r.c` puis `sol.py`, posées selon la couleur du terrain sur toutes les cartes ; couleurs moins saturées.
+- **Boss « Le Chacal »** : ennemi renforcé, une fois par partie en solo hors coupe, avec barre de vie, flèche de direction et butin légendaire.
+- **Mur de sable** : tempête qui traverse la carte (surtout au désert) et réduit la vision du joueur comme des ennemis.
+
 ## v3.80 — Intérieurs en 3D et armes évolutives
 - Mobilier 3D dans les maisons, magasins, centre commercial, cafés, hôtels, casernes, commissariats, bureaux, fermes et entrepôts ; images des intérieurs plus nettes.
 - Fontaines, sacs de sable, radars tournants et canons antiaériens sur les bases, hélicoptères sur les immeubles à héliport.

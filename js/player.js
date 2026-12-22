@@ -76,7 +76,7 @@ export class Player {
     this.lean = lerp(this.lean || 0, mc ? clamp(-turn / Math.max(dt, 1e-3) * this.moveSpeed * 0.012, -0.16, 0.16) : 0, Math.min(1, dt * 6));
     const strafe = this.aimYaw != null && ml > 0.1, hx = strafe ? mx : Math.sin(this.heading), hz = strafe ? mz : Math.cos(this.heading);
     this.pos.x += hx * this.moveSpeed * dt; this.pos.z += hz * this.moveSpeed * dt;
-    if (input.hit('Space') && this.grounded && !G.hud.dlg) { this.vy = 5.6; this.grounded = false; this.c.play(this.moveSpeed > 4 ? 'RunningJump' : 'Jump', 0.1, true); }
+    if (input.hit('Space') && this.grounded && !G.hud.dlg) { this.vy = 5.6; this.grounded = false; if (this.moveSpeed <= 4 && this.c.actions.JumpM) this.c.play('JumpM', 0.08, true, 1.9); else this.c.play(this.moveSpeed > 4 ? 'RunningJump' : 'Jump', 0.1, true); }
     this.vy -= 16 * dt; this.pos.y += this.vy * dt;
     W.colliders.resolve(this.pos, 0.35); W.clampBounds(this.pos, 0.35);
     // push out of vehicles
@@ -99,7 +99,7 @@ export class Player {
         const lx = mx * Math.cos(this.heading) - mz * Math.sin(this.heading);
         if (Math.abs(lx) > 0.55) { this.c.play(lx > 0 ? 'StrafeL' : 'StrafeR', 0.15); this.c.speed(Math.max(0.6, this.moveSpeed / 1.5)); strafed = true; }
       }
-      const cur = this.c.actions[this.c.anim], busy = ['Jump', 'RunningJump', 'Standing'].includes(this.c.anim) && cur && cur.isRunning();
+      const cur = this.c.actions[this.c.anim], busy = ['Jump', 'JumpM', 'RunningJump', 'Standing'].includes(this.c.anim) && cur && cur.isRunning() && !(this.c.anim === 'JumpM' && (cur.time > cur.getClip().duration * 0.62 || (this.grounded && this.moveSpeed > 1 && cur.time > cur.getClip().duration * 0.45)));
       if (!this.c.onStep) this.c.onStep = (run) => {
         const id = G.ville && G.ville.id, onRoad = G.world && G.world.onRoad ? G.world.onRoad(this.pos.x, this.pos.z) : true;
         const sand = this.pos.z > 300 || (!onRoad && (id === 'chott' || id === 'matmata'));

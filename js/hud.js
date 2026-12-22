@@ -78,7 +78,7 @@ export class Hud {
     const b = this.el.banner; b.innerHTML = `<h2 style="color:${color}">${big}</h2><p>${small}</p>`; b.hidden = false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
     clearTimeout(this._bt); this._bt = setTimeout(() => { b.hidden = true; }, 4200);
   }
-  wanted(n) { this.el.wanted.innerHTML = n ? '<span>Police</span>' + '★'.repeat(n) + '<em>' + '★'.repeat(5 - n) + '</em>' : ''; this.el.wanted.classList.toggle('on', n > 0); this.el.wanted.classList.toggle('hot', n >= 4); }
+  wanted(n) { this.el.wanted.innerHTML = n ? '<span>Police</span>' + '★'.repeat(n) + '<em>' + '★'.repeat(5 - n) + '</em>' : ''; this.el.wanted.classList.toggle('on', n > 0); this.el.wanted.classList.toggle('hot', n >= 4); this.el.wanted.classList.toggle('lost', !!(G.police && G.police.calm > 0.5)); }
   bubble(obj, ar, fr, dur = 3) {
     const d = document.createElement('div'); d.className = 'bubble'; d.innerHTML = `<b>${ar}</b><span>${fr}</span>`;
     this.el.bubbles.appendChild(d); this.bubblesList.push({ obj, d, t: dur });
@@ -139,6 +139,13 @@ export class Hud {
     if (G.gps) G.gps.draw(c, (x) => m.X(x) - m.X(p.x), (z) => m.Y(z) - m.Y(p.z), 3.2 / zoom * k);
     for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : []), ...(G.stunts ? G.stunts.blips() : [])]) dot(b.x, b.z, b.color, b.r || 3.5);
     if (G.gps && G.gps.waypoint && !this.target) dot(G.gps.waypoint.x, G.gps.waypoint.z, '#b05cff', 5);
+    // cônes de vision de la police sur le radar (comme dans GTA) : sors du cône pour te faire oublier
+    for (const v of G.police && G.police.level ? G.police.cars : []) {
+      const cx2 = m.X(v.pos.x) - m.X(p.x), cy2 = m.Y(v.pos.z) - m.Y(p.z), R = 42 * m.s, a0 = Math.PI / 2 - v.h;
+      const g2 = c.createRadialGradient(cx2, cy2, 0, cx2, cy2, R); g2.addColorStop(0, 'rgba(90,130,255,.42)'); g2.addColorStop(1, 'rgba(90,130,255,0)');
+      c.fillStyle = g2; c.beginPath(); c.moveTo(cx2, cy2); c.arc(cx2, cy2, R, a0 - 0.55, a0 + 0.55); c.closePath(); c.fill();
+    }
+    for (const c2 of G.weapons ? G.weapons.cops : []) if (!c2.down) dot(c2.c.root.position.x, c2.c.root.position.z, '#4d7cff', 2.4);
     for (const v of G.police ? G.police.cars : []) dot(v.pos.x, v.pos.z, Math.floor(G.time * 4) % 2 ? '#2a5cff' : '#ff3030', 3);
     if (this.target) dot(this.target.x, this.target.z, '#ffd166', 5);
     c.restore();

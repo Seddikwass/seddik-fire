@@ -277,3 +277,4 @@ body.ko-on #hud { filter: grayscale(1); }
 .tact .a6 { right: 196px; bottom: 30px; width: 58px; height: 58px; }
 body:not(.armed) #touch .fire { display: none !important; }
 body.armed:not(.in-car) .tact .a1 { right: 196px; bottom: 112px; width: 64px; height: 64px; }
+#wanted.lost { animation: blink .45s infinite; opacity: .75; } #wanted.lost::after { content: ' · hors de vue'; font: 700 12px Cairo, sans-serif; color: #9fb8ff; }

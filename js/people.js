@@ -113,7 +113,7 @@ function aimPose(s, clips, quat = false) {
 
 // animations Mixamo envoyées pour Seddik (pas chassés, grenade, marche accroupie, marche en diagonale)
 const RM = (n) => [`models/anims/rm-${n}.glb`, { [n]: n }];
-const MOCAP = [RM('StrafeL'), RM('CrouchR'), RM('WalkFL'), ['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
+const MOCAP = [RM('StrafeL'), RM('CrouchR'), RM('WalkFL'), RM('JumpDown'), ['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
 let mocapCache = null;
 // miroir gauche/droite d'un clip Mixamo (échange des os Left/Right, symétrie par rapport au plan YZ)
 function mirrorClip(clip, name) {
@@ -135,6 +135,8 @@ export async function mixamoClips(target, opt = { mixamo: true }) {
     Object.assign(out, retargetClips(g.scene, clips, target, opt));
   });
   if (opt.mixamo && out.StrafeL) out.StrafeR = mirrorClip(out.StrafeL, 'StrafeR');
+  // saut Mixamo : on retire la descente du bassin (le moteur de jeu gère la hauteur) → vrai saut capturé
+  if (opt.mixamo && out.JumpDown) { const c = out.JumpDown; c.tracks = c.tracks.filter((t) => !/Hips\.position$/.test(t.name)); out.JumpM = c; delete out.JumpDown; }
   if (opt.mixamo && out.CrouchR) out.CrouchL = mirrorClip(out.CrouchR, 'CrouchL');
   return out;
 }

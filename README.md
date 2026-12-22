@@ -213,3 +213,8 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 
 - Une partie des passants (1 sur 3, 1 sur 6 en économie) devient le personnage Mixamo **Survivor** avec les vraies captures de mouvement (marche, course, panique), légère variation de couleur des tenues pour éviter les clones. Les autres gardent la silhouette simple.
 - Pour plus de variété : déposer d'autres personnages Mixamo selon `models/mixamo/LISEZMOI.md`.
+
+## Étape 30 — Saut capturé, radar de police
+
+- **Saut** de Seddik : vraie capture Mixamo (le « Jumping Down » envoyé, sans la descente du bassin) à la place de l'ancien saut aux bras levés. On peut repartir en marchant dès l'atterrissage.
+- **Radar** : cônes de vision des voitures de police (comme dans GTA) et policiers à pied ; les étoiles clignotent avec « hors de vue » quand la police t'a perdu de vue.

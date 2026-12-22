@@ -1,10 +1,10 @@
 // Keyboard, mouse and touch input
 export const input = {
-  keys: new Set(), pressed: new Set(), mdx: 0, mdy: 0, locked: false,
+  keys: new Set(), pressed: new Set(), mdx: 0, mdy: 0, locked: false, wheel: 0,
   joy: { x: 0, y: 0 }, look: { x: 0, y: 0 }, touch: false, held: new Set(),
   down(...codes) { return codes.some((c) => this.keys.has(c) || this.held.has(c)); },
   hit(...codes) { return codes.some((c) => this.pressed.has(c)); },
-  endFrame() { this.pressed.clear(); this.mdx = 0; this.mdy = 0; this.look.x = 0; this.look.y = 0; },
+  endFrame() { this.pressed.clear(); this.mdx = 0; this.mdy = 0; this.look.x = 0; this.look.y = 0; this.wheel = 0; },
   axis() { // x: right, y: forward
     let x = this.joy.x, y = this.joy.y;
     if (this.down('KeyD', 'ArrowRight')) x += 1; if (this.down('KeyA', 'KeyQ', 'ArrowLeft')) x -= 1;
@@ -26,6 +26,11 @@ export function initInput(canvas) {
   canvas.addEventListener('click', () => { if (!input.touch && canvas.requestPointerLock) canvas.requestPointerLock(); });
   document.addEventListener('pointerlockchange', () => { input.locked = document.pointerLockElement === canvas; });
   addEventListener('mousemove', (e) => { if (input.locked) { input.mdx += e.movementX; input.mdy += e.movementY; } });
+  // souris : Mouse0 = tir, Mouse2 = viser ; molette = changer d'arme
+  canvas.addEventListener('mousedown', (e) => { if (!input.locked) return; const c = 'Mouse' + e.button; input.pressed.add(c); input.keys.add(c); });
+  addEventListener('mouseup', (e) => input.keys.delete('Mouse' + e.button));
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('wheel', (e) => { if (input.locked) input.wheel += Math.sign(e.deltaY); }, { passive: true });
 
   // ---- touch ----
   const ui = document.getElementById('touch');

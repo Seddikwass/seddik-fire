@@ -59,7 +59,7 @@ export class Player {
     let mx = fx * a.y + rx * a.x, mz = fz * a.y + rz * a.x; const ml = Math.hypot(mx, mz);
     const run = input.down('ShiftLeft', 'ShiftRight') || (input.touch && ml > 0.85);
     const mc = this.c.mocap;
-    const target = ml > 0.1 ? (run ? (mc ? 5.4 : 6.8) : (mc ? 1.9 : 2.6)) * Math.min(1, ml) : 0;
+    const target = ml > 0.1 ? (this.aimYaw != null ? 1.6 : run ? (mc ? 5.4 : 6.8) : (mc ? 1.9 : 2.6)) * Math.min(1, ml) : 0;
     // inertie réaliste : on accélère et on freine progressivement
     this.moveSpeed += clamp(target - this.moveSpeed, -(mc ? 9 : 20) * dt, (mc ? 6.5 : 14) * dt);
     let turn = 0;
@@ -72,8 +72,9 @@ export class Player {
       if (mc && Math.abs(diff) > 2.4 && this.moveSpeed > 3) this.moveSpeed *= 1 - Math.min(1, dt * 4); // on ralentit pour se retourner
       this.heading += turn;
     }
+    if (this.aimYaw != null) { this.heading += wrapAngle(this.aimYaw - this.heading) * Math.min(1, dt * 18); turn = 0; } // en visée : face à la cible, on se déplace en pas chassés
     this.lean = lerp(this.lean || 0, mc ? clamp(-turn / Math.max(dt, 1e-3) * this.moveSpeed * 0.012, -0.16, 0.16) : 0, Math.min(1, dt * 6));
-    const hx = Math.sin(this.heading), hz = Math.cos(this.heading);
+    const strafe = this.aimYaw != null && ml > 0.1, hx = strafe ? mx : Math.sin(this.heading), hz = strafe ? mz : Math.cos(this.heading);
     this.pos.x += hx * this.moveSpeed * dt; this.pos.z += hz * this.moveSpeed * dt;
     if (input.hit('Space') && this.grounded && !G.hud.dlg) { this.vy = 5.6; this.grounded = false; this.c.play(this.moveSpeed > 4 ? 'RunningJump' : 'Jump', 0.1, true); }
     this.vy -= 16 * dt; this.pos.y += this.vy * dt;

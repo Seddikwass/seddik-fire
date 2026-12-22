@@ -89,7 +89,7 @@ const COP_LINES = [['Wa9ef ! Police !', 'Arrête-toi ! Police !'], ['Ma tharebch
 export class Police {
   constructor(scene, W) { this.scene = scene; this.W = W; this.cars = []; this.level = 0; this.calm = 0; this.bust = 0; this.r = rng(99); this.talk = 0; this.cool = 0; }
   raise(n, reason) {
-    const old = this.level; if (!this.level) this.cool = 0; this.level = clamp(Math.max(this.level, n), 0, 3); this.calm = 0;
+    const old = this.level; if (!this.level) this.cool = 0; this.level = clamp(Math.max(this.level, n), 0, 5); this.calm = 0;
     if (this.level > old && G.hud) G.hud.toast(`Police : niveau de recherche ${this.level}`, reason || '', 'alert');
   }
   add(n) { this.raise(this.level + n); }
@@ -121,7 +121,7 @@ export class Police {
     this.talk -= dt;
     if (this.level > 0) {
       this.cool -= dt;
-      if (this.cars.length < this.level + (this.level > 2 ? 1 : 0) && this.cool <= 0) { this.spawnCar(focus); this.cool = this.cars.length ? 4 : 1; }
+      if (this.cars.length < this.level + (this.level > 2 ? 1 : 0) + (this.level > 4 ? 2 : 0) && this.cool <= 0) { this.spawnCar(focus); this.cool = this.cars.length ? 4 : 1; }
       let nearest = 1e9, seen = false;
       for (const c of this.cars) {
         const d = Math.hypot(c.pos.x - focus.x, c.pos.z - focus.z); nearest = Math.min(nearest, d);
@@ -130,7 +130,8 @@ export class Police {
       if (nearest > 90 || (!seen && nearest > 40)) { this.calm += dt; if (this.calm > 9 + this.level * 2) { this.clear(); if (G.hud) G.hud.toast('Tu as semé la police', 'Plus personne ne te recherche.', 'ok'); if (G.events) G.events.emit('lostCops'); } }
       else this.calm = Math.max(0, this.calm - dt * 2);
       const foot = !player.vehicle, ps = foot ? player.moveSpeed : player.vehicle.speed;
-      if (nearest < (foot ? 9 : 7) && ps < (foot ? 5 : 2.5)) { this.bust += dt; if (this.bust > 2.2) { this.bust = 0; if (G.events) G.events.emit('busted'); } }
+      const armed = G.weapons && G.save.arms && G.save.arms.cur !== 'poings' && this.level >= 2;
+      if (!armed && nearest < (foot ? 9 : 7) && ps < (foot ? 5 : 2.5)) { this.bust += dt; if (this.bust > 2.2) { this.bust = 0; if (G.events) G.events.emit('busted'); } }
       else this.bust = Math.max(0, this.bust - dt);
       if (nearest < 30 && this.talk <= 0 && G.hud) { const c = this.cars[0]; this.talk = 6; G.hud.bubble(c.root, ...pick(COP_LINES, this.r), 2.5); }
     }

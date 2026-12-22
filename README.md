@@ -183,3 +183,13 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 - **Caméra à l'épaule** à pied (personnage légèrement à gauche de l'écran), recentrée pendant les dialogues.
 - **Lampadaires** : halos de lumière doux, sans arêtes nettes. **La nuit**, une lumière d'appoint discrète éclaire le personnage (moyen/ultra).
 - Le voleur de harissa roule en vraie position de pilote ; la camionnette du mariage n'a plus de cagettes autour du gâteau.
+
+## Étape 26 — Armes, action et grand pas graphique
+
+- **Armes** (`js/weapons.js`) : poings, pistolet 9 mm, fusil à pompe, kalachnikov, gilet pare-balles — vendus par **Am Lassaad** au marché du port (🔫 sur la carte). Visée à l'épaule au clic droit (caméra rapprochée, bras tendus vers la cible par « IK », pas chassés), tir au clic gauche, molette/1-4/G pour changer, R pour recharger. Sur téléphone : boutons **Tirer** (visée automatique) et **Arme**. Traçantes, éclair de bouche, impacts, ricochets, recul, marqueur de touche.
+- **Santé et gilet** (barres sous la mini-carte), vignette rouge orientée vers le tireur, régénération jusqu'à 60. À zéro : écran **K.O.**, réveil à l'hôpital (frais de soins), mission ratée.
+- **Police jusqu'à 5 étoiles** : coups de feu = 2 étoiles, passant blessé = 3, policier à terre = +1. À partir de 2 étoiles, les policiers **descendent de voiture et tirent** ; à 3+, ils tirent aussi sur ta voiture. Musique de tension (pulsation + battement) selon le niveau.
+- **Voitures qui prennent feu puis explosent** (boule de feu, fumée noire, éclats, onde de choc, réactions en chaîne, carcasse calcinée). Les passants paniquent et s'enfuient.
+- **Graphismes** : profondeur de champ cinéma pendant les dialogues, reflets d'objectif du soleil, chaussée mouillée et réfléchissante sous la pluie.
+- **Carte** redessinée façon vue satellite (2× plus détaillée) : ombres des immeubles, toits, trottoirs, marquages au sol, mer en dégradé avec vagues et écume.
+- Correctif : plus de « T-pose » d'une fraction de seconde en sortant d'un dialogue.

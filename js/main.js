@@ -5,6 +5,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { Lensflare, LensflareElement } from 'three/addons/objects/Lensflare.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GradeShader, CinemaShader } from './grade.js';
@@ -13,6 +15,7 @@ import { Phone } from './phone.js';
 import { Social } from './social.js';
 import { Side } from './side.js';
 import { Duo } from './duo.js';
+import { Weapons } from './weapons.js';
 import { Weather } from './weather.js';
 import { Gps } from './gps.js';
 import { Fx } from './fx.js';
@@ -113,6 +116,18 @@ async function boot() {
   W.water.material.uniforms.uSun.value.copy(sunDir);
   if (params.has('heure')) G.save.hour = clamp(parseFloat(params.get('heure')) || 0, 0, 23.99);
   G.daynight = new DayNight({ scene, sky, sun, hemi, W, hi, fogDay: scene.fog.color.getHex() });
+  // reflets d'objectif du soleil (textures générées : halo, anneaux, hexagones)
+  const flareTex = (size, stops, hex = false) => { const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g;
+    if (hex) { x.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; x.lineTo(size / 2 + Math.cos(a) * size / 2, size / 2 + Math.sin(a) * size / 2); } x.closePath(); x.fill(); } else x.fillRect(0, 0, size, size); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  let flare = null;
+  if (hi || mid) {
+    flare = new THREE.PointLight(0xffffff, 0, 1); flare.castShadow = false;
+    const lf = new Lensflare(), main = flareTex(256, [[0, 'rgba(255,250,235,1)'], [0.12, 'rgba(255,230,180,.8)'], [0.4, 'rgba(255,170,90,.15)'], [1, 'rgba(255,150,60,0)']]);
+    const hx = flareTex(128, [[0, 'rgba(160,220,255,.35)'], [0.8, 'rgba(120,180,255,.18)'], [1, 'rgba(120,180,255,0)']], true), ring = flareTex(128, [[0, 'rgba(255,200,120,0)'], [0.8, 'rgba(255,200,120,0)'], [0.9, 'rgba(255,210,150,.35)'], [1, 'rgba(255,200,120,0)']]);
+    lf.addElement(new LensflareElement(main, 420, 0, new THREE.Color(0xffffff)));
+    lf.addElement(new LensflareElement(hx, 60, 0.45)); lf.addElement(new LensflareElement(hx, 90, 0.62)); lf.addElement(new LensflareElement(ring, 160, 0.8)); lf.addElement(new LensflareElement(hx, 40, 1.0));
+    flare.add(lf); scene.add(flare); G.flare = flare;
+  }
   // title screen at golden hour; the saved time comes back when the game starts
   G.realHour = G.daynight.hour; if (!params.has('heure')) G.daynight.hour = 17.35;
   G.weather = new Weather({ scene, sky, sun, hemi, zone: V.zone, hi, force: params.get('meteo'), W });
@@ -135,6 +150,8 @@ async function boot() {
       }
       G.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.22, 0.5, 0.88);
       composer.addPass(G.bloom);
+      // profondeur de champ cinéma pendant les dialogues (le décor derrière les personnages devient flou)
+      G.dof = new BokehPass(scene, camera, { focus: 4, aperture: 0.0016, maxblur: 0.01 }); G.dof.enabled = false; composer.addPass(G.dof);
       composer.addPass(new OutputPass());
       G.cinema = new ShaderPass(CinemaShader); G.cinema.uniforms.uSun.value = new THREE.Vector2(0.5, 0.5); composer.addPass(G.cinema);
       G.grade = new ShaderPass(GradeShader); composer.addPass(G.grade); document.body.classList.add('fx');
@@ -161,10 +178,10 @@ async function boot() {
   G.traffic = new Traffic(scene, W, hi ? 26 : mid ? 20 : 16);
   G.police = new Police(scene, W);
   G.peds = new Peds(scene, W, hi ? 32 : mid ? 24 : 16);
-  G.camera = camera;
+  G.camera = camera; G.input = input;
   G.habitants = new Habitants(scene, W, mixGeos, hi ? 40 : mid ? 28 : 20);
   G.missions = new Missions(scene, W, G.player);
-  G.social = new Social(); G.side = new Side(scene, W, G.missions); G.duo = new Duo(scene, W, G.player);
+  G.social = new Social(); G.side = new Side(scene, W, G.missions); G.duo = new Duo(scene, W, G.player); G.weapons = new Weapons(scene, W, G.player);
   G.garage = new Garage(scene, W);
   G.stunts = new Stunts(scene, W);
   G.photo = new Photo(camera, renderer, W);
@@ -237,12 +254,12 @@ async function boot() {
       if (G.time - cam.lastMouse > 1.2) { cam.yaw += wrapAngle(back - cam.yaw) * Math.min(1, dt * (1.2 + sp * 0.08)); cam.pitch += (0.2 - cam.pitch) * Math.min(1, dt * 1.5); }
       tgt.set(v.pos.x, v.root.position.y + height, v.pos.z);
     } else {
-      dist = 4.6; height = 1.55;
+      const ak = G.aimK || 0; dist = lerp(4.6, 2.3, ak); height = lerp(1.55, 1.62, ak); // en visée : caméra rapprochée par-dessus l'épaule
       tgt.set(pl.pos.x, pl.pos.y + height, pl.pos.z);
       // caméra à l'épaule (personnage légèrement à gauche de l'écran, comme dans GTA)
-      cam.sh = lerp(cam.sh || 0, G.hud.dlg ? 0 : 0.42, Math.min(1, dt * 3));
+      cam.sh = lerp(cam.sh || 0, G.hud.dlg ? 0 : lerp(0.42, 0.78, G.aimK || 0), Math.min(1, dt * 3 + (G.aimK || 0) * dt * 8));
       tgt.x -= Math.cos(cam.yaw) * cam.sh; tgt.z += Math.sin(cam.yaw) * cam.sh;
-      if (G.time - cam.lastMouse > 2.5 && pl.moveSpeed > 3) cam.yaw += wrapAngle(pl.heading - cam.yaw) * Math.min(1, dt * 0.8);
+      if (!(G.aimK > 0.1) && G.time - cam.lastMouse > 2.5 && pl.moveSpeed > 3) cam.yaw += wrapAngle(pl.heading - cam.yaw) * Math.min(1, dt * 0.8);
     }
     if (cineShot(dt, v)) return;
     const cp = Math.cos(cam.pitch), sp2 = Math.sin(cam.pitch);
@@ -324,7 +341,7 @@ async function boot() {
 
   // ---------- loop ----------
   const clock = new THREE.Clock();
-  let frames = 0, fpsT = 0, clockT = 0, envT = 0; const sunScr = new THREE.Vector3();
+  let frames = 0, fpsT = 0, clockT = 0, envT = 0; const sunScr = new THREE.Vector3(), sunScr2 = new THREE.Vector3();
   function frame() {
     requestAnimationFrame(frame);
     let dt = Math.min(0.05, clock.getDelta());
@@ -342,7 +359,7 @@ async function boot() {
     if (live) {
       G.time += dt;
       const focus = pl.vehicle ? pl.vehicle.pos : pl.pos;
-      if (!G.hud.dlg && !G.intro && !G.lockPlayer) pl.update(dt, G.camYaw ?? Math.PI); else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); } else { pl.moveSpeed = 0; if (!G.lockPlayer) pl.c.play('Idle', 0.3); pl.c.root.position.copy(pl.pos); pl.c.root.rotation.y = pl.heading; pl.c.update(dt); }
+      if (!G.hud.dlg && !G.intro && !G.lockPlayer) { pl.update(dt, G.camYaw ?? Math.PI); } else if (pl.vehicle) { pl.vehicle.drive(0, 0, true, dt); } else { pl.moveSpeed = 0; if (!G.lockPlayer) pl.c.play('Idle', 0.3); pl.c.root.position.copy(pl.pos); pl.c.root.rotation.y = pl.heading; pl.c.update(dt); }
       if (pl.vehicle) { pl.vehicle.physics(dt, W); G.stunts.step(pl.vehicle, dt); pl.vehicle.sync(dt, W); }
       G.traffic.update(dt, focus);
       G.police.update(dt, pl);
@@ -381,10 +398,14 @@ async function boot() {
         cu.uHeat.value = ['sud', 'troglo', 'desert', 'zarga', 'oasis'].includes(V.zone) ? clamp(dn.day * (G.hour > 11 && G.hour < 17 ? 1 : 0.3), 0, 1) * (V.zone === 'desert' ? 1.4 : 0.6) : 0; cu.uTime.value = G.time;
       }
       if (G.grade) { const u = G.grade.uniforms, dn = G.daynight; u.uTime.value = G.time; u.uWarm.value = clamp(0.35 + dn.dusk * 0.65 - dn.night * 0.35, 0, 1); u.uVig.value = document.body.classList.contains('cine') ? 0.5 : 0.32; u.uSat.value = 1.2 - 0.3 * G.weather.k.pluie - 0.1 * G.weather.k.nuages; }
+      if (flare) { const dn = G.daynight; flare.visible = dn.dir.y > 0.02 && G.weather.k.pluie < 0.3 && !G.photo.on; flare.position.copy(dn.dir).multiplyScalar(1200).add(camera.position); }
+      if (G.dof) { const on = !!G.hud.dlg || !$('fin').hidden; G.dof.enabled = on; if (on) { const t = G.missions && G.missions.cast && G.missions.cast.last ? G.missions.cast.last : pl.c.root; t.getWorldPosition(sunScr2); G.dof.uniforms.focus.value = camera.position.distanceTo(sunScr2); } }
+      // chaussée mouillée sous la pluie : plus sombre et plus réfléchissante
+      if (W.M && W.M.road) { const wet = G.weather.k.pluie || 0; W.M.road.roughness = 0.96 - wet * 0.62; W.M.road.envMapIntensity = 0.6 + wet * 1.6; W.M.road.color.setScalar(1 - wet * 0.35); if (W.M.side) { W.M.side.roughness = 0.9 - wet * 0.5; W.M.side.color.setScalar(1 - wet * 0.25); } }
       clockT -= dt; if (clockT <= 0) { clockT = 0.5; $('clock').textContent = `${G.weather.label()} ${G.daynight.label()}`; }
       G.gps.update(dt, fp);
       G.hud.update(live ? dt : 0, camera, pl);
-      if (live) { G.duo.update(dt); if (input.hit('KeyX') && !G.hud.dlg && !G.paused) G.duo.swap(); G.missions.update(dt); G.side.update(dt); G.social.update(dt); G.jobs.update(dt); G.garage.update(dt); }
+      if (live) { G.duo.update(dt); if (input.hit('KeyX') && !G.hud.dlg && !G.paused) G.duo.swap(); G.missions.update(dt); G.side.update(dt); G.weapons.update(dt, camera); G.social.update(dt); G.jobs.update(dt); G.garage.update(dt); }
       G.fx.update(live ? dt : 0, camera, 1 - 0.75 * G.daynight.night);
     } else { // title: slow orbit over the corniche
       // slow crane over the corniche, sun behind the camera (golden hour light on the façades)

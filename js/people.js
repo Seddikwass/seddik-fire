@@ -15,7 +15,7 @@ export async function loadCharacters() {
   const clips = {};
   for (const c of gltf.animations) clips[c.name.replace(/^.*\|Man_/, '')] = c;
   BASE = { scene: s, scale: 1.78 / h, minY: box.min.y, clips };
-  try { Object.assign(BASE, ridePose(s, clips, true)); } catch (e) { console.warn('Pose moto (habitants)', e); }
+  try { Object.assign(BASE, ridePose(s, clips, true)); Object.assign(BASE, aimPose(s, clips, true) || {}); } catch (e) { console.warn('Pose moto (habitants)', e); }
   return BASE;
 }
 
@@ -39,7 +39,7 @@ export async function loadHero(url = 'models/seddik.glb') {
     // vraies captures de mouvement Mixamo (repos, marche, course, discussion, danse) : elles remplacent les animations de base
     Object.assign(clips, await mixamoClips(s));
     HERO = { scene: s, scale: 1.8 / h, minY: box.min.y, clips };
-    try { Object.assign(HERO, ridePose(s, clips)); } catch (e) { console.warn('Pose moto', e); }
+    try { Object.assign(HERO, ridePose(s, clips)); Object.assign(HERO, aimPose(s, clips) || {}); } catch (e) { console.warn('Pose moto', e); }
   } catch (e) { console.warn('Héros Mixamo :', e); HERO = null; }
   // les passants aussi marchent, courent et attendent avec les captures Mixamo
   try {
@@ -77,6 +77,28 @@ function ridePose(s, clips, quat = false) {
   clips.Ride = new THREE.AnimationClip('Ride', 1, tracks);
   bones.forEach((b, i) => b.quaternion.copy(rest[i])); s.updateMatrixWorld(true);
   return { hipsY };
+}
+
+// Pose de visée (bras seulement) : bras droit tendu, main gauche qui soutient l'arme.
+// Le clip ne contient que les os des bras : joué avec un grand poids par-dessus la marche, les jambes continuent de marcher.
+function aimPose(s, clips, quat = false) {
+  let pre = ''; if (!quat) s.traverse((o) => { if (!pre && /Hips$/.test(o.name) && o.children.length) pre = o.name.slice(0, -4); });
+  const N = (n) => (quat ? (QN[n] || n) : pre + n), B = (n) => s.getObjectByName(N(n));
+  const names = ['RightArm', 'RightForeArm', 'LeftArm', 'LeftForeArm'], bones = names.map(B);
+  if (bones.some((b) => !b)) return null;
+  const rest = bones.map((b) => b.quaternion.clone());
+  s.updateMatrixWorld(true);
+  const wp = (o) => o.getWorldPosition(new THREE.Vector3()), wq = (o) => o.getWorldQuaternion(new THREE.Quaternion());
+  const setWorld = (b, q) => { const pq = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(); b.quaternion.copy(pq.multiply(q)); b.updateMatrixWorld(true); };
+  const aim = (n, c, dir) => { const b = B(n), ch = B(c); if (!b || !ch) return; const cur = wp(ch).sub(wp(b)).normalize(); setWorld(b, new THREE.Quaternion().setFromUnitVectors(cur, dir.clone().normalize()).multiply(wq(b))); };
+  aim('RightArm', 'RightForeArm', new THREE.Vector3(-0.1, 0.06, 1));
+  aim('RightForeArm', 'RightHand', new THREE.Vector3(-0.02, 0.05, 1));
+  aim('LeftArm', 'LeftForeArm', new THREE.Vector3(0.22, -0.12, 1));
+  aim('LeftForeArm', 'LeftHand', new THREE.Vector3(-0.62, 0.12, 0.78));
+  const tracks = bones.map((b) => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', [0, 1], [...b.quaternion.toArray(), ...b.quaternion.toArray()]));
+  clips.Aim = new THREE.AnimationClip('Aim', 1, tracks);
+  bones.forEach((b, i) => b.quaternion.copy(rest[i])); s.updateMatrixWorld(true);
+  return { handName: N('RightHand') };
 }
 
 const MOCAP = [['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
@@ -208,9 +230,11 @@ export class Character {
     const I = this.actions.Idle, Wk = this.actions.Walk, Rn = this.actions.Run;
     if (!I || !Wk || !Rn || Wk === Rn) return false;
     if (this.anim !== 'loco') {
-      const prev = this.actions[this.anim]; if (prev) prev.fadeOut(0.25);
+      const prev = this.actions[this.anim], own = [I, Wk, Rn].includes(prev);
+      if (prev && !own && prev.isRunning()) prev.fadeOut(0.25);
       for (const a of [I, Wk, Rn]) { a.reset(); a.setLoop(THREE.LoopRepeat); a.enabled = true; a.setEffectiveTimeScale(1); a.setEffectiveWeight(0); a.play(); }
-      this.anim = 'loco'; this.lk = 0; this.phase = this.phase || 0;
+      // si l'action précédente ne s'estompe pas (déjà finie, ou c'était le repos), on démarre à plein poids : jamais de T-pose
+      this.anim = 'loco'; this.lk = own || !prev || !prev.isRunning() ? 1 : 0; this.phase = this.phase || 0;
     }
     const L = this.loco || { vw: 1.7, vr: 3.6 };
     const t = Math.min(1, Math.max(0, (v - L.vw) / (L.vr - L.vw)));
@@ -241,6 +265,24 @@ export class Character {
     if (this.mixer) this.mixer.update(dt);
     this.lookAtPlayer(dt);
   }
+  // visée « IK » : après l'animation, on oriente les bras vers la cible (fonctionne par-dessus n'importe quelle pose)
+  aimArms(yaw, pitch, k) {
+    if (k < 0.01) return;
+    if (!this._aimB) {
+      const find = (...ends) => { let r = null; this.root.traverse((o) => { if (!r && o.isBone && ends.some((e) => o.name.endsWith(e))) r = o; }); return r; };
+      const RA = find('RightArm', 'UpperArmR'), RF = find('RightForeArm', 'LowerArmR'), RH = find('RightHand', 'PalmR'), LA = find('LeftArm', 'UpperArmL'), LF = find('LeftForeArm', 'LowerArmL'), LH = find('LeftHand', 'PalmL');
+      this._aimB = RA && RF && RH && LA && LF && LH ? [[RA, RF, new THREE.Vector3(-0.1, 0.06, 1)], [RF, RH, new THREE.Vector3(-0.02, 0.05, 1)], [LA, LF, new THREE.Vector3(0.1, -0.2, 1)], [LF, LH, new THREE.Vector3(-0.5, 0.1, 0.86)]] : [];
+    }
+    if (!this._aimB.length) return;
+    _q1.setFromEuler(_e1.set(pitch, yaw, 0, 'YXZ'));
+    this.root.updateMatrixWorld(true);
+    for (const [b, c, loc] of this._aimB) {
+      const t = _v1.copy(loc).normalize().applyQuaternion(_q1), cur = c.getWorldPosition(_v2).sub(b.getWorldPosition(_v3)).normalize();
+      _q2.setFromUnitVectors(cur, t); _q3.identity().slerp(_q2, k);
+      const w = b.getWorldQuaternion(_q4).premultiply(_q3), pq = b.parent.getWorldQuaternion(_q2).invert();
+      b.quaternion.copy(pq.multiply(w)); b.updateMatrixWorld(true);
+    }
+  }
   // les passants tournent la tête vers Seddik quand il passe près d'eux (comme dans GTA)
   lookAtPlayer(dt) {
     const pl = G.player; if (!pl || pl.c === this || !this.root.visible) return;
@@ -258,7 +300,7 @@ export class Character {
     this.head.quaternion.premultiply(_q2.setFromAxisAngle(axis, a));
   }
 }
-const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3();
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _e1 = new THREE.Euler();
 
 // ---------------- pedestrians ----------------
 const LINES_DODGE = [
@@ -351,6 +393,12 @@ export class Peds {
         // greet the player on foot
         const pl = G.player;
         if (pl && !pl.vehicle && p.talk <= 0 && (root.position.x - pl.pos.x) ** 2 + (root.position.z - pl.pos.z) ** 2 < 4 && this.r() < 0.02) this.say(p, pick(LINES_HELLO, this.r));
+      } else if (p.state === 'flee') { // panique : ils courent loin des coups de feu
+        p.timer -= dt; root.position.x += p.vel.x * dt; root.position.z += p.vel.z * dt; root.position.y = 0.15;
+        root.rotation.y += wrapAngle(Math.atan2(p.vel.x, p.vel.z) - root.rotation.y) * Math.min(1, dt * 8);
+        if (this.world.colliders.resolve(root.position, 0.3)) { const a = Math.atan2(p.vel.x, p.vel.z) + (this.r() < 0.5 ? 1.4 : -1.4); p.vel.set(Math.sin(a) * 4.6, 0, Math.cos(a) * 4.6); }
+        p.c.play('Run');
+        if (p.timer <= 0) { p.state = 'walk'; p.t = this.project(p.block, root.position); }
       } else {
         p.timer -= dt;
         p.vel.y -= 14 * dt;

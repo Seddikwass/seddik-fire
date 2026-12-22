@@ -84,6 +84,35 @@ export class Sfx {
     else if (surface === 'terre') { this.noiseHit(0.08, v, 420 * j); this.noiseHit(0.05, v * 0.4, 1600 * j, 0.015); }
     else { this.noiseHit(0.05, v * 1.2, 260 * j); this.noiseHit(0.035, v * 0.6, 3200 * j, 0.01); }
   }
+  // armes : claquement sec + souffle grave, la distance atténue
+  gun(kind = 'pistolet', dist = 0) {
+    if (!this.ctx) return; const v = Math.max(0.05, 1 - dist / 160);
+    if (kind === 'pompe') { this.noiseHit(0.32, 0.55 * v, 180); this.noiseHit(0.12, 0.4 * v, 1400, 0.005); this.noiseHit(0.5, 0.12 * v, 90, 0.02); this.noiseHit(0.06, 0.12 * v, 3000, 0.42); this.noiseHit(0.05, 0.1 * v, 2200, 0.5); }
+    else if (kind === 'kalach') { this.noiseHit(0.16, 0.42 * v, 260); this.noiseHit(0.07, 0.3 * v, 2000, 0.004); this.noiseHit(0.3, 0.08 * v, 110, 0.01); }
+    else { this.noiseHit(0.13, 0.36 * v, 420); this.noiseHit(0.05, 0.3 * v, 2600, 0.003); this.noiseHit(0.25, 0.07 * v, 140, 0.01); }
+  }
+  click() { this.noiseHit(0.03, 0.12, 3500); }
+  reload() { this.noiseHit(0.05, 0.1, 1800); this.noiseHit(0.05, 0.12, 900, 0.35); this.noiseHit(0.04, 0.12, 2400, 0.55); }
+  ricochet() { this.tone(2400 + Math.random() * 900, 0.18, 'sine', 0.03, 0, -1400); }
+  impact(metal) { this.noiseHit(0.06, 0.1, metal ? 3200 : 900); }
+  explosion(dist = 0) {
+    if (!this.ctx) return; const v = Math.max(0.08, 1 - dist / 220);
+    this.noiseHit(1.8, 0.7 * v, 70); this.noiseHit(0.9, 0.45 * v, 220, 0.02); this.noiseHit(0.4, 0.25 * v, 1200, 0.01); this.noiseHit(1.2, 0.12 * v, 2400, 0.3);
+  }
+  hurt() { this.tone(180, 0.18, 'sawtooth', 0.05, 0, -60); }
+  // tension : pulsation grave + battement quand la police te recherche ou pendant une fusillade
+  tension(level, dt = 1 / 60) {
+    if (!this.ctx) return;
+    if (!this.tens) {
+      const ctx = this.ctx; this.tens = ctx.createGain(); this.tens.gain.value = 0; this.tens.connect(this.master);
+      this.tO = ctx.createOscillator(); this.tO.type = 'sawtooth'; this.tO.frequency.value = 55; const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180; this.tO.connect(lp); lp.connect(this.tens); this.tO.start();
+      this.tLfo = ctx.createOscillator(); this.tLfo.frequency.value = 2; const lg = ctx.createGain(); lg.gain.value = 60; this.tLfo.connect(lg); lg.connect(lp.frequency); this.tLfo.start();
+      this.tBeat = 0;
+    }
+    const t = this.t(); this.tens.gain.setTargetAtTime(level > 0 ? 0.025 + level * 0.012 : 0, t, 0.8);
+    this.tLfo.frequency.setTargetAtTime(1.5 + level * 0.6, t, 0.5);
+    if (level > 0) { this.tBeat -= dt; if (this.tBeat <= 0) { this.tBeat = 60 / (96 + level * 16) ; this.noiseHit(0.12, 0.05 + level * 0.015, 70); if (level >= 3) this.noiseHit(0.04, 0.03, 5200, 0.15); } }
+  }
   coin() { this.tone(988, 0.08, 'square', 0.08); this.tone(1319, 0.18, 'square', 0.08, 0.08); }
   ok() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.12, i * 0.1)); }
   bad() { this.tone(220, 0.4, 'sawtooth', 0.1, 0, -80); }

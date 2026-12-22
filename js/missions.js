@@ -60,7 +60,8 @@ export class Missions {
     if (this.zarga || G.save.done.cavale) this.rouge = new Vehicle(scene, 'rouge', -226, 255, 0, { locked: true });
     if (this.rouge && G.save.done.cavale) { this.rouge.locked = false; this.rouge.pos.set(140, 0, -86); this.rouge.h = Math.PI / 2; this.rouge.root.position.copy(this.rouge.pos); this.rouge.root.rotation.y = this.rouge.h; }
     this.buildJasmins();
-    G.events.on('busted', () => this.busted());
+    G.events.on('busted', () => { if (!(G.weapons && G.weapons.dead)) this.busted(); });
+    G.events.on('wasted', () => { if (this.active) this.fail('Seddik est à terre.'); });
     G.events.on('pedHit', () => { if (G.police.level < 1) G.police.raise(1, 'Un piéton a été renversé'); });
     G.events.on('crash', (e) => { if (e.other && e.other.type === 'police') G.police.raise(Math.max(1, G.police.level), 'Tu as percuté la police'); });
   }

@@ -236,3 +236,44 @@ body.phone-on #mresult { display: none; }
 #duofx b { font: 400 clamp(48px, 8vw, 96px)/1 'Bebas Neue', Lalezar, sans-serif; color: #fff; letter-spacing: .06em; text-shadow: 0 6px 30px rgba(255,61,110,.6); }
 #duofx small { font: 700 16px Cairo, sans-serif; color: #ffd166; }
 @keyframes duofx { 0% { opacity: 0; backdrop-filter: blur(14px); } 15% { opacity: 1; backdrop-filter: blur(14px); } 60% { opacity: 1; backdrop-filter: blur(0); } 100% { opacity: 0; } }
+
+/* ---------- Armes, santé, K.O. (étape 26) ---------- */
+#vitals { position: fixed; left: 26px; bottom: 18px; width: 242px; display: flex; gap: 5px; z-index: 6; pointer-events: none; }
+#vitals span { flex: 1; height: 7px; border-radius: 4px; background: rgba(0,0,0,.45); overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+#vitals span.hp { flex: 1.6; } #vitals i { display: block; height: 100%; transition: width .25s; }
+#vitals .hp i { background: linear-gradient(90deg, #36c46a, #7de08f); } #vitals .ar i { background: linear-gradient(90deg, #3d8bff, #8ec2ff); }
+#vitals.low .hp i { background: linear-gradient(90deg, #d6402c, #ff7a5a); animation: blink .8s infinite; }
+body.is-touch #vitals { left: auto; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 128px); bottom: auto; width: 186px; }
+body.is-touch #zone { top: 152px; }
+#weap { position: fixed; top: 150px; right: 26px; z-index: 6; display: flex; align-items: center; gap: 10px; pointer-events: none; padding: 6px 12px 6px 8px; border-radius: 14px; background: linear-gradient(90deg, rgba(10,6,24,.0), rgba(10,6,24,.55)); }
+#weap b { font-size: 30px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); } #weap span { font: 700 13px Cairo, sans-serif; color: #e9e4f5; text-transform: uppercase; letter-spacing: .06em; }
+#weap em { font: 400 30px/1 var(--cond, 'Bebas Neue'), sans-serif; color: #fff; font-style: normal; text-shadow: 0 2px 0 rgba(0,0,0,.5); } #weap em small { font-size: 18px; opacity: .7; }
+body:not(.armed) #weap { display: none; } body.in-car #weap { display: none; }
+body.is-touch #weap { top: auto; bottom: 236px; right: max(18px, env(safe-area-inset-right)); padding: 4px 10px; } body.is-touch #weap b { font-size: 22px; } body.is-touch #weap em { font-size: 22px; }
+#xhair { position: fixed; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .15s; }
+#xhair.on { opacity: .9; } body.in-car #xhair { opacity: 0 !important; }
+#xhair i { position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
+#xhair i:nth-child(1) { left: 14px; top: 0; width: 2px; height: 9px; } #xhair i:nth-child(2) { left: 14px; bottom: 0; width: 2px; height: 9px; }
+#xhair i:nth-child(3) { top: 14px; left: 0; width: 9px; height: 2px; } #xhair i:nth-child(4) { top: 14px; right: 0; width: 9px; height: 2px; }
+#xhair b { position: absolute; left: 13px; top: 13px; width: 4px; height: 4px; border-radius: 50%; background: #ff3d6e; }
+#xhair.hit i { background: #ff3d3d; animation: xhit .25s; } @keyframes xhit { 0% { transform: scale(1.6); } 100% { transform: none; } }
+#hurt { position: fixed; inset: 0; z-index: 7; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(190,10,10,.55) 100%); }
+#hurt.on { animation: hurt .7s ease-out; } @keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
+#ko { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(ellipse at center, rgba(40,0,0,.25), rgba(20,0,0,.75)); backdrop-filter: grayscale(1) blur(1px); }
+#ko.on { animation: koin 1.2s ease-out; } @keyframes koin { 0% { opacity: 0; } 30% { opacity: 1; } }
+#ko small { font: 700 22px Cairo, sans-serif; color: #ff8a7a; } #ko h2 { margin: 0; font: 400 clamp(80px, 14vw, 160px)/1 'Bebas Neue', Lalezar, sans-serif; color: #e8322a; letter-spacing: .08em; text-shadow: 0 6px 0 rgba(0,0,0,.5); }
+#ko p { font: 600 16px Cairo, sans-serif; color: #fff; opacity: .85; }
+body.ko-on #hud { filter: grayscale(1); }
+#armory { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(8,5,16,.6); backdrop-filter: blur(6px); }
+#armory .ar-box { width: min(560px, 92vw); max-height: 90vh; overflow: auto; background: linear-gradient(160deg, #1d1712, #120e0b); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,209,102,.18); color: #f1e9da; }
+#armory header { padding: 18px 22px 10px; border-bottom: 1px solid rgba(255,255,255,.08); } #armory header small { color: #ffd166; font: 700 13px Cairo, sans-serif; }
+#armory h3 { margin: 2px 0; font: 400 34px/1 'Bebas Neue', Lalezar, sans-serif; letter-spacing: .05em; } #armory header p { margin: 4px 0 0; font: italic 13px Cairo, sans-serif; opacity: .75; }
+#armory ul { list-style: none; margin: 0; padding: 8px 14px; } #armory li { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
+#armory li > b { font-size: 30px; width: 44px; text-align: center; } #armory li div { flex: 1; } #armory h4 { margin: 0; font: 700 15px Cairo, sans-serif; } #armory li p { margin: 2px 0 0; font: 12px Cairo, sans-serif; opacity: .7; }
+#armory button { font: 700 13px Cairo, sans-serif; color: #120e0b; background: linear-gradient(160deg, #ffd166, #ff8a3d); border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; white-space: nowrap; pointer-events: auto; }
+#armory footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 22px 16px; font: 400 26px 'Bebas Neue', sans-serif; } #armory footer button { background: rgba(255,255,255,.12); color: #fff; }
+#wanted.hot { color: #ff5a4a; }
+.tact .a5 { right: 0; bottom: 104px; width: 84px; height: 84px; background: linear-gradient(160deg, rgba(214,64,44,.88), rgba(120,20,20,.88)); }
+.tact .a6 { right: 196px; bottom: 30px; width: 58px; height: 58px; }
+body:not(.armed) #touch .fire { display: none !important; }
+body.armed .tact .a1 { right: 96px; bottom: 150px; width: 64px; height: 64px; }

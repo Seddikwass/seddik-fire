@@ -35,7 +35,7 @@ export class Hud {
   prompt(t) {
     if (t === this._p) return; this._p = t; this.el.prompt.innerHTML = t || ''; this.el.prompt.hidden = !t;
     if (t && input.touch) for (const k of this.el.prompt.querySelectorAll('kbd')) { // on a phone, tap the key in the hint
-      const code = { E: 'KeyE', V: 'KeyV', F: 'KeyF', H: 'KeyH', R: 'KeyR', T: 'KeyT', K: 'KeyK', X: 'KeyX', N: 'KeyN', M: 'KeyM' }[k.textContent.trim()];
+      const code = { E: 'KeyE', V: 'KeyV', F: 'KeyF', H: 'KeyH', R: 'KeyR', T: 'KeyT', K: 'KeyK', X: 'KeyX', N: 'KeyN', M: 'KeyM', G: 'KeyG' }[k.textContent.trim()];
       if (code) k.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); input.pressed.add(code); });
     }
   }
@@ -78,7 +78,7 @@ export class Hud {
     const b = this.el.banner; b.innerHTML = `<h2 style="color:${color}">${big}</h2><p>${small}</p>`; b.hidden = false; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
     clearTimeout(this._bt); this._bt = setTimeout(() => { b.hidden = true; }, 4200);
   }
-  wanted(n) { this.el.wanted.innerHTML = n ? '<span>Police</span>' + '★'.repeat(n) + '<em>' + '★'.repeat(3 - n) + '</em>' : ''; this.el.wanted.classList.toggle('on', n > 0); }
+  wanted(n) { this.el.wanted.innerHTML = n ? '<span>Police</span>' + '★'.repeat(n) + '<em>' + '★'.repeat(5 - n) + '</em>' : ''; this.el.wanted.classList.toggle('on', n > 0); this.el.wanted.classList.toggle('hot', n >= 4); }
   bubble(obj, ar, fr, dur = 3) {
     const d = document.createElement('div'); d.className = 'bubble'; d.innerHTML = `<b>${ar}</b><span>${fr}</span>`;
     this.el.bubbles.appendChild(d); this.bubblesList.push({ obj, d, t: dur });
@@ -126,7 +126,7 @@ export class Hud {
   }
   drawMini(camera, player, p) {
     // GTA-style radar: rounded rectangle, north follows the camera, sunset rim
-    const c = this.mctx, S = this.mini.width, H = this.mini.height, m = this.W.map, k = S / 250, zoom = (player.vehicle ? 1.15 : 1.75) * k;
+    const c = this.mctx, S = this.mini.width, H = this.mini.height, m = this.W.map, k = S / 250, zoom = (player.vehicle ? 1.15 : 1.75) * k * (0.8 / m.s);
     const yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z); // camera looks along -yaw
     const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
     const cx = S / 2, cy = H * 0.62; // the player sits low: more road ahead
@@ -179,13 +179,16 @@ export class Hud {
       });
     }
     c.drawImage(m.canvas, 0, 0);
-    c.font = 'bold 11px Cairo, sans-serif'; c.textAlign = 'center';
-    for (const k in PLACES) { const q = PLACES[k]; c.fillStyle = 'rgba(0,0,0,.55)'; const tw = c.measureText(q.name).width + 8; c.fillRect(m.X(q.x) - tw / 2, m.Y(q.z) - 9, tw, 14); c.fillStyle = '#fff'; c.fillText(q.name, m.X(q.x), m.Y(q.z) + 2); }
-    if (G.gps) G.gps.draw(c, m.X, m.Y, 4);
-    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : []), ...(G.stunts ? G.stunts.blips() : [])]) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4, 0, 7); c.fill(); }
-    if (G.gps && G.gps.waypoint) { const w = G.gps.waypoint; c.fillStyle = '#b05cff'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(m.X(w.x), m.Y(w.z)); c.lineTo(m.X(w.x) - 7, m.Y(w.z) - 16); c.lineTo(m.X(w.x) + 7, m.Y(w.z) - 16); c.closePath(); c.fill(); c.stroke(); }
-    if (this.target) { c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(m.X(this.target.x), m.Y(this.target.z), 7, 0, 7); c.fill(); }
-    c.fillStyle = '#c8102e'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(m.X(p.x), m.Y(p.z), 6, 0, 7); c.fill(); c.stroke();
+    const f = m.s / 0.8; c.save(); // (la carte est plus détaillée : on agrandit textes et repères d'autant)
+    c.font = `bold ${Math.round(11 * f)}px Cairo, sans-serif`; c.textAlign = 'center';
+    for (const k in PLACES) { const q = PLACES[k]; c.fillStyle = 'rgba(0,0,0,.55)'; const tw = c.measureText(q.name).width + 8 * f; c.fillRect(m.X(q.x) - tw / 2, m.Y(q.z) - 9 * f, tw, 14 * f); c.fillStyle = '#fff'; c.fillText(q.name, m.X(q.x), m.Y(q.z) + 2); }
+    if (G.gps) G.gps.draw(c, m.X, m.Y, 4 * f);
+    for (const b of [...this.blips, ...(G.garage ? G.garage.blips() : []), ...(G.stunts ? G.stunts.blips() : [])]) { c.fillStyle = b.color; c.beginPath(); c.arc(m.X(b.x), m.Y(b.z), 4 * f, 0, 7); c.fill(); }
+    if (G.weapons && G.weapons.shop && G.save.done.brik) { const q = G.weapons.shop; c.font = `${Math.round(16 * f)}px sans-serif`; c.fillText('🔫', m.X(q.x), m.Y(q.z)); }
+    if (G.gps && G.gps.waypoint) { const w = G.gps.waypoint; c.fillStyle = '#b05cff'; c.strokeStyle = '#fff'; c.lineWidth = 2 * f; c.beginPath(); c.moveTo(m.X(w.x), m.Y(w.z)); c.lineTo(m.X(w.x) - 7 * f, m.Y(w.z) - 16 * f); c.lineTo(m.X(w.x) + 7 * f, m.Y(w.z) - 16 * f); c.closePath(); c.fill(); c.stroke(); }
+    if (this.target) { c.fillStyle = '#f2c21b'; c.beginPath(); c.arc(m.X(this.target.x), m.Y(this.target.z), 7 * f, 0, 7); c.fill(); }
+    c.fillStyle = '#c8102e'; c.strokeStyle = '#fff'; c.lineWidth = 2 * f; c.beginPath(); c.arc(m.X(p.x), m.Y(p.z), 6 * f, 0, 7); c.fill(); c.stroke();
+    c.restore();
   }
   // ---- Carte de Tunisie: the 24 governorates ----
   buildTunisia() {

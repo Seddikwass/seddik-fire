@@ -994,17 +994,43 @@ export function buildWorld(scene, V = ZARGA) {
     }
   };
 
-  // ---------- base map ----------
-  const s = 0.8, mc = document.createElement('canvas'); mc.width = 512; mc.height = 560;
+  // ---------- carte (vue satellite stylisée : ombres des immeubles, trottoirs, marquages, mer en dégradé) ----------
+  const s = 1.6, MW = Math.round(640 * s), MH = Math.round(700 * s), mc = document.createElement('canvas'); mc.width = MW; mc.height = MH;
   W.map = { canvas: mc, s, ox: 320, oz: 320, X: (x) => (x + 320) * s, Y: (z) => (z + 320) * s };
-  const x = mc.getContext('2d');
-  x.fillStyle = '#c9b48a'; x.fillRect(0, 0, 512, 560);
-  x.fillStyle = { lac: '#3f8a86', chott: '#e8dfcf' }[V.water] || '#2f7fb0'; x.fillRect(0, W.map.Y(SEA_Z), 512, 560);
-  for (const [a, b, w, d, c] of W.mapRects.filter((r) => r[4] !== '#5a5b61')) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }
-  x.fillStyle = '#e3d8c2'; x.fillRect(W.map.X(-300), W.map.Y(286), 600 * s, 8 * s);
-  for (const [a, b, w, d, c] of mapBld) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }
-  for (const [a, b, w, d, c] of W.mapRects.filter((r) => r[4] === '#5a5b61')) { x.fillStyle = c; x.fillRect(W.map.X(a), W.map.Y(b), w * s, d * s); }
-  x.fillStyle = '#9a8f7c'; x.fillRect(W.map.X(PIER.x0), W.map.Y(SEA_Z), 8 * s, (PIER.z1 - SEA_Z) * s);
+  const x = mc.getContext('2d'), MX = W.map.X, MY = W.map.Y, mr = rng(5150);
+  const land = { lac: '#c9b48a', chott: '#d9c9a2' }[V.water] || (['sud', 'desert', 'troglo'].includes(V.zone) ? '#d2b98a' : '#cdb68c');
+  x.fillStyle = land; x.fillRect(0, 0, MW, MH);
+  for (let i = 0; i < 9000; i++) { x.fillStyle = mr() < 0.5 ? 'rgba(90,70,40,.07)' : 'rgba(255,255,255,.06)'; x.fillRect(mr() * MW, mr() * MH, 1 + mr() * 2.5, 1 + mr() * 2.5); }
+  // mer : dégradé, reflets, écume sur le rivage
+  const seaY = MY(SEA_Z), sea = { lac: ['#3f8a86', '#2b6c6a'], chott: ['#efe7d6', '#e2d6bd'] }[V.water] || ['#3aa0c8', '#145e8c'];
+  const sg = x.createLinearGradient(0, seaY, 0, MH); sg.addColorStop(0, sea[0]); sg.addColorStop(1, sea[1]); x.fillStyle = sg; x.fillRect(0, seaY, MW, MH - seaY);
+  if (!V.water) { x.strokeStyle = 'rgba(255,255,255,.08)'; x.lineWidth = 1; for (let yy = seaY + 10; yy < MH; yy += 9) { x.beginPath(); for (let xx = 0; xx <= MW; xx += 24) x.lineTo(xx, yy + Math.sin(xx * 0.05 + yy) * 2); x.stroke(); }
+    x.fillStyle = '#e9dcbc'; x.fillRect(0, seaY - 7 * s, MW, 7 * s); x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(0, seaY, MW, 2); }
+  for (const [a, b, w, d, c] of W.mapRects.filter((r) => r[4] !== '#5a5b61')) {
+    x.fillStyle = c; x.fillRect(MX(a), MY(b), w * s, d * s);
+    x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2; x.strokeRect(MX(a) + 1, MY(b) + 1, w * s - 2, d * s - 2);
+    if (/^#[6-9a][0-9a-f][a-f9]/i.test(c) && c !== '#ebe6da') for (let k = 0; k < w * d / 40; k++) { x.fillStyle = 'rgba(40,80,30,.35)'; x.beginPath(); x.arc(MX(a + mr() * w), MY(b + mr() * d), 1.5 + mr() * 2.5, 0, 7); x.fill(); }
+  }
+  x.fillStyle = '#e3d8c2'; x.fillRect(MX(-300), MY(286), 600 * s, 8 * s);
+  // routes : trottoir, chaussée, lignes
+  const roads = W.mapRects.filter((r) => r[4] === '#5a5b61');
+  x.fillStyle = '#e2d9c6'; for (const [a, b, w, d] of roads) x.fillRect(MX(a - 2.6), MY(b - 2.6), (w + 5.2) * s, (d + 5.2) * s);
+  x.fillStyle = '#4d4e54'; for (const [a, b, w, d] of roads) x.fillRect(MX(a), MY(b), w * s, d * s);
+  x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = Math.max(1, 0.25 * s); x.setLineDash([3 * s, 3 * s]);
+  for (const [a, b, w, d] of roads) { if (w === d) continue; x.beginPath(); if (w > d) { x.moveTo(MX(a + 7), MY(b + d / 2)); x.lineTo(MX(a + w - 7), MY(b + d / 2)); } else { x.moveTo(MX(a + w / 2), MY(b + 7)); x.lineTo(MX(a + w / 2), MY(b + d - 7)); } x.stroke(); }
+  x.setLineDash([]);
+  // immeubles : ombre portée vers le sud-est, toit, arête éclairée
+  for (const [a, b, w, d] of mapBld) { x.fillStyle = 'rgba(30,20,10,.28)'; x.fillRect(MX(a) + 2.2 * s, MY(b) + 2.2 * s, w * s, d * s); }
+  for (const [a, b, w, d, c] of mapBld) {
+    const X0 = MX(a), Y0 = MY(b), ww = w * s, dd = d * s;
+    if (c === '#9fb3c2') { const g = x.createLinearGradient(X0, Y0, X0 + ww, Y0 + dd); g.addColorStop(0, '#c9dbe6'); g.addColorStop(1, '#6f8ea4'); x.fillStyle = g; } else x.fillStyle = c;
+    x.fillRect(X0, Y0, ww, dd);
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(X0, Y0, ww, Math.max(1, s * 0.6)); x.fillRect(X0, Y0, Math.max(1, s * 0.6), dd);
+    x.fillStyle = 'rgba(0,0,0,.14)'; x.fillRect(X0, Y0 + dd - s * 0.6, ww, s * 0.6);
+    if (ww > 10 && dd > 10 && mr() < 0.5) { x.fillStyle = 'rgba(70,90,110,.35)'; x.fillRect(X0 + ww * 0.6, Y0 + dd * 0.2, 2.2 * s, 1.6 * s); } // citerne / parabole
+  }
+  x.fillStyle = '#9a8f7c'; x.fillRect(MX(PIER.x0), MY(SEA_Z), 8 * s, (PIER.z1 - SEA_Z) * s);
+  x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(MX(PIER.x0) + 2, MY(SEA_Z) + 2, 8 * s, (PIER.z1 - SEA_Z) * s);
   upgradeMaterials(M, hi);
   if (W.aviation && W.aviation.length) {
     const am = new THREE.MeshBasicMaterial({ color: 0xff2a1a, fog: false });

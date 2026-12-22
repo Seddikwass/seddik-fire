@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V340</span>
+    <span id="build-tag" aria-label="Version">V341</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2183,8 +2183,8 @@ void main(){
   float spec=0.06, shin=10.0, refl=0.0, emis=0.0, trans=0.0, coat=0.0, ga=1.0, wglit=0.0;
   vec3 W = vW;
   if (mi == 0) { }
-  else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.22; shin=38.0; coat=1.0;   // V326 — reflet diffus plus doux : plus de bandes blanches « plastique » sur les capots
-    { float pl = dot(base, vec3(0.3,0.59,0.11)); base = mix(base, vec3(pl), 0.14)*0.86; }
+  else if (mi == 1) { base = lin(uPaint)*vCol.r; spec=0.07; shin=60.0; coat=1.0;   // V341/V326 — reflet diffus plus doux : plus de bandes blanches « plastique » sur les capots
+    { float pl = dot(base, vec3(0.3,0.59,0.11)); base = mix(base, vec3(pl), 0.04)*0.92; }
     if (uDmg > 0.01 && uDetail > 0.5) {   // V316 — carrosserie abîmée : bosses (reflets cassés), rayures jusqu'au métal, peinture éraflée et ternie
       vec3 q = vW*0.06; float bn = texture2D(uNoise, q.xz + q.y*0.37).r, bm = texture2D(uNoise, q.zy*0.8 + 0.31).g;
       float dz = smoothstep(1.0 - uDmg*0.9, 1.05 - uDmg*0.7, texture2D(uNoise, vW.xz*0.35 + vW.y*0.21 + 0.13).b);   // zones touchées
@@ -2213,18 +2213,18 @@ void main(){
         float nr = clamp(1.0 - dist/160.0, 0.0, 1.0);
         base *= mix(vec3(1.0), tx2(uTxA, W.xz), 0.3 + 0.32*nr);   // V290 — grain de bitume plus fin de près (moins de paillettes)
         n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.08 + txBump(uTxA, W.xz, 9.0)*nr*0.45);
-        base *= mix(1.5, 1.05, uWet); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.3);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
+        base *= mix(1.5, 0.5, uWet); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.3);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
         {   // V313 — vraie route : rustines d'enrobé neuf, fissures colmatées au bitume (« serpents » noirs brillants), taches d'huile
           float nr2 = clamp(1.0 - dist/110.0, 0.0, 1.0);
           vec2 pq = W.xz/13.0, pc = floor(pq), pf = fract(pq); float ph = fract(sin(dot(pc, vec2(41.3, 289.1)))*43758.5);
           float pin = step(0.12, pf.x)*step(pf.x, 0.88)*step(0.3, pf.y)*step(pf.y, 0.7)*step(0.72, ph);
           float ped = pin*(1.0 - smoothstep(0.0, 0.02, min(min(pf.x - 0.12, 0.88 - pf.x), min(pf.y - 0.3, 0.7 - pf.y))));
-          base = mix(base, base*vec3(0.55,0.56,0.6), pin); base = mix(base, vec3(0.015), ped*0.6*nr2);
+          base = mix(base, base*vec3(0.84,0.84,0.86), pin); base = mix(base, vec3(0.03), ped*0.25*nr2);
           float ts = texture2D(uNoise, W.xz*0.019 + 0.31).g, tz = step(0.5, texture2D(uNoise, W.xz*0.0065 + 0.61).r);
           float tl = (1.0 - smoothstep(0.004, 0.017, abs(ts - 0.5)))*tz*nr2;
-          base = mix(base, vec3(0.012), tl*0.8); spec = mix(spec, 1.1, tl); shin = mix(shin, 70.0, tl);
+          base = mix(base, vec3(0.03), tl*0.3); spec = mix(spec, 0.5, tl); shin = mix(shin, 70.0, tl);
           float oil = smoothstep(0.8, 0.9, texture2D(uNoise, W.xz*0.085 + 0.17).b)*step(0.62, texture2D(uNoise, W.xz*0.011 + 0.4).g);
-          base *= 1.0 - oil*0.55*nr2; base += oil*uWet*nr2*vec3(0.03, 0.012, 0.04)*(0.5 + 0.5*sin(W.x*3.1 + W.z*2.3)); spec = mix(spec, 1.4, oil*uWet);
+          base *= 1.0 - oil*0.2*nr2; base += oil*uWet*nr2*vec3(0.03, 0.012, 0.04)*(0.5 + 0.5*sin(W.x*3.1 + W.z*2.3)); spec = mix(spec, 1.4, oil*uWet);
         }
         float pd = smoothstep(0.58,0.64,lg)*uWet;
         refl = mix(refl, 0.95, pd); base *= 1.0-pd*0.6; spec = mix(spec,1.8,pd); n = normalize(mix(n, vec3(0.0,1.0,0.0), pd));
@@ -2296,7 +2296,7 @@ void main(){
   else if (mi == 18) {
     if (uDetail > 0.5) { vec2 uv = abs(n.y)>0.7 ? W.xz : (abs(n.x)>abs(n.z) ? W.zy : W.xy);
       float md = texture2D(uNoise, uv*0.05).g, st = texture2D(uNoise, vec2(uv.x*0.08, uv.y*0.012)).b;
-      base *= (0.88+0.24*md)*(0.86+0.22*st);
+      base *= (0.68+0.24*md)*(0.84+0.22*st);
       // V245 — enduit réel (photo) + salissures qui coulent sous les rebords + pied de mur plus sombre
       float pl = txm(uv*1.6, vec4(0.0,0.0,1.0,0.0)), nr = clamp(1.0 - dist/140.0, 0.0, 1.0);
       base *= mix(1.0, pl, 0.55 + 0.35*nr);
@@ -2314,7 +2314,7 @@ void main(){
       vec2 lu = vec2(W.x + W.z*0.6, W.y*1.3 - W.z*0.4)*2.2; float lf = txm(lu, vec4(0.0,0.0,0.0,1.0)), nr = clamp(1.0 - dist/90.0, 0.0, 1.0);
       base *= mix(1.0, 0.6 + 0.4*lf, 0.3 + 0.3*nr);
       { float rim = 1.0 - abs(dot(n, v)); if (m > 20.1 && dist < 70.0 && lf < rim*1.8 - 0.3) discard; }   // V334 — bord du houppier découpé feuille à feuille (silhouette réelle au lieu d'une boule)
-      float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(0.92,1.05,0.85), vec3(1.08,1.0,0.86), hv);
+      float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(1.0,0.86,0.78), vec3(1.24,0.88,0.72), hv);
       vec3 lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 4.0)*nr; n = normalize(n + vec3(lb.x, lb.z, -lb.x));
       // V277 — houppier lissé mais feuillu : normales bousculées par touffes (ombres et éclats de feuilles), creux plus sombres
       vec3 jn = texture2D(uNoise, W.xz*0.75 + vec2(W.y*0.6, W.y*0.35)).rgb - 0.5; n = normalize(n + jn*1.1);
@@ -2385,7 +2385,7 @@ void main(){
       base *= 0.8 - 0.14*smoothstep(0.45, 0.85, st);
     }
     vec3 sun = lin(uSunCol)*mix(1.0, 0.6, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
-    vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.55+lin(uHorCol)*0.45, n.y*0.5+0.5)*1.85*mix(1.0, 0.7, uNight) + vec3(mix(0.075, 0.022, uNight))) * (uStudio > 0.5 ? 2.8 : 1.0);
+    vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.3+lin(uHorCol)*0.56, n.y*0.5+0.5)*1.85*mix(1.0, 0.7, uNight) + vec3(mix(0.075, 0.022, uNight))) * (uStudio > 0.5 ? 2.8 : 1.0);
     col = base*(amb + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight)*0.85);
     if (trans > 0.0) col += base*sun*trans*max(dot(-v,uSunDir),0.0)*sh*0.6 + base*sun*trans*0.15*max(-ndl0,0.0);
     vec3 h = normalize(uSunDir+v);
@@ -2417,7 +2417,7 @@ void main(){
       // peinture vernie : teinte plus dense de face (effet « flop »), paillettes métalliques, vernis net
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
       col *= mix(0.72, 1.0, ndv); // teinte plus dense de face (effet « flop »)
-      col = col*(1.0-fr*0.6) + env(r)*(fr*0.5+0.05)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
+      col = col*(1.0-fr*0.6) + env(r)*(fr*0.85+0.035)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
       // reflet net du soleil dans le vernis (petit éclat, pas une tache)
       sc += lin(uSunCol)*pow(max(dot(n, normalize(uSunDir+v)),0.0), 2600.0)*4.0*sh;
     } else if (refl > 0.0) {
@@ -2430,7 +2430,7 @@ void main(){
   if (uDyn > 0.5 && emis <= 0.0) {
     // les voitures se détachent du décor : liseré de ciel sur les contours et brume allégée
     float ndr = max(dot(n,v),0.0);
-    col += (lin(uSkyCol)*0.55 + lin(uHorCol)*0.45) * pow(1.0-ndr, 3.0) * (coat > 0.0 ? 0.26 : 0.22) * (1.0 - uNight*0.4) * (1.0 - 0.75*max(n.y, 0.0));
+    col += (lin(uSkyCol)*0.55 + lin(uHorCol)*0.45) * pow(1.0-ndr, 3.0) * (coat > 0.0 ? 0.1 : 0.16) * (1.0 - uNight*0.4) * (1.0 - 0.75*max(n.y, 0.0));
     fogF *= 0.55;
   }
   col = mix(col, fogC, clamp(fogF,0.0,1.0));
@@ -2505,7 +2505,26 @@ void main(){ vec3 c = texture2D(uTex,vUv).rgb*0.227;
  c += (texture2D(uTex,vUv+uDir*1.385).rgb+texture2D(uTex,vUv-uDir*1.385).rgb)*0.316;
  c += (texture2D(uTex,vUv+uDir*3.231).rgb+texture2D(uTex,vUv-uDir*3.231).rgb)*0.070;
  gl_FragColor=vec4(c,1.0); }`;
-const SH_COMP_F = `precision mediump float; varying vec2 vUv; uniform sampler2D uScene; uniform sampler2D uBloom;
+// V341 — occlusion ambiante : assombrit les creux, dessous de voitures, pieds de murs et recoins.
+// 1/z est linéaire à l'écran : sur un plan, la moyenne de deux points opposés vaut le centre ; tout écart est un creux.
+const SH_AO_F = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 vUv; uniform sampler2D uZ; uniform vec2 uPS; uniform vec2 uAR;
+float iz(vec2 p){ float d = texture2D(uZ, p).r; return (1.0 - d)*(1.0/0.3 - 1.0/4000.0) + 1.0/4000.0; }
+void main(){
+  float c = iz(vUv), z = 1.0/c; if (z > 90.0) { gl_FragColor = vec4(1.0); return; }
+  vec2 g = mod(floor(vUv*uAR), 4.0); float j = fract((g.x*5.0 + g.y*3.0)/16.0 + g.x*g.y*0.31), oc = 0.0, bias = 0.012 + z*0.0022;
+  for (int i = 0; i < 7; i++) { float k = (float(i) + 0.35 + j*0.6)/7.0, a = float(i)*2.4 + j*3.1416, r = 0.12 + 1.05*k*k;
+    vec2 o = vec2(cos(a), sin(a))*r*uPS*c; o = clamp(o, -0.12, 0.12);
+    float h = ((iz(vUv + o) + iz(vUv - o))*0.5 - c)*z*z;   // profondeur du creux, en mètres
+    oc += smoothstep(bias, bias + r*0.4, h)*(1.0 - smoothstep(r*0.9, r*2.4, h)); }
+  gl_FragColor = vec4(vec3(1.0 - clamp(oc/7.0*1.5, 0.0, 0.8)*(1.0 - smoothstep(45.0, 90.0, z))), 1.0);
+}`;
+const SH_COMP_F = `precision mediump float; varying vec2 vUv; uniform sampler2D uAOt; uniform float uAOk; uniform sampler2D uScene; uniform sampler2D uBloom;
 uniform float uSharp; uniform float uBloomAmt; uniform float uBlur; uniform float uVig; uniform float uSat; uniform vec3 uTint; uniform float uFlash; uniform float uRain; uniform float uTime; uniform vec2 uRes;
 uniform float uSpeed; uniform float uHaze; uniform float uHit; uniform float uNos;
 uniform float uAA; uniform vec3 uLift; uniform vec3 uGain; uniform float uCon; uniform vec3 uSun; uniform vec3 uSunTint; uniform float uRays;
@@ -2540,6 +2559,7 @@ void main(){ vec2 uv=vUv;
  float ca = (uSpeed*0.5 + uNos*0.6 + uHit)*0.006*dot(dc0,dc0)*4.0;
  if (ca > 0.0002) { c.r = texture2D(uScene, uv + dc0*ca).r; c.b = texture2D(uScene, uv - dc0*ca).b; }
  if (uBlur>0.0005) { vec2 dd=uv-vec2(0.5,0.55); vec2 dir=dd*uBlur*smoothstep(0.08,0.55,length(dd)); float j=hh(uv); vec3 acc=vec3(0.0); for(int i=0;i<8;i++){ acc+=texture2D(uScene,uv-dir*(float(i)+j)).rgb; } c=acc/8.0; }
+ if (uAOk > 0.5) { float ao = texture2D(uAOt, uv).r; c *= mix(vec3(ao*0.94, ao*0.97, ao), vec3(ao), ao); }
  c += texture2D(uBloom,uv).rgb*uBloomAmt;
  // V328 — traînées « anamorphiques » horizontales sur les sources très lumineuses (phares, feux, lampadaires, reflets) : rendu de jeu de course moderne
  if (uAA > 0.5 && uBloomAmt > 0.0) { vec3 st = vec3(0.0); for (int i = 1; i <= 6; i++) { float o = float(i)*0.014, w = 1.0 - float(i)/7.0; st += (max(texture2D(uBloom, uv+vec2(o,0.0)).rgb - 0.12, 0.0) + max(texture2D(uBloom, uv-vec2(o,0.0)).rgb - 0.12, 0.0))*w; }
@@ -2659,6 +2679,7 @@ const R = {
         if (af) gl.texParameterf(gl.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
       im.src = 'img/tex/' + nm + (nm === 'mix' ? '.png' : '.jpg');
     }
+    this.dtx = gl.getExtension('WEBGL_depth_texture') || gl.getExtension('WEBKIT_WEBGL_depth_texture');   // V341
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
     this.ident = M4.ident(); this.shMat = M4.ident();
     return true;
@@ -2667,6 +2688,7 @@ const R = {
   get D() { return this._D || (this._D = this.prog(SH_DEPTH_V, SH_DEPTH_F)); },
   get QB() { return this._QB || (this._QB = this.prog(SH_Q_V, SH_BRIGHT_F)); },
   get QL() { return this._QL || (this._QL = this.prog(SH_Q_V, SH_BLUR_F)); },
+  get QA() { return this._QA || (this._QA = this.prog(SH_Q_V, SH_AO_F)); },
   get QC() { return this._QC || (this._QC = this.prog(SH_Q_V, SH_COMP_F)); },
   setLite(v) {
     v = !!v; this.liteWanted = v; if (!this.gl || v === this.lite) return;
@@ -2719,10 +2741,24 @@ const R = {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return ok ? { f, t, d, w, h } : null;
   },
-  delFB(o) { const gl = this.gl; if (!o) return; gl.deleteFramebuffer(o.f); gl.deleteTexture(o.t); if (o.d) gl.deleteRenderbuffer(o.d); },
+  // V341 — image + texture de profondeur (sert à l'occlusion ambiante) ; repli automatique si l'appareil ne sait pas faire
+  mkFBD(w, h) {
+    const gl = this.gl; while (gl.getError()) { }
+    const t = this.tex(w, h), z = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, z);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, z, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && !gl.getError(); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (ok) return { f, t, z, w, h };
+    gl.deleteFramebuffer(f); gl.deleteTexture(t); gl.deleteTexture(z); return null;
+  },
+  delFB(o) { const gl = this.gl; if (!o) return; gl.deleteFramebuffer(o.f); gl.deleteTexture(o.t); if (o.z) gl.deleteTexture(o.z); if (o.d) gl.deleteRenderbuffer(o.d); },
   makeFBOs() {
     this.delFB(this.fbo); this.delFB(this.fb1); this.delFB(this.fb2);
-    this.fbo = this.mkFB(this.W, this.H, true);
+    this.delFB(this.fbA); this.delFB(this.fbB); this.fbA = this.fbB = null;
+    this.fbo = (this.dtx && this.aoWanted) ? this.mkFBD(this.W, this.H) : null;
+    if (this.fbo) { const aw = Math.max(2, this.W >> 1), ah = Math.max(2, this.H >> 1); this.fbA = this.mkFB(aw, ah, false); this.fbB = this.mkFB(aw, ah, false); }
+    if (!this.fbo) this.fbo = this.mkFB(this.W, this.H, true);
     const bw = Math.max(2, this.W >> 2), bh = Math.max(2, this.H >> 2);
     this.fb1 = this.mkFB(bw, bh, false); this.fb2 = this.mkFB(bw, bh, false);
     if (!this.fbo || !this.fb1 || !this.fb2) this.post = false;
@@ -2890,6 +2926,15 @@ const R = {
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false);
     const useBloom = this.bloom;
     gl.activeTexture(gl.TEXTURE0);
+    const useAO = this.ao && this.fbo.z && this.fbA && this.fbB && !fx.noAO;
+    if (useAO) {
+      const A = this.QA, a = this.fbA, b = this.fbB;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.viewport(0, 0, a.w, a.h); gl.useProgram(A.p); gl.bindTexture(gl.TEXTURE_2D, this.fbo.z);
+      gl.uniform1i(A.u.uZ, 0); gl.uniform2f(A.u.uPS, this.proj[0] * 0.5, this.proj[5] * 0.5); gl.uniform2f(A.u.uAR, a.w, a.h); quad(A);
+      gl.useProgram(this.QL.p); gl.uniform1i(this.QL.u.uTex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, b.f); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.uniform2f(this.QL.u.uDir, 1 / a.w, 0); quad(this.QL);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, a.f); gl.bindTexture(gl.TEXTURE_2D, b.t); gl.uniform2f(this.QL.u.uDir, 0, 1 / a.h); quad(this.QL);
+    }
     if (useBloom) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.fb1.f); gl.viewport(0, 0, this.fb1.w, this.fb1.h);
       gl.useProgram(this.QB.p); gl.bindTexture(gl.TEXTURE_2D, this.fbo.t);
@@ -2904,7 +2949,8 @@ const R = {
     const C = this.QC; gl.useProgram(C.p);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fbo.t); gl.uniform1i(C.u.uScene, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fb1.t); gl.uniform1i(C.u.uBloom, 1);
-    gl.uniform1f(C.u.uBloomAmt, useBloom ? (fx.bloom || 0.9) * this.bloomScale : 0); gl.uniform1f(C.u.uBlur, fx.blur || 0); gl.uniform1f(C.u.uVig, fx.vig === undefined ? 0.6 : fx.vig);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, useAO ? this.fbA.t : null); gl.uniform1i(C.u.uAOt, 2); gl.uniform1f(C.u.uAOk, useAO ? 1 : 0);
+    gl.uniform1f(C.u.uBloomAmt, useBloom ? (fx.bloom || 0.9) * this.bloomScale : 0); gl.uniform1f(C.u.uBlur, fx.blur || 0); gl.uniform1f(C.u.uVig, fx.vig === undefined ? 0.3 : fx.vig);
     gl.uniform1f(C.u.uSat, fx.sat || 1.1); gl.uniform3fv(C.u.uTint, fx.tint || C_ONE); gl.uniform1f(C.u.uFlash, fx.flash || 0);
     gl.uniform1f(C.u.uRain, fx.rain || 0); gl.uniform1f(C.u.uTime, fx.time || 0); gl.uniform2f(C.u.uRes, this.W, this.H);
     gl.uniform1f(C.u.uSpeed, fx.speed || 0); gl.uniform1f(C.u.uHaze, fx.haze || 0); gl.uniform1f(C.u.uHit, fx.hit || 0); gl.uniform1f(C.u.uNos, fx.nos || 0);
@@ -3272,7 +3318,10 @@ function carGeo(S, styleName) {
   const zR = C[0] * hL, zF = C[1] * hL; let rs = C[2], fs = C[3];
   const cl = zF - zR; if (rs + fs > cl * 0.8) { const k = cl * 0.8 / (rs + fs); rs *= k; fs *= k; }
   const G = { S, L, W, hL, hW, r, ra, zR, zF, rs, fs, rrT: C[4], rrN: C[5], roofY: C[7] || S.roof, xRoof: S.roofW * hW, zr: S.zr * hL, zf: S.zf * hL };
-  G.yt = z => pwl(S.ytK, z / hL); G.wf = z => pwl(S.wK, z / hL);
+  // V341 — ligne de capot continue : l'épaule monte progressivement au-dessus des roues (fini la bosse « en vague » en travers du capot)
+  const yt0 = z => pwl(S.ytK, z / hL), LFT = [S.zr * hL, S.zf * hL].map(zc => [zc, Math.max(0, r + ra + 0.17 - yt0(zc))]);
+  G.lift = z => { let v = 0; for (const [zc, h] of LFT) { const d = Math.abs(z - zc) / (z > zc && zc > 0 ? 1.15 : 1.45); if (h > 0 && d < 1) v = Math.max(v, h * Math.pow(Math.cos(d * Math.PI / 2), 2)); } return v; };
+  G.yt = z => yt0(z) + G.lift(z) * 0.72; G.wf = z => pwl(S.wK, z / hL);
   G.zSW0 = zR + rs * (rs < 0.4 ? 1 : 0.8) + C[6]; G.zSW1 = zF - 0.05;
   G.zB = G.zSW0 + (G.zSW1 - G.zSW0) * (S.doors === 4 ? 0.47 : 0.3);
   G.rwLow = rs < 0.4 ? 0.06 : 0.16;
@@ -3289,9 +3338,9 @@ function carGeo(S, styleName) {
     const w = G.wf(z) * hW, wl = w * (1 + S.flare * Math.sin(fl * Math.PI / 2));
     let yb = S.bot; for (const zc of wheelsZ) { const d = Math.abs(z - zc); if (d < ra) yb = Math.max(yb, r + Math.sqrt(ra * ra - d * d)); }
     // ailes : seule l'épaule monte au-dessus des passages de roue, le capot reste creux entre les ailes
-    const top = G.yt(z), ys = Math.max(top - 0.08, yb + 0.085);
+    const lf = G.lift(z), top = G.yt(z), ys = Math.max(top + lf * 0.28 - 0.08, yb + 0.085);
     const x8 = w * 0.925, y8 = ys + 0.032, yE = y8 + Math.max(0.012, p * (G.roofY - 0.035 - y8));
-    const xE = lerp(x8 - 0.012, G.xRoof, p), yc = Math.max(lerp(top, G.roofY, p), yE + lerp(-0.035, 0.025, Math.min(1, p * 3)));
+    const xE = lerp(x8 - 0.012, G.xRoof, p), yc = Math.max(lerp(top, G.roofY, p), yE + lerp(-0.035 - Math.min(0.05, lf * 0.28), 0.025, Math.min(1, p * 3)));
     return { z, p, w, wl, yb, ys, top, x8, y8, xE, yE, yc };
   };
   // face avant / arrière (après arrondi) : bas, ligne de caisse, centre, demi-largeur
@@ -4907,7 +4956,7 @@ const TRACKS = [
   {
     id: 'sahara', name: 'Douz — Chott el-Jérid', sub: 'Douz • Dunes et lac salé', theme: 'desert', seed: 23,
     pts: [[0, -500, 0], [0, 0, 4], [100, 350, 10], [350, 500, 16], [650, 420, 12], [800, 150, 6], [700, -50, 2], [850, -300, 8], [750, -600, 14], [450, -700, 10], [250, -600, 6], [100, -700, 2]],
-    env: { sky: [0.16, 0.24, 0.52], hor: [1.0, 0.55, 0.3], gnd: [0.5, 0.32, 0.2], fog: [0.9, 0.56, 0.38], fogDen: 0.0021, sunDir: nrm([-0.65, 0.1, 0.55]), sunCol: [1.5, 0.82, 0.42], wet: 0, clouds: 0.5, sunSize: 0.0028, haze: 1, dust: [0.86, 0.64, 0.42], sat: 1.02, grade: GR([0.02, 0.008, 0.012], [1.03, 0.98, 0.92], 0.3) },
+    env: { sky: [0.16, 0.24, 0.52], hor: [0.98, 0.7, 0.48], gnd: [0.52, 0.4, 0.28], fog: [0.9, 0.7, 0.54], fogDen: 0.0021, sunDir: nrm([-0.65, 0.1, 0.55]), sunCol: [1.42, 1.04, 0.7], wet: 0, clouds: 0.5, sunSize: 0.0028, haze: 1, dust: [0.86, 0.64, 0.42], sat: 1.02, grade: GR([0.02, 0.008, 0.012], [1.03, 0.98, 0.92], 0.3) },
     road: [0.21, 0.19, 0.18], cols: [[0.8, 0.56, 0.35], [0.76, 0.52, 0.32], [0.7, 0.47, 0.29], [0.62, 0.46, 0.31], [0.55, 0.33, 0.2], [0.6, 0.38, 0.24]],
   },
   {
@@ -5405,7 +5454,8 @@ function buildTrack(def, quality) {
   const ok = (x, z) => { const i = T.nearest(x, z, 140); if (i >= 0) return rk(i); return 'g' + Math.floor(x / 300) + '_' + Math.floor(z / 300); };
   const hr = (k) => { const v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
   const pos = (i, d, dy = 0) => { i = ((i % N) + N) % N; return [px[i] + rx[i] * d, py[i] + dy, pz[i] + rz[i] * d]; };
-  const cols = def.cols, road = def.road;
+  // V341 — clarté réelle de l'enrobé : sec, il renvoie 10 à 15 % de la lumière (gris moyen), il n'est pas noir
+  const cols = def.cols, road = (!def.env.night && !def.env.rain && Math.max(...def.road) < 0.3) ? def.road.map((v, k) => (0.165 + v) * [1.05, 1.0, 0.92][k]) : def.road;
   // tunnel (ville)
   let tun = null;
   if (theme === 'city') {
@@ -5844,16 +5894,6 @@ function buildTrack(def, quality) {
     }
     const put = (fn, f0, side, off, rr, ...a) => { const o = spot(f0, side, off, rr); if (o) { fn(o, ...a); (T.lmk || (T.lmk = [])).push([fn.name || 'lm', o.p[0], o.y, o.p[2], o.i, o.s]); } return o; };
     const sea = -T.inSide, land = T.inSide;
-    // V288 — poteaux de radar (gris, boîtier noir, lentille et témoin rouge) face à la route
-    for (const f of [0.31, 0.72]) {
-      const i = Math.floor(f * N), p = objAt(i, 1, W + 2.4), y = T.groundY(p[0], p[2]) - 0.1, mb = ch(rk(i)), yaw = hd[i];
-      const o = { p, y, yaw }, P = LF(o);
-      mb.cyl(p[0], y, p[2], 0.1, 4.4, 8, [0.62, 0.64, 0.67], 4);
-      const c = P(0, 4.15, 0); mb.box(c[0], c[1], c[2], 0.9, 0.6, 0.6, [0.1, 0.11, 0.13], 4, yaw);
-      const ln = P(-0.46, 4.3, 0); mb.box(ln[0], ln[1], ln[2], 0.04, 0.3, 0.3, [0.25, 0.4, 0.55], 3, yaw);
-      const ld = P(-0.46, 4.58, 0.2); mb.box(ld[0], ld[1], ld[2], 0.05, 0.08, 0.08, [1, 0.1, 0.08], 2, yaw);
-      const sg = P(0, 2.9, 0); mb.box(sg[0], sg[1], sg[2], 0.06, 0.7, 0.7, [0.95, 0.95, 0.95], 0, yaw); const sg2 = P(-0.04, 2.9, 0); mb.box(sg2[0], sg2[1], sg2[2], 0.02, 0.5, 0.5, [0.15, 0.3, 0.75], 0, yaw);
-    }
     if (id === 'matmata') { for (const f of [0.08, 0.27, 0.45, 0.63, 0.82]) put(troglo, f, 0, W + 22, 14); put(o => flag(ch(rk(o.i)), [o.p[0], o.y, o.p[2]], 9, o.yaw), 0.01, 1, W + 6, 1); }
     if (id === 'tataouine') { for (const f of [0.18, 0.58]) put(ksar, f, 0, W + 30, 18); put(troglo, 0.85, 0, W + 24, 14); }
     if (id === 'kef') { put(mesa, 0.32, land, 230, 90); put(kasbah, 0.72, 0, W + 34, 24); put(mosque, 0.05, 0, W + 30, 16, 0.8, [0.84, 0.78, 0.66]); }
@@ -9111,7 +9151,7 @@ function emitEffects(dt) {
     for (let k = 0; k < m.wheels.length && k < 4; k++) {
       const w = m.wheels[k], key = c.uid * 8 + k;
       const on = skid && (!w[3] || c.brake || c.sliding);
-      if (on && sk) { const hw = m.ww * 0.5; localToWorld(M, w[0] - hw, 0.035, w[2], Q1); localToWorld(M, w[0] + hw, 0.035, w[2], Q2); sk.add(key, Q1[0], Q1[1], Q1[2], Q2[0], Q2[1], Q2[2], c.burn ? 0.75 : 0.5); }
+      if (on && sk) { const hw = m.ww * 0.5; localToWorld(M, w[0] - hw, 0.035, w[2], Q1); localToWorld(M, w[0] + hw, 0.035, w[2], Q2); sk.add(key, Q1[0], Q1[1], Q1[2], Q2[0], Q2[1], Q2[2], c.burn ? 0.55 : 0.36); }
       else if (sk) sk.stop(key);
       if (on && !w[3] && Math.random() < 0.88) { localToWorld(M, w[0], 0.15, w[2], Q1); const driftSmoke = c.sliding || c.burn || aiCornerSlide; G.smoke.emit(Q1[0], Q1[1] + 0.2, Q1[2], rnd(-0.75, 0.75), rnd(0.45, 1.6), rnd(-0.75, 0.75), rnd(driftSmoke ? 1.25 : 1.0, driftSmoke ? 2.1 : 1.8), 0.9, 3.2, 0.76, 0.77, 0.8, driftSmoke ? 0.38 : 0.32, 1.4, -0.4); }
       if (!w[3] && c.v > 11 && (env.rain || env.dust) && Math.random() < (env.rain ? 0.8 : 0.35)) {
@@ -9519,7 +9559,8 @@ function renderWorld(dtv) {
   if (env.rain && G.rainSys) { G.rainSys.update(dtv, G.cam.eye); G.rainSys.draw(env.night ? RAIN_N : RAIN_D); }
   if (window.SJBolt) try { SJBolt.draw(); } catch (e) { }
   const sf = clamp(p.v / p.st.vmax, 0, 1.3), FX = G.fx || (G.fx = {});
-  FX.bloom = env.night ? 1.25 : env.rain ? 0.6 : 0.3; FX.blur = p.model.cyc ? 0 : clamp((sf - 0.55) * 0.016, 0, 0.009) + (p.nitroOn ? 0.009 : 0);   // vélo : pas de flou de vitesse FX.vig = 0.6; FX.sat = env.rain ? 0.95 : (env.sat || 1.1);
+  FX.bloom = env.night ? 1.25 : env.rain ? 0.6 : 0.3; FX.blur = p.model.cyc ? 0 : clamp((sf - 0.55) * 0.016, 0, 0.009) + (p.nitroOn ? 0.009 : 0);   // vélo : pas de flou de vitesse
+  FX.vig = 0.3; FX.sat = env.rain ? 0.95 : Math.min(1.0, env.sat || 1.0);
   FX.flash = G.flash; FX.rain = env.rain ? (!inCarCam() ? 1 : 0.6) : 0; FX.time = G.time;
   FX.grade = env.grade; FX.flare = 1; FX.speed = p.model.cyc ? (p.nitroOn ? 0.4 : 0) : p.nitroOn ? 1 : clamp((sf - 0.8) * 3, 0, 0.6); FX.haze = env.haze || 0; FX.hit = G.hitFx || 0; FX.nos = p.nitroOn ? 1 : 0;
   R.finish(FX);
@@ -9770,7 +9811,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V340';
+const GAME_VERSION = 'V341';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -13094,6 +13135,7 @@ body:has(#results.show) #confetti{z-index:49}   /* V290 — les confettis passen
     _as.apply(this, arguments);
     try {
       const s = S(); lvl = s.quality === 'low' ? 0 : +opt('rFx', defFx());
+      R.ao = lvl >= 2 && !modest && (s.quality === 'ultra' || s.quality === 'high'); { const had = !!R.aoWanted; R.aoWanted = R.ao; if (had !== R.aoWanted && R.fbo) R.makeFBOs(); }   // V341
       if (lvl > 0) { R.post = true; R.aa = true; if (!R.fbo) R.makeFBOs(); if (!R.fbo) { R.post = false; lvl = 0; } }
       else if (IS_TOUCH) R.post = false;
       R.bloom = lvl >= 2 && R.post; R.bloomScale = lvl >= 2 ? 0.55 : 0; R.rays = R.bloom && !modest;   // V282 — rayons de soleil
@@ -14150,77 +14192,6 @@ body.final-lap #h-lap{color:#ffd24a}
     try { if (res && res.mode === 'race' && res.pos <= 3 && D.n >= 4 && D.worst >= Math.max(4, D.n - 1) && !(G.cfg && G.cfg.online)) { from = D.worst; bonus = (4 - res.pos) * 400 + 400; SAVE.money += bonus; saveGame(); } } catch (e) { }
     _res.apply(this, arguments);
     if (bonus) try { const box = $('res-body'); if (box && !box.querySelector('.remonta')) { const d = document.createElement('div'); d.className = 'remonta'; d.innerHTML = `<b>${tl('rm_t')}</b><span>${fmt(tl('rm_s'), from, money(bonus))}</span>`; box.prepend(d); } setTimeout(() => { try { window.celebrate && celebrate('win'); } catch (e) { } }, 600); } catch (e) { }
-  };
-})();
-</script>
-<style>
-/* V287 — radars */
-#rz-near{position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(8px,env(safe-area-inset-top)) + 150px);padding:5px 11px;border-radius:8px;background:rgba(10,14,22,.78);border:1px solid rgba(120,220,255,.5);font:800 12px var(--fb);color:#bfeaff;opacity:0;transform:translateX(16px);transition:.25s;pointer-events:none;z-index:4}
-#rz-near.on{opacity:1;transform:none}
-#rz-card{position:absolute;left:50%;top:30%;transform:translate(-50%,-10px) scale(.9);display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 22px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(14,22,36,.95),rgba(6,10,18,.9));border:1px solid rgba(120,220,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 30px rgba(80,200,255,.25);opacity:0;transition:.25s cubic-bezier(.2,.9,.3,1.3);pointer-events:none;z-index:5}
-#rz-card.on{opacity:1;transform:translate(-50%,0) scale(1)}
-#rz-card small{font:900 10px var(--fb);letter-spacing:.2em;color:#7fd4ff}
-#rz-card b{font:400 clamp(30px,6vw,44px)/1 var(--fh);color:#fff;font-variant-numeric:tabular-nums}
-#rz-card i{font-style:normal;font-size:18px;letter-spacing:2px}
-#rz-card s{text-decoration:none;color:#3a4350}#rz-card s.on{color:#ffd24a;text-shadow:0 0 10px rgba(255,200,60,.7)}
-#rz-card u{text-decoration:none;font:800 12px var(--fb);color:#6dff9c;letter-spacing:0;vertical-align:3px}
-#rz-card em{font:700 11.5px var(--fb);font-style:normal;color:#b8c4d4}
-@media (max-height:440px){#rz-near{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 168px);right:auto;left:calc(max(14px,env(safe-area-inset-left)) + 108px)}#rz-card{top:24%;padding:6px 16px 8px}}
-</style>
-<script>
-/* =====================================================================
-   V287 — RADARS DE VITESSE (façon NFS) : deux radars par circuit,
-   alerte « RADAR dans 250 m », flash au passage, vitesse mesurée,
-   étoiles ★★★, record personnel sauvegardé et récompense.
-   ===================================================================== */
-(() => {
-  const L = {
-    fr: { rz_near: '📸 RADAR dans {0} m', rz_hit: 'RADAR', rz_rec: 'NOUVEAU RECORD !', rz_best: 'Record : {0}' },
-    en: { rz_near: '📸 SPEED TRAP in {0} m', rz_hit: 'SPEED TRAP', rz_rec: 'NEW RECORD!', rz_best: 'Best: {0}' },
-    ar: { rz_near: '📸 رادار بعد {0} م', rz_hit: 'رادار', rz_rec: 'رقم قياسي جديد!', rz_best: 'الأفضل: {0}' },
-    tn: { rz_near: '📸 رادار بعد {0} م', rz_hit: 'رادار', rz_rec: 'ريكورد جديد!', rz_best: 'أحسن: {0}' },
-  };
-  const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
-  const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
-  const kmh = v => { try { return Math.round(v * 3.6 * spdU()) + ' ' + spdL(); } catch (e) { return Math.round(v * 3.6) + ' km/h'; } };
-  const Z = { cars: null, pts: [], done: {}, el: null, card: null, cardT: 0, lapSeen: -1 };
-  function ui() {
-    if (!Z.el || !document.body.contains(Z.el)) { Z.el = document.createElement('div'); Z.el.id = 'rz-near'; $('hud').appendChild(Z.el); }
-    if (!Z.card || !document.body.contains(Z.card)) { Z.card = document.createElement('div'); Z.card.id = 'rz-card'; Z.card.innerHTML = '<small></small><b></b><i></i><em></em>'; $('hud').appendChild(Z.card); }
-  }
-  const _ug = updateGame;
-  updateGame = function (dt) {
-    _ug(dt);
-    try {
-      const cfg = G.cfg, p = G.player; if (!cfg || !p || !G.T) return;
-      if (Z.cars !== G.cars) { Z.cars = G.cars; const L0 = G.T.L; Z.pts = [0.31, 0.72].map(f => f * L0); Z.done = {}; ui(); Z.el.classList.remove('on'); Z.card.classList.remove('on'); }
-      if (Z.cardT > 0) { Z.cardT -= dt; if (Z.cardT <= 0) Z.card.classList.remove('on'); }
-      if (G.state !== 'race' || !(cfg.mode === 'race' || cfg.mode === 'tt') || cfg.drift || (window.SJReplay && SJReplay.RP.on)) { if (Z.el) Z.el.classList.remove('on'); return; }
-      const Lp = G.T.L, lap = Math.floor(Math.max(0, p.progress) / Lp), ls = ((p.progress % Lp) + Lp) % Lp;
-      let near = null;
-      Z.pts.forEach((s0, i) => {
-        const key = lap + ':' + i, d = s0 - ls;
-        if (Z.done[key]) return;
-        if (d > 0 && d < 260) near = Math.min(near === null ? 1e9 : near, d);
-        if (d <= 0 && d > -30) {
-          Z.done[key] = 1;
-          const v = p.v, f = v / p.st.vmax, stars = f >= 0.97 ? 3 : f >= 0.9 ? 2 : f >= 0.8 ? 1 : 0;
-          const id = (TRACKS[cfg.track] || {}).id + ':' + i; SAVE.radar = SAVE.radar || {}; const rec = SAVE.radar[id] || 0, isRec = v > rec + 0.1;
-          if (isRec) SAVE.radar[id] = v;
-          const rw = [0, 100, 200, 400][stars] + (isRec && rec ? 150 : 0); if (rw) SAVE.money += rw; saveGame();
-          const c = Z.card; c.querySelector('small').textContent = '📸 ' + tl('rz_hit') + ' ' + (i + 1);
-          c.querySelector('b').textContent = kmh(v);
-          c.querySelector('i').innerHTML = [0, 1, 2].map(k => `<s class="${k < stars ? 'on' : ''}">★</s>`).join('') + (rw ? ` <u>+${money(rw)}</u>` : '');
-          c.querySelector('em').textContent = isRec && rec ? '🏆 ' + tl('rz_rec') : fmt(tl('rz_best'), kmh(Math.max(rec, v)));
-          c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); Z.cardT = 2.8;
-          // flash du radar au bord de la route
-          try { const a = G.T.at(G.T.wrap(s0)), sd = (G.T.W || 7) + 2.5; for (let k = 0; k < 3; k++) G.glow.emit(a.x + a.rx * sd, a.y + 3, a.z + a.rz * sd, 0, 0, 0, 0.18, 3 + k, 6, 1, 1, 1, 1, 0, 0); } catch (e) { }
-          try { AU.shot(1600, 0.06, 'square', 0.06); setTimeout(() => AU.shot(stars >= 2 ? 1320 : 880, 0.18, 'triangle', 0.1), 90); } catch (e) { }
-          if (G.flash !== undefined) G.flash = Math.max(G.flash || 0, 0.35);
-        }
-      });
-      if (near !== null) { Z.el.textContent = fmt(tl('rz_near'), Math.round(near / 10) * 10); Z.el.classList.add('on'); } else Z.el.classList.remove('on');
-    } catch (e) { }
   };
 })();
 </script>
@@ -15522,7 +15493,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
       for (let k = 0; k <= n; k++) {
         const t = k / n, s = s0 + (s1 - s0) * t, d = d0 + (d1 - d0) * t + wob * Math.sin(t * 7 + ph);
         T.at(s, a); const x = a.x + a.rx * d, z = a.z + a.rz * d, y = a.y + 0.04;
-        const f = al * Math.min(1, t * 5 + 0.1, (1 - t) * 2.2 + 0.08) * (0.8 + Math.random() * 0.25);
+        const f = al * 0.55 * Math.min(1, t * 5 + 0.1, (1 - t) * 2.2 + 0.08) * (0.8 + Math.random() * 0.25);
         M.add(key, x - a.rx * hw, y, z - a.rz * hw, x + a.rx * hw, y, z + a.rz * hw, f);
       }
       M.stop(key);
@@ -15591,6 +15562,39 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
         if (c._v340t > 0 || c.flame) continue;
         const shift = g > pg && c.v > 9, lift = c.v > 18 && c.v < pv - 0.04 * dt * 60 && !c.brake && Math.random() < 0.06;
         if (shift || lift) { flame(c, shift); c._v340t = shift ? 0.35 : 0.22; if (c === p) pop(shift ? 0.22 : 0.14); else if ((c.x - p.x) ** 2 + (c.z - p.z) ** 2 < 25 * 25) pop(0.07); }
+      }
+    } catch (e) { }
+    return r;
+  };
+})()</script>
+<script>(()=>{
+/* V341 — dernier tour : les supporters craquent des fumigènes le long de la piste et sur la ligne d'arrivée
+   (lueur vive, fumée rouge et blanche qui monte et s'écarte de la route). Aucun texte à l'écran. */
+  const orig = window.updateGame; if (typeof orig !== 'function') return;
+  const F = { cars: null, pts: [], t: 0 };
+  function pick() {
+    const T = G.T, W = T.W || 7, a = {}; F.pts = [];
+    const far = (x, z, d) => F.pts.every(q => (q.x - x) ** 2 + (q.z - z) ** 2 > d * d);
+    for (const [ds, sd] of [[-26, 1], [-26, -1], [14, 1], [14, -1]]) { T.at(ds, a); const d = W + 2.6, x = a.x + a.rx * d * sd, z = a.z + a.rz * d * sd;
+      F.pts.push({ x, y: a.y + 1.9, z, ox: a.rx * sd, oz: a.rz * sd, w: F.pts.length % 2 }); }
+    for (const q of (T.mspots || [])) { if (F.pts.length >= 26) break; if (!far(q.x, q.z, 55)) continue; const l = Math.hypot(q.fx, q.fz) || 1;
+      F.pts.push({ x: q.x, y: q.y + 2.15, z: q.z, ox: -q.fx / l, oz: -q.fz / l, w: F.pts.length % 3 === 1 }); }
+  }
+  window.updateGame = function (dt) {
+    const r = orig.apply(this, arguments);
+    try {
+      const c = G.cfg, p = G.player; if (!dt || !c || !p || !G.T || c.mode !== 'race' || !(G.state === 'race' || G.state === 'finish')) return r;
+      if (F.cars !== G.cars) { F.cars = G.cars; F.pts = []; }
+      const laps = c.laps || 1, from = laps > 1 ? laps - 1 : 0.5; if (p.progress < from * G.T.L) return r;
+      if (!F.pts.length) pick();
+      F.t += dt; if (F.t < 0.05) return r; const n = Math.min(3, Math.floor(F.t / 0.05)); F.t = 0;
+      const e = G.cam.eye, nt = G.env && G.env.night, k = nt ? 0.5 : 1, R0 = Math.random;
+      const near = F.pts.map(q => [(q.x - e[0]) ** 2 + (q.z - e[2]) ** 2, q]).filter(q => q[0] < 150 * 150).sort((a, b) => a[0] - b[0]).slice(0, 5);
+      for (const [, q] of near) for (let j = 0; j < n; j++) {
+        G.glow.emit(q.x, q.y, q.z, (R0() - 0.5) * 1.2, 0.6 + R0(), (R0() - 0.5) * 1.2, 0.14, 0.55 + R0() * 0.35, -0.5, 1, q.w ? 0.75 : 0.2, q.w ? 0.6 : 0.1, 0.9, 0.5, 0);
+        if (R0() < 0.35) G.glow.emit(q.x, q.y, q.z, (R0() - 0.5) * 3, 1.5 + R0() * 2, (R0() - 0.5) * 3, 0.35, 0.07, 0, 1, 0.7, 0.35, 1, 0.8, 6);
+        if (R0() < 0.85) { const g = 0.75 + R0() * 0.25, v = 0.5 + R0() * 1.1;
+          G.smoke.emit(q.x, q.y + 0.15, q.z, q.ox * v + (R0() - 0.5) * 0.7, 1.3 + R0() * 0.9, q.oz * v + (R0() - 0.5) * 0.7, 3.2 + R0() * 1.6, 0.9, 1.9, (q.w ? 0.93 : 0.86) * g * k, (q.w ? 0.92 : 0.16) * g * k, (q.w ? 0.9 : 0.15) * g * k, 0.55, 0.35, 0); }
       }
     } catch (e) { }
     return r;

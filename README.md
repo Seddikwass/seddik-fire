@@ -462,3 +462,10 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 ## V340 — Gomme sur la piste, retours de flamme
 - Vraies traces de pneus sur l'asphalte dès le départ : marques de freinage noires avant les virages serrés (sur la trajectoire extérieure), traces de dérive en sortie de virage, burn-outs derrière chaque place de la grille
 - Retours de flamme à l'échappement (orange et bleu) avec un « pop » sec au passage de rapport à haut régime et au lâcher d'accélérateur, pour le joueur et les rivaux proches
+
+## V341 — Lumière photo, carrosseries redessinées, fumigènes, fin des radars
+- Bitume à sa vraie clarté (gris moyen au soleil, sombre sous la pluie) sur les circuits goudronnés de jour ; fissures et taches discrètes ; façades moins brûlées ; ombres moins bleues ; feuillage olive ; désert de Douz moins rouge
+- Occlusion ambiante (WEBGL_depth_texture) en qualité Ultra/Élevée avec effets complets ; repli automatique sinon
+- Voitures, 4x4 et pick-up : ligne de capot continue du pare-brise au nez ; peinture plus profonde, reflets plus nets
+- Dernier tour : fumigènes des supporters le long de la piste et à l'arrivée
+- Radars de vitesse supprimés (poteaux, alerte, flash, carte de vitesse)

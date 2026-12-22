@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V344</span>
+    <span id="build-tag" aria-label="Version">V345</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2411,8 +2411,8 @@ void main(){
     if (coat > 1.5) {
       // vitre teintée : sombre de face, reflet du ciel en incidence rasante (Fresnel)
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
-      col = col*0.45 + env(r)*(0.07+0.85*fr)*mix(1.0,0.65,uNight)*mix(1.0,0.4,uStudio);
-      ga = 0.58 + 0.38*fr; // opacité de la vitre : on devine le pilote de face, reflet du ciel en biais
+      col = col*0.45 + env(r)*(0.03+0.85*fr)*mix(1.0,0.65,uNight)*mix(1.0,0.4,uStudio);
+      ga = 0.26 + 0.66*fr; // opacité de la vitre : on devine le pilote de face, reflet du ciel en biais
     } else if (coat > 0.0) {
       // peinture vernie : teinte plus dense de face (effet « flop »), paillettes métalliques, vernis net
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
@@ -3618,7 +3618,7 @@ function buildCarModel(styleName, extra = {}) {
   const interior = new MB(), INT = [0.075, 0.075, 0.085], SEATC = [0.11, 0.105, 0.1];
   const zA = zR + rs * 0.5, zBk = zF - fs * 0.5, zm = (zA + zBk) / 2, Lc = Math.max(0.6, zBk - zA);
   const yBelt = G.prof(zm).ys, iw = wf(zm) * hW * 0.84;
-  interior.box(0, roofY - 0.085, zm, G.xRoof * 1.9, 0.02, Lc, INT, 0);
+  { const z0 = zR + rs * 0.95 + 0.04, z1 = zF - fs - 0.05; if (z1 > z0) interior.box(0, roofY - 0.085, (z0 + z1) / 2, G.xRoof * 1.8, 0.02, z1 - z0, INT, 0); }   // V345 — ciel de toit limité au toit (il dépassait devant le pare-brise)
   for (const sx of [-1, 1]) interior.box(sx * iw, yBelt - 0.34, zm, 0.03, 0.4, Lc + 0.2, INT, 0);
   const yHip = Math.max(S.bot + 0.18, yBelt - 0.36);
   interior.box(0, yHip - 0.16, zm, iw * 2, 0.02, Lc + 0.3, INT, 0);
@@ -5227,6 +5227,9 @@ const FONT = {
   M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
   N: ['10001', '11001', '10101', '10011', '10001', '10001', '10001'],
   T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  V: ['10001', '10001', '10001', '10001', '10001', '01010', '00100'],
+  Y: ['10001', '10001', '01010', '00100', '00100', '00100', '00100'],
+  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
 };
 
 /* ---------- constructeurs de décors ---------- */
@@ -7484,6 +7487,13 @@ const AU = {
     this.ef.frequency.cancelScheduledValues(t); this.ef.frequency.setValueAtTime(400, t); this.ef.frequency.linearRampToValueAtTime(2400, t + 0.35); this.ef.frequency.linearRampToValueAtTime(400, t + 1.2);
     this.eg.gain.cancelScheduledValues(t); this.eg.gain.setValueAtTime(0.02, t); this.eg.gain.linearRampToValueAtTime(0.25, t + 0.3); this.eg.gain.linearRampToValueAtTime(0, t + 1.4);
   },
+  // V345 — souffle filtré : tonnerre, hélicoptère, vent de sable, clameurs, avarie (cette fonction manquait : ces sons étaient muets)
+  noise(t, type, f, vol, dur) {
+    if (!this.on || !this.ctx || !this.nb) return; const ctx = this.ctx, t0 = Math.max(ctx.currentTime, t || 0), s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = this.nb; s.loop = true; fl.type = type || 'lowpass'; fl.frequency.value = Math.max(30, f || 400); fl.Q.value = type === 'bandpass' ? 0.8 : 0.4;
+    const up = Math.min(0.12, dur * 0.2); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, Math.min(4, vol * (type === 'bandpass' ? 10 : 5))), t0 + up); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(fl); fl.connect(g); g.connect(this.out); s.start(t0, Math.random() * 0.5); s.stop(t0 + dur + 0.05);
+  },
   chime() { this.shot(660, 0.12, 'triangle', 0.12); setTimeout(() => this.shot(990, 0.2, 'triangle', 0.12), 90); },
 };
 
@@ -9574,18 +9584,25 @@ function drawPeople(T, eye) {
 }
 
 const DIRT0 = [0.34, 0.31, 0.27];
+const LNM = new Float32Array(16), DRM2 = new Float32Array(16);
+function leanM(roll, pitch, dx, dy) {   // V345 — petite rotation locale : roulis (vers l'intérieur) puis tangage
+  const c = Math.cos(roll), s = Math.sin(roll), p = Math.cos(pitch), q = Math.sin(pitch);
+  LNM[0] = c; LNM[1] = s; LNM[2] = 0; LNM[3] = 0; LNM[4] = -s * p; LNM[5] = c * p; LNM[6] = q; LNM[7] = 0; LNM[8] = s * q; LNM[9] = -c * q; LNM[10] = p; LNM[11] = 0; LNM[12] = dx; LNM[13] = dy; LNM[14] = 0; LNM[15] = 1; return LNM;
+}
 function drawCar(c, M, far) {
   const m = c.model;
   R.setDirt(c.dirt || 0, c.y + (c.bob || 0), G.dirtCol || DIRT0); R.setDmg(c.dmg || 0);
   R.setPaint(c.paint); R.setBrake(c.brake ? 1 : 0); R.setUnder(c.under || UNDER0);
   if (m.rider) R.draw(driverMesh(c.drv, m.rider), M);   // V234 — pilote de quad
-  if (m.bike) { R.draw(driverMesh(c.drv, m.bike), M); if (m.cyc) R.draw(cycLegs(c.drv, m.bike, cycPh(c)), M); } // pilote de moto / cycliste : toujours visible
+  if (m.bike) { const rl = m.cyc ? 0 : clamp(c.roll || 0, -0.8, 0.8); R.draw(driverMesh(c.drv, m.bike), rl ? M4.mul(M, leanM(rl * 0.17, 0, Math.sin(rl * 0.17) * 0.86, 0), DRM2) : M); if (m.cyc) R.draw(cycLegs(c.drv, m.bike, cycPh(c)), M); } // pilote de moto / cycliste : toujours visible
   if (far) { R.draw(m.far, M); return; }
   // de près : habitacle, pilote au volant et vitres transparentes
   const inside = m.shell && R.detail && !(c.camD > 45);
   R.draw(inside ? m.shell : m.body, M);
   if (R.detail && !(c.camD > 70)) drawLivery(c, M);
-  if (inside) R.draw(driverMesh(c.drv, 'car'), M4.mul(M, m.seatM, DRM));
+  if (inside) { M4.mul(M, m.seatM, DRM);   // V345 — le pilote vit : il se penche dans les virages, plonge au freinage, vibre avec la route
+    const st0 = c.kind === 'player' ? G.steer || 0 : clamp(c.dv * 0.15, -0.6, 0.6), k = c.v ? Math.min(1, Math.abs(c.v) / 20) : 0, tt = (G.time || 0) * 23 + (c.uid || 0);
+    R.draw(driverMesh(c.drv, 'car'), M4.mul(DRM, leanM(clamp(st0 * 0.17 * k, -0.13, 0.13), clamp((c.brake ? 0.07 : 0) - (c.squat || 0) * 0.8, -0.05, 0.09), 0, Math.sin(tt) * 0.004 * k), DRM2)); }
   const steer = c.kind === 'player' ? G.steer : clamp(c.dv * 0.15, -0.6, 0.6), frontSteer = -steer;
   R.setRim(c.rimC || RIM0);
   const wm = c.wm || (c.wm = getWheel(m.cyc ? m.rim : (m.knob ? 'k' : '') + (c.rimS || m.rim), m.wr, m.ww)), wmF = m.rimF ? (c.wmF || (c.wmF = getWheel(m.rimF, m.wr, m.ww))) : wm;
@@ -9605,7 +9622,7 @@ const UNDER0 = [0.05, 0.05, 0.06], RIM0 = [0.5, 0.51, 0.54];
 const WETM = new Float32Array(16);
 function makeEnv(b, weather) {
   const e = Object.assign({}, b);
-  e.expo = b.expo || (b.night ? 1.74 : 1.0);
+  e.expo = b.expo || (b.night ? 1.74 : 1.0); if (!b.night) e.expo *= 0.93;   // V345 — murs blancs moins brûlés
   if (!b.night && weather !== 'night') {   // V343 — balance des blancs : l'heure dorée reste chaude, mais le blanc reste blanc et le bitume gris (fini l'image toute rouge ou tout orange)
     const wb = (c, k) => { const mx = Math.max(c[0], c[1], c[2]); const o = c.map(v => Math.max(v, mx * k + v * (1 - k) * 0.55)); o[1] = Math.max(o[1], (o[0] + o[2]) * 0.5 * 0.985); return o; };
     e.hor = wb(b.hor, 0.62); e.fog = wb(b.fog, 0.62); e.sunCol = wb(b.sunCol, 0.6); e.gnd = wb(b.gnd, 0.42);
@@ -9956,7 +9973,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V344';
+const GAME_VERSION = 'V345';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15063,15 +15080,34 @@ body.final-lap #h-lap{color:#ffd24a}
   const F = { d: null, m: {}, M: new Float32Array(16), T: null, L: null, lt: 0, cheerT: 0 };
   try { setTimeout(() => fetch('models/fans.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.chars) F.d = d; }).catch(() => { }), 3000); } catch (e) { }
   const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-  function mesh(ci, pose) {
-    const key = ci + pose; if (F.m[key]) return F.m[key];
-    const d = F.d.chars[ci], P = new Int16Array(b64(d.poses[pose])), I = new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n, N = new Float32Array(n * 3);
+  // V345 — garde-robe : 5 tenues par personnage, écharpe rouge et blanche, chéchia ou casquette
+  const TINT = [null, [0.8, 0.07, 0.08], [0.93, 0.93, 0.9], [0.1, 0.3, 0.6], [0.12, 0.42, 0.3]], PANT = [null, [0.13, 0.17, 0.27], null, [0.16, 0.15, 0.14], [0.44, 0.37, 0.27]];
+  function dress(d, P, C, v, S0) {
+    const n = d.n, o = new Uint8Array(C), t = TINT[v], pn = PANT[v];
+    for (let i = 0; i < n; i++) { const k = i * 3, y = S0[k + 1], r = C[k], g = C[k + 1], b = C[k + 2], skin = r > 70 && r > g * 1.1 && g > b * 1.04 && r < g * 1.95 && r - b > 26 && !(r > 190 && g > 160 && b < 110); if (skin) continue;
+      const q = y > 1010 && y < 1475 ? t : y > 120 && y <= 1010 ? pn : null; if (!q) continue; const l = 0.55 + (r + g + b) / 765 * 0.6; o[k] = Math.min(255, q[0] * 255 * l); o[k + 1] = Math.min(255, q[1] * 255 * l); o[k + 2] = Math.min(255, q[2] * 255 * l); }
+    return o;
+  }
+  function extras(mb, d, P, S0, v) {   // repères pris sur la pose « debout », puis lus dans la pose courante
+    let hx = 0, hy = -1e9, hz = 0, hn = 0, nx = 0, ny = 0, nz = 0, nn = 0, top = 0; for (let i = 0; i < d.n; i++) top = Math.max(top, S0[i * 3 + 1]);
+    for (let i = 0; i < d.n; i++) { const k = i * 3, y = S0[k + 1]; if (y > top - 130 && Math.abs(S0[k]) < 140) { hx += P[k]; hz += P[k + 2]; hy = Math.max(hy, P[k + 1]); hn++; } else if (y > top - 345 && y < top - 265 && Math.abs(S0[k]) < 110) { nx += P[k]; ny += P[k + 1]; nz += P[k + 2]; nn++; } }
+    if (hn) { hx /= hn * 1000; hz /= hn * 1000; hy /= 1000; if (v === 1) { mb.cyl(hx, hy - 0.075, hz - 0.012, 0.104, 0.1, 14, [0.62, 0.05, 0.06], 0, 0.094); mb.box(hx - 0.06, hy - 0.03, hz - 0.11, 0.02, 0.08, 0.02, [0.06, 0.06, 0.07], 0); }   // chéchia et sa houppe
+      else if (v === 3) { mb.dome(hx, hy - 0.075, hz - 0.01, 0.112, 0.1, 0.122, 12, 4, [0.86, 0.1, 0.1], 0); mb.box(hx, hy - 0.075, hz + 0.135, 0.15, 0.012, 0.11, [0.86, 0.1, 0.1], 0); } }
+    if (nn && (v === 1 || v === 2 || v === 4)) { nx /= nn * 1000; ny /= nn * 1000; nz /= nn * 1000; const RD = [0.8, 0.05, 0.07], WT = [0.95, 0.94, 0.9];
+      for (let a = 0; a < 14; a++) { const q0 = a / 14 * 6.2832, q1 = (a + 1) / 14 * 6.2832, P3 = (q, r, y) => [nx + Math.sin(q) * r * 1.12, ny + y, nz + Math.cos(q) * r], c = a % 2 ? RD : WT; mb.quad(P3(q0, 0.108, -0.045), P3(q1, 0.108, -0.045), P3(q1, 0.104, 0.035), P3(q0, 0.104, 0.035), c, 0); mb.quad(P3(q0, 0.104, 0.035), P3(q1, 0.104, 0.035), P3(q1, 0.07, 0.04), P3(q0, 0.07, 0.04), c, 0); }
+      for (let k = 0; k < 6; k++) mb.box(nx + 0.06, ny - 0.1 - k * 0.055, nz + 0.125 + k * 0.004, 0.085, 0.055, 0.016, k % 2 ? RD : WT, 0); }
+  }
+  F.hand = {};
+  function mesh(ci, pose, v = 0) {
+    const key = ci + pose + v; if (F.m[key]) return F.m[key];
+    const d = F.d.chars[ci], P = new Int16Array(b64(d.poses[pose])), I = new Uint16Array(b64(d.idx)), S0 = new Int16Array(b64(d.poses.stand)), C = dress(d, P, new Uint8Array(b64(d.col)), v, S0), n = d.n, N = new Float32Array(n * 3); let hm = 0; for (let i = 0; i < n; i++) if (P[i * 3 + 1] > P[hm * 3 + 1]) hm = i;
     for (let t = 0; t < I.length; t += 3) { const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
       const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const k of [a, b, c]) { N[k] += nx; N[k + 1] += ny; N[k + 2] += nz; } }
     const mb = new MB(), A = mb.a;
     for (let t = 0; t < I.length; t++) { const k = I[t] * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
       A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, C[k] / 255, C[k + 1] / 255, C[k + 2] / 255, 0, 0); }
+    extras(mb, d, P, S0, v); F.hand[key] = [P[hm * 3] / 1000, P[hm * 3 + 1] / 1000, P[hm * 3 + 2] / 1000];
     return (F.m[key] = R.upload(mb));
   }
   const H = (k) => { const v = Math.sin(k * 91.17 + 7.3) * 43758.5453; return v - Math.floor(v); };
@@ -15080,18 +15116,35 @@ body.final-lap #h-lap{color:#ffd24a}
     // V339 — on retire les supporters plaqués contre une paroi (le terrain monte fort juste derrière eux)
     const wall = (q) => { try { if (!T.groundY) return false; const l = Math.hypot(q.fx, q.fz) || 1; for (const d of [2.5, 5, 8]) if (T.groundY(q.x - q.fx / l * d, q.z - q.fz / l * d) > q.y + 1.2 + d * 0.25) return true; } catch (e) { } return false; };
     return (T.mspots || []).filter(q => !wall(q)).map((q, k) => { let y = q.y; try { if (T.groundY) { const g = T.groundY(q.x, q.z); if (g > y - 1.5 && g < y + 1.5) y = g; } } catch (e) { }
-      return { x: q.x, y, z: q.z, fx: q.fx, fz: q.fz, c: Math.floor(H(k) * nc) % nc, sc: 0.95 + H(k + 0.5) * 0.12, ph: H(k + 0.25) * 6.28, base: base[k % base.length], look: 0, ex: 0, jt: H(k * 3) * 0.6 }; });
+      return { x: q.x, y, z: q.z, fx: q.fx, fz: q.fz, c: Math.floor(H(k) * nc) % nc, sc: 0.95 + H(k + 0.5) * 0.12, ph: H(k + 0.25) * 6.28, base: base[k % base.length], look: 0, ex: 0, jt: H(k * 3) * 0.6, v: Math.floor(H(k * 1.7 + 0.9) * 5) % 5, flag: H(k * 2.3 + 0.4) < 0.34, ar: (() => { try { return T.nearest(q.x, q.z, 60); } catch (e) { return k; } })() }; });
   }
+  // V345 — grands drapeaux agités à la main, et banderoles de supporters tendues au-dessus des groupes
+  function flagMesh(i) { if (F.fl && F.fl[i]) return F.fl[i]; F.fl = F.fl || []; const mb = new MB(), RD = [0.84, 0.04, 0.07], WT = [0.98, 0.97, 0.94], w = 0.92, h = 0.6, n = 7;
+    bar(mb, [0, -0.25, 0], [0, 1.25, 0], 0.013, [0.75, 0.74, 0.7], 0, 0.013, 5); const Y = 0.94, zz = x => Math.sin(x * 7.5 + i * 1.57) * 0.07 * Math.min(1, x * 2.2);
+    for (let k = 0; k < n; k++) { const a = k / n * w, b = (k + 1) / n * w; mb.quad([a, Y - h / 2, zz(a)], [b, Y - h / 2, zz(b)], [b, Y + h / 2, zz(b)], [a, Y + h / 2, zz(a)], RD, 0); }
+    for (const sd of [-1, 1]) { const disc = (cu, rr, c, o) => { for (let j = 0; j < 14; j++) { const a0 = j / 14 * 6.2832, a1 = (j + 1) / 14 * 6.2832, q = (x, y) => [w / 2 + x, Y + y, zz(w / 2 + x) + sd * o]; mb.tri(q(cu, 0), q(cu + Math.cos(a0) * rr, Math.sin(a0) * rr), q(cu + Math.cos(a1) * rr, Math.sin(a1) * rr), c, 0); } };
+      disc(0, h * 0.27, WT, 0.012); disc(-h * 0.01, h * 0.2, RD, 0.018); disc(h * 0.05, h * 0.16, WT, 0.024); disc(h * 0.06, h * 0.075, RD, 0.03); }
+    return (F.fl[i] = R.upload(mb)); }
+  const IDM = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), TXT = ['ALLEZ SEDDIK', 'FORZA JOUD', 'YA TOUNES', 'VIVA TUNISIE', 'ALLEZ JOUD', 'SEDDIK CHAMPION'];
+  function banners(L) { const mb = new MB(), used = []; let n = 0;
+    for (const q of L) { if (n >= 9) break; if (used.some(u => (u.x - q.x) ** 2 + (u.z - q.z) ** 2 < 60 * 60)) continue; const nb = L.filter(o => (o.x - q.x) ** 2 + (o.z - q.z) ** 2 < 49); if (nb.length < 3) continue; used.push(q);
+      let x = 0, z = 0, y = -1e9; for (const o of nb) { x += o.x / nb.length; z += o.z / nb.length; y = Math.max(y, o.y); } const l = Math.hypot(q.fx, q.fz) || 1, f = [q.fx / l, 0, q.fz / l], rv = [f[2], 0, -f[0]], tx = TXT[n % TXT.length], px = 0.062, w = tx.length * 6 * px + 0.5, inv = n % 2, BG = inv ? [0.95, 0.94, 0.9] : [0.8, 0.05, 0.07], FG = inv ? [0.78, 0.05, 0.07] : [0.97, 0.96, 0.93]; x -= f[0] * 0.7; z -= f[2] * 0.7;
+      const y0 = y + 2.35, h = 0.78, Q = (u, v, k) => [x + rv[0] * u + f[0] * (k + 0.05 * Math.sin(u * 2.3)), y0 + v - 0.07 * Math.cos(u / w * 3.1416), z + rv[2] * u + f[2] * (k + 0.05 * Math.sin(u * 2.3))], S = 12;
+      for (let k = 0; k < S; k++) { const a = -w / 2 + w * k / S, b = -w / 2 + w * (k + 1) / S; mb.quad(Q(a, 0, 0), Q(b, 0, 0), Q(b, h, 0), Q(a, h, 0), BG, 0); }
+      for (const sd of [-1, 1]) bar(mb, [x + rv[0] * w / 2 * sd, y - 0.1, z + rv[2] * w / 2 * sd], [x + rv[0] * w / 2 * sd, y0 + h + 0.12, z + rv[2] * w / 2 * sd], 0.028, [0.5, 0.42, 0.3], 0, 0.028, 6);
+      const t0 = -tx.length * 6 * px / 2 + px / 2; textQuads(mb, tx, [x + rv[0] * t0 + f[0] * 0.075, y0 + 0.13, z + rv[2] * t0 + f[2] * 0.075], rv, [0, 1, 0], px, FG, 0); n++; }
+    return n ? R.upload(mb) : null; }
   window.SJFans = {
     data: () => F.d,
     draw() {
       if (!F.d || !G.T || !G.cam || (G.state !== 'race' && G.state !== 'countdown' && G.state !== 'finish')) return;
       if (SAVE.settings.pjModel === false) return;
-      if (F.T !== G.T) { F.T = G.T; F.L = layout(G.T); }
+      if (F.T !== G.T) { F.T = G.T; F.L = layout(G.T); if (F.B) try { R.free(F.B); } catch (e) { } try { F.B = R.detail ? banners(F.L) : null; } catch (e) { F.B = null; } }
+      if (F.B) R.draw(F.B, IDM);
       const t = G.time || 0, dt = Math.min(0.1, Math.max(0, t - F.lt)); F.lt = t;
       const e = G.cam.eye, cars = G.cars || [], fin = G.state === 'finish', M = F.M;
       const night = (G.cfg && G.cfg.weather === 'night') || !!(G.T.def && G.T.def.env && G.T.def.env.night);
-      let drawn = 0, pl = G.player, plNear = 0; const cap = SAVE.settings.quality === 'low' ? 24 : 60;
+      let nb = 0, drawn = 0, pl = G.player, plNear = 0; const cap = SAVE.settings.quality === 'low' ? 24 : 60;
       for (const q of F.L) {
         const dx = q.x - e[0], dz = q.z - e[2], d2 = dx * dx + dz * dz;
         if (d2 > 115 * 115 || drawn > cap) continue;
@@ -15107,11 +15160,14 @@ body.final-lap #h-lap{color:#ffd24a}
         if (ex) { const k = Math.sin(t * 6.5 + q.ph); pose = q.base === 'wave' ? (k > -0.4 ? 'wave' : 'cheer') : q.base === 'clap' ? (k > 0 ? 'clap' : 'cheer') : (k > -0.2 ? 'cheer' : 'clap'); }
         else if (q.base === 'clap' && Math.sin(t * 9 + q.ph) < -0.2) pose = 'stand';
         else if (q.base === 'wave' && Math.sin(t * 0.7 + q.ph) < 0.3) pose = 'stand';
+        const ola = !ex && Math.sin(t * 1.5 - q.ar * 0.11) > 0.86; if (ola) pose = 'cheer';   // V345 — la « ola » court dans le public entre deux passages
         const cs = Math.cos(q.look), sn = Math.sin(q.look), fx = q.fx * cs - q.fz * sn, fz = q.fz * cs + q.fx * sn;
-        const hop = ex ? Math.max(0, Math.sin(t * 8.5 + q.ph)) * 0.1 : 0;
-        M4.basisTo(M, q.x, q.y + hop, q.z, fx, 0, fz, 0, 1, 0);
+        const hop = ex ? Math.max(0, Math.sin(t * 8.5 + q.ph)) * (0.1 + (q.v === 1 ? 0.09 : 0)) : ola ? 0.05 : 0, sw = Math.sin(t * (ex ? 4.2 : 1.1) + q.ph) * (ex ? 0.07 : 0.022);
+        M4.basisTo(M, q.x, q.y + hop, q.z, fx, 0, fz, fz * sw, 1, -fx * sw);
         for (const k of [0, 1, 2, 4, 5, 6, 8, 9, 10]) M[k] *= q.sc;
-        R.draw(mesh(q.c, pose), M); drawn++;
+        const vv = R.detail ? q.v : 0; if (!F.m[q.c + pose + vv]) { if (nb >= 2) { if (F.m[q.c + 'stand' + vv]) pose = 'stand'; else continue; } else nb++; } R.draw(mesh(q.c, pose, vv), M); drawn++;   // au plus 2 tenues fabriquées par image
+        if (q.flag && R.detail && d2 < 80 * 80) { const h = F.hand[q.c + pose + vv]; if (h && h[1] > 1.55 && (pose === 'cheer' || pose === 'wave')) { const a = Math.sin(t * (ex ? 5.5 : 2.6) + q.ph) * (ex ? 0.55 : 0.3), hx = M[0] * h[0] + M[4] * h[1] + M[8] * h[2] + M[12], hy = M[1] * h[0] + M[5] * h[1] + M[9] * h[2] + M[13], hz = M[2] * h[0] + M[6] * h[1] + M[10] * h[2] + M[14];
+          M4.basisTo(F.M2 || (F.M2 = new Float32Array(16)), hx, hy, hz, fx, 0, fz, fz * Math.sin(a), Math.cos(a), -fx * Math.sin(a)); R.draw(flagMesh(Math.floor(t * 7 + q.ph) & 3), F.M2); } }
         if (night && ex && Math.random() < dt * 0.35 && G.glow) G.glow.emit(q.x + fx * 0.35, q.y + 1.55 * q.sc, q.z + fz * 0.35, 0, 0, 0, 0.07, 0.45, 0, 1, 1, 1, 1, 1, 0);   // flash de téléphone
       }
       // clameur quand le joueur passe devant un groupe de supporters
@@ -15853,6 +15909,25 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
         if (!G.smoke || (c.x - p.x) ** 2 + (c.z - p.z) ** 2 > 3000) continue; const M = c.M || carMatrix(c), wet = G.env && G.env.rain ? 0.8 : 1;
         for (const w of m.wheels) { if (w[3] || Math.random() > 0.55 * (1 - S.t / 2.8)) continue; localToWorld(M, w[0], 0.12, w[2] - 0.2, Q); const g = 0.78 + Math.random() * 0.16;
           G.smoke.emit(Q[0], Q[1], Q[2], c.vx * 0.12 + (Math.random() - 0.5) * 1.6, 0.5 + Math.random() * 0.9, c.vz * 0.12 + (Math.random() - 0.5) * 1.6, 1.1 + Math.random() * 0.9, 0.7, 2.4, g * wet, g * wet, g * wet, 0.3, 1.1, 0); } }
+    } catch (e) { }
+    return r;
+  };
+})()</script>
+<script>(()=>{
+/* V345 — coup de théâtre : une course sur deux environ, un rival a une avarie moteur. Fumée noire, flammes, il ralentit
+   quelques secondes puis repart. Jamais un boss de l'histoire, jamais en ligne. Aucun texte à l'écran. */
+  const orig = window.updateGame, Q = [0, 0, 0]; if (typeof orig !== 'function') return; const S = { cars: null, on: false, c: null, t: 0 };
+  window.updateGame = function (dt) {
+    const r = orig.apply(this, arguments);
+    try {
+      const g = G.cfg, p = G.player; if (S.cars !== G.cars) { S.cars = G.cars; S.c = null; S.done = false; S.on = !!g && g.mode === 'race' && !g.online && (g.drama || Math.random() < 0.55); S.at = 0.35 + Math.random() * 0.35; }
+      if (!dt || !S.on || S.done || !p || !G.T || G.state !== 'race') return r;
+      if (!S.c) { if (p.progress < S.at * (g.laps || 1) * G.T.L) return r; let b = null, bd = 1e9; for (const c of G.cars) { if (c.kind !== 'ai' || c.storyBoss || c.wreck || c.finished || !c.model || c.model.cyc) continue; const d = c.progress - p.progress; if (d > 12 && d < 170 && d < bd) { bd = d; b = c; } } if (!b) return r; S.c = b; S.t = 0; S.v0 = Math.max(18, b.v); if (AU.on && AU.ctx) AU.noise(AU.ctx.currentTime, 'lowpass', 500, Math.min(0.2, 6 / (bd + 10)), 0.35); }
+      const c = S.c; S.t += dt; if (S.t > 6.5 || c.wreck) { S.done = true; return r; }
+      const k = S.t < 4.6 ? 1 : Math.max(0, 1 - (S.t - 4.6) / 1.9), cap = S.v0 * (0.55 + 0.45 * (1 - k)); if (c.v > cap) { const f = Math.max(cap / c.v, 1 - dt * 0.9); c.v *= f; c.vx *= f; c.vz *= f; }
+      const M = carMatrix(c), hl = (c.model.L || 4.2) / 2, fr = c.model.bike ? -0.2 : hl * 0.62; localToWorld(M, 0, c.model.bike ? 0.6 : 0.95, fr, Q);
+      if (Math.random() < 0.85 * k + 0.1) { const q = 0.06 + Math.random() * 0.1; G.smoke.emit(Q[0], Q[1], Q[2], c.vx * 0.35 + (Math.random() - 0.5), 1.3 + Math.random(), c.vz * 0.35 + (Math.random() - 0.5), 1.5 + Math.random() * 1.1, 0.6, 1.9, q, q, q * 1.05, 0.5 * (0.4 + 0.6 * k), 0.8, 0); }
+      if (S.t < 4 && Math.random() < 0.6) G.glow.emit(Q[0], Q[1], Q[2], c.vx * 0.9 + (Math.random() - 0.5) * 1.2, 1 + Math.random() * 1.2, c.vz * 0.9 + (Math.random() - 0.5) * 1.2, 0.18, 0.45, -0.8, 1, 0.45 + Math.random() * 0.3, 0.1, 0.9, 0.6, 0);
     } catch (e) { }
     return r;
   };

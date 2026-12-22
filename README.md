@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V345 — public, pilotes et avarie
+
+- Vitres plus claires, plafond intérieur corrigé, pilotes animés (voitures et motos).
+- Public : 5 tenues par personnage, chéchias, casquettes, écharpes, grands drapeaux, banderoles, ola.
+- Suspense : avarie moteur d'un rival (fumée, flammes, ralentissement), environ une course sur deux.
+- Son : `AU.noise` ajouté (tonnerre, hélicoptère, tempête, clameurs étaient muets).
+- Exposition de jour abaissée de 7 %.
+
 ## V344 — Camions, bus, louage et rétro refaits, terrasses de café, départ musclé
 - Camions : cabine moderne (déflecteur, pare-brise panoramique, calandre, optiques LED, ailes, marchepieds, rétroviseurs), caisse « TUNIS CARGO », feux arrière à trois blocs
 - Fourgon et louage : vraie carrosserie avec capot, pare-brise incliné et feux verticaux ; louage avec enseigne et galerie chargée

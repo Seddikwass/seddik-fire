@@ -1,1 +1,1 @@
-Modifier ce fichier sur main relance la fabrication de la version Play Store (AAB signé). Dernière demande : 2026-12-22 v3.72
+Modifier ce fichier sur main relance la fabrication de la version Play Store (AAB signé). Dernière demande : 2026-12-22 v3.72 (jeu assemblé)

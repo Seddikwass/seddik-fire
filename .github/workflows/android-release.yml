@@ -43,6 +43,8 @@ jobs:
           for v in KS KP KA KK; do [ -n "${!v}" ] || { echo "::error::Secret manquant ($v). Ajoute les 4 secrets ANDROID_* dans Settings > Secrets and variables > Actions."; exit 1; }; done
       - name: Dépendances
         run: npm install
+      - name: Assembler le jeu (version la plus récente)
+        run: python3 tools/v266/apply.py
       - name: Fichiers du jeu
         run: npm run build:web
       - name: Projet Android

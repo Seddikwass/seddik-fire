@@ -21,7 +21,7 @@ function emit(){if(game.mode!=='play'||!EM.length)return;emT-=1/60;if(emT>0)retu
     else parts.push({x:e.x+rand(-2,2),y:e.y+rand(-2,2),vx:(st?60:16)+rand(-6,6),vy:(st?24:6)+rand(-6,6),l:2.6,m:2.6,s:rand(6,10),c:'rgba(225,225,225,.35)',g:0,sm:1})}}
 function glow(){if(!EM.length||stats.tod!=='night')return;const CINE=!stats.camClassic&&!reduceMotion,z=cam.z*(CINE?1+(cam.zp||0):1),RC=Math.cos(CAMROT),RS=Math.sin(CAMROT);
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='lighter';
-  for(const e of EM){if(!e.n)continue;const dx=(e.x-cam.x)*z,dy=(e.y-cam.y)*z,qx=dx*RC-dy*RS+VW/2,qy=dx*RS+dy*RC+VH/2,R=(60+Math.sin(TIME*11+e.k)*6)*z;
+  ctx.globalAlpha=1-.8*(self.sfBK||0);for(const e of EM){if(!e.n)continue;const dx=(e.x-cam.x)*z,dy=(e.y-cam.y)*z,qx=dx*RC-dy*RS+VW/2,qy=dx*RS+dy*RC+VH/2,R=(60+Math.sin(TIME*11+e.k)*6)*z;
     const g=ctx.createRadialGradient(qx,qy,0,qx,qy,R);g.addColorStop(0,'rgba(255,170,70,.55)');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.fillRect(qx-R,qy-R,R*2,R*2)}
   ctx.restore()}
 {const _b=drawBirds;drawBirds=function(){const r=_b.apply(this,arguments);try{roofs();emit()}catch(e){}return r}}

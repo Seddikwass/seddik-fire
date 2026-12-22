@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.84 — Lobby 3D, armes 3D et nuit réaliste
+
+- **Lobby et écran de fin (v3.83)** : décor 3D calculé avec Blender (`tools/blender/scene.py`), version jour et version nuit selon l'heure choisie ; les 10 personnages tournent sur l'estrade, arme en main (`exp.py`, `turn3.py`).
+- **16 armes 3D** : modèles construits à partir des plans de `sf373.js` (`guns.js`, `guns3d.py`), dans `assets/props/guns5.webp`.
+- **Victoire** : titre doré et feux d'artifice en jeu et à l'écran de fin.
+- **Nuit (v3.84)** : lampes torches arrêtées par les murs, ombres projetées ; coupure de courant de 30 s une fois par partie de nuit.
+
 ## v3.82 — Sol HD, boss « Le Chacal » et mur de sable
 
 - **Sol HD (v3.81)** : cinq textures en relief (sable, herbe, terre, bitume, béton) calculées par `tools/rendu3d/r.c` puis `sol.py`, posées selon la couleur du terrain sur toutes les cartes ; couleurs moins saturées.

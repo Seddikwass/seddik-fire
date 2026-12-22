@@ -45,4 +45,5 @@ function drawFlares(){if(stats.tod!=='night'||game.mode!=='play'&&game.mode!=='p
   ctx.strokeStyle='rgba(230,230,220,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-18);ctx.moveTo(x,y);ctx.lineTo(x+9,y-18);ctx.stroke();ctx.fillStyle='rgba(235,235,225,.7)';ctx.beginPath();ctx.ellipse(x,y-19,11,4,0,Math.PI,0);ctx.fill();ctx.restore()}}
 {const _b=drawBirds;drawBirds=function(){const r=_b.apply(this,arguments);try{drawFlares()}catch(e){}return r}}
 {const _s=startMatch;startMatch=function(){FL.list=[];FL.next=0;FL.said=0;return _s.apply(this,arguments)}}
+self.SFNL={FL,fk,lampOn};
 }

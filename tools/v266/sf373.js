@@ -67,7 +67,7 @@ const HD={};
 function art(k){if(HD[k])return HD[k];const S=1.6,big=document.createElement('canvas');big.width=560*S;big.height=200*S;c=big.getContext('2d');c.scale(S,S);c.translate(24,56);c.lineJoin='round';D[k]();const b=bbox(big);if(!b)return null;const o=document.createElement('canvas');o.width=b[2];o.height=b[3];o.getContext('2d').drawImage(big,-b[0],-b[1]);return HD[k]=o}
 const BB={};
 function apply(){for(const k in WEAP){if(!D[k])continue;const G=GSPR[k],A=art(k);if(!G||!A||G._hd)continue;
-    const q=BB[k]||(BB[k]=bbox(G.cv));if(!q)continue;const K=2,o=document.createElement('canvas');o.width=G.cv.width*K;o.height=G.cv.height*K;const g=o.getContext('2d');g.imageSmoothingQuality='high';
+    const G0=G._o||(G._o=G.cv),q=BB[k]||(BB[k]=bbox(G0));if(!q)continue;const K=2,o=document.createElement('canvas');o.width=G0.width*K;o.height=G0.height*K;const g=o.getContext('2d');g.imageSmoothingQuality='high';
     /* même longueur et même bouche de canon que l'ancienne arme : la position dans les mains ne change pas */
     const s=q[2]*K/A.width,h=A.height*s,y=Math.max(0,Math.min(o.height-h,(q[1]+q[3]/2)*K-h/2));g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=3*K;g.drawImage(A,q[0]*K,y,A.width*s,h);G.cv=o;G._hd=1;G._3d=1}
   try{ITC.clear()}catch(e){}}
@@ -77,4 +77,6 @@ function icons(){for(const k in WEAP){if(!D[k])continue;const A=art(k);if(!A)con
 {const _b=buildGunIcons;buildGunIcons=function(){const r=_b.apply(this,arguments);try{icons()}catch(e){}return r}}
 {const _s=buildSoldierSprites;buildSoldierSprites=function(){const r=_s.apply(this,arguments);try{apply()}catch(e){}return r}}
 try{if(Object.keys(GSPR).length)apply();if(Object.keys(PURL).length)icons()}catch(e){}
+/* v3.83 : les 16 armes modélisées en 3D (Blender) remplacent les dessins dès que l'image est chargée */
+{const M={"m9":[0,0,330,216],"m1911":[334,0,330,208],"pm":[668,0,330,234],"uzi":[0,238,640,356],"mp5":[644,238,640,192],"m870":[0,598,640,99],"spas":[644,598,640,135],"ak":[0,737,640,168],"m4":[644,737,640,174],"m16":[0,915,640,145],"sks":[644,915,640,99],"kar":[0,1064,640,144],"m24":[644,1064,640,144],"mirage":[0,1212,640,145],"aigle":[644,1212,640,140],"awm":[0,1361,640,138]},im=new Image();im.onload=()=>{try{for(const k in M){const r=M[k],o=document.createElement('canvas');o.width=r[2];o.height=r[3];o.getContext('2d').drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);HD[k]=o;const G=GSPR[k];if(G)G._hd=0}apply();if(Object.keys(PURL).length)icons();self.SFG3=1}catch(e){self.__e373=String(e)}};im.src='assets/props/guns5.webp'}
 }

@@ -1,0 +1,31 @@
+/* ===== v3.83 — Lobby 3D, victoire ===== */
+.sfScn{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#1c120d;opacity:0;transition:opacity .6s}
+.sfScn.ok{opacity:1}
+.sfScn .im{filter:brightness(1.14) saturate(1.08);position:absolute;left:0;top:0;background-size:100% 100%;background-repeat:no-repeat;will-change:transform}
+.sfScn canvas{position:absolute;inset:0;width:100%;height:100%}
+.sfScn .vg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,8,14,.44),rgba(12,8,14,.12) 26%,transparent 36%,transparent 60%,rgba(12,8,14,.14) 68%,rgba(12,8,14,.42)),linear-gradient(180deg,rgba(12,8,14,.34),transparent 24%,transparent 74%,rgba(12,8,14,.5))}
+body.sfL3 #lobby{background:none!important;isolation:isolate}
+body.sfL3 #lobby::before,body.sfL3 #lobby .stage::before,body.sfL3 #lobby::after,body.sfL3 #lobby .lob::before,body.sfL3 #lobby .stage::after,body.sfL3 #sfEmb{display:none!important}
+#lobby .logo,#lobby .pc-name b{text-shadow:0 2px 0 rgba(0,0,0,.55),0 4px 22px rgba(0,0,0,.6)}
+#lobby .arrow{background:rgba(14,10,14,.5)!important;backdrop-filter:blur(6px)}
+@media(orientation:landscape){#lobby #sfTurn{top:auto;bottom:0;transform:translateX(-50%);height:calc(100% + min(17vh,90px))}}
+@media(orientation:portrait){.sfScn .vg{background:linear-gradient(180deg,rgba(12,8,14,.5),transparent 26%,transparent calc(var(--b,60vh) - 130px),#1c120d calc(var(--b,60vh) - 4px))}}
+#end{isolation:isolate}
+#end:not([hidden]){background:none!important}
+#end.win::before,#end.win::after{display:none!important}
+#sfScnE .vg{background:radial-gradient(ellipse at 50% 45%,rgba(10,8,18,.12),rgba(10,8,18,.66) 78%)}
+#sfScnE.lose .im{filter:grayscale(.75) brightness(.5)}
+#end #sfEndP{height:min(56vh,330px)}
+#sfVic{position:fixed;left:0;right:0;top:15%;z-index:70;text-align:center;pointer-events:none;opacity:0;transform:scale(1.5);transition:opacity .25s}
+#sfVic.on{opacity:1;transform:none;transition:opacity .25s,transform .5s cubic-bezier(.2,1.5,.4,1)}
+#sfVic b{display:block;font:italic 900 clamp(44px,13vmin,96px)/1 Inter,system-ui,sans-serif;letter-spacing:.02em;background:linear-gradient(180deg,#fff9d8 8%,#ffd45a 46%,#e8871a 62%,#ffe48a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(80,28,0,.9)) drop-shadow(0 8px 24px rgba(255,140,30,.6))}
+#sfVic span{display:inline-block;margin-top:8px;padding:6px 18px;font:800 14px/1.2 Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(90deg,transparent,rgba(20,10,4,.78) 18%,rgba(20,10,4,.78) 82%,transparent)}
+body.sfL3 #lobby .ltop{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.sfL3 #lobby .prof{background:linear-gradient(145deg,rgba(16,14,20,.72),rgba(10,10,16,.58))!important;backdrop-filter:blur(8px)}
+@media(orientation:landscape){body.sfL3 #lobby .go{background:linear-gradient(0deg,rgba(12,9,14,.62) 40%,rgba(12,9,14,0))!important}}
+body.sfL3 #lobby .stats div{background:rgba(14,11,18,.6)!important}
+@media(orientation:landscape) and (max-height:560px){body.sfL3 #lobby .stage{height:calc(100vh - 172px)!important;min-height:calc(100vh - 172px)!important;max-height:none!important}}
+body.sfL3.sfWon #sfFin{display:none}
+body.sfL3 #lobby .logo span{background:linear-gradient(180deg,#ffd98a 5%,#ff8a2a 52%,#ff5a1c 95%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 rgba(60,16,0,.85)) drop-shadow(0 4px 16px rgba(0,0,0,.55))}
+body.sfL3 #lobby .stamp{background:rgba(14,10,14,.55);color:#ffc79a}
+body.sfL3 #lobby .pc-name span,body.sfL3 #lobby .tag{color:#fff3e2;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.75)}

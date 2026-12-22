@@ -249,7 +249,7 @@ body.is-touch #zone { top: 152px; }
 #weap b { font-size: 30px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); } #weap span { font: 700 13px Cairo, sans-serif; color: #e9e4f5; text-transform: uppercase; letter-spacing: .06em; }
 #weap em { font: 400 30px/1 var(--cond, 'Bebas Neue'), sans-serif; color: #fff; font-style: normal; text-shadow: 0 2px 0 rgba(0,0,0,.5); } #weap em small { font-size: 18px; opacity: .7; }
 body:not(.armed) #weap { display: none; } body.in-car #weap { display: none; }
-body.is-touch #weap { top: auto; bottom: 236px; right: max(18px, env(safe-area-inset-right)); padding: 4px 10px; } body.is-touch #weap b { font-size: 22px; } body.is-touch #weap em { font-size: 22px; }
+body.is-touch #weap { top: auto; bottom: 12px; right: auto; left: 50%; transform: translateX(-50%); padding: 4px 12px; background: rgba(10,6,24,.5); } body.is-touch #weap b { font-size: 22px; } body.is-touch #weap em { font-size: 22px; }
 #xhair { position: fixed; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .15s; }
 #xhair.on { opacity: .9; } body.in-car #xhair { opacity: 0 !important; }
 #xhair i { position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
@@ -276,4 +276,4 @@ body.ko-on #hud { filter: grayscale(1); }
 .tact .a5 { right: 0; bottom: 104px; width: 84px; height: 84px; background: linear-gradient(160deg, rgba(214,64,44,.88), rgba(120,20,20,.88)); }
 .tact .a6 { right: 196px; bottom: 30px; width: 58px; height: 58px; }
 body:not(.armed) #touch .fire { display: none !important; }
-body.armed .tact .a1 { right: 96px; bottom: 150px; width: 64px; height: 64px; }
+body.armed:not(.in-car) .tact .a1 { right: 196px; bottom: 112px; width: 64px; height: 64px; }

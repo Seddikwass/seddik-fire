@@ -469,3 +469,11 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Voitures, 4x4 et pick-up : ligne de capot continue du pare-brise au nez ; peinture plus profonde, reflets plus nets
 - Dernier tour : fumigènes des supporters le long de la piste et à l'arrivée
 - Radars de vitesse supprimés (poteaux, alerte, flash, carte de vitesse)
+
+## V342 — Arrières redessinés, motos et pilotes, vrais feuillages, hélicoptère
+- Voitures, 4x4, pick-up : face arrière moderne (feux à LED en contour, bandeau noir sur les sportives, bouclier noir, diffuseur, écopes, doubles échappements), phares à boîtier noir avec projecteur et filet LED, jantes et chromes métalliques
+- Motos : support de plaque tunisienne, clignotants, filet LED, disques et valises en métal ; étincelles quand la moto frotte en virage
+- Pilotes : cuir deux tons (épaules, dos et pantalon noirs, liserés blancs) ; maillot à bande blanche pour les cyclistes
+- Ficus des villes et du littoral : rameaux de feuilles autour de chaque touffe
+- Hélicoptère de la télévision au dernier tour, de la police pendant les poursuites
+- Ligne d'arrêt des passages piétons ramenée à 50 cm

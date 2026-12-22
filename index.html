@@ -1746,7 +1746,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V341</span>
+    <span id="build-tag" aria-label="Version">V342</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2200,7 +2200,7 @@ void main(){
   else if (mi == 3) { spec=1.6; shin=220.0; refl=0.9; coat=2.0; }
   else if (mi == 31) { spec = 0.1; shin = 9.0; float rim = pow(1.0 - abs(dot(n, normalize(uCam - W))), 3.0); base *= 1.0 + rim*0.12; }   // V317 — tissu et peau des spectateurs : mats (plus de reflets de vitre)
   else if (mi == 30) { spec=1.3; shin=180.0; refl=0.38; coat=1.0; base *= 0.85 + 0.3*fract(sin(dot(floor(W.xz*0.6 + W.y*0.4), vec2(12.99, 78.23)))*437.5); }   // V308 — vitres d'immeuble
-  else if (mi == 4) { spec=1.0; shin=50.0; refl=0.6; }
+  else if (mi == 4) { spec=1.0; shin=50.0; refl=0.4; }
   else if (mi == 5) { emis = 0.85 + 0.9*uNight + 4.0*uBrake; }
   else if (mi == 6) { float f = step(0.0, sin(uTime*13.0)); emis = 0.2 + f*3.5; }
   else if (mi == 7) { float f = step(0.0, -sin(uTime*13.0)); emis = 0.2 + f*3.5; }
@@ -2362,7 +2362,7 @@ void main(){
     vec3 tile = pat < 0.5 ? base : (dg < 0.5 ? vec3(0.93,0.92,0.88) : (pat > 2.5 ? vec3(0.08,0.36,0.24) : (dg > 2.5 ? vec3(0.78,0.55,0.16) : base*1.15)));
     tile *= 0.9 + 0.2*h; float gr = 1.0 - smoothstep(0.06, 0.1, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
     base = mix(base, mix(tile, vec3(0.86,0.84,0.8), gr*0.85), fz); spec = mix(0.3, 1.2, fz*(1.0 - gr)); shin = 80.0; coat = 0.6*fz; }
-  else if (mi == 23) { base = lin(uRim)*vCol.r; spec=1.1; shin=70.0; refl=0.55; }
+  else if (mi == 23) { base = lin(uRim)*vCol.r; spec=1.1; shin=70.0; refl=0.3; }
   else if (mi == 24) { if (uDetail > 0.5) base *= 0.78 + 0.44*texture2D(uNoise, W.xz*0.13).g; trans = 0.38; spec = 0.05; }
   if (uDyn > 0.5 && (mi == 0 || mi == 1 || mi == 4 || mi == 23)) {
     float nz = uDetail > 0.5 ? texture2D(uNoise, W.xz*1.9 + vec2(W.y*1.4, W.y*0.7)).g : 0.5;
@@ -3063,7 +3063,7 @@ class Rain {
 /* =====================================================================
    Modèles 3D des voitures (générés par code, designs originaux)
    ===================================================================== */
-const DARK = [0.03, 0.03, 0.035], CARBON = [0.06, 0.06, 0.07], CHROME = [0.85, 0.85, 0.87], TRIM = [0.02, 0.02, 0.025];
+const DARK = [0.03, 0.03, 0.035], CARBON = [0.06, 0.06, 0.07], CHROME = [0.68, 0.69, 0.72], TRIM = [0.02, 0.02, 0.025];
 const STYLES = {
   hatch: { L: 4.05, W: 1.8, bot: 0.27, wr: 0.32, zr: -0.62, zf: 0.64, flare: 0.02, ytK: [[-1, 0.96], [-0.94, 1.0], [-0.85, 1.0], [0.2, 0.97], [0.4, 0.92], [0.8, 0.82], [0.95, 0.74], [1, 0.66]], wK: [[-1, 0.9], [-0.9, 1], [0.85, 0.97], [1, 0.86]], cabR: -0.9, cabF: 0.24, roof: 1.48, roofW: 0.78, rs: 0.16, fs: 0.82, spoiler: 'roof', doors: 2, rim: 'five' },
   rally: { L: 4.1, W: 1.84, bot: 0.34, wr: 0.34, zr: -0.62, zf: 0.64, flare: 0.075, ytK: [[-1, 1.0], [-0.94, 1.04], [-0.85, 1.04], [0.2, 1.01], [0.4, 0.96], [0.8, 0.86], [0.95, 0.78], [1, 0.7]], wK: [[-1, 0.9], [-0.9, 1], [0.85, 0.97], [1, 0.86]], cabR: -0.9, cabF: 0.24, roof: 1.54, roofW: 0.78, rs: 0.16, fs: 0.82, spoiler: 'rallywing', doors: 2, rim: 'dish', rally: true },
@@ -3196,7 +3196,7 @@ function getWheel(style, r, w) {
   let knob = false; if (style[0] === 'k') { knob = true; style = style.slice(1); }   // V234 — pneus tout-terrain à crampons (quads)
   if (style === 'spk' || style === 'deep' || style === 'bdisc' || style === 'tri') return (WHEELS[key] = R.upload(bikeWheelMB(style, r, w)));
   const mb = new MB(), seg = 32, hw = w / 2, P = (x, a, rr) => [x, Math.cos(a) * rr, Math.sin(a) * rr];
-  const tire = [0.055, 0.055, 0.06], wall = [0.085, 0.085, 0.09], rimW = [1, 1, 1], rimD = [0.55, 0.55, 0.55], rec = [0.07, 0.07, 0.075];
+  const tire = [0.055, 0.055, 0.06], wall = [0.085, 0.085, 0.09], rimW = [1, 1, 1], rimD = [0.42, 0.42, 0.42], rec = [0.07, 0.07, 0.075];
   const rr = r * (style === 'dish' ? 0.66 : 0.7);
   for (let i = 0; i < seg; i++) {
     const a0 = i / seg * Math.PI * 2, a1 = (i + 1) / seg * Math.PI * 2;
@@ -3422,7 +3422,11 @@ function carLights(sk, G, styleName) {
   const idx = z => { let b = 0; for (let i = 0; i < secs.length; i++) if (secs[i].z <= z) b = i; return b; };
   const pair = (i0, i1, p0, p1, col, mat, off) => { surfPatch(mb, RG, i0, i1, p0, p1, off, col, mat); surfPatch(mb, RG, i0, i1, 32 - p1, 32 - p0, off, col, mat); };
   const head = S.ev || styleName === 'hyper' ? [0.94, 0.97, 1] : [1, 0.98, 0.92], RED = [1, 0.05, 0.03];
-  if (!S.round && !S.rect) { pair(idx(hL - 0.44), n - 1, 5, 7, head, 15, 0.006); pair(idx(hL - 0.44), n - 1, 7, 8, [0.06, 0.06, 0.07], 4, 0.005); }
+  // V342 — optiques : boîtier noir, projecteur près du nez, filet LED qui suit l'arête de l'aile
+  const strip = (i0, i1, e, f0, f1, off, col, mat) => { for (let i = i0; i < i1; i++) for (const sd of [0, 1]) {
+    const P = (ii, f) => { const a = RG[ii][sd ? 32 - e : e], b = RG[ii][sd ? 31 - e : e + 1], q = [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)], l = Math.hypot(q[0], q[1] - 0.55) || 1; return [q[0] + q[0] / l * off, q[1] + (q[1] - 0.55) / l * off, q[2]]; };
+    mb.quad(P(i, f0), P(i + 1, f0), P(i + 1, f1), P(i, f1), col, mat); } };
+  if (!S.round && !S.rect) { const a = idx(hL - 0.44); pair(a, n - 1, 5, 7, [0.035, 0.037, 0.042], 0, 0.006); strip(a, n - 1, 6, 0.5, 0.85, 0.012, head, 15); strip(Math.max(a, n - 4), n - 1, 5, 0.15, 0.8, 0.012, head, 15); pair(idx(hL - 0.44), n - 1, 7, 8, [0.06, 0.06, 0.07], 4, 0.005); }
   pair(0, idx(-hL + G.rrT + 0.08), 5, 8, RED, 5, 0.006);
 }
 
@@ -3474,7 +3478,7 @@ function buildCarModel(styleName, extra = {}) {
   const fh = NF.top - NF.bot;
   mb.box(0, NF.bot + 0.04, hL - 0.012, Math.min(W * (S.ev ? 0.42 : 0.6), NF.hw * 1.7), Math.max(0.09, fh * 0.36), 0.04, TRIM, 0);
   if (!S.ev && styleName !== 'hyper' && !S.round) mb.box(0, NF.top - fh * 0.34, hL - 0.01, Math.min(W * 0.36, NF.hw * 1.1), fh * 0.2, 0.035, TRIM, 4);
-  const PLATE = [0.04, 0.04, 0.045], pyF = NF.bot + 0.06, pyR = lerp(TF.bot, TF.top, 0.3);
+  const PLATE = [0.04, 0.04, 0.045], pyF = NF.bot + 0.06, pyR = lerp(TF.bot, TF.top, 0.42);
   mb.box(0, pyF, hL + 0.006, 0.52, 0.12, 0.016, PLATE, 0); mb.box(0, pyR, -hL - 0.006, 0.52, 0.12, 0.016, PLATE, 0);
   const glyphs = (y0, z0) => {
     for (const gx of [-0.205, -0.165, -0.125, 0.095, 0.135, 0.175, 0.215]) nd.box(gx, y0 + 0.025, z0, 0.026, 0.07, 0.006, [0.88, 0.88, 0.86], 0);
@@ -3483,16 +3487,32 @@ function buildCarModel(styleName, extra = {}) {
   glyphs(pyR, -hL - 0.016); glyphs(pyF, hL + 0.016);
   // bandeau de feux arrière (EV, hypercar) et signature lumineuse avant
   if (S.lightbar || S.ev) { mb.box(0, TF.top - 0.1, -hL - 0.002, TF.hw * 1.9, 0.09, 0.012, [0.06, 0.012, 0.014], 3); mb.box(0, TF.top - 0.08, -hL - 0.008, TF.hw * 1.84, 0.05, 0.012, RED, 5); }
-  // feux arrière prolongés sur la face (signature lumineuse bien visible depuis la caméra de poursuite), catadioptres, bas de pare-chocs noir
-  if (!S.lightbar && !S.ev) for (const sx of [-1, 1]) {   // V275 — optiques arrière : boîtier fumé, feu rouge large, filet LED, feu de recul
-    const lx = sx * (TF.hw - 0.2), ly = TF.top - 0.14;
-    mb.box(lx, ly, -hL - 0.002, 0.44, 0.13, 0.012, [0.06, 0.012, 0.014], 3);
-    mb.box(lx + sx * 0.035, ly + 0.025, -hL - 0.008, 0.33, 0.08, 0.01, RED, 5);
-    nd.box(lx + sx * 0.035, ly + 0.083, -hL - 0.013, 0.31, 0.014, 0.006, [1, 0.42, 0.3], 5);
-    nd.box(lx - sx * 0.155, ly + 0.035, -hL - 0.011, 0.075, 0.055, 0.006, [0.93, 0.93, 0.9], 3);
+  // V342 — face arrière moderne : bandeau noir laqué, feux à LED, bouclier noir avec diffuseur, prises d'air, lignes de coffre
+  const BLKM = [0.032, 0.033, 0.036], zT = -hL, fT = TF.top - TF.bot, sport = !S.round && !S.rect && /coupe|sport|tuner|gt|muscle|hyper|lmp|proto/.test(styleName);
+  if (!S.lightbar && !S.ev) {
+    const ly = TF.top - 0.145;
+    if (sport) { mb.box(0, ly, zT - 0.002, TF.hw * 1.94, 0.125, 0.012, BLKM, 0); mb.box(0, ly + 0.055, zT - 0.008, TF.hw * 1.8, 0.016, 0.01, RED, 5); }
+    for (const sx of [-1, 1]) {
+      const lw = sport ? 0.4 : 0.42, lx = sx * (TF.hw - lw / 2 - 0.02);
+      if (!sport) mb.box(lx, ly - 0.03, zT - 0.002, lw + 0.02, 0.165, 0.012, BLKM, 0);
+      const y0 = sport ? ly + 0.012 : ly - 0.012, h = sport ? 0.1 : 0.128;
+      mb.box(lx, y0 + h - 0.018, zT - 0.01, lw - 0.03, 0.018, 0.01, RED, 5); mb.box(lx, y0, zT - 0.01, lw - 0.03, 0.014, 0.01, RED, 5);   // contour LED
+      mb.box(lx + sx * (lw / 2 - 0.028), y0, zT - 0.01, 0.018, h, 0.01, RED, 5);
+      for (let k = 0; k < 3; k++) mb.box(lx + sx * (0.1 - k * 0.095), y0 + h * 0.3, zT - 0.009, 0.075, h * 0.36, 0.008, [0.62, 0.03, 0.02], 5);   // blocs stop
+      nd.box(lx - sx * (lw / 2 - 0.045), y0 + h * 0.3, zT - 0.011, 0.05, h * 0.36, 0.006, [0.8, 0.8, 0.78], 4);   // feu de recul
+    }
   }
-  for (const sx of [-1, 1]) nd.box(sx * TF.hw * 0.82, TF.bot + 0.05, -hL - 0.004, 0.13, 0.028, 0.008, [0.5, 0.02, 0.02], 4);
-  mb.box(0, TF.bot - 0.005, -hL + 0.008, TF.hw * 1.96, 0.06, 0.03, CARBON, 4);
+  if (!S.chrome) {
+    const hB = Math.max(0.12, fT * 0.36), yB = TF.bot - 0.012;
+    mb.box(0, yB, zT + 0.004, TF.hw * 1.97, hB, 0.03, BLKM, 0, 0, 0.93);   // bouclier noir
+    nd.box(0, yB + hB + 0.004, zT - 0.003, TF.hw * 1.84, 0.008, 0.01, [0.3, 0.3, 0.32], 4);
+    for (const sx of [-1, 1]) { nd.box(sx * TF.hw * 0.86, yB + hB + 0.03, zT - 0.004, 0.05, Math.max(0.05, fT * 0.2), 0.01, BLKM, 0);   // écopes verticales
+      nd.box(sx * TF.hw * 0.66, yB + hB * 0.62, zT - 0.014, 0.15, 0.022, 0.008, [0.5, 0.02, 0.02], 4); }   // catadioptres
+    for (let k = -3; k <= 3; k++) nd.box(k * TF.hw * 0.17, yB - 0.03, zT - 0.002, 0.014, hB * 0.62, 0.07, CARBON, 4);   // ailettes du diffuseur
+    if (sport) nd.box(0, yB + 0.012, zT - 0.036, 0.09, 0.03, 0.01, [0.75, 0.02, 0.02], 5);   // feu de pluie
+  }
+  if (!S.spare) { const yS = TF.top - 0.17, hS = Math.max(0.05, fT * 0.3); for (const sx of [-1, 1]) nd.box(sx * (TF.hw - 0.47), yS - hS, zT - 0.003, 0.007, hS, 0.006, [0.05, 0.02, 0.02], 0);
+    discZ(nd, 0, TF.top - 0.055, zT - 0.012, 0.034, CHROME, 4, 14, -1); discZ(nd, 0, TF.top - 0.055, zT - 0.014, 0.025, [0.7, 0.03, 0.04], 4, 12, -1); }
   if (S.ev) mb.box(0, NF.top - 0.05, hL + 0.004, NF.hw * 1.8, 0.022, 0.012, [0.9, 0.95, 1], 15);
   // troisième feu stop en haut de la lunette
   mb.box(0, roofY - 0.05, zR + rs - 0.03, G.xRoof * 0.8, 0.03, 0.035, RED, 5);
@@ -3532,7 +3552,8 @@ function buildCarModel(styleName, extra = {}) {
   const exhaust = [];
   if (!S.ev) for (const sx of (S.doors === 4 || styleName === 'muscle' || styleName === 'hyper') ? [-1, 1] : [1]) {
     const ex = sx * Math.min(TF.hw * 0.75, hW * (styleName === 'hyper' ? 0.18 : 0.6)), ey = Math.max(S.bot + 0.1, TF.bot + 0.07);
-    for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2, rr = 0.055; mb.quad([ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL - 0.08], [ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL - 0.08], CHROME, 4); mb.tri([ex, ey, -hL - 0.04], [ex + Math.cos(a0) * rr * 0.8, ey + Math.sin(a0) * rr * 0.8, -hL - 0.08], [ex + Math.cos(a1) * rr * 0.8, ey + Math.sin(a1) * rr * 0.8, -hL - 0.08], DARK, 0); }
+    for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2, rr = 0.055; mb.quad([ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL - 0.08], [ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL - 0.08], [0.3, 0.3, 0.33], 4); mb.tri([ex, ey, -hL - 0.04], [ex + Math.cos(a0) * rr * 0.8, ey + Math.sin(a0) * rr * 0.8, -hL - 0.08], [ex + Math.cos(a1) * rr * 0.8, ey + Math.sin(a1) * rr * 0.8, -hL - 0.08], DARK, 0); }
+    if (S.doors !== 4 || styleName === 'sports') { const e2 = ex - sx * 0.135; bar(mb, [e2, ey, -hL + 0.1], [e2, ey, -hL - 0.08], 0.054, [0.3, 0.3, 0.33], 4, 0.054, 12); discZ(mb, e2, ey, -hL - 0.083, 0.043, [0.012, 0.012, 0.014], 0, 12, -1); }
     exhaust.push([ex, ey, -hL - 0.13]);
   }
   // néon
@@ -3574,7 +3595,7 @@ function buildCarModel(styleName, extra = {}) {
     for (const sx of [-1, 1]) bar(mb, [sx * NF.hw * 0.62, y0, hL + 0.14], [sx * NF.hw * 0.6, y1, hL + 0.12], 0.035, BB, 4);
     bar(mb, [-NF.hw * 0.6, y1, hL + 0.12], [NF.hw * 0.6, y1, hL + 0.12], 0.035, BB, 4); bar(mb, [-NF.hw * 0.86, y0 + 0.12, hL + 0.1], [NF.hw * 0.86, y0 + 0.12, hL + 0.1], 0.04, BB, 4);
   }
-  if (S.spare) { const cy = TF.cy + 0.05; discZ(mb, 0, cy, -hL - 0.2, r * 0.98, [0.05, 0.05, 0.055], 0, 18, -1); discZ(mb, 0, cy, -hL - 0.205, r * 0.55, [0.7, 0.71, 0.74], 4, 12, -1); }
+  if (S.spare) { const cy = TF.cy + 0.05; discZ(mb, 0, cy, -hL - 0.2, r * 0.98, [0.05, 0.05, 0.055], 0, 18, -1); discZ(mb, 0, cy, -hL - 0.205, r * 0.6, [0.2, 0.2, 0.22], 4, 18, -1); discZ(mb, 0, cy, -hL - 0.21, r * 0.2, [0.42, 0.42, 0.45], 4, 12, -1); }
   if (S.snorkel) bar(mb, [-hW * 1.02, yt(hL * 0.42) - 0.08, hL * 0.42], [-hW * 0.9, roofY - 0.02, zF - fs * 0.8], 0.045, [0.08, 0.08, 0.09], 0);
   // pick-up : bâche sur la benne, ridelles, arceau
   if (S.bed) {
@@ -3817,7 +3838,7 @@ function buildAllModels() { /* rien à construire d'avance : voir MODELS */ }
    ===================================================================== */
 function buildMoto(kind) {
   const mb = new MB(), P = [1, 1, 1], MET = [0.12, 0.12, 0.13], ALU = [0.62, 0.63, 0.66], BLK = [0.035, 0.035, 0.04], RED = [1, 0.05, 0.03];
-  const HEAD = [1, 0.97, 0.9], GL = [0.05, 0.07, 0.09], DISC = [0.58, 0.58, 0.6], GOLD = [0.78, 0.62, 0.22], TI = [0.5, 0.5, 0.55];
+  const HEAD = [1, 0.97, 0.9], GL = [0.05, 0.07, 0.09], DISC = [0.3, 0.3, 0.32], GOLD = [0.78, 0.62, 0.22], TI = [0.5, 0.5, 0.55];
   const add = o => mb.append(o);
   let L, r, zf, zr, H, heads, exhaust, rim, ww;
   const brakes = (z, rad, cal) => { for (const sx of [-1, 1]) { discX(mb, sx * 0.075, r, z, rad, DISC, 4, 18, 0.006); mb.box(sx * 0.085, r + rad * 0.35, z - rad * 0.75, 0.04, rad * 0.5, 0.1, cal, 0); } };
@@ -3854,14 +3875,14 @@ function buildMoto(kind) {
     discZ(mb, 0, 1.0, 0.795, 0.058, HEAD, 15); discZ(mb, 0, 1.13, 0.79, 0.046, HEAD, 15);
     mb.box(0, 0.3, 0.02, 0.32, 0.4, 0.58, MET, 4); mb.box(0, 0.24, 0.05, 0.36, 0.05, 0.64, ALU, 4);
     for (const sx of [-1, 1]) {
-      add(loftSE([{ z: -0.26, yb: 0.42, yt: 0.84, w: 0.18, x: sx * 0.33 }, { z: -0.3, yb: 0.4, yt: 0.86, w: 0.2, x: sx * 0.34 }, { z: -0.76, yb: 0.4, yt: 0.86, w: 0.2, x: sx * 0.34 }, { z: -0.8, yb: 0.42, yt: 0.84, w: 0.18, x: sx * 0.33 }], ALU, 4, 7, 12));
+      add(loftSE([{ z: -0.26, yb: 0.42, yt: 0.84, w: 0.18, x: sx * 0.33 }, { z: -0.3, yb: 0.4, yt: 0.86, w: 0.2, x: sx * 0.34 }, { z: -0.76, yb: 0.4, yt: 0.86, w: 0.2, x: sx * 0.34 }, { z: -0.8, yb: 0.42, yt: 0.84, w: 0.18, x: sx * 0.33 }], [0.36, 0.37, 0.4], 4, 7, 12));
       bar(mb, [sx * 0.09, r, zf], [sx * 0.09, 1.15, 0.5], 0.03, [0.14, 0.14, 0.15], 4); bar(mb, [sx * 0.08, 1.15, 0.48], [sx * 0.42, 1.19, 0.42], 0.016, BLK, 0);
       mb.box(sx * 0.44, 1.16, 0.46, 0.05, 0.08, 0.14, BLK, 0);
       bar(mb, [sx * 0.2, 0.32, 0.38], [sx * 0.26, 0.6, 0.28], 0.02, BLK, 4); bar(mb, [sx * 0.26, 0.6, 0.28], [sx * 0.2, 0.8, 0.12], 0.02, BLK, 4);
       bar(mb, [sx * 0.11, r + 0.02, zr], [sx * 0.12, 0.42, -0.08], 0.032, MET, 4, 0.05);
       bar(mb, [sx * 0.24, 1.18, 0.56], [sx * 0.3, 1.3, 0.56], 0.012, BLK, 0); mb.box(sx * 0.31, 1.28, 0.56, 0.1, 0.06, 0.04, BLK, 0);
     }
-    add(loftSE([{ z: -0.72, yb: 0.98, yt: 1.24, w: 0.34 }, { z: -0.76, yb: 0.96, yt: 1.27, w: 0.38 }, { z: -1.04, yb: 0.96, yt: 1.27, w: 0.38 }, { z: -1.07, yb: 0.98, yt: 1.24, w: 0.34 }], ALU, 4, 7, 12));
+    add(loftSE([{ z: -0.72, yb: 0.98, yt: 1.24, w: 0.34 }, { z: -0.76, yb: 0.96, yt: 1.27, w: 0.38 }, { z: -1.04, yb: 0.96, yt: 1.27, w: 0.38 }, { z: -1.07, yb: 0.98, yt: 1.24, w: 0.34 }], [0.36, 0.37, 0.4], 4, 7, 12));
     brakes(zf, 0.22, [0.15, 0.15, 0.16]); discX(mb, 0.085, r, zr, 0.15, DISC, 4, 14, 0.005);
     bar(mb, [0.16, 0.38, -0.05], [0.21, 0.78, -0.62], 0.055, TI, 4); mb.box(0, 0.95, -0.99, 0.1, 0.04, 0.02, RED, 5);
     heads = [[0, 1.06, 0.8]]; exhaust = [[0.21, 0.78, -0.66]];
@@ -3947,6 +3968,15 @@ function buildMoto(kind) {
     mb.box(0, 0.52, -0.865, 0.18, 0.05, 0.02, RED, 5);
     bar(mb, [0.13, r, -0.3], [0.15, r + 0.06, -0.74], 0.045, ALU, 4);
     heads = [[0, 0.98, 0.6]]; exhaust = [[0.15, r + 0.06, -0.76]];
+  }
+  {   // V342 — arrière de moto complet : garde-boue, plaque tunisienne éclairée, clignotants, filet LED
+    const yR = kind === 'cruiser' ? 0.6 : kind === 'scoot' ? 0.5 : kind === 'sport' ? 0.84 : 0.88, zR2 = kind === 'cruiser' ? -1.1 : kind === 'scoot' ? -0.87 : -0.93, yP = kind === 'scoot' || kind === 'cruiser' ? yR - 0.17 : r * 2 + 0.06, zP = Math.min(zR2, zr - r * 0.8);
+    bar(mb, [0, yR, zR2 + 0.06], [0, yP + 0.1, zP], 0.02, BLK, 0, 0.012, 6);
+    mb.box(0, yP - 0.03, zP - 0.012, 0.21, 0.15, 0.014, BLK, 0);
+    for (const gx of [-0.075, -0.05, 0.03, 0.055, 0.08]) mb.box(gx, yP + 0.045, zP - 0.022, 0.014, 0.05, 0.004, [0.86, 0.86, 0.84], 0);
+    mb.box(-0.01, yP + 0.06, zP - 0.022, 0.05, 0.012, 0.004, [0.86, 0.86, 0.84], 0); mb.box(0, yP - 0.01, zP - 0.022, 0.09, 0.022, 0.004, [0.86, 0.86, 0.84], 0);
+    for (const sx of [-1, 1]) { bar(mb, [0, yR - 0.03, zR2 + 0.02], [sx * 0.13, yR - 0.03, zR2 + 0.01], 0.008, BLK, 0, 0.008, 5); mb.box(sx * 0.15, yR - 0.045, zR2, 0.05, 0.03, 0.035, [1, 0.5, 0.05], 5); }
+    mb.box(0, yR + 0.005, zR2 - 0.008, kind === 'scoot' ? 0.22 : 0.15, 0.014, 0.014, RED, 5);
   }
   return finishModel(mb, { style: 'moto_' + kind, L, W: 0.82, H, wr: r, ww, wheels: [[0, r, zf, 1], [0, r, zr, 0]], exhaust, heads, roofY: H, roofZ: -0.2, tailY: 0.8, rim, bike: kind });
 }
@@ -6252,7 +6282,14 @@ function buildTrack(def, quality) {
           if (k > 2 && r() < 0.12) continue;   // trou dans le feuillage
           const q = [cx + Math.cos(a) * Math.cos(el) * RH, cy + Math.sin(el) * RV + (r() - 0.5) * 0.2, cz + Math.sin(a) * Math.cos(el) * RH];
           const lit = 0.78 + 0.42 * (Math.sin(el) * 0.5 + 0.5), tint = jit(g, r, 0.14), cc = [tint[0] * lit * (1 + (r() - 0.5) * 0.15), tint[1] * lit, tint[2] * lit * 0.95];
-          sphere(dmb, q[0], q[1], q[2], 0.5 + r() * 0.3, cc, 20, -Math.PI / 2, Math.PI / 2, 6, 0.78 + r() * 0.15, 1, 5);
+          const rq = 0.5 + r() * 0.3, sq = 0.78 + r() * 0.15;
+          sphere(dmb, q[0], q[1], q[2], rq * (R.detail ? 0.9 : 1), cc, 20, -Math.PI / 2, Math.PI / 2, 6, sq, 1, R.detail ? 4 : 5);
+          if (R.detail) for (let f = 0, nf = IS_TOUCH ? 9 : 15; f < nf; f++) {   // V342 — rameaux de feuilles qui dépassent : silhouette de vrai ficus
+            const h1 = Math.sin((f + 1) * 12.9898 + q[0] * 3.1 + k) * 43758.5453, h2 = Math.sin((f + 1) * 78.233 + q[2] * 2.7 + k) * 12543.123, a2 = (h1 - Math.floor(h1)) * 6.2832, u2 = (h2 - Math.floor(h2)) * 1.75 - 0.75, ce = Math.sqrt(Math.max(0, 1 - u2 * u2));
+            const d = [Math.cos(a2) * ce, u2, Math.sin(a2) * ce], b0 = [q[0] + d[0] * rq * 0.82, q[1] + d[1] * rq * sq * 0.82, q[2] + d[2] * rq * 0.82], L2 = 0.2 + (a2 % 0.13), tw = a2 * 3 + f;
+            const sx = -d[2] * 0.075 + Math.cos(tw) * 0.03, sy = Math.sin(tw) * 0.06, sz = d[0] * 0.075 + Math.sin(tw) * 0.03, tp = [b0[0] + d[0] * L2 + Math.cos(tw) * 0.06, b0[1] + d[1] * L2 - 0.06, b0[2] + d[2] * L2 + Math.sin(tw) * 0.06];
+            const sh = 0.72 + 0.65 * (a2 / 6.2832) * (0.7 + 0.3 * d[1]), c1 = [cc[0] * sh * 1.12, cc[1] * sh, cc[2] * sh * 0.8];
+            dmb.tri([b0[0] + sx * 1.5, b0[1] + sy * 1.5, b0[2] + sz * 1.5], tp, [b0[0] - sx * 1.5, b0[1] - sy * 1.5, b0[2] - sz * 1.5], V3.sc(c1, 0.75), 20, c1, V3.sc(c1, 0.75)); }
         }
         if (theme === 'city') mb.box(p[0], y - 0.15, p[2], 1.1, 0.2, 1.1, [0.3, 0.26, 0.2], 0, hd[i]);
       }
@@ -6676,9 +6713,9 @@ function buildTrack(def, quality) {
         mb.cyl(q[0], q[1], q[2], 0.07, 0.8, 6, [0.12, 0.13, 0.14], 4, 0.06, null, false);
         mb.cyl(q[0], q[1] + 0.62, q[2], 0.072, 0.08, 6, [0.92, 0.92, 0.9], 0, 0.072, null, false);
         mb.cyl(q[0], q[1] + 0.8, q[2], 0.06, 0.06, 6, [0.12, 0.13, 0.14], 4, 0.02); }
-      const a = i - 2, b = i - 1;
+      const a = i - 2, sl = d => { const q = pos(a, d, 0.052); return [q[0] + tx[a] * 0.5, q[1], q[2] + tz[a] * 0.5]; };   // V342 — ligne d'arrêt de 50 cm (au lieu de 3 m)
       mb.quad(pos(a, -W + 0.35, 0.052), pos(a, W - 0.35, 0.052),
-        pos(b, W - 0.35, 0.052), pos(b, -W + 0.35, 0.052), [0.92, 0.92, 0.9], 2);
+        sl(W - 0.35), sl(-W + 0.35), [0.86, 0.86, 0.84], 22);
       // Feux tricolores compacts aux traversées : poteau, boîtier et trois optiques visibles.
       if (Math.floor(i / 156) % 2 === 0) for (const side of [-1, 1]) {
         const q = pos(i + 4, side * (W + 1.45), 0.12);
@@ -9462,7 +9499,7 @@ function drawCar(c, M, far) {
     M4.wheelTo(WT, w[0], w[1] + suspensionTravel, w[2], w[3] ? wheelAngle : 0, c.spin); R.draw(w[3] ? wmF : wm, M4.mul(M, WT, WO)); }
   if (inside && m.glass) { R.glassOn(); R.draw(m.glass, M); R.glassOff(); }
 }
-const UNDER0 = [0.05, 0.05, 0.06], RIM0 = [0.78, 0.79, 0.82];
+const UNDER0 = [0.05, 0.05, 0.06], RIM0 = [0.5, 0.51, 0.54];
 const WETM = new Float32Array(16);
 function makeEnv(b, weather) {
   const e = Object.assign({}, b);
@@ -9544,6 +9581,7 @@ function renderWorld(dtv) {
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
   if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
+  if (window.SJHeli) try { SJHeli.draw(); } catch (e) { }
   if (window.SJCrew) try { SJCrew.draw(); } catch (e) { }
   if (window.SJFans) try { SJFans.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
@@ -9811,7 +9849,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V341';
+const GAME_VERSION = 'V342';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -14814,6 +14852,18 @@ body.final-lap #h-lap{color:#ffd24a}
         if (r > 60 && r > g * 1.7 && r > b * 1.7) { const f = r / 190; CC[k] = Math.min(255, su[0] * 255 * f); CC[k + 1] = Math.min(255, su[1] * 255 * f); CC[k + 2] = Math.min(255, su[2] * 255 * f); }
         else if (r + g + b < 70 && P[k + 1] > shY && he[0] + he[1] + he[2] > 0.5) { const f = 0.55 + (r + g + b) / 140; CC[k] = he[0] * 255 * f; CC[k + 1] = he[1] * 255 * f; CC[k + 2] = he[2] * 255 * f; } }
     }
+    {   // V342 — cuir de pilote : empiècement noir aux épaules, protection dorsale et coudes noirs, pantalon foncé, liserés blancs
+      const Q = POSES[pose] || POSES.car, hy = Q.hip[1], hz = Q.hip[2], sy = Q.sh[1], sz = Q.sh[2], ax = sy - hy, az = sz - hz, al = ax * ax + az * az || 1, cyc = !!Q.cyc;
+      if (CC === C) CC = new Uint8Array(C);
+      for (let i = 0; i < n; i++) { const k = i * 3, r = C[k], g = C[k + 1], b = C[k + 2]; if (!(r > 60 && r > g * 1.7 && r > b * 1.7)) continue;
+        const x = Math.abs(P[k]) / 1000, y = P[k + 1] / 1000, z = P[k + 2] / 1000, u = ((y - hy) * ax + (z - hz) * az) / al, back = ((z - hz) * ax - (y - hy) * az) / Math.sqrt(al);   // u : 0 = hanches, 1 = épaules
+        let mode = 0;
+        if (u > 0.86 && x < 0.3) mode = 1; else if (u > 0.8 && u <= 0.86 && x < 0.3) mode = 2;
+        else if (u > 0.12 && u < 0.8 && back < 0 && x < 0.052) mode = cyc ? 0 : 1; else if (!cyc && u > 0.12 && u < 0.8 && back < 0 && x < 0.066) mode = 2;
+        else if (!cyc && u < 0.02) mode = x > 0.27 ? 0 : 1;
+        else if (cyc && u > 0.38 && u < 0.5) mode = 2;
+        if (mode === 1) { const f = 0.7 + r / 500; CC[k] = 30 * f; CC[k + 1] = 31 * f; CC[k + 2] = 35 * f; } else if (mode === 2) { CC[k] = 226; CC[k + 1] = 226; CC[k + 2] = 222; } }
+    }
     const mb = new MB(), A = mb.a;
     for (let t = 0; t < I.length; t++) { const i = I[t], k = i * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
       A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, CC[k] / 255, CC[k + 1] / 255, CC[k + 2] / 255, 0, 0); }
@@ -15599,6 +15649,66 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     } catch (e) { }
     return r;
   };
+})()</script>
+<script>(()=>{
+/* V342 — hélicoptère : au dernier tour, l'hélico de la télévision suit la course ; en poursuite, c'est celui de la police.
+   Rotor qui tourne, feux clignotants, bruit des pales selon la distance. Aucun texte à l'écran.
+   Motos : gerbe d'étincelles quand le genou / le repose-pied frotte dans les grands angles. */
+  const H = { mesh: {}, M: new Float32Array(16), R1: new Float32Array(16), R2: new Float32Array(16), on: false, p: [0, 0, 0], v: [0, 0, 0], h: 0, bank: 0, cars: null, snd: 0, t: 0, k: 0 };
+  function build(pol) {
+    const mb = new MB(), A = pol ? [0.93, 0.94, 0.96] : [0.86, 0.07, 0.07], B = pol ? [0.06, 0.16, 0.46] : [0.95, 0.95, 0.94], GL = [0.04, 0.06, 0.08], K = [0.05, 0.05, 0.055];
+    mb.append(loftSE([{ z: 2.5, yb: 0.55, yt: 0.8, w: 0.4 }, { z: 2.1, yb: 0.25, yt: 1.35, w: 1.2 }, { z: 1.2, yb: 0.05, yt: 1.95, w: 1.75 }, { z: -0.2, yb: 0.05, yt: 2.1, w: 1.85 }, { z: -1.3, yb: 0.4, yt: 2.0, w: 1.45 }, { z: -2.3, yb: 1.0, yt: 1.75, w: 0.7 }], A, 0, 2.4, 20));
+    mb.append(loftSE([{ z: -2.2, yb: 1.08, yt: 1.7, w: 0.6 }, { z: -4.2, yb: 1.3, yt: 1.66, w: 0.36 }, { z: -6.4, yb: 1.5, yt: 1.72, w: 0.22 }], B, 0, 2.2, 12));
+    mb.append(loftSE([{ z: 2.38, yb: 0.72, yt: 1.05, w: 0.72 }, { z: 1.95, yb: 0.75, yt: 1.52, w: 1.36 }, { z: 1.2, yb: 0.95, yt: 1.97, w: 1.79 }, { z: 0.75, yb: 1.0, yt: 2.0, w: 1.86 }], GL, 4, 2.6, 18));
+    for (const sx of [-1, 1]) { mb.box(sx * 0.93, 0.95, -0.15, 0.03, 0.75, 1.1, GL, 4); mb.box(sx * 0.935, 0.5, -0.5, 0.02, 0.22, 2.6, B, 0);
+      bar(mb, [sx * 0.95, -0.42, 1.9], [sx * 0.95, -0.42, -1.6], 0.045, K, 4); bar(mb, [sx * 0.95, -0.42, 1.9], [sx * 0.95, -0.2, 2.2], 0.045, K, 4);
+      for (const z of [1.1, -0.8]) bar(mb, [sx * 0.55, 0.15, z], [sx * 0.95, -0.42, z], 0.04, K, 4); }
+    mb.box(0, 2.0, -0.35, 0.9, 0.35, 1.5, B, 0, 0, 0.8, 0.75); bar(mb, [0, 2.2, -0.2], [0, 2.75, -0.2], 0.07, K, 4);
+    mb.box(0, 1.6, -6.3, 0.07, 1.15, 0.6, A, 0, 0, 1, 0.6); mb.box(0, 1.45, -5.6, 1.6, 0.05, 0.4, B, 0); mb.box(0, 1.1, -6.3, 0.06, 0.5, 0.45, A, 0);
+    sphere(mb, 0, -0.02, 1.75, 0.24, K, 4); discZ(mb, 0, -0.05, 2.0, 0.13, [1, 0.97, 0.88], 15, 14);   // boule caméra / projecteur
+    const r1 = new MB(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), P = (l, w, y) => [c * l - s * w, y, s * l + c * w];
+      r1.quad(P(0.3, -0.12, 0), P(5.1, -0.1, -0.08), P(5.1, 0.12, -0.08), P(0.3, 0.14, 0), K, 0); r1.quad(P(4.7, -0.1, -0.07), P(5.12, -0.1, -0.07), P(5.12, 0.12, -0.07), P(4.7, 0.12, -0.07), [0.95, 0.75, 0.1], 0); }
+    r1.cyl(0, -0.1, 0, 0.2, 0.2, 10, K, 4);
+    const r2 = new MB(); for (let k = 0; k < 3; k++) { const a = k * 2.0944; bar(r2, [0, 0, 0], [0, Math.cos(a) * 0.85, Math.sin(a) * 0.85], 0.02, K, 0, 0.07, 5); }
+    return { b: R.upload(mb), r1: R.upload(r1), r2: R.upload(r2) };
+  }
+  const wanted = () => { const c = G.cfg, p = G.player; if (!c || !p || !G.T || !(G.state === 'race' || G.state === 'finish') || SAVE.settings.quality === 'low') return null;
+    if (G.chase) return 'pol'; if (c.mode !== 'race') return null; const laps = c.laps || 1; return p.progress > (laps > 1 ? laps - 1 : 0.4) * G.T.L ? 'tv' : null; };
+  const Q = [0, 0, 0], Q2 = [0, 0, 0], A = {};
+  const orig = window.updateGame;
+  window.updateGame = function (dt) {
+    const r = orig.apply(this, arguments);
+    try {
+      if (!dt || !G.T || !G.player) return r; const p = G.player, w = wanted();
+      if (H.cars !== G.cars) { H.cars = G.cars; H.on = false; }
+      if (w) {
+        H.kind = w; H.t += dt; const T = G.T, city = T.theme === 'city' || T.def.theme === 'city', alt = city ? 46 : 27;
+        T.at(T.wrap((p.s || 0) + 95 + Math.sin(H.t * 0.31) * 22), A); const lat = Math.sin(H.t * 0.43) * 13, gy = T.groundY ? Math.max(A.y, T.groundY(A.x + A.rx * lat, A.z + A.rz * lat)) : A.y;
+        const tx = A.x + A.rx * lat, tz = A.z + A.rz * lat, ty = gy + alt + Math.sin(H.t * 0.9) * 1.5;
+        if (!H.on) { H.on = true; H.p = [tx + A.tx * 160, ty + 45, tz + A.tz * 160]; H.v = [0, 0, 0]; H.h = A.h; }
+        const k = 1 - Math.exp(-dt * 1.7), ox = H.p[0], oz = H.p[2]; H.p[0] += (tx - H.p[0]) * k; H.p[1] += (ty - H.p[1]) * k; H.p[2] += (tz - H.p[2]) * k;
+        let want = Math.atan2(p.x - H.p[0], p.z - H.p[2]) + 0.9 * Math.sin(H.t * 0.2) + Math.PI * 0.62, dh = want - H.h; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832;
+        H.h += dh * Math.min(1, dt * 1.1); H.bank += (Math.max(-0.3, Math.min(0.3, -dh * 0.5)) - H.bank) * Math.min(1, dt * 2);
+        const e = G.cam.eye, d = Math.hypot(H.p[0] - e[0], H.p[1] - e[1], H.p[2] - e[2]); H.d = d;
+        H.snd -= dt; if (H.snd <= 0) { H.snd = 0.088; if (AU.on && AU.ctx && d < 170) { const v = Math.min(0.075, 5 / (d + 12)) * (d < 170 ? 1 : 0); AU.noise(AU.ctx.currentTime + 0.01, 'lowpass', 150, v, 0.07); } }
+        if (G.glow && Math.floor(H.t * 2.2) !== H.k) { H.k = Math.floor(H.t * 2.2); const c = H.k % 2; G.glow.emit(H.p[0], H.p[1] - 0.2, H.p[2], 0, 0, 0, 0.16, 1.6, 2, c ? 1 : (w === 'pol' ? 0.1 : 1), c ? 0.08 : (w === 'pol' ? 0.25 : 1), c ? 0.05 : 1, 0.9, 0, 0); }
+      } else H.on = false;
+      // étincelles : point le plus bas côté intérieur du virage
+      if (G.state === 'race' && G.glow) for (const c of G.cars) { const m = c.model; if (!m || typeof m.style !== 'string' || !m.style.startsWith('moto_') || !(c.v > 14) || Math.abs(c.roll || 0) < 0.72 || (c.x - p.x) ** 2 + (c.z - p.z) ** 2 > 3600) continue;
+        const M = c.M || carMatrix(c); localToWorld(M, 0.3, 0.26, -0.1, Q); localToWorld(M, -0.3, 0.26, -0.1, Q2); const q = Q[1] < Q2[1] ? Q : Q2;
+        for (let j = 0; j < 2; j++) G.glow.emit(q[0], c.y + 0.05, q[2], c.vx * 0.55 + (Math.random() - 0.5) * 2, 0.6 + Math.random() * 1.8, c.vz * 0.55 + (Math.random() - 0.5) * 2, 0.25 + Math.random() * 0.25, 0.07, -0.05, 1, 0.72, 0.3, 1, 1.2, 9); }
+    } catch (e) { }
+    return r;
+  };
+  window.SJHeli = { H, draw() {
+    if (!H.on || H.d > 420) return; const g = H.mesh[H.kind] || (H.mesh[H.kind] = build(H.kind === 'pol'));
+    const f = [Math.sin(H.h), -0.1, Math.cos(H.h)], sr = Math.sin(H.bank), cr = Math.cos(H.bank); M4.basisTo(H.M, H.p[0], H.p[1], H.p[2], f[0], f[1], f[2], -Math.cos(H.h) * sr, cr, Math.sin(H.h) * sr); R.draw(g.b, H.M);
+    const a = (G.time || 0) * 31, q = [0, 0, 0], M = H.M; localToWorld(M, 0, 2.78, -0.2, q);
+    const ux = M[4], uy = M[5], uz = M[6], X = [M[0], M[1], M[2]], Z = [M[8], M[9], M[10]], c = Math.cos(a), s = Math.sin(a);
+    M4.basisTo(H.R1, q[0], q[1], q[2], X[0] * s + Z[0] * c, X[1] * s + Z[1] * c, X[2] * s + Z[2] * c, ux, uy, uz); R.draw(g.r1, H.R1);
+    localToWorld(M, 0.14, 2.35, -6.35, q); const c2 = Math.cos(a * 2.3), s2 = Math.sin(a * 2.3);
+    M4.basisTo(H.R2, q[0], q[1], q[2], Z[0] * c2 + ux * s2, Z[1] * c2 + uy * s2, Z[2] * c2 + uz * s2, ux * c2 - Z[0] * s2, uy * c2 - Z[1] * s2, uz * c2 - Z[2] * s2); R.draw(g.r2, H.R2);
+  } };
 })()</script>
 </body>
 </html>

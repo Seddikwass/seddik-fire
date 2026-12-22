@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V348 — Plages vivantes, feux arrière enveloppants, écusson des pilotes, tête-à-queue
+
+- Côte : parasols, transats, barques peintes, cabanes de sauveteur, pontons ; murs blancs moins brûlés.
+- Voitures : feux arrière enveloppants à lames LED, antenne requin.
+- Pilotes de motos, quads et vélos : écusson rouge et blanc dans le dos.
+- Public : flashs des photographes au passage des voitures.
+- Suspense : tête-à-queue d'un rival devant le joueur, environ une course sur deux.
+- Montagne : sapins plus verts. Correction : montgolfière posée sur la route de Semmama.
+
 ## V347 — Villes en fête, vraies faces avant, motos à jantes ajourées, assaut final
 
 - Villes : guirlandes, barrières et public, colonnes d'affiches, boutiques ouvertes et éclairées la nuit, feuillages visibles la nuit.

@@ -93,6 +93,12 @@ export class Player {
     if (this.pos.y <= gy) { this.pos.y = gy; if (!this.grounded) this.grounded = true; this.vy = 0; }
     if (this.down > 0) { this.down -= dt; if (this.down <= 0.6 && this.c.anim === 'Death') this.c.play('Standing', 0.3, true); this.moveSpeed = 0; }
     else if (this.grounded) {
+      // en visée : vrais pas chassés Mixamo quand on se déplace sur le côté
+      let strafed = false;
+      if (this.aimYaw != null && ml > 0.1 && this.c.actions.StrafeL) {
+        const lx = mx * Math.cos(this.heading) - mz * Math.sin(this.heading);
+        if (Math.abs(lx) > 0.55) { this.c.play(lx > 0 ? 'StrafeL' : 'StrafeR', 0.15); this.c.speed(Math.max(0.6, this.moveSpeed / 1.5)); strafed = true; }
+      }
       const cur = this.c.actions[this.c.anim], busy = ['Jump', 'RunningJump', 'Standing'].includes(this.c.anim) && cur && cur.isRunning();
       if (!this.c.onStep) this.c.onStep = (run) => {
         const id = G.ville && G.ville.id, onRoad = G.world && G.world.onRoad ? G.world.onRoad(this.pos.x, this.pos.z) : true;
@@ -100,7 +106,8 @@ export class Player {
         G.sfx.step && G.sfx.step(sand ? 'sable' : !onRoad && id === 'chenini' ? 'terre' : 'pave', 1, run);
       };
       if (!mc && this.moveSpeed > 0.5) { this.stepT = (this.stepT || 0) - dt * (this.moveSpeed > 4.2 ? 3.1 : 1.9); if (this.stepT <= 0) { this.stepT = 1; this.c.onStep(this.moveSpeed > 4.2); } }
-      if (mc && !G.hud.dlg && !(this._clap && ['Clapping', 'Dance'].includes(this.c.anim)) && !busy) this.c.locomote(this.moveSpeed, dt);
+      if (strafed) { /* pas chassés */ }
+      else if (mc && !G.hud.dlg && !(this._clap && ['Clapping', 'Dance'].includes(this.c.anim)) && !busy) this.c.locomote(this.moveSpeed, dt);
       else if (this.moveSpeed > 4.2) { this.c.play('Run', 0.2); this.c.speed(mc ? Math.min(1.7, this.moveSpeed / 3.9) : this.moveSpeed / 6.5); }
       else if (this.moveSpeed > 0.4) { this.c.play('Walk', 0.2); this.c.speed(mc ? Math.min(1.5, this.moveSpeed / 1.65) : this.moveSpeed / 1.9); }
       else if (G.hud.dlg && this.c.actions.Talking) this.c.play('Talking', 0.3);

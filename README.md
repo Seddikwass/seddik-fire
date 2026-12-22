@@ -199,3 +199,12 @@ Le titre et le téléphone suivent la progression (chapitre en cours, pourcentag
 - **Yasmine** est maintenant un personnage Mixamo réaliste (« Michelle », `models/yasmine.glb`, textures WebP) avec les mêmes captures de mouvement que Seddik : repos, marche, course mélangées, discussion, danse, pose de pilote, visée. Chargée en arrière-plan à Gabès ; la silhouette simple sert en attendant.
 - Code : `buildHero()` / `loadHeroModel(key)` dans `people.js`, `look.heroKey` pour choisir le modèle.
 - Pour remplacer Seddik ou ajouter des passants Mixamo : voir `models/mixamo/LISEZMOI.md` (télécharger les FBX sur mixamo.com et les déposer, le jeu les charge tout seul).
+
+## Étape 28 — Nouveau Seddik (Remy), policiers SWAT, hommes de main, grenades
+
+- **Seddik** utilise maintenant le personnage Mixamo **Remy** envoyé par Wassim (`models/seddik.glb`, textures WebP 1024).
+- **Animations Mixamo envoyées** (`models/anims/rm-*.glb`, squelettes seuls) : pas chassés (gauche, et droite par symétrie) joués quand on vise en se déplaçant sur le côté ; marche accroupie et marche en diagonale chargées pour la suite.
+- **Policiers d'intervention** à pied : modèle Mixamo **SWAT** (`models/swat.glb`) avec les captures de mouvement.
+- **Hommes de main de Belkhodja** (vigiles, gros bras, 4x4 noirs) : modèle Mixamo **Survivor** (`models/survivor.glb`).
+- **Grenades** chez Am Lassaad (lot de 3) : lancer en cloche, rebonds, explosion au bout de 2 s (même souffle que les voitures : dégâts, éclats, fumée, réactions en chaîne).
+- Note : l'animation « Throw Grenade » envoyée est un lancer allongé au sol ; elle n'est pas utilisée pour l'instant (lancer debout à la place).

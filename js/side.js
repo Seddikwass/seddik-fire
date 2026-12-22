@@ -16,7 +16,7 @@ const LOOK = {
   mbarka: { shirt: '#b3121c', shirt2: '#f2c21b', pants: '#2a2a6b', skin: '#a8714b', hair: '#f2efe7', shoes: '#3d2b1f', hat: 'veil' },
   karim: { shirt: '#2b2f3a', shirt2: '#f4f1ea', pants: '#1f2a44', skin: '#b57d55', hair: '#141110', shoes: '#f0f0f0', hat: 'cap' },
   touriste: { shirt: '#f4d35e', shirt2: '#f4f1ea', pants: '#c9a66c', skin: '#f0c9a8', hair: '#d9b36c', shoes: '#ffffff', hat: 'cap' },
-  suv: { shirt: '#111', shirt2: '#111', pants: '#111', skin: '#a8714b', hair: '#111', shoes: '#111' },
+  suv: { shirt: '#111', shirt2: '#111', pants: '#111', skin: '#a8714b', hair: '#111', shoes: '#111', heroKey: 'survivor' },
   voleur: { shirt: '#2d2d30', shirt2: '#2d2d30', pants: '#3a3a3f', skin: '#a8714b', hair: '#141110', shoes: '#111', hat: 'cap' },
 };
 

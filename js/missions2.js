@@ -8,10 +8,10 @@ import { input } from './input.js';
 import { pick } from './util.js';
 
 const LOOK = {
-  yasmine: { shirt: '#ff3d6e', shirt2: '#f4f1ea', pants: '#223049', skin: '#c68d64', hair: '#1a1210', shoes: '#f0f0f0' },
+  yasmine: { shirt: '#ff3d6e', shirt2: '#f4f1ea', pants: '#223049', skin: '#c68d64', hair: '#1a1210', shoes: '#f0f0f0', heroKey: 'yasmine' },
   ridha: { shirt: '#f4f1ea', shirt2: '#2b2f3a', pants: '#2b2f3a', skin: '#d9a57c', hair: '#8a8a8a', shoes: '#111' },
-  tank: { shirt: '#1b1b1b', shirt2: '#1b1b1b', pants: '#3a3a3f', skin: '#8a5a3a', hair: '#141110', shoes: '#111' },
-  vigile: { shirt: '#1b1b1b', shirt2: '#1b1b1b', pants: '#1f2a2f', skin: '#a8714b', hair: '#141110', shoes: '#111', hat: 'cap' },
+  tank: { shirt: '#1b1b1b', shirt2: '#1b1b1b', pants: '#3a3a3f', skin: '#8a5a3a', hair: '#141110', shoes: '#111', heroKey: 'survivor' },
+  vigile: { shirt: '#1b1b1b', shirt2: '#1b1b1b', pants: '#1f2a2f', skin: '#a8714b', hair: '#141110', shoes: '#111', hat: 'cap', heroKey: 'survivor' },
   ouvrier: { shirt: '#e2b21c', shirt2: '#e2b21c', pants: '#5b4a36', skin: '#a8714b', hair: '#141110', shoes: '#3d2b1f', hat: 'cap' },
 };
 

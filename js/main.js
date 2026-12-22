@@ -27,7 +27,7 @@ import { G, loadSave } from './game.js';
 import { buildWorld } from './world.js';
 import { villeById } from './governorates.js';
 import { storyState } from './story.js';
-import { loadHero, loadCharacters, loadMixamoPeople, Peds } from './people.js';
+import { loadHero, loadHeroModel, loadCharacters, loadMixamoPeople, Peds } from './people.js';
 import { loadMixamo, Habitants } from './mixamo.js';
 import { Vehicle, collideVehicles, loadCarModels } from './vehicles.js';
 import { Traffic, Police } from './traffic.js';
@@ -161,6 +161,7 @@ async function boot() {
   const mixP = loadMixamo();
   try { await loadCharacters(); } catch (e) { console.warn('Personnages: version simplifiée', e); }
   loading('Seddik se prépare…', 0.5); await loadHero();
+  loadHeroModel('swat'); loadHeroModel('survivor'); // policiers d'intervention et hommes de main (en arrière-plan)
   if (G.quality !== 'bas') { loading('Les voitures arrivent…', 0.55); await loadCarModels(); }
   try { const m = await loadMixamoPeople(); if (m.length) console.info('Mixamo :', m.length, 'personnes animées'); } catch (e) { console.warn('Mixamo', e); }
   const mixGeos = await mixP;

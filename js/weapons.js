@@ -14,9 +14,10 @@ export const ARMS = {
   pistolet: { name: 'Pistolet 9 mm', icon: '🔫', clip: 12, rate: 0.24, dmg: 34, spread: 0.012, range: 90, price: 350, ammoPrice: 40, pack: 24 },
   pompe: { name: 'Fusil à pompe', icon: '💥', clip: 6, rate: 0.8, dmg: 15, pellets: 8, spread: 0.055, range: 34, price: 800, ammoPrice: 60, pack: 12 },
   kalach: { name: 'Kalachnikov', icon: '🪖', clip: 30, rate: 0.1, dmg: 22, spread: 0.022, range: 110, auto: true, price: 1600, ammoPrice: 90, pack: 60 },
+  grenade: { name: 'Grenades', icon: '💣', grenade: true, rate: 1.1, price: 500, ammoPrice: 150, pack: 3 },
 };
-const ORDER = ['poings', 'pistolet', 'pompe', 'kalach'];
-const COP = { shirt: '#22304f', shirt2: '#22304f', pants: '#1a2338', skin: '#b57d55', hair: '#141110', shoes: '#111', hat: 'cap' };
+const ORDER = ['poings', 'pistolet', 'pompe', 'kalach', 'grenade'];
+const COP = { shirt: '#22304f', shirt2: '#22304f', pants: '#1a2338', skin: '#b57d55', hair: '#141110', shoes: '#111', hat: 'cap', heroKey: 'swat' }; // policiers d'intervention : modèle Mixamo « SWAT »
 const $ = (id) => document.getElementById(id);
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(0, 0, 0, 'YXZ');
 
@@ -33,7 +34,7 @@ export class Weapons {
   constructor(scene, W, player) {
     this.scene = scene; this.W = W; this.player = player;
     const A = (G.save.arms = G.save.arms || { owned: { poings: true }, ammo: {}, clip: {}, cur: 'poings' });
-    this.cur = A.owned[A.cur] ? A.cur : 'poings'; this.cool = 0; this.aimK = 0; this.lastHit = 99; this.cops = [];
+    this.cur = A.owned[A.cur] ? A.cur : 'poings'; this.cool = 0; this.aimK = 0; this.lastHit = 99; this.cops = []; this.nades = [];
     player.hp = 100; G.save.armor = G.save.armor || 0;
     this.guns = {}; for (const k of ['pistolet', 'pompe', 'kalach']) { this.guns[k] = gunMesh(k); scene.add(this.guns[k]); }
     // éclair de bouche + traçantes
@@ -69,7 +70,7 @@ export class Weapons {
   }
   drawWeap() {
     const A = G.save.arms, w = ARMS[this.cur];
-    this.ui.weap.innerHTML = `<b>${w.icon}</b><span>${w.name}</span>${w.melee ? '' : `<em>${A.clip[this.cur] || 0}<small> / ${A.ammo[this.cur] || 0}</small></em>`}`;
+    this.ui.weap.innerHTML = `<b>${w.icon}</b><span>${w.name}</span>${w.melee ? '' : w.grenade ? `<em>× ${A.ammo.grenade || 0}</em>` : `<em>${A.clip[this.cur] || 0}<small> / ${A.ammo[this.cur] || 0}</small></em>`}`;
     document.body.classList.toggle('armed', !w.melee);
   }
   openShop(on) {
@@ -77,10 +78,10 @@ export class Weapons {
     if (!on) return;
     if (document.exitPointerLock) document.exitPointerLock();
     const A = G.save.arms, card = (k) => { const w = ARMS[k], own = A.owned[k];
-      return `<li><b>${w.icon}</b><div><h4>${w.name}</h4><p>${k === 'pompe' ? 'Dévastateur de près, 8 plombs par tir.' : k === 'kalach' ? 'Automatique, 30 coups, longue portée.' : 'Précis et fiable, 12 coups.'}</p></div>
+      return `<li><b>${w.icon}</b><div><h4>${w.name}</h4><p>${k === 'pompe' ? 'Dévastateur de près, 8 plombs par tir.' : k === 'kalach' ? 'Automatique, 30 coups, longue portée.' : k === 'grenade' ? 'Lot de 3. Lancer en cloche, explosion après 2 secondes.' : 'Précis et fiable, 12 coups.'}</p></div>
         ${own ? `<button data-buy="ammo-${k}">+${w.pack} balles · ${w.ammoPrice} DT</button>` : `<button data-buy="arm-${k}">Acheter · ${w.price} DT</button>`}</li>`; };
     S.innerHTML = `<div class="ar-box"><header><small>سوق الحوت · Marché du port</small><h3>Am Lassaad</h3><p>« Ma tsa2alnich mnin jebthom… » — Ne me demande pas d’où ça vient.</p></header>
-      <ul>${['pistolet', 'pompe', 'kalach'].map(card).join('')}<li><b>🦺</b><div><h4>Gilet pare-balles</h4><p>Absorbe les balles avant la santé. ${G.save.armor >= 100 ? '(déjà au maximum)' : ''}</p></div><button data-buy="armor">250 DT</button></li></ul>
+      <ul>${['pistolet', 'pompe', 'kalach', 'grenade'].map(card).join('')}<li><b>🦺</b><div><h4>Gilet pare-balles</h4><p>Absorbe les balles avant la santé. ${G.save.armor >= 100 ? '(déjà au maximum)' : ''}</p></div><button data-buy="armor">250 DT</button></li></ul>
       <footer><span>${G.save.money} DT</span><button data-buy="close">Fermer ✕</button></footer></div>`;
   }
   buy(what) {
@@ -88,7 +89,7 @@ export class Weapons {
     if (what === 'close') return this.openShop(false);
     const pay = (n) => { if (G.save.money < n) { G.hud.toast('Pas assez d’argent', `Il te faut ${n} DT.`, 'alert'); return false; } addMoney(-n); G.sfx.coin(); return true; };
     if (what === 'armor') { if (G.save.armor >= 100) return; if (pay(250)) { G.save.armor = 100; G.hud.toast('Gilet pare-balles', 'Protection au maximum.'); } }
-    else if (what.startsWith('arm-')) { const k = what.slice(4), w = ARMS[k]; if (pay(w.price)) { A.owned[k] = true; A.clip[k] = w.clip; A.ammo[k] = (A.ammo[k] || 0) + w.pack; this.select(k); G.hud.toast(`${w.icon} ${w.name}`, 'Clic droit pour viser, clic gauche pour tirer (bouton Tirer sur téléphone).'); } }
+    else if (what.startsWith('arm-')) { const k = what.slice(4), w = ARMS[k]; if (pay(w.price)) { A.owned[k] = true; A.clip[k] = w.clip || 0; A.ammo[k] = (A.ammo[k] || 0) + w.pack; this.select(k); G.hud.toast(`${w.icon} ${w.name}`, 'Clic droit pour viser, clic gauche pour tirer (bouton Tirer sur téléphone).'); } }
     else if (what.startsWith('ammo-')) { const k = what.slice(5), w = ARMS[k]; if (pay(w.ammoPrice)) A.ammo[k] = (A.ammo[k] || 0) + w.pack; }
     writeSave(); this.drawWeap(); this.openShop(true);
   }
@@ -134,6 +135,7 @@ export class Weapons {
   fire(camera) {
     const A = G.save.arms, w = ARMS[this.cur], pl = this.player;
     if (w.melee) return this.punch();
+    if (w.grenade) return this.throwGrenade(camera);
     if ((A.clip[this.cur] || 0) <= 0) { if ((A.ammo[this.cur] || 0) > 0) return this.reload(); G.sfx.click(); this.cool = 0.3; G.hud.toast('Plus de munitions', 'Va voir Am Lassaad, au marché du port.', 'alert'); return; }
     A.clip[this.cur]--; this.cool = w.rate;
     const o = camera.position.clone(), fwd = camera.getWorldDirection(new THREE.Vector3());
@@ -159,6 +161,44 @@ export class Weapons {
     this.panic(pl.pos, 35);
     if (G.police && G.police.level < 2) G.police.raise(2, 'Coups de feu en pleine ville');
     this.drawWeap();
+  }
+  throwGrenade(camera) {
+    const A = G.save.arms, pl = this.player;
+    if ((A.ammo.grenade || 0) <= 0) { this.cool = 0.4; G.hud.toast('Plus de grenades', 'Am Lassaad en vend au marché du port.', 'alert'); return; }
+    A.ammo.grenade--; this.cool = ARMS.grenade.rate; pl.c.play(pl.c.actions.SwordSlash ? 'SwordSlash' : 'Punch', 0.08, true); pl._clap = false;
+    const d = camera.getWorldDirection(new THREE.Vector3()); d.y = Math.max(d.y, -0.1) + 0.35; d.normalize();
+    setTimeout(() => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3d4a2a, roughness: 0.6, metalness: 0.3 })); m.castShadow = true;
+      this.handPos(m.position); this.scene.add(m);
+      this.nades.push({ m, v: d.clone().multiplyScalar(15).add(new THREE.Vector3(0, 2, 0)), t: 2.2 });
+      G.sfx.noiseHit(0.12, 0.08, 900);
+    }, 280);
+    this.drawWeap();
+  }
+  updNades(dt) {
+    for (let i = this.nades.length - 1; i >= 0; i--) {
+      const n = this.nades[i], p = n.m.position; n.t -= dt;
+      n.v.y -= 14 * dt; p.addScaledVector(n.v, dt); n.m.rotation.x += dt * 8;
+      if (p.y < 0.09) { p.y = 0.09; n.v.y = -n.v.y * 0.35; n.v.x *= 0.6; n.v.z *= 0.6; if (Math.abs(n.v.y) > 1) G.sfx.noiseHit(0.05, 0.08, 1400); }
+      const hit = this.W.colliders.resolve(p, 0.1); if (hit) { const dot = n.v.x * hit.x + n.v.z * hit.z; n.v.x -= 1.6 * dot * hit.x; n.v.z -= 1.6 * dot * hit.z; }
+      if (n.t <= 0) { this.scene.remove(n.m); this.nades.splice(i, 1); this.blastAt(p.clone(), 1); }
+    }
+  }
+  // explosion en un point (grenade, voiture) : lumière, boule de feu, fumée, éclats, souffle et dégâts
+  blastAt(p, power = 1, except = null) {
+    const me = this.player.vehicle ? this.player.vehicle.pos : this.player.pos, dme = Math.hypot(p.x - me.x, p.z - me.z), R = 8 * power;
+    G.sfx.explosion(dme); G.shake = Math.max(G.shake || 0, clamp(1.2 - dme / 40, 0.15, 1.2));
+    this.blast.position.set(p.x, 2.5, p.z); this.blast.intensity = 40; this.blastT = 0.6;
+    if (G.fx) {
+      for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, s = 3 + Math.random() * 8; G.fx.emit(p.x, 0.6 + Math.random(), p.z, Math.cos(a) * s, 2 + Math.random() * 7, Math.sin(a) * s, 0.6, 2.2, 0.9 + Math.random() * 0.5, 2, 1.2 + Math.random() * 0.5, 0.3, 1, 1.2); }
+      for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 3; G.fx.emit(p.x, 1.2, p.z, Math.cos(a) * s, 1 + Math.random() * 3, Math.sin(a) * s, 1, 3, 3 + Math.random() * 2, 0.16, 0.15, 0.14, 0.75, 1.4); }
+      for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, s = 6 + Math.random() * 10; G.fx.emit(p.x, 0.8, p.z, Math.cos(a) * s, 5 + Math.random() * 8, Math.sin(a) * s, 0.06, 0, 0.8, 2, 1.7, 0.9, 1, -9); }
+    }
+    if (!this.player.vehicle && dme < R) this.damage((R - dme) * 10, p);
+    for (const o of G.vehicles) if (o !== except && !o.dead) { const d = Math.hypot(o.pos.x - p.x, o.pos.z - p.z); if (d < R) { o.hp -= (R - d) * 14; o.vel.x += (o.pos.x - p.x) / (d || 1) * (R - d) * 1.5; o.vel.z += (o.pos.z - p.z) / (d || 1) * (R - d) * 1.5; if (o === this.player.vehicle) this.damage((R - d) * 3, p); } }
+    for (const T of this.targets()) { const d = Math.hypot(T.pos.x - p.x, T.pos.z - p.z); if (d < R * 0.8) this.impact({ type: T.kind, T, p: new THREE.Vector3(T.pos.x, 1, T.pos.z) }, 120, new THREE.Vector3((T.pos.x - p.x) / (d || 1), 0.5, (T.pos.z - p.z) / (d || 1))); }
+    this.panic(p, 45);
+    if (G.police && G.police.level < 3) G.police.raise(3, 'Explosion en pleine ville');
   }
   reload() {
     const A = G.save.arms, w = ARMS[this.cur], need = w.clip - (A.clip[this.cur] || 0), take = Math.min(need, A.ammo[this.cur] || 0);
@@ -281,23 +321,11 @@ export class Weapons {
   }
   explode(v) {
     v.dead = true; v.hp = -100; v.vel.multiplyScalar(0.2); v.vel.y = 0;
-    const p = v.pos, me = this.player.vehicle ? this.player.vehicle.pos : this.player.pos, dme = Math.hypot(p.x - me.x, p.z - me.z);
-    G.sfx.explosion(dme); G.shake = Math.max(G.shake || 0, clamp(1.2 - dme / 40, 0.15, 1.2));
-    this.blast.position.set(p.x, 2.5, p.z); this.blast.intensity = 40; this.blastT = 0.6;
-    if (G.fx) {
-      for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, s = 3 + Math.random() * 8; G.fx.emit(p.x, 0.8 + Math.random(), p.z, Math.cos(a) * s, 2 + Math.random() * 7, Math.sin(a) * s, 0.6, 2.2, 0.9 + Math.random() * 0.5, 2, 1.2 + Math.random() * 0.5, 0.3, 1, 1.2); }
-      for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, s = 1 + Math.random() * 3; G.fx.emit(p.x, 1.5, p.z, Math.cos(a) * s, 1 + Math.random() * 3, Math.sin(a) * s, 1, 3, 3 + Math.random() * 2, 0.16, 0.15, 0.14, 0.75, 1.4); }
-      for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, s = 6 + Math.random() * 10; G.fx.emit(p.x, 1, p.z, Math.cos(a) * s, 5 + Math.random() * 8, Math.sin(a) * s, 0.06, 0, 0.8, 2, 1.7, 0.9, 1, -9); }
-    }
     v.mesh.material = this.burnt; if (v.glass) v.glass.visible = false; if (v.model) v.model.traverse((o) => { if (o.isMesh) o.material = this.burnt; });
     if (v.driverMesh) v.driverMesh.visible = false;
     if (v.ai && G.traffic) { const i = G.traffic.list.indexOf(v); if (i >= 0) G.traffic.list.splice(i, 1); v.ai = null; }
-    // souffle : dégâts autour
-    if (this.player.vehicle === v) { this.player.exit(); this.damage(45, p); }
-    else if (dme < 9) this.damage((9 - dme) * 9, p);
-    for (const o of G.vehicles) if (o !== v && !o.dead) { const d = Math.hypot(o.pos.x - p.x, o.pos.z - p.z); if (d < 8) { o.hp -= (8 - d) * 14; o.vel.x += (o.pos.x - p.x) / (d || 1) * (8 - d) * 1.5; o.vel.z += (o.pos.z - p.z) / (d || 1) * (8 - d) * 1.5; } }
-    this.panic(p, 45);
-    if (G.police && G.police.level < 3) G.police.raise(3, 'Explosion en pleine ville');
+    if (this.player.vehicle === v) { this.player.exit(); this.damage(45, v.pos); }
+    this.blastAt(v.pos.clone(), 1, v);
   }
 
   // ---------- boucle ----------
@@ -318,7 +346,7 @@ export class Weapons {
         if (input.hit('KeyE')) this.openShop(true);
       }
     }
-    this.updCars(dt); this.updCops(dt);
+    this.updCars(dt); this.updCops(dt); this.updNades(dt);
     // effets
     if (this.flashT > 0) { this.flashT -= dt; if (this.flashT <= 0) { this.flash.intensity = 0; this.flashS.material.opacity = 0; } }
     if (this.blastT > 0) { this.blastT -= dt; this.blast.intensity = Math.max(0, this.blastT / 0.6) * 40; }
@@ -331,10 +359,10 @@ export class Weapons {
       if (input.wheel) this.cycle(input.wheel > 0 ? 1 : -1);
       ORDER.forEach((k, i) => { if (input.hit('Digit' + (i + 1))) this.select(k); });
       if (input.hit('KeyG')) this.cycle(1);
-      if (!w.melee && input.hit('KeyR') && (A.clip[this.cur] || 0) < w.clip) this.reload();
+      if (!w.melee && !w.grenade && input.hit('KeyR') && (A.clip[this.cur] || 0) < w.clip) this.reload();
     }
     const firing = onFoot && (w.auto ? input.down('Mouse0') : input.hit('Mouse0'));
-    const aiming = onFoot && !w.melee && (input.down('Mouse2') || (input.touch && (input.down('Mouse0') || this.cool > 0)));
+    const aiming = onFoot && !w.melee && !w.grenade && (input.down('Mouse2') || (input.touch && (input.down('Mouse0') || this.cool > 0)));
     this.aimK = lerp(this.aimK, aiming ? 1 : 0, Math.min(1, dt * 10)); G.aimK = this.aimK;
     this.ui.xhair.classList.toggle('on', onFoot && !w.melee && (this.aimK > 0.3 || !input.touch));
     pl.aimYaw = aiming && camera ? Math.atan2(camera.getWorldDirection(V1).x, V1.z) : null;

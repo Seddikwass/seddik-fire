@@ -42,7 +42,7 @@ async function buildHero(url, height) {
 }
 export async function loadHeroModel(key) {
   if (HEROES[key] || !BASE) return HEROES[key];
-  const def = { yasmine: ['models/yasmine.glb', 1.68] }[key]; if (!def) return null;
+  const def = { yasmine: ['models/yasmine.glb', 1.68], swat: ['models/swat.glb', 1.82], survivor: ['models/survivor.glb', 1.78] }[key]; if (!def) return null;
   try { HEROES[key] = await buildHero(...def); } catch (e) { console.warn('Personnage', key, e); }
   return HEROES[key];
 }
@@ -111,8 +111,20 @@ function aimPose(s, clips, quat = false) {
   return { handName: N('RightHand') };
 }
 
-const MOCAP = [['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
+// animations Mixamo envoyées pour Seddik (pas chassés, grenade, marche accroupie, marche en diagonale)
+const RM = (n) => [`models/anims/rm-${n}.glb`, { [n]: n }];
+const MOCAP = [RM('StrafeL'), RM('CrouchR'), RM('WalkFL'), ['models/anims/mx-soldier.glb', { Walk: 'Walk', Run: 'Run' }], ['models/anims/mx-xbot.glb', { idle: 'Idle', agree: 'Talking', headShake: 'No' }], ['models/anims/mx-michelle-anim.glb', { SambaDance: 'Dance' }]];
 let mocapCache = null;
+// miroir gauche/droite d'un clip Mixamo (échange des os Left/Right, symétrie par rapport au plan YZ)
+function mirrorClip(clip, name) {
+  const tracks = clip.tracks.map((t) => {
+    const nm = t.name.replace(/Left|Right/g, (m) => (m === 'Left' ? 'Right' : 'Left')), v = t.values.slice();
+    if (t.name.endsWith('.quaternion')) for (let i = 0; i < v.length; i += 4) { v[i + 1] = -v[i + 1]; v[i + 2] = -v[i + 2]; }
+    else if (t.name.endsWith('.position')) for (let i = 0; i < v.length; i += 3) v[i] = -v[i];
+    return new t.constructor(nm, t.times.slice(), v);
+  });
+  return new THREE.AnimationClip(name, clip.duration, tracks);
+}
 export async function mixamoClips(target, opt = { mixamo: true }) {
   const out = {};
   if (!mocapCache) mocapCache = await Promise.all(MOCAP.map(([u]) => new GLTFLoader().loadAsync(u).catch(() => null)));
@@ -122,6 +134,8 @@ export async function mixamoClips(target, opt = { mixamo: true }) {
     for (const c of g.animations) if (want[c.name] && (!opt.only || opt.only.includes(want[c.name]))) clips[want[c.name]] = c;
     Object.assign(out, retargetClips(g.scene, clips, target, opt));
   });
+  if (opt.mixamo && out.StrafeL) out.StrafeR = mirrorClip(out.StrafeL, 'StrafeR');
+  if (opt.mixamo && out.CrouchR) out.CrouchL = mirrorClip(out.CrouchR, 'CrouchL');
   return out;
 }
 

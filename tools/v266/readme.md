@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v3.78 — Nature et véhicules en 3D
+- Arbres rendus en 3D feuille par feuille (oliviers, orangers, pins, chênes, buissons fleuris), palmiers à dattes, figuiers de Barbarie, rochers.
+- Véhicules à conduire, voitures garées, circulation, taxis et louages refaits en 3D : vitres, phares, chromes, chargement.
+- Caisses en bois et militaires, conteneurs rouillés. Croûte de sel du chott adoucie.
+- Balles traçantes lumineuses ; le chargeur vide tombe au sol au rechargement.
+- Correction : la page ne se recharge plus en pleine partie quand une nouvelle version est publiée.
+- Source du rendu 3D : `tools/rendu3d/r.c`.
+
 ## v3.77 — Toits, explosions et mur de feu
 - Toits redessinés : patios à fontaine et zellige, coupoles, voûtes, terrasses en tomettes avec pergola, jardins, toits en tuiles à quatre pans, piscines, tôles avec verrières.
 - Explosions : boule de feu, fumée qui monte, onde de poussière, débris qui retombent. Nouveaux éclairs de tir.

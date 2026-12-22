@@ -1,0 +1,20 @@
+/* ===== v3.78 — Nature et véhicules rendus en 3D : feuillages feuille par feuille, palmiers à dattes, rochers, caisses, voitures avec vitres et reflets ; balles traçantes, chargeur qui tombe au rechargement ===== */
+{
+/* voitures de la circulation : mêmes modèles 3D que les voitures garées */
+const CI={'#c0392b':0,'#ecf0f1':2,'#2c3e50':3,'#7f8c8d':4,'#2e86c1':1,'#1e8449':6,'#b9770e':5,'#5b2c6f':7,'#f4d03f':5};
+self.sfCar3=function(c){if(!PR3.ok||stats.noT3)return false;const L=c.lg?58:46,h=L*1.12,w=h*96/224,nt=stats.tod==='night',br=c.v<20||nt;ctx.save();ctx.translate(c.x,c.y);ctx.fillStyle='rgba(0,0,0,.3)';ctx.save();ctx.translate(3,4);ctx.rotate(c.a);rrect(ctx,-L/2,-w*.42,L,w*.84,5);ctx.fill();ctx.restore();ctx.rotate(c.a);
+  p3blit('car'+(c.lg?10:c.taxi?9:(CI[c.c]??4)),0,0,w,h,Math.PI/2);if(nt){ctx.fillStyle='rgba(10,16,44,.32)';rrect(ctx,-L/2,-w*.42,L,w*.84,5);ctx.fill()}
+  ctx.globalCompositeOperation='lighter';if(br){ctx.fillStyle='rgba(255,40,24,.6)';for(const k of [-1,1]){ctx.beginPath();ctx.arc(-L/2+1,k*w*.3,3.4,0,TAU);ctx.fill()}}
+  if(nt)for(const k of [-1,1]){const g=ctx.createRadialGradient(L/2,k*w*.28,2,L/2+30,k*w*.28,95);g.addColorStop(0,'rgba(255,244,205,.5)');g.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(L/2-1,k*w*.28-2);ctx.lineTo(L/2+118,k*w*.28-30);ctx.lineTo(L/2+118,k*w*.28+30);ctx.lineTo(L/2-1,k*w*.28+2);ctx.closePath();ctx.fill()}
+  ctx.restore();return true};
+self.sfMoto3=function(c){if(!VH3.ok||stats.noT3)return false;const r=VH3.m.moto,K=VH3.K||1,s=.17;ctx.drawImage(VH3.img,r[0]*K,r[1]*K,r[2]*K,r[3]*K,-r[2]*s/2,-r[3]*s/2,r[2]*s,r[3]*s);return true};
+/* rechargement : le chargeur vide tombe, tourne et reste au sol */
+const MG=[];
+{const _r=startReload;startReload=function(e){const b=e.reloadT>0,r=_r.apply(this,arguments);try{if(!b&&e.reloadT>0&&!LOWD&&!e.veh&&vis(e.x,e.y,60)){const w=curW(e),c=w&&WEAP[w.type].cls;if(c!=='sg'){const a=e.angle+Math.PI/2+rand(-.4,.4);MG.push({x:e.x+Math.cos(e.angle)*20,y:e.y+Math.sin(e.angle)*20,vx:Math.cos(a)*46,vy:Math.sin(a)*46,t:TIME,r:Math.random()*TAU,w:rand(6,11),p:c==='p'});if(MG.length>40)MG.shift()}}}catch(e2){}return r}}
+function mags(){for(let i=MG.length-1;i>=0;i--){const m=MG[i],g=TIME-m.t;if(g>26||g<0){MG.splice(i,1);continue}if(!vis(m.x,m.y,30))continue;const u=Math.min(g,.55),z=g<.42?Math.max(0,26-150*g*g):g<.55?Math.sin((g-.42)/.13*Math.PI)*4:0,x=m.x+m.vx*u,y=m.y+m.vy*u;ctx.globalAlpha=g>22?(26-g)/4:1;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x+z*.4+1.5,y+z*.5+1.5,m.p?4:6,3,0,0,TAU);ctx.fill();ctx.save();ctx.translate(x,y-z*.6);ctx.rotate(m.r+u*m.w);const L=m.p?8:12,W=m.p?3.4:4.8;ctx.fillStyle='#15171a';rrect(ctx,-L/2,-W/2,L,W,1.4);ctx.fill();ctx.fillStyle='#4b5158';ctx.fillRect(-L/2+1,-W/2+.6,L-2,1.1);ctx.fillStyle='#c8963c';ctx.fillRect(L/2-1.6,-W/2+1,1.4,W-2);ctx.restore()}ctx.globalAlpha=1}
+/* balles traçantes : trait de lumière avec halo et lueur au sol */
+let TS=null;function tsp(){if(TS)return TS;TS=document.createElement('canvas');TS.width=128;TS.height=24;const g=TS.getContext('2d'),q=g.createLinearGradient(0,0,128,0);q.addColorStop(0,'rgba(255,110,20,0)');q.addColorStop(.55,'rgba(255,150,50,.5)');q.addColorStop(.93,'rgba(255,225,150,1)');q.addColorStop(1,'rgba(255,240,200,0)');for(let i=0;i<12;i++){g.globalAlpha=Math.pow(1-Math.abs(i-5.5)/6.2,2.4);g.fillStyle=q;g.fillRect(0,i*2,128,2)}return TS}
+function tracers(){if(!bullets.length)return;const s=tsp();ctx.save();ctx.globalCompositeOperation='lighter';for(const b of bullets){if(!vis(b.x,b.y,120))continue;const v=Math.hypot(b.vx,b.vy)||1,L=Math.min(v*(b.sn?.075:.05),(b.tr||0)+14),w=b.sn?15:10;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(Math.atan2(b.vy,b.vx));ctx.drawImage(s,-L,-w/2,L*1.05,w);if(SFSPR)ctx.drawImage(SFSPR.glow,-26,-26,52,52);ctx.restore()}ctx.restore()}
+{const _d=drawScorches;drawScorches=function(){const r=_d.apply(this,arguments);if(!LOWD&&(game.mode==='play'||game.mode==='paused'))try{if(MG.length)mags();tracers()}catch(e){}return r}}
+{const _s=startMatch;startMatch=function(){MG.length=0;return _s.apply(this,arguments)}}
+}

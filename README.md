@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V358 — Vrai feuillage, mémoire allégée, quatre circuits et neuf véhicules Prestige
+
+- Mémoire : après l'envoi à la carte graphique, `buildTrack` vide ses `chunks` (environ 600 Mo gardés avant, 20 Mo après).
+- `leafTuft` : feuilles une à une (ficus, bougainvilliers, pots, jardins). Façades : bandeaux, chaînes d'angle, corniches.
+- Circuits `iap` : `sidi_bou_dore` (`jasmin`), `nefta_corbeille` (`oasis`), `sahara_tempete` (`sable`), `galeres_mahdia` (`galeres`).
+  Produits : `sj_circuit_sidibou`, `sj_circuit_nefta`, `sj_circuit_sable`, `sj_circuit_galeres`.
+- Véhicules `iap` : `sj_colisee_v12`, `sj_neapolis`, `sj_zembra`, `sj_gp_1935` (`buildGP35`), `sj_colosse` (`buildColosse`), `sj_quad_royal`, `sj_jebel_or`, `sj_reacteur`, `sj_obus`. Total : 49 produits.
+- `SJOr` : galères à rames, buissons roulés, pétales, flashs du public, moteur d'un rival qui lâche.
+
 ## V357 — Quatre circuits et neuf véhicules Prestige, vrai pilote au garage
 
 - Circuits `iap` : `el_jem_torches` (`torches`), `beja_printemps` (`fleurs`), `djerba_lumiere` (`bio`), `tabarka_tempete` (`orage`).

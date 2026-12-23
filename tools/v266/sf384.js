@@ -39,7 +39,7 @@ drawNight=function(toS,z){tex();scan();const S=LOWD?5:3,w=Math.ceil(VW/S),h=Math
     if(!p.alive)hole(p.x,p.y,420,.93);else{hole(p.x,p.y,120,.72);shad(p.x,p.y,300,.86);if(!p.veh)beam(p,720,1,0)}
     let n=0;for(const e of ents){if(e===p||!e.alive||e.inPlane||e.air>0)continue;if(e.firedT>1.02)shad(e.x,e.y,250,.92);else if(p.team&&e.team===p.team)hole(e.x,e.y,120,.6);if(NL.lampOn(e)&&n<7&&vis(e.x,e.y,420)){n++;beam(e,440,.8,1);hole(e.x,e.y,46,.5)}}
     if(p.firedT>1.02)shad(p.x+Math.cos(p.angle)*30,p.y+Math.sin(p.angle)*30,330,.8);
-    for(const v of vehs)if(v.alive&&v.drv)hole(v.x+Math.cos(v.a)*130,v.y+Math.sin(v.a)*130,280,.85);
+    for(const v of vehs)if(v.alive&&v.drv&&vis(v.x,v.y,600)){beam({x:v.x+Math.cos(v.a)*v.L*.45,y:v.y+Math.sin(v.a)*v.L*.45,angle:v.a},700,.97,1);hole(v.x,v.y,150,.7)}
     if(!LOWD&&B<1)for(const l of LAMPS)hole(l.x,l.y,215,.82*(1-B));
     for(const f of fires)hole(f.x,f.y,f.r*2.4*(.95+.05*Math.sin(TIME*13+f.x)),.9);
     for(const b of fxBooms)if(TIME-b.t<.6||matchT-b.t<.6)hole(b.x,b.y,b.r*3,.95);

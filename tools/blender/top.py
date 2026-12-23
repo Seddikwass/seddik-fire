@@ -1,7 +1,7 @@
 import sys,json;sys.path.insert(0,'.')
 import bpy,numpy as np;bpy.ops.wm.read_factory_settings(use_empty=True)
 from lib import *
-cid,CELL,SPP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);OUT=sys.argv[4];D=np.load('/tmp/top_%s.npz'%cid);J=json.load(open('/tmp/top_%s.json'%cid));k=float(D['k'])*100;tri=D['tri'];low=D['low'];uvs=D['uv'].reshape(-1,3,2);MI=D['m'];VV=D['v']
+cid,CELL,SPP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);OUT=sys.argv[4];PF=sys.argv[6] if len(sys.argv)>6 else 'top';D=np.load('/tmp/%s_%s.npz'%(PF,cid));J=json.load(open('/tmp/%s_%s.json'%(PF,cid)));k=float(D['k'])*100;tri=D['tri'];low=D['low'];uvs=D['uv'].reshape(-1,3,2);MI=D['m'];VV=D['v']
 used=np.unique(MI);mats=[];mp={}
 for i,t in enumerate(used):
     im=bpy.data.images.new('t%d'%t,1024,1024);px=np.ones((1024,1024,4),np.float32);px[...,:3]=D['tex'][t][::-1]/255.;q_=px[...,:3]

@@ -114,6 +114,24 @@ def mel(kind):
         upper(sp,rh,(0,.2,1),lhp=lp,yaw=tw if kind!='thrust2' else -25+20*h*(1-r),pitch=8+8*h*(1-r),head=-tw*.7);sp['_g']=None;return sp
     return f
 for n,k in(('mSlash','slash'),('mOver','over'),('mBay','thrust2'),('mKnife','thrust')):F(n,12,0,.45,.88,mel(k))
+# ---------- pilotes (moto, quad, volant) : -1/0/1 = braque a droite / droit / gauche ----------
+HY=float(jpos(BIND[IDX['Hips']])[1])
+def ride(kind,q,hands=True):
+    hip,fw,bh,bw,ft,ln=dict(moto=(97,72,104,37,(25,46,24),30),quad=(93,56,97,37,(31,42,26),20),car=(80,46,101,16,(13,38,62),2))[kind]
+    ps=.36*q if kind!='car' else 0;sp={'root':np.array([-3.*q if kind!='car' else 0,hip-HY,0.])}
+    legs(sp,np.array([ft[0],ft[1],ft[2]]),np.array([-ft[0],ft[1],ft[2]]),pole=(0,1,.4) if kind=='car' else (0,.5,1))
+    for b,k in(('Spine',.34),('Spine1',.33),('Spine2',.33)):addf(sp,b,worldrot(axang(X,math.radians(ln*k))@axang(Z,math.radians(9*q*k if kind!='car' else 3*q*k))@axang(Y,math.radians(12*q*k))))
+    addf(sp,'Neck',worldrot(axang(X,math.radians(-ln*.45))));addf(sp,'Head',worldrot(axang(X,math.radians(-ln*.45))@axang(Y,math.radians(16*q))))
+    c,s_=math.cos(ps),math.sin(ps);pv=np.array([0,bh,fw+0.])
+    def hp(sd):
+        if kind=='car':
+            a=math.radians(90*sd+ -40*q);return pv+np.array([bw*math.sin(a),bw*.8*math.cos(a)*.9+3,-5-4*math.cos(a)])
+        x,z=sd*bw,-5.;return pv+np.array([x*c+z*s_,0,-x*s_+z*c])
+    o=np.array([0,0,0.])
+    ik(sp,'LeftArm','LeftForeArm','LeftHand',hp(1)+np.array([0,2,-6]),(1,-.35,-.2),LEN['LA'],LEN['LF']);ik(sp,'RightArm','RightForeArm','RightHand',hp(-1)+np.array([0,2,-6]),(-1,-.35,-.2),LEN['RA'],LEN['RF']);fingers(sp);return sp
+B={}
+for kd in('moto','quad','car'):
+    B['R_'+kd]=('F',3,0,1,.66,lambda t,kd=kd:ride(kd,t*2-1));B['S_'+kd]=('L',1,0,1,.66,lambda t,kd=kd:ride(kd,0))
 def lower_tris():
     L=np.zeros(len(NM),bool)
     for i,n in enumerate(NM):
@@ -123,7 +141,9 @@ def lower_tris():
     for j in range(4):w+=np.asarray(W)[:,j]*L[np.asarray(I)[:,j]]
     c=np.asarray(tri_cp).reshape(-1,3);return w[c].mean(1)>.62
 if __name__=='__main__':
-    Mm=H/1.8;names=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else list(A);out=[];meta={}
+    Mm=H/1.8;names=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else list(A);PX_='top'
+    if names==['ride']:A=B;names=list(B);PX_='rid'
+    out=[];meta={}
     for n in names:
         la,nf,lo,du,h,f=A[n];hs=[];gs=[];hd=[]
         for k in range(nf):
@@ -134,4 +154,4 @@ if __name__=='__main__':
             hs.append(q(jpos(P.cur[IDX['RightHand']]))+q(jpos(P.cur[IDX['LeftHand']])));hd.append(q(jpos(P.cur[IDX['Head']])+np.array([0,8,3.])))
             gs.append(q(g[0])+[round(float(g[1][2]),3),round(float(-g[1][0]),3)] if g else None)
         meta[n]=dict(la=la,n=nf,loop=bool(lo),dur=du,half=h*48,hands=hs,g=gs if any(gs) else None,hd=hd)
-    np.savez('/tmp/top_%s.npz'%cid,v=np.stack(out),tri=np.asarray(tri_cp).reshape(-1,3),low=lower_tris(),uv=np.asarray(UV)[np.asarray(UVI).reshape(-1)],m=np.asarray(tri_m).reshape(-1),tex=np.asarray(TEX),k=Mm/100);json.dump(meta,open('/tmp/top_%s.json'%cid,'w'));print(cid,len(out))
+    np.savez('/tmp/%s_%s.npz'%(PX_,cid),v=np.stack(out),tri=np.asarray(tri_cp).reshape(-1,3),low=lower_tris(),uv=np.asarray(UV)[np.asarray(UVI).reshape(-1)],m=np.asarray(tri_m).reshape(-1),tex=np.asarray(TEX),k=Mm/100);json.dump(meta,open('/tmp/%s_%s.json'%(PX_,cid),'w'));print(cid,len(out))

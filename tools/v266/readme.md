@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.86 — Véhicules à 2 et 4 roues, tir en roulant, escadron à moto
+
+- Moto, scooter, quad, buggy, jeep, pick-up, 4x4, berline, taxi et police modélisés avec Blender (`tools/blender/veh2.py`), plus grands, avec pilotes au guidon ou au volant, roues qui braquent et dérapages.
+- Tir depuis tous les véhicules (bouton de tir gardé sur mobile), tourelles sur jeep et pick-up avec surchauffe.
+- Événement « Escadron à moto » : trois motards suivent le joueur, tournent autour et tirent ; +200 XP s'ils sont éliminés.
+- Circulation et voitures garées refaites, équipements de toit refaits, phares avec ombres, gyrophare, carcasses, poussière et fumée en volutes.
+
 ## v3.85 — Nouveaux soldats et nouveaux mouvements
 
 - **Commandant Seddik** : nouveau héros par défaut (camouflage désert, sac au drapeau tunisien), `tools/blender/hero.py`.

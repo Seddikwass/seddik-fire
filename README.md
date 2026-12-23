@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V353 — Collection Prestige et fête au bord de la piste
+
+- Cinq véhicules `iap` (onglet Prestige) : achat réel par Google Play seulement, module `IAP`, plugin `@capgo/native-purchases`.
+  Produits uniques à créer dans Play Console : `sj_emir_w16`, `sj_palais_beylical`, `sj_faucon_blanc`, `sj_sultan_sahara`, `sj_kahena_or`.
+- `SJFete` : troupes de musiciens animées et sonores, écrans géants, dirigeable.
+- Crevaison d'un rival : étincelles, débris de pneu, louvoiement.
+
 ## V352 — Collection haut de gamme
 
 - Cinq carrosseries nouvelles : `spyder` (découvrable, `S.open`), `hyper_didon` (dérive), `grandgt`, `suvcoupe`, `ev_berline`. Deux motos : `esport` (électrique) et `touring`.

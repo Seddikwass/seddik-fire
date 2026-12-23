@@ -23,6 +23,13 @@ if [ "${SHOP_TEST:-0}" = "1" ]; then
   grep -q 'SF_SHOP_TEST' www/ads-config.js || printf '\nwindow.SF_SHOP_TEST = 1;\n' >> www/ads-config.js
 fi
 
+# 3 ter. « cap sync » a déjà copié www dans le projet : on y remet les fichiers modifiés ci-dessus
+P=android/app/src/main/assets/public
+cp www/index.html www/ads-config.js "$P"/
+grep -q 'ads-config.js' "$P/index.html" || { echo "::error::ads-config.js absent de l'appli"; exit 1; }
+grep -q 'SF_SHOP ' "$P/ads-config.js" || { echo "::error::réglages de la boutique absents"; exit 1; }
+if [ "${SHOP_TEST:-0}" != "1" ] && grep -q 'SF_SHOP_TEST' "$P/ads-config.js"; then echo "::error::mode test de la boutique interdit dans la version signée"; exit 1; fi
+
 # 4. Numéros de version (versionCode doit augmenter à chaque envoi sur le Play Store)
 VC=${VERSION_CODE:-1}
 VN=$(grep -o "^VER = '[0-9.]*'" tools/v266/apply.py | sed "s/.*'\(.*\)'/\1/")

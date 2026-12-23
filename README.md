@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V354 — Pilotes vivants et vie autour de la piste
+
+- Pilotes : casque articulé (`drawDrv`, `ms.head`) qui suit les virages et les rivaux, harnais, bras levé (victoire, protestation).
+- Trois modèles `iap` de plus : `sj_carthago_barchetta`, `sj_aigle_atlas`, `sj_dragon_2300` (huit produits au total).
+- Phares à trois lentilles sur les voitures modernes.
+- `SJVie` : pick-up de supporters, familles, hors-bord, parapentes, vagues, tourbillons de sable, jets de flammes.
+
 ## V353 — Collection Prestige et fête au bord de la piste
 
 - Cinq véhicules `iap` (onglet Prestige) : achat réel par Google Play seulement, module `IAP`, plugin `@capgo/native-purchases`.

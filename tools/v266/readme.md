@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.90 — Volcan de Zembra, Cité du Ciel, véhicules qui s'abîment et podium
+
+- **Deux cartes Prestige de plus** (`carte_volcan`, `carte_ciel`) : *Volcan de Zembra* (cratère, lacs de lave qui brûlent, forges, squelette de dragon, éruption) et *Cité du Ciel* (palais blancs à coupoles bleues, montgolfières, Pégase, arbres en fleurs, puits de vent qui font courir plus vite, orage céleste). Tenues Seigneur du feu et Gardien céleste, un boss, des véhicules (moto de feu, blindé de lave, tapis volant, char ailé) et une finition d'arme par carte.
+- **Véhicules** : impacts de balles, vitres étoilées, pneu crevé sous 48 % (le véhicule tire de côté, vitesse limitée à 80 %, étincelles).
+- **Armes** : canon qui rougit et fume après une longue rafale, souffle des fusils de précision et à pompe, cartouches rouges éjectées.
+- **Fin de partie** : tambours qui accélèrent quand il reste 5 soldats ou moins, podium 3D des trois derniers.
+
 ## v3.89 — Atlantide engloutie, Luna Park Carthage, bâtiments 3D et boss qui attaquent
 
 - **Deux cartes Prestige de plus** (`carte_atlantide`, `carte_luna`) : *Atlantide engloutie* (palais, jardin de corail, épave de Mahdia, trident géant, méduses, bancs de poissons, tourbillon qui aspire les joueurs) et *Luna Park Carthage* (chapiteau, grande roue, carrousel, montagnes russes, feux d'artifice, toujours la nuit). Chacune a sa tenue, son boss, sa finition d'arme et ses véhicules (scooter des mers, sous-marin, auto tamponneuse, kart).

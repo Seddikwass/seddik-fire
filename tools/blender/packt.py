@@ -6,7 +6,7 @@ def grade(a):
 def outl(a):
     a=grade(a)
     al=a.getchannel('A');o=Image.new('RGBA',a.size,(16,12,8,0));o.putalpha(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)).point(lambda v:int(v*.62)));o.alpha_composite(a);return o
-for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro Diver Circus'.split():
+for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro Diver Circus Magma Celeste'.split():
     L=c.lower()
     if not os.path.exists('/tmp/tp/%s.ok'%c):continue
     if os.path.exists(A+L+'_a.json') and os.path.getmtime(A+L+'_a.json')>os.path.getmtime('/tmp/tp/%s.ok'%c) and '"U_hit"' in open(A+L+'_a.json').read():continue

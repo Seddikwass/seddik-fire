@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V357 — Quatre circuits et neuf véhicules Prestige, vrai pilote au garage
+
+- Circuits `iap` : `el_jem_torches` (`torches`), `beja_printemps` (`fleurs`), `djerba_lumiere` (`bio`), `tabarka_tempete` (`orage`).
+  Produits : `sj_circuit_eljem`, `sj_circuit_beja`, `sj_circuit_djerba`, `sj_circuit_tabarka`.
+- Véhicules `iap` : `sj_fleche_f1` (`buildFormula`), `sj_landau`, `sj_yasmina`, `sj_salon_kairouan`, `sj_barbaresque`, `sj_titan_v10`, `sj_caravelle`, `sj_tanit_zero`, `sj_foudre`. Total : 36 produits.
+- Montagnes lointaines (`massif`) : plus de relief, normales lissées, strates et forêts.
+- Garage : pilote en combinaison (`SJCrew.pilot`). Public : tribune d'échafaudage (`T.grads`).
+- `SJCiel` : éclairs, torches, plancton, pétales, fumée sur la grille, feu d'artifice d'arrivée serrée.
+
 ## V356 — Circuits Prestige et grande collection
 
 - Quatre circuits `iap` en fin de `TRACKS` : `neige_aindraham` (`hiver`), `chott_rose` (`rose`, `plat`), `nuit_lanternes` (`lanternes`), `gp_nuit` (`led`).

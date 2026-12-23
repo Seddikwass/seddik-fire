@@ -1747,7 +1747,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V351</span>
+    <span id="build-tag" aria-label="Version">V352</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -3092,6 +3092,14 @@ const STYLES = {
   retro70: { L: 4.42, W: 1.74, bot: 0.3, wr: 0.32, zr: -0.6, zf: 0.62, flare: 0.0, ytK: [[-1, 0.93], [-0.92, 0.97], [-0.6, 0.97], [-0.5, 0.96], [0.25, 0.95], [0.8, 0.92], [1, 0.88]], wK: [[-1, 0.95], [-0.9, 1], [0.9, 1], [1, 0.96]], cabR: -0.56, cabF: 0.16, roof: 1.42, roofW: 0.84, rs: 0.32, fs: 0.42, spoiler: 'none', doors: 4, rim: 'dish', chrome: true, round: true },
   retro80: { L: 4.3, W: 1.76, bot: 0.24, wr: 0.32, zr: -0.6, zf: 0.64, flare: 0.02, ytK: [[-1, 0.9], [-0.92, 0.94], [-0.56, 0.94], [-0.42, 0.91], [0.25, 0.8], [0.8, 0.68], [1, 0.62]], wK: [[-1, 0.93], [-0.9, 1], [0.88, 0.99], [1, 0.95]], cabR: -0.6, cabF: 0.1, roof: 1.27, roofW: 0.74, rs: 0.78, fs: 0.72, spoiler: 'lip', doors: 2, rim: 'ten', rect: true, louvers: true },
 };
+// V352 — haut de gamme : cinq carrosseries originales
+Object.assign(STYLES, {
+  spyder: { L: 4.55, W: 2.0, bot: 0.17, wr: 0.36, zr: -0.62, zf: 0.66, flare: 0.07, ytK: [[-1, 0.82], [-0.93, 0.87], [-0.55, 0.93], [-0.2, 0.9], [0.3, 0.74], [0.6, 0.63], [0.88, 0.5], [1, 0.43]], wK: [[-1, 0.86], [-0.9, 1], [0.85, 0.95], [1, 0.8]], cabR: -0.2, cabF: 0.38, roof: 1.13, roofW: 0.64, rs: 0.1, fs: 0.8, spoiler: 'none', doors: 2, rim: 'five', intakes: true, open: true, lightbar: true },
+  grandgt: { L: 5.08, W: 2.02, bot: 0.2, wr: 0.375, zr: -0.6, zf: 0.66, flare: 0.05, ytK: [[-1, 0.84], [-0.93, 0.91], [-0.6, 0.96], [-0.45, 0.94], [0.0, 0.91], [0.5, 0.87], [0.88, 0.77], [1, 0.67]], wK: [[-1, 0.86], [-0.9, 1], [0.85, 0.96], [1, 0.84]], cabR: -0.76, cabF: 0.04, roof: 1.35, roofW: 0.66, rs: 1.0, fs: 0.82, spoiler: 'duck', doors: 2, rim: 'mesh', lux: true, grille: 2 },
+  suvcoupe: { L: 5.0, W: 2.08, bot: 0.36, wr: 0.44, zr: -0.6, zf: 0.63, flare: 0.075, ytK: [[-1, 1.12], [-0.95, 1.18], [-0.6, 1.2], [0.2, 1.15], [0.5, 1.09], [0.85, 0.97], [1, 0.86]], wK: [[-1, 0.9], [-0.9, 1], [0.85, 0.97], [1, 0.86]], cabR: -0.94, cabF: 0.22, roof: 1.68, roofW: 0.76, rs: 0.95, fs: 0.82, spoiler: 'lip', doors: 4, rim: 'five', canards: true, lux: true, grille: 1, lightbar: true },
+  ev_berline: { L: 5.0, W: 2.02, bot: 0.19, wr: 0.38, zr: -0.61, zf: 0.65, flare: 0.05, ytK: [[-1, 0.92], [-0.93, 0.97], [-0.6, 0.98], [-0.4, 0.96], [0.2, 0.88], [0.55, 0.76], [0.88, 0.6], [1, 0.51]], wK: [[-1, 0.86], [-0.9, 1], [0.85, 0.95], [1, 0.82]], cabR: -0.84, cabF: 0.4, roof: 1.36, roofW: 0.62, rs: 1.15, fs: 1.02, spoiler: 'none', doors: 4, rim: 'ten', ev: true, glassRoof: true, lux: true },
+  hyper_didon: { L: 4.75, W: 2.12, bot: 0.12, wr: 0.37, zr: -0.62, zf: 0.67, flare: 0.1, ytK: [[-1, 0.84], [-0.93, 0.9], [-0.5, 0.94], [-0.3, 0.88], [0.2, 0.64], [0.55, 0.53], [0.88, 0.41], [1, 0.34]], wK: [[-1, 0.88], [-0.9, 1], [0.85, 0.96], [1, 0.82]], cabR: -0.32, cabF: 0.46, roof: 1.06, roofW: 0.5, rs: 0.7, fs: 1.1, spoiler: 'bigwing', doors: 2, rim: 'mesh', intakes: true, lightbar: true, canards: true, blackA: true, fin: true },
+});
 const RIM_STYLES = [['five', '5 branches'], ['ten', '10 branches'], ['mesh', 'Multibranches'], ['disc', 'Turbine'], ['dish', 'Creuse']];
 const RIM_COLORS = ['#c9ccd2', '#1b1c1f', '#c9a24a', '#4a4e55', '#f2f2f2', '#b3201c'];
 
@@ -3320,6 +3328,7 @@ const CAB7 = {
   sedan: [-0.68, 0.28, 0.62, 0.8, 0.2, 0.24, 0.12, 0], offroad: [-0.94, 0.16, 0.08, 0.52, 0.09, 0.13, 0.12, 0],
   pickup: [-0.4, 0.3, 0.08, 0.64, 0.08, 0.14, 0.1, 0], retro70: [-0.56, 0.16, 0.34, 0.46, 0.1, 0.12, 0.14, 0],
   retro80: [-0.66, 0.18, 0.66, 0.74, 0.12, 0.14, 0.08, 0],
+  spyder: [-0.2, 0.38, 0.1, 0.78, 0.22, 0.28, 0.05, 0], grandgt: [-0.76, 0.06, 1.05, 0.84, 0.22, 0.24, 0.05, 0], suvcoupe: [-0.93, 0.23, 1.0, 0.82, 0.18, 0.24, 0.1, 0], ev_berline: [-0.84, 0.42, 1.2, 1.05, 0.22, 0.28, 0.1, 0], hyper_didon: [-0.32, 0.47, 0.62, 1.1, 0.22, 0.3, 0.03, 0],
 };
 function carGeo(S, styleName) {
   const L = S.L, W = S.W, hL = L / 2, hW = W / 2, r = S.wr, ra = r + 0.075;
@@ -3368,7 +3377,12 @@ function carRing(s) {
   return R;
 }
 const SK_UNDER = [DARK, 0], SK_SILL = [[0.05, 0.05, 0.055], 0], SK_PAINT = [null, 1], SK_PILL = [TRIM, 4], SK_GLASS = [[0.04, 0.05, 0.065], 3];
-function skinMat(G, zm, pm, ee, isEnd) {
+const SK_NONE = [null, -1];
+function skinMat(G, zm, pm, ee, isEnd, dense) {
+  if (G.S.open && !isEnd && ee > 8 && zm > G.zR && zm < G.zF && pm > 0.03) {   // V352 — découvrable : on ne garde que le pare-brise et ses montants
+    if (zm > G.zF - G.fs) return ee >= 13 ? SK_GLASS : ee === 12 ? SK_PILL : dense ? SK_NONE : SK_UNDER;
+    return dense ? SK_NONE : ee >= 13 ? SK_NONE : SK_UNDER;
+  }
   if (ee <= 1) return SK_UNDER; if (ee === 2) return SK_SILL;
   if (ee <= 7 || isEnd) return SK_PAINT;
   if (!(zm > G.zR && zm < G.zF && pm > 0.03)) return SK_PAINT;
@@ -3414,7 +3428,7 @@ function carSkin(G, dense) {
     const s0 = secs[i], s1 = secs[i + 1], zmid = (s0.z + s1.z) / 2, pm = (s0.p + s1.p) / 2, isEnd = s0.end !== 0 && s1.end !== 0;
     for (let e = 0; e < 32; e++) {
       const ee = e < 16 ? e : 31 - e; if (!dense && ee <= 1) continue; // plancher invisible de loin
-      const e2 = (e + 1) % 32, mt = skinMat(G, zmid, pm, ee, isEnd);
+      const e2 = (e + 1) % 32, mt = skinMat(G, zmid, pm, ee, isEnd, dense); if (mt[1] < 0) continue;
       const a = RG[i][e], b = RG[i + 1][e], c = RG[i + 1][e2], d = RG[i][e2];
       if (mt[1] === 1) mb.quad(a, b, c, d, AO(a[1]), 1, AO(b[1]), AO(c[1]), AO(d[1]));
       else mb.quad(a, b, c, d, mt[0], mt[1]);
@@ -3488,7 +3502,7 @@ function buildCarModel(styleName, extra = {}) {
   }
   // V347 — vraie face avant : calandre (4 dessins), entrées d'air latérales à lame LED, monogramme
   if (!S.round && !S.rect && !S.chrome && !/^(vanx|louagex)$/.test(styleName)) {
-    let hk = 0; for (const ch2 of styleName) hk = (hk * 31 + ch2.charCodeAt(0)) >>> 0; const kind = S.ev ? 9 : S.bot > 0.4 ? 2 : hk % 2 ? 1 : 0, z = hL + 0.012, BK = [0.022, 0.023, 0.026], FR = [0.3, 0.31, 0.33], rN = G.rrN;
+    let hk = 0; for (const ch2 of styleName) hk = (hk * 31 + ch2.charCodeAt(0)) >>> 0; const kind = S.ev ? 9 : S.grille !== undefined ? S.grille : S.bot > 0.4 ? 2 : hk % 2 ? 1 : 0, z = hL + 0.012, BK = [0.022, 0.023, 0.026], FR = [0.3, 0.31, 0.33], rN = G.rrN;
     // la calandre part au-dessus de la plaque puis épouse l'arrondi du capot : t = longueur le long de la surface
     const yg = Math.min(NF.bot + 0.195, NF.top - 0.012), fl = NF.top - yg, am = Math.min(1.05, Math.max(0.35, (0.23 - fl) / rN)), H = fl + rN * am, gw = NF.hw * (kind === 2 ? 1.2 : 1.26);
     const t00 = Math.max(0, NF.bot + 0.2 - NF.top), SF = (x, t, e) => { t += t00; if (t <= fl) return [x, yg + t, z - 0.004 + e]; const an = (t - fl) / rN; return [x, NF.top + Math.sin(an) * (rN + e + 0.006), hL - rN + Math.cos(an) * (rN + e + 0.006)]; };
@@ -3521,7 +3535,7 @@ function buildCarModel(styleName, extra = {}) {
   // bandeau de feux arrière (EV, hypercar) et signature lumineuse avant
   if (S.lightbar || S.ev) { mb.box(0, TF.top - 0.1, -hL - 0.002, TF.hw * 1.9, 0.09, 0.012, [0.06, 0.012, 0.014], 3); mb.box(0, TF.top - 0.08, -hL - 0.008, TF.hw * 1.84, 0.05, 0.012, RED, 5); }
   // V342 — face arrière moderne : bandeau noir laqué, feux à LED, bouclier noir avec diffuseur, prises d'air, lignes de coffre
-  const BLKM = [0.032, 0.033, 0.036], zT = -hL, fT = TF.top - TF.bot, sport = !S.round && !S.rect && /coupe|sport|tuner|gt|muscle|hyper|lmp|proto/.test(styleName);
+  const BLKM = [0.032, 0.033, 0.036], zT = -hL, fT = TF.top - TF.bot, sport = !S.round && !S.rect && /coupe|sport|tuner|gt|muscle|hyper|lmp|proto|spyder/.test(styleName);
   if (!S.lightbar && !S.ev && !S.chrome && !/^(vanx|louagex)$/.test(styleName)) {
     const ly = TF.top - 0.145;
     if (sport) { mb.box(0, ly, zT - 0.002, TF.hw * 1.94, 0.125, 0.012, BLKM, 0); mb.box(0, ly + 0.055, zT - 0.008, TF.hw * 1.8, 0.016, 0.01, RED, 5); }
@@ -3547,9 +3561,9 @@ function buildCarModel(styleName, extra = {}) {
   if (!S.spare) { const yS = TF.top - 0.17, hS = Math.max(0.05, fT * 0.3); for (const sx of [-1, 1]) nd.box(sx * (TF.hw - 0.47), yS - hS, zT - 0.003, 0.007, hS, 0.006, [0.05, 0.02, 0.02], 0);
     discZ(nd, 0, TF.top - 0.055, zT - 0.012, 0.034, CHROME, 4, 14, -1); discZ(nd, 0, TF.top - 0.055, zT - 0.014, 0.025, [0.7, 0.03, 0.04], 4, 12, -1); }
   if (S.ev) mb.box(0, NF.top - 0.05, hL + 0.004, NF.hw * 1.8, 0.022, 0.012, [0.9, 0.95, 1], 15);
-  if (!S.round && !S.rect && !S.chrome && !S.bed && S.bot < 0.45) { const z = zR + rs + 0.16, y = roofY - 0.006; for (const sx of [-1, 1]) { mb.tri([sx * 0.026, y, z + 0.13], [sx * 0.026, y, z - 0.08], [0, y + 0.075, z - 0.07], WHITE, 1); } mb.tri([0.026, y, z - 0.08], [-0.026, y, z - 0.08], [0, y + 0.075, z - 0.07], WHITE, 1); }   // V348 — antenne « requin »
+  if (!S.round && !S.rect && !S.chrome && !S.bed && !S.open && !S.fin && S.bot < 0.45) { const z = zR + rs + 0.16, y = roofY - 0.006; for (const sx of [-1, 1]) { mb.tri([sx * 0.026, y, z + 0.13], [sx * 0.026, y, z - 0.08], [0, y + 0.075, z - 0.07], WHITE, 1); } mb.tri([0.026, y, z - 0.08], [-0.026, y, z - 0.08], [0, y + 0.075, z - 0.07], WHITE, 1); }   // V348 — antenne « requin »
   // troisième feu stop en haut de la lunette
-  mb.box(0, roofY - 0.05, zR + rs - 0.03, G.xRoof * 0.8, 0.03, 0.035, RED, 5);
+  if (!S.open) mb.box(0, roofY - 0.05, zR + rs - 0.03, G.xRoof * 0.8, 0.03, 0.035, RED, 5);
   // lame avant, diffuseur, bas de caisse
   mb.box(0, NF.bot - 0.03, hL - 0.1, Math.min(W * 0.86, NF.hw * 2 + 0.2), 0.035, 0.26, CARBON, 4);
   mb.box(0, TF.bot - 0.025, -hL + 0.16, TF.hw * 1.6, 0.1, 0.32, CARBON, 4);
@@ -3607,6 +3621,20 @@ function buildCarModel(styleName, extra = {}) {
     mb.box(0, wy, wz, W * (big ? 1.0 : 0.88), 0.045, big ? 0.42 : 0.34, CARBON, 4, 0, 1, 0.8);
     if (big) { mb.box(0, wy + 0.08, wz - 0.12, W * 0.98, 0.03, 0.16, CARBON, 4); for (const sx of [-1, 1]) mb.box(sx * W * 0.5, wy - 0.12, wz, 0.025, 0.3, 0.5, sp === 'gtwing' ? CARBON : WHITE, sp === 'gtwing' ? 4 : 1); }
   }
+  // V352 — capot sculpté : deux nervures, ouverture de capot et ouïes d'extraction, posées exactement sur la tôle
+  if (!S.round && !S.rect && !S.chrome && !S.scoop && !/^(vanx|louagex)$/.test(styleName)) { const on = (z, e, f, o) => { const R = carRing(G.prof(z)), a = R[e], b = R[e + 1]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f) + o, z]; }, zA0 = zF + 0.12, zA1 = hL - G.rrN - 0.02, n = 12, SH = [0.5, 0.5, 0.5], LT = [1.25, 1.25, 1.25], M2 = q => [-q[0], q[1], q[2]];
+    const line = (e, f0, f1, w, c, m, o, za = zA0, zb = zA1) => { for (let k = 0; k < n; k++) { const z0 = lerp(za, zb, k / n), z1 = lerp(za, zb, (k + 1) / n), g0 = lerp(f0, f1, k / n), g1 = lerp(f0, f1, (k + 1) / n), A = on(z0, e, g0, o), B = on(z1, e, g1, o), C = on(z1, e, g1 + w, o), D = on(z0, e, g0 + w, o); nd.quad(D, C, B, A, c, m); nd.quad(M2(A), M2(B), M2(C), M2(D), c, m); } };
+    line(12, 0.2, 0.45, 0.07, [0.03, 0.03, 0.034], 0, 0.004); line(14, 0.55, 0.15, 0.1, SH, 1, 0.004); line(14, 0.65, 0.25, 0.07, LT, 1, 0.0045);
+    const L2 = zA1 - zA0; if (L2 > 0.6 && !S.ev) { const zv = zA0 + L2 * 0.2, zw = Math.min(zv + 0.42, zA1 - 0.1); for (let k = 0; k < 6; k++) { const z0 = lerp(zv, zw, k / 6), z1 = lerp(zv, zw, (k + 0.62) / 6), A = on(z0, 13, 0.25, 0.006), B = on(z1, 13, 0.25, 0.006), C = on(z1, 13, 0.95, 0.006), D = on(z0, 13, 0.95, 0.006); nd.quad(D, C, B, A, [0.025, 0.025, 0.03], 0); nd.quad(M2(A), M2(B), M2(C), M2(D), [0.025, 0.025, 0.03], 0); } } }
+  // V352 — détails des modèles haut de gamme
+  if (S.open) { const HB = [0.62, 0.63, 0.66]; for (const sx of [-1, 1]) { const x = sx * hW * 0.36, z = zR + 0.02, y0 = yt(zR) - 0.06, yT = roofY - 0.05; bar(mb, [x - 0.15, y0, z], [x - 0.12, yT, z], 0.024, HB, 4, 0.024, 8); bar(mb, [x + 0.15, y0, z], [x + 0.12, yT, z], 0.024, HB, 4, 0.024, 8); bar(mb, [x - 0.12, yT, z], [x + 0.12, yT, z], 0.024, HB, 4, 0.024, 8);   // arceaux
+      const a = [], zE = -hL + 0.42; for (let k = 0; k <= 8; k++) { const t = k / 8, zz = lerp(zR - 0.02, zE, t), w = lerp(0.2, 0.06, t), h = lerp(0.17, 0.012, Math.pow(t, 0.8)); a.push({ z: zz, w, y: yt(zz) + 0.0, h }); } for (let k = 0; k < 8; k++) for (let q = 0; q < 6; q++) { const f = (e, u) => { const an = Math.PI * u / 6; return [x + Math.cos(an) * e.w, e.y + Math.sin(an) * e.h, e.z]; }; mb.quad(f(a[k], q), f(a[k], q + 1), f(a[k + 1], q + 1), f(a[k + 1], q), WHITE, 1); } for (let q = 0; q < 6; q++) { const f = u => { const an = Math.PI * u / 6; return [x + Math.cos(an) * 0.2, a[0].y + Math.sin(an) * 0.17, a[0].z]; }; mb.tri([x, a[0].y, a[0].z], f(q), f(q + 1), CARBON, 4); } }
+    const top = G.prof(zF - fs * 0.985); bar(mb, [-top.xE * 0.98, top.yE + 0.01, zF - fs], [top.xE * 0.98, top.yE + 0.01, zF - fs], 0.022, TRIM, 4, 0.03, 8); }
+  if (S.lux) { const CR = [0.66, 0.67, 0.7], n = 14; for (const sx of [-1, 1]) { let q0 = null, q1 = null; for (let k = 0; k <= n; k++) { const z = lerp(G.zSW0 - 0.05, zF - 0.03, k / n), e = G.prof(z), a = [sx * (e.x8 + 0.006), e.y8 + 0.004, z], u = 0.93, b = [sx * (lerp(e.x8, e.xE, u) + 0.012), lerp(e.y8, e.yE, u), z]; if (q0) { bar(mb, q0, a, 0.008, CR, 4, 0.01, 5); if (e.p > 0.12) bar(nd, q1, b, 0.006, CR, 4, 0.007, 5); } q0 = a; q1 = b; }   // jonc chromé autour des vitres
+      const zv = zf - ra - 0.2, sv = G.prof(zv); mb.box(sx * (sv.w * 0.995 + 0.004), sv.yb + (sv.ys - sv.yb) * 0.42, zv, 0.012, 0.2, 0.2, [0.03, 0.03, 0.035], 0); for (let k = 0; k < 4; k++) mb.box(sx * (sv.w * 0.995 + 0.012), sv.yb + (sv.ys - sv.yb) * 0.42 + 0.02 + k * 0.05, zv, 0.012, 0.012, 0.19, CR, 4); } }   // ouïe d'aile
+  if (S.fin) { const wy = deckY + 0.36, F2 = [[zR + rs + 0.1, roofY - 0.02, roofY + 0.0], [zR + rs * 0.4, 0, roofY + 0.11], [-hL + 0.62, 0, wy + 0.1], [-hL + 0.3, 0, wy + 0.1]]; for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) { const A = F2[k], B = F2[k + 1], bt = z => G.prof(clamp(z, -hL + 0.25, zF)).yc - 0.04; mb.quad([sx * 0.014, bt(A[0]), A[0]], [sx * 0.014, bt(B[0]), B[0]], [sx * 0.01, B[2], B[0]], [sx * 0.01, A[2], A[0]], WHITE, 1); }   // dérive dorsale et prise d'air de toit
+    mb.box(0, roofY - 0.03, zR + rs + 0.3, 0.42, 0.13, 0.55, WHITE, 1, 0, 0.7, 0.9); mb.box(0, roofY - 0.005, zR + rs + 0.578, 0.27, 0.085, 0.01, [0.015, 0.015, 0.017], 0);
+    for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) mb.box(sx * (NF.hw * 1.0 + 0.02), NF.bot + 0.06 + k * 0.075, hL - 0.32 - k * 0.05, 0.2 - k * 0.03, 0.014, 0.3, CARBON, 4, sx * 0.2); }
   if (S.scoop) mb.box(0, yt(hL * 0.2) - 0.03, hL * 0.2, 0.7, 0.12, 0.95, CARBON, 4, 0, 0.8, 0.8);
   if (S.canards) for (const sx of [-1, 1]) mb.box(sx * NF.hw * 0.95, NF.bot + 0.1, hL - 0.14, 0.26, 0.025, 0.2, CARBON, 4, sx * 0.25);
   if (S.intakes) for (const sx of [-1, 1]) { const z = (zr + zR) / 2 + 0.1, s = G.prof(z); mb.box(sx * (s.wl * 0.985 + 0.004), s.yb + (s.ys - s.yb) * 0.3, z, 0.03, (s.ys - s.yb) * 0.45, 0.7, TRIM, 0); }
@@ -3654,12 +3682,12 @@ function buildCarModel(styleName, extra = {}) {
   const interior = new MB(), INT = [0.075, 0.075, 0.085], SEATC = [0.11, 0.105, 0.1];
   const zA = zR + rs * 0.5, zBk = zF - fs * 0.5, zm = (zA + zBk) / 2, Lc = Math.max(0.6, zBk - zA);
   const yBelt = G.prof(zm).ys, iw = wf(zm) * hW * 0.84;
-  { const z0 = zR + rs * 0.95 + 0.04, z1 = zF - fs - 0.05; if (z1 > z0) interior.box(0, roofY - 0.085, (z0 + z1) / 2, G.xRoof * 1.8, 0.02, z1 - z0, INT, 0); }   // V345 — ciel de toit limité au toit (il dépassait devant le pare-brise)
+  { const z0 = zR + rs * 0.95 + 0.04, z1 = zF - fs - 0.05; if (z1 > z0 && !S.open) interior.box(0, roofY - 0.085, (z0 + z1) / 2, G.xRoof * 1.8, 0.02, z1 - z0, INT, 0); }   // V345 — ciel de toit limité au toit (il dépassait devant le pare-brise)
   for (const sx of [-1, 1]) interior.box(sx * iw, yBelt - 0.34, zm, 0.03, 0.4, Lc + 0.2, INT, 0);
   const yHip = Math.max(S.bot + 0.18, yBelt - 0.36);
   interior.box(0, yHip - 0.16, zm, iw * 2, 0.02, Lc + 0.3, INT, 0);
   interior.box(0, yBelt - 0.22, zBk - 0.12, iw * 1.95, 0.26, 0.3, [0.045, 0.045, 0.05], 0, 0, 1, 0.55);
-  const zS = zm - 0.05, sScale = clamp((roofY - 0.08 - yHip) / 0.8, 0.68, 1.05), xS = Math.min(iw - 0.2, hW * 0.4);
+  const zS = zm - 0.05, sScale = S.open ? 0.92 : clamp((roofY - 0.08 - yHip) / 0.8, 0.68, 1.05), xS = Math.min(iw - 0.2, hW * 0.4);
   for (const sx of [-1, 1]) {
     interior.box(sx * xS, yHip - 0.05, zS - 0.02, 0.44, 0.1, 0.48, SEATC, 0);
     interior.box(sx * xS, yHip, zS - 0.27, 0.44, 0.6 * sScale, 0.1, SEATC, 0, 0, 0.9, 1);
@@ -3905,14 +3933,14 @@ function finishModel(mb, o) {
 // véhicules construits à la demande (au premier affichage) : démarrage plus léger, moins de mémoire graphique
 // Variantes de carrosserie premium : proportions, empattement et ailerons distincts.
 STYLES.hyper_gt = Object.assign({}, STYLES.hyper, {L:4.9,W:2.08,wr:0.38,flare:0.07,roof:1.18,roofW:0.58,spoiler:'wing',rim:'mesh'});
-STYLES.hyper_ev = Object.assign({}, STYLES.hyper, {L:4.78,W:2.1,bot:0.15,wr:0.37,flare:0.08,roof:1.08,roofW:0.62,spoiler:'none',glassRoof:true,rim:'disc'});
+STYLES.hyper_ev = Object.assign({}, STYLES.hyper, {L:4.78,W:2.1,bot:0.15,wr:0.37,flare:0.08,roof:1.08,roofW:0.62,spoiler:'none',glassRoof:true,rim:'disc',ev:true});
 STYLES.prototype = Object.assign({}, STYLES.hyper, {L:5.02,W:2.14,bot:0.14,wr:0.39,flare:0.09,roof:1.06,roofW:0.54,spoiler:'bigwing',rim:'mesh',intakes:true});
 STYLES.sport_wide = Object.assign({}, STYLES.sports, {L:4.86,W:2.04,bot:0.19,wr:0.38,flare:0.075,roof:1.36,roofW:0.7,spoiler:'gtwing',rim:'mesh',canards:true});
 
 const MODEL_BUILDERS = {
   police: () => buildCarModel('sedan', { police: true }), polgt: () => buildCarModel('gt', { police: true }), taxi: () => buildCarModel('sedan', { taxi: true }),
   van: () => buildVan(), louage: () => buildVan([0.8, 0.08, 0.08]), truck: () => buildTruck(), truck_tanker: () => buildTruck('tanker'), truck_benne: () => buildTruck('benne'), bus: () => buildBus(),
-  moto_sport: () => buildMoto('sport'), moto_trail: () => buildMoto('trail'), moto_rally: () => buildMoto('rally'), moto_enduro: () => buildMoto('enduro'), moto_supermoto: () => buildMoto('supermoto'), moto_scoot: () => buildMoto('scoot'), moto_naked: () => buildMoto('naked'), moto_cruiser: () => buildMoto('cruiser'),
+  moto_sport: () => buildMoto('sport'), moto_trail: () => buildMoto('trail'), moto_rally: () => buildMoto('rally'), moto_enduro: () => buildMoto('enduro'), moto_supermoto: () => buildMoto('supermoto'), moto_scoot: () => buildMoto('scoot'), moto_naked: () => buildMoto('naked'), moto_cruiser: () => buildMoto('cruiser'), moto_esport: () => buildMoto('esport'), moto_touring: () => buildMoto('touring'),
   bike_piste: () => buildBike('piste'), bike_fat: () => buildBike('fat'), bike_gravel: () => buildBike('gravel'),
   quad_sport: () => buildQuad('sport'), quad_cross: () => buildQuad('cross'), quad_dune: () => buildQuad('dune'), quad_util: () => buildQuad('util'), quad_mini: () => buildQuad('mini'), quad_elec: () => buildQuad('elec'), quad_raid: () => buildQuad('raid'), quad_race: () => buildQuad('race'),
   bike_ville: () => buildBike('ville'), bike_bmx: () => buildBike('bmx'), bike_vtt: () => buildBike('vtt'), bike_route: () => buildBike('route'), bike_elec: () => buildBike('elec'), bike_clm: () => buildBike('clm'),
@@ -3975,6 +4003,39 @@ function buildMoto(kind) {
     bar(mb, [0, 0.72, -0.82], [0, 0.6, -0.98], 0.02, BLK, 0);
     for (const sx of [-1, 1]) bar(mb, [sx * 0.15, 0.4, -0.2], [sx * 0.22, 0.4, -0.24], 0.012, ALU, 4);
     heads = [[0, 0.78, 0.9]]; exhaust = [[0.205, 0.52, -0.72]];
+  } else if (kind === 'esport') {
+    // V352 — superbike électrique : carénage à lames, bloc batterie à ailettes, bras oscillant creux, signature LED continue
+    L = 2.1; r = 0.32; zf = 0.73; zr = -0.71; H = 1.22; rim = 'five'; ww = 0.19; const CY = [0.35, 0.85, 1], CB = [0.05, 0.05, 0.055];
+    add(loftSE([{ z: 0.98, yb: 0.72, yt: 0.78, w: 0.12 }, { z: 0.84, yb: 0.62, yt: 0.96, w: 0.36 }, { z: 0.6, yb: 0.56, yt: 1.04, w: 0.52 }, { z: 0.42, yb: 0.62, yt: 0.99, w: 0.42 }], P, 1, 2.2));
+    for (const sx of [-1, 1]) { const pl = (q, c, m) => { mb.quad(q[0], q[1], q[2], q[3], c, m); mb.quad(q[3].map((v, i) => i ? v : v - sx * 0.012), q[2].map((v, i) => i ? v : v - sx * 0.012), q[1].map((v, i) => i ? v : v - sx * 0.012), q[0].map((v, i) => i ? v : v - sx * 0.012), CB, 0); };
+      pl([[sx * 0.25, 0.86, 0.62], [sx * 0.27, 0.62, 0.52], [sx * 0.24, 0.5, -0.02], [sx * 0.24, 0.74, 0.02]], P, 1); pl([[sx * 0.25, 0.56, 0.5], [sx * 0.2, 0.3, 0.42], [sx * 0.19, 0.2, -0.2], [sx * 0.23, 0.44, -0.04]], P, 1);   // deux lames de carénage séparées
+      bar(mb, [sx * 0.05, 0.79, 0.955], [sx * 0.2, 0.9, 0.79], 0.013, [0.9, 0.97, 1], 15, 0.016, 6); bar(mb, [sx * 0.2, 0.9, 0.79], [sx * 0.27, 0.78, 0.6], 0.009, CY, 15, 0.01, 6); bar(mb, [sx * 0.262, 0.6, 0.5], [sx * 0.246, 0.47, 0.0], 0.006, CY, 15, 0.007, 5);
+      for (const [y, w] of [[0.84, 0.17], [0.73, 0.13]]) { const A = [sx * 0.24, y, 0.68], B = [sx * 0.27, y - 0.01, 0.47], C = [sx * (0.27 + w), y - 0.07, 0.45], D = [sx * (0.26 + w), y - 0.07, 0.58]; for (const e of [0, 0.008]) mb.quad([A[0], A[1] + e, A[2]], [B[0], B[1] + e, B[2]], [C[0], C[1] + e, C[2]], [D[0], D[1] + e, D[2]], CB, 4); }
+      bar(mb, [sx * 0.08, r, zf], [sx * 0.08, 0.99, 0.5], 0.028, GOLD, 4); bar(mb, [sx * 0.07, 0.93, 0.49], [sx * 0.3, 0.9, 0.44], 0.016, BLK, 0); mb.box(sx * 0.32, 0.88, 0.43, 0.06, 0.04, 0.04, BLK, 0);
+      bar(mb, [sx * 0.115, r, zr], [sx * 0.13, 0.42, -0.1], 0.042, ALU, 4, 0.06); bar(mb, [sx * 0.115, r + 0.16, zr + 0.18], [sx * 0.13, 0.5, -0.16], 0.02, ALU, 4, 0.03); bar(mb, [sx * 0.15, 0.4, -0.2], [sx * 0.22, 0.4, -0.24], 0.012, ALU, 4); }
+    add(loftSE([{ z: 0.42, yb: 0.76, yt: 0.95, w: 0.3 }, { z: 0.2, yb: 0.72, yt: 1.05, w: 0.42 }, { z: -0.02, yb: 0.74, yt: 1.0, w: 0.38 }, { z: -0.16, yb: 0.8, yt: 0.92, w: 0.26 }], P, 1, 2.4));
+    add(loftSE([{ z: -0.1, yb: 0.84, yt: 0.92, w: 0.27 }, { z: -0.35, yb: 0.83, yt: 0.9, w: 0.27 }, { z: -0.48, yb: 0.87, yt: 0.95, w: 0.2 }], BLK, 0, 3));
+    add(loftSE([{ z: -0.42, yb: 0.86, yt: 0.99, w: 0.2 }, { z: -0.7, yb: 0.97, yt: 1.05, w: 0.16 }, { z: -0.94, yb: 1.04, yt: 1.07, w: 0.06 }], P, 1, 2.4)); for (const sx of [-1, 1]) bar(mb, [sx * 0.09, 0.98, -0.68], [sx * 0.03, 1.045, -0.95], 0.01, RED, 5, 0.012, 6);
+    add(loftSE([{ z: 0.72, yb: 0.99, yt: 1.03, w: 0.34 }, { z: 0.6, yb: 1.0, yt: 1.13, w: 0.32 }, { z: 0.46, yb: 1.04, yt: 1.2, w: 0.25 }], GL, 3, 2.2)); add(loftSE([{ z: 1.0, yb: 0.5, yt: 0.53, w: 0.13 }, { z: 0.77, yb: 0.63, yt: 0.67, w: 0.17 }, { z: 0.5, yb: 0.56, yt: 0.6, w: 0.14 }], P, 1, 2.2, 10));
+    mb.box(0, 0.26, 0.12, 0.3, 0.44, 0.48, [0.11, 0.11, 0.12], 4); for (let k = 0; k < 8; k++) mb.box(0, 0.3 + k * 0.048, 0.12, 0.33, 0.016, 0.5, [0.3, 0.31, 0.33], 4); bar(mb, [-0.15, 0.36, -0.2], [0.15, 0.36, -0.2], 0.12, ALU, 4, 0.12, 18); for (const sx of [-1, 1]) discX(mb, sx * 0.153, 0.36, -0.2, 0.075, CY, 15, 16, 0.004);
+    for (const sx of [-1, 1]) { bar(mb, [sx * 0.22, 0.98, 0.62], [sx * 0.3, 1.05, 0.62], 0.012, BLK, 0); mb.box(sx * 0.32, 1.04, 0.62, 0.12, 0.05, 0.03, BLK, 0); }
+    mb.box(0, 1.0, 0.475, 0.17, 0.09, 0.012, [0.1, 0.45, 0.6], 15); brakes(zf, 0.2, GOLD); ringX(0.085, zr, 0.14); chain(0.4, -0.2);
+    heads = [[0, 0.82, 0.92]]; exhaust = [];
+  } else if (kind === 'touring') {
+    // V352 — grande routière de luxe : tête de fourche large, bulle, valises et top-case peints, dosseret passager, chromes
+    L = 2.55; r = 0.34; zf = 0.9; zr = -0.8; H = 1.55; rim = 'five'; ww = 0.19; const CHR = [0.82, 0.83, 0.86], LEA = [0.3, 0.17, 0.09];
+    add(loftSE([{ z: 0.92, yb: 0.86, yt: 1.1, w: 0.36 }, { z: 0.8, yb: 0.8, yt: 1.2, w: 0.74 }, { z: 0.62, yb: 0.82, yt: 1.2, w: 0.84 }, { z: 0.5, yb: 0.9, yt: 1.14, w: 0.76 }], P, 1, 2.8, 20)); add(loftSE([{ z: 0.78, yb: 1.17, yt: 1.21, w: 0.62 }, { z: 0.66, yb: 1.19, yt: 1.38, w: 0.58 }, { z: 0.54, yb: 1.24, yt: 1.55, w: 0.48 }], GL, 3, 2.4));
+    for (const sx of [-1, 1]) { discZ(mb, sx * 0.12, 1.0, 0.918, 0.075, CHR, 4, 18); discZ(mb, sx * 0.12, 1.0, 0.924, 0.062, HEAD, 15, 18); bar(mb, [sx * 0.24, 0.93, 0.86], [sx * 0.36, 1.03, 0.74], 0.01, [0.85, 0.94, 1], 15, 0.012, 6);
+      add(loftSE([{ z: 0.5, yb: 0.36, yt: 0.82, w: 0.2, x: sx * 0.27 }, { z: 0.42, yb: 0.34, yt: 0.86, w: 0.26, x: sx * 0.28 }, { z: 0.3, yb: 0.4, yt: 0.8, w: 0.14, x: sx * 0.27 }], P, 1, 3, 12));
+      add(loftSE([{ z: -0.42, yb: 0.4, yt: 0.72, w: 0.18, x: sx * 0.33 }, { z: -0.5, yb: 0.34, yt: 0.76, w: 0.25, x: sx * 0.35 }, { z: -1.05, yb: 0.36, yt: 0.77, w: 0.25, x: sx * 0.35 }, { z: -1.2, yb: 0.46, yt: 0.72, w: 0.16, x: sx * 0.33 }], P, 1, 4, 14)); bar(mb, [sx * 0.482, 0.63, -0.48], [sx * 0.482, 0.63, -1.08], 0.009, CHR, 4, 0.011, 6); mb.box(sx * 0.34, 0.55, -1.2, 0.08, 0.12, 0.03, RED, 5);
+      bar(mb, [sx * 0.11, r, zf], [sx * 0.1, 1.05, 0.56], 0.038, CHR, 4); bar(mb, [sx * 0.07, 1.06, 0.52], [sx * 0.24, 1.07, 0.46], 0.016, CHR, 4); bar(mb, [sx * 0.24, 1.07, 0.46], [sx * 0.37, 1.02, 0.38], 0.018, BLK, 0); mb.box(sx * 0.47, 1.18, 0.66, 0.15, 0.09, 0.06, P, 1); mb.box(sx * 0.47, 1.19, 0.626, 0.13, 0.07, 0.005, [0.6, 0.65, 0.7], 4);
+      bar(mb, [sx * 0.2, 0.25, 0.2], [sx * 0.26, 0.27, -0.42], 0.045, CHR, 4); bar(mb, [sx * 0.26, 0.27, -0.42], [sx * 0.27, 0.29, -1.22], 0.055, CHR, 4); mb.box(sx * 0.27, 0.32, 0.18, 0.14, 0.02, 0.36, CHR, 4); bar(mb, [sx * 0.12, r, zr], [sx * 0.13, 0.42, -0.12], 0.035, MET, 4, 0.05); }
+    add(loftSE([{ z: 0.44, yb: 0.78, yt: 0.95, w: 0.3 }, { z: 0.24, yb: 0.76, yt: 1.02, w: 0.46 }, { z: 0.0, yb: 0.76, yt: 0.96, w: 0.42 }, { z: -0.1, yb: 0.78, yt: 0.88, w: 0.3 }], P, 1, 2.6)); add(loftSE([{ z: -0.06, yb: 0.7, yt: 0.82, w: 0.34 }, { z: -0.3, yb: 0.68, yt: 0.83, w: 0.44 }, { z: -0.52, yb: 0.72, yt: 0.96, w: 0.4 }, { z: -0.84, yb: 0.76, yt: 0.96, w: 0.36 }], LEA, 0, 3)); add(loftSE([{ z: -0.86, yb: 0.92, yt: 1.3, w: 0.36 }, { z: -0.93, yb: 0.92, yt: 1.32, w: 0.34 }], LEA, 0, 4));
+    add(loftSE([{ z: -0.92, yb: 0.92, yt: 1.2, w: 0.5 }, { z: -0.98, yb: 0.88, yt: 1.26, w: 0.58 }, { z: -1.3, yb: 0.88, yt: 1.25, w: 0.58 }, { z: -1.38, yb: 0.94, yt: 1.18, w: 0.46 }], P, 1, 4, 16)); mb.box(0, 1.03, -1.39, 0.36, 0.05, 0.02, RED, 5); bar(mb, [-0.24, 1.265, -1.05], [0.24, 1.265, -1.05], 0.01, CHR, 4);
+    add(loftSE([{ z: 1.22, yb: 0.5, yt: 0.54, w: 0.18 }, { z: 1.02, yb: 0.68, yt: 0.73, w: 0.25 }, { z: 0.72, yb: 0.66, yt: 0.7, w: 0.22 }], P, 1, 2.2, 10)); add(loftSE([{ z: -0.55, yb: 0.66, yt: 0.72, w: 0.3 }, { z: -0.85, yb: 0.7, yt: 0.76, w: 0.32 }, { z: -1.16, yb: 0.52, yt: 0.58, w: 0.28 }], P, 1, 3));
+    bar(mb, [-0.14, 0.36, 0.02], [0.14, 0.36, 0.02], 0.14, MET, 4, 0.14, 18); for (const e of [-1, 1]) for (let k = 0; k < 7; k++) { const t = 0.3 + k * 0.095, y2 = 0.4 + 0.36 * t, z2 = 0.02 + e * (0.05 + 0.19 * t); bar(mb, [0, y2, z2], [0, y2 + 0.014, z2 + e * 0.007], 0.13, [0.62, 0.63, 0.66], 4, 0.13, 14); }
+    mb.box(0, 1.08, 0.49, 0.34, 0.12, 0.014, [0.03, 0.03, 0.035], 0); mb.box(0, 1.095, 0.482, 0.2, 0.09, 0.004, [0.2, 0.55, 0.8], 15); brakes(zf, 0.21, CHR); ringX(0.095, zr, 0.15);
+    heads = [[0, 1.0, 0.95]]; exhaust = [[0.27, 0.29, -1.25], [-0.27, 0.29, -1.25]];
   } else if (kind === 'trail') {
     // trail aventure : bec, double optique ronde, bulle haute, valises et top-case alu, pare-carters
     L = 2.3; r = 0.37; zf = 0.8; zr = -0.75; H = 1.52; rim = 'ten'; ww = 0.15;
@@ -4082,7 +4143,7 @@ function buildMoto(kind) {
     heads = [[0, 0.98, 0.6]]; exhaust = [[0.15, r + 0.06, -0.76]];
   }
   {   // V342 — arrière de moto complet : garde-boue, plaque tunisienne éclairée, clignotants, filet LED
-    const yR = kind === 'cruiser' ? 0.6 : kind === 'scoot' ? 0.5 : kind === 'sport' ? 0.84 : 0.88, zR2 = kind === 'cruiser' ? -1.1 : kind === 'scoot' ? -0.87 : -0.93, yP = kind === 'scoot' || kind === 'cruiser' ? yR - 0.17 : r * 2 + 0.06, zP = Math.min(zR2, zr - r * 0.8);
+    const yR = kind === 'cruiser' ? 0.6 : kind === 'touring' ? 0.62 : kind === 'esport' ? 0.86 : kind === 'scoot' ? 0.5 : kind === 'sport' ? 0.84 : 0.88, zR2 = kind === 'cruiser' ? -1.1 : kind === 'touring' ? -1.18 : kind === 'esport' ? -0.84 : kind === 'scoot' ? -0.87 : -0.93, yP = kind === 'scoot' || kind === 'cruiser' || kind === 'touring' ? yR - 0.17 : r * 2 + 0.06, zP = Math.min(zR2, zr - r * 0.8);
     bar(mb, [0, yR, zR2 + 0.06], [0, yP + 0.1, zP], 0.02, BLK, 0, 0.012, 6);
     mb.box(0, yP - 0.03, zP - 0.012, 0.21, 0.15, 0.014, BLK, 0);
     for (const gx of [-0.075, -0.05, 0.03, 0.055, 0.08]) mb.box(gx, yP + 0.045, zP - 0.022, 0.014, 0.05, 0.004, [0.86, 0.86, 0.84], 0);
@@ -4847,6 +4908,7 @@ const POSES = {
   scoot: { hip: [0, 0.88, -0.32], sh: [0, 1.39, -0.24], head: [0, 1.56, -0.2], hands: [[0.32, 1.02, 0.41], [-0.32, 1.02, 0.41]], knees: [[0.18, 0.9, 0.12], [-0.18, 0.9, 0.12]], feet: [[0.15, 0.31, 0.13], [-0.15, 0.31, 0.13]], helmet: true },
 };
 Object.assign(POSES, CYC_POSES, QUAD_POSES);
+POSES.esport = Object.assign({}, POSES.sport); POSES.touring = POSES.scoot;   // V352
 POSES.supermoto = Object.assign({}, POSES.trail, { hands: [[0.37, 1.16, 0.46], [-0.37, 1.16, 0.46]] }); POSES.cyc_gravel = POSES.cyc_route;
 POSES.rally = Object.assign({}, POSES.trail, { hip: [0, 1.08, -0.26], sh: [0, 1.6, -0.12], head: [0, 1.77, -0.06] }); POSES.enduro = Object.assign({}, POSES.trail, { hands: [[0.38, 1.18, 0.47], [-0.38, 1.18, 0.47]] });   // V239   // V224 : postures des cyclistes ; V234 : pilotes de quad
 const DRV_MESH = {};
@@ -7391,6 +7453,11 @@ function buildTrack(def, quality) {
       scatter(14, 9, 12, 5, 460, (p, i, side, k, mb) => { const y = gy(p) + 0.1, P = localP(p[0], y, p[2], hd[i] + 1.57 + (hr(k) - 0.5) * 0.9), c = [[0.05, 0.3, 0.62], [0.08, 0.45, 0.4], [0.82, 0.82, 0.78]][k % 3], S = [[-2.5, 0.75, 0.55], [-1.6, 0.98, 0.52], [0, 1.08, 0.56], [1.4, 0.8, 0.68], [2.5, 0.06, 1.0]]; for (let q = 0; q < 4; q++) { const A = S[q], B = S[q + 1]; for (const e of [-1, 1]) { mb.quad(P(e * A[1], A[2], A[0]), P(e * B[1], B[2], B[0]), P(e * B[1] * 0.45, 0, B[0] * 0.93), P(e * A[1] * 0.45, 0, A[0] * 0.93), c, 0); mb.quad(P(e * (A[1] + 0.03), A[2] + 0.12, A[0]), P(e * (B[1] + 0.03), B[2] + 0.12, B[0]), P(e * (B[1] + 0.02), B[2] - 0.03, B[0]), P(e * (A[1] + 0.02), A[2] - 0.03, A[0]), k % 2 ? RD : [0.95, 0.72, 0.12], 0); } mb.quad(P(-A[1] * 0.8, 0.25, A[0]), P(A[1] * 0.8, 0.25, A[0]), P(B[1] * 0.8, 0.25, B[0]), P(-B[1] * 0.8, 0.25, B[0]), [0.42, 0.3, 0.18], 0); }
         mb.quad(P(-0.75, 0.55, -2.5), P(0.75, 0.55, -2.5), P(0.34, 0, -2.32), P(-0.34, 0, -2.32), c, 0); for (const z of [-1.3, 0.4]) { const b = P(0, 0.42, z); mb.box(b[0], b[1], b[2], 1.7, 0.06, 0.3, [0.55, 0.4, 0.24], 0, hd[i] + 1.57); } }, out);
       scatter(3, 9.5, 11, 5, 520, (p, i, side, k, mb) => { const y = gy(p), P = localP(p[0], y, p[2], hd[i]); for (const x of [-1, 1]) for (const z of [-1, 1]) bar(mb, P(x * 1.3, -0.3, z * 1.3), P(x * 0.95, 2.6, z * 0.95), 0.07, WT, 0, 0.07, 5); let q = P(0, 2.55, 0); mb.box(q[0], q[1], q[2], 2.4, 0.12, 2.4, [0.6, 0.45, 0.28], 0, hd[i]); q = P(0, 2.67, 0); mb.box(q[0], q[1], q[2], 1.8, 1.7, 1.8, RD, 0, hd[i]); q = P(0, 3.2, 0); mb.box(q[0], q[1], q[2], 1.84, 0.7, 1.84, [0.05, 0.08, 0.1], 3, hd[i]); q = P(0, 4.37, 0); mb.box(q[0], q[1], q[2], 2.5, 0.14, 2.5, WT, 0, hd[i]); }, out);
+      // V352 — yachts au mouillage
+      for (let t = 0; t < 7; t++) { const i = Math.floor(N * (0.08 + t * 0.13 + 0.03 * hr(t + 700))) % N, c = posT(i, out * (W + 46 + 26 * hr(t + 710)), 0, 0); if (T.roadDist(c[0], c[2], 40) < 38 || T.groundY(c[0], c[2]) > 0.2) continue; const mb = ch(rk(i)), k = 0.85 + 0.5 * hr(t + 720), yw = hd[i] + (hr(t + 730) - 0.5) * 0.9 + (t % 2 ? 3.14 : 0), P = localP(c[0], -0.6, c[2], yw), HU = t % 3 === 1 ? [0.06, 0.1, 0.2] : [0.93, 0.93, 0.92], WH = [0.94, 0.94, 0.93], GLS = [0.05, 0.07, 0.1], hull = [[-9, 1.9, 1.9], [-6, 2.35, 1.95], [0, 2.5, 2.15], [4.5, 2.1, 2.5], [7.8, 1.1, 2.9], [9.6, 0.06, 3.15]].map(q => q.map(v => v * k)), G3 = (x, y, z) => P(x, y, z);
+        for (let q = 0; q < 5; q++) { const A = hull[q], B = hull[q + 1]; for (const e of [-1, 1]) { mb.quad(G3(e * A[1] * 0.7, -0.3, A[0] * 0.95), G3(e * B[1] * 0.7, -0.3, B[0] * 0.95), G3(e * B[1], B[2], B[0]), G3(e * A[1], A[2], A[0]), HU, 0); mb.quad(G3(e * (A[1] * 0.93 + 0.03), A[2] * 0.68, A[0]), G3(e * (B[1] * 0.93 + 0.03), B[2] * 0.68, B[0]), G3(e * (B[1] * 0.96 + 0.03), B[2] * 0.78, B[0]), G3(e * (A[1] * 0.96 + 0.03), A[2] * 0.78, A[0]), GLS, 4); bar(mb, G3(e * A[1] * 0.95, A[2] + 0.6 * k, A[0]), G3(e * B[1] * 0.95, B[2] + 0.6 * k, B[0]), 0.03, [0.75, 0.76, 0.78], 4, 0.03, 4); } mb.quad(G3(-A[1], A[2], A[0]), G3(A[1], A[2], A[0]), G3(B[1], B[2], B[0]), G3(-B[1], B[2], B[0]), [0.6, 0.45, 0.28], 0); }
+        const A = hull[0]; mb.quad(G3(-A[1], A[2], A[0]), G3(A[1], A[2], A[0]), G3(A[1] * 0.7, -0.3, A[0] * 0.95), G3(-A[1] * 0.7, -0.3, A[0] * 0.95), HU, 0); const cab = (y0, y1, z0, z1, w, rk2, c2, m2) => { const a = [[-w, z0], [w, z0], [w * 0.86, z1], [-w * 0.86, z1]].map(q => [q[0] * k, q[1] * k]), b = [[-w * 0.92, z0 + 0.2], [w * 0.92, z0 + 0.2], [w * 0.7, z1 - rk2], [-w * 0.7, z1 - rk2]].map(q => [q[0] * k, q[1] * k]); for (let q = 0; q < 4; q++) { const e = (q + 1) % 4; mb.quad(G3(a[q][0], y0 * k, a[q][1]), G3(a[e][0], y0 * k, a[e][1]), G3(b[e][0], y1 * k, b[e][1]), G3(b[q][0], y1 * k, b[q][1]), c2, m2); } mb.quad(G3(b[0][0], y1 * k, b[0][1]), G3(b[1][0], y1 * k, b[1][1]), G3(b[2][0], y1 * k, b[2][1]), G3(b[3][0], y1 * k, b[3][1]), WH, 0); };
+        cab(1.95, 2.35, -6, 5, 1.9, 0.5, WH, 0); cab(2.35, 3.15, -5.8, 4.4, 1.82, 1.4, GLS, 4); cab(3.15, 3.4, -6.6, 3.2, 1.9, 0.3, WH, 0); cab(3.4, 4.05, -3.6, 1.6, 1.45, 1.1, GLS, 4); cab(4.05, 4.25, -4.2, 0.6, 1.5, 0.2, WH, 0); bar(mb, G3(0, 4.2 * k, -2.2 * k), G3(0, 6.2 * k, -2.8 * k), 0.09, WH, 0, 0.05, 6); const f = G3(0, 3.4 * k, -9 * k), g2 = G3(0, 2 * k, -9 * k), f2 = G3(0, 3.4 * k, -10.3 * k), f3 = G3(0, 2.6 * k, -10.3 * k), f4 = G3(0, 2.6 * k, -9 * k); bar(mb, g2, f, 0.03, WH, 4, 0.03, 4); mb.quad(f4, f3, f2, f, RD, 0); mb.quad(f, f2, f3, f4, RD, 0); }
       for (let t = 0; t < 2; t++) { const i = Math.floor(N * (0.24 + t * 0.33)), mb = ch(rk(i)), WD = [0.5, 0.37, 0.23]; for (let q = 0; q < 26; q++) { const d = out * (W + 13 + q * 1.5), a = posT(i, d, 0, 0); mb.box(a[0], 0.62, a[2], 1.4, 0.09, 2.3, V3.sc(WD, 0.88 + 0.2 * hr(q + t)), 0, hd[i]); if (q % 3 === 0) for (const e of [-1.1, 1.1]) { const b = posT(i, d, 0, e); mb.cyl(b[0], -1.4, b[2], 0.09, 2.9, 6, V3.sc(WD, 0.8), 0); } } }
     }
     if (theme === 'circuit') {
@@ -8596,7 +8663,7 @@ const CARS = [
   // Collection Prestige : silhouettes fictives inspirées des grandes écoles automobiles.
   { id: 'monza_v12', name: 'Monza V12 Competizione', cls: 'S', tier: 4, style: 'hyper', price: 168000, vmax: 362, acc: 13.1, lat: 26.2, nos: 1.55, desc: 'Hypercar italienne à moteur central, aérodynamique extrême et V12 atmosphérique.' },
   { id: 'stuttgart_gt', name: 'Stuttgart GT-RS', cls: 'S', tier: 4, style: 'gt', price: 154000, vmax: 342, acc: 12.8, lat: 27.2, nos: 1.4, desc: 'Grand tourisme allemand, précision chirurgicale et freinage carbone.' },
-  { id: 'royale_w12', name: 'Royale W12 Grand Tourer', cls: 'S', tier: 4, style: 'gt', price: 196000, vmax: 350, acc: 12.5, lat: 25.8, nos: 1.45, desc: 'Coupé de grand luxe britannique, moteur W12 et confort haute vitesse.' },
+  { id: 'royale_w12', name: 'Royale W12 Grand Tourer', cls: 'S', tier: 4, style: 'grandgt', price: 196000, vmax: 350, acc: 12.5, lat: 25.8, nos: 1.45, desc: 'Coupé de grand luxe britannique, moteur W12 et confort haute vitesse.' },
   { id: 'eclipse_gtx', name: 'Eclipse GTX Electric', cls: 'S', tier: 4, style: 'ev', price: 142000, vmax: 338, acc: 14.1, lat: 27.5, nos: 1.35, desc: 'Supercar électrique à quatre moteurs, couple instantané et motricité intégrale.' },
   { id: 'alpine_xr', name: 'Alpine XR-900', cls: 'S', tier: 4, style: 'sports', price: 138000, vmax: 330, acc: 12.9, lat: 28.1, nos: 1.4, desc: 'Sportive légère de précision, châssis affûté et appui aérodynamique.' },
   // motos (adversaires : motos aussi)
@@ -8648,29 +8715,37 @@ const CARS = [
   { id: 'elysium_gt', name: 'Elysium GT-R', cls: 'S', tier: 4, style: 'hyper_gt', price: 204000, vmax: 356, acc: 13.2, lat: 28.2, nos: 1.48, desc: 'Grand tourisme de luxe, châssis long et freinage haute performance.' },
   { id: 'voltaris_one', name: 'Voltaris One', cls: 'S', tier: 4, style: 'hyper_ev', price: 226000, vmax: 360, acc: 15.2, lat: 29.0, nos: 1.42, desc: 'Hyper-électrique à quatre moteurs, accélération instantanée.' },
   { id: 'desert_venom', name: 'Desert Venom R', cls: 'S', tier: 4, style: 'sport_wide', price: 232000, vmax: 372, acc: 13.9, lat: 28.7, nos: 1.62, desc: 'Sportive extrême, carrosserie large et aérodynamique active.' },
+  // V352 — collection haut de gamme : carrosseries originales.
+  { id: 'sidibou_spider', name: 'Sidi Bou Spider V10', cls: 'S', tier: 4, style: 'spyder', price: 212000, vmax: 352, acc: 13.4, lat: 28.0, nos: 1.5, desc: 'Découvrable à moteur central : cheveux au vent, double bosselage et arceaux chromés.' },
+  { id: 'didon_hyper', name: 'Didon Hyper R', cls: 'S', tier: 4, style: 'hyper_didon', price: 320000, vmax: 388, acc: 15.0, lat: 30.0, nos: 1.7, desc: 'La plus extrême : dérive dorsale, prise d’air de toit, lames de carbone et appui record.' },
+  { id: 'beylical_v12', name: 'Beylical Coupé V12', cls: 'S', tier: 4, style: 'grandgt', price: 238000, vmax: 344, acc: 12.4, lat: 26.0, nos: 1.45, mass: 1.15, desc: 'Grand coupé d’apparat : long capot, calandre verticale, joncs chromés et V12 onctueux.' },
+  { id: 'jugurtha_gtx', name: 'Jugurtha GT-X', cls: 'S', tier: 4, style: 'suvcoupe', price: 186000, vmax: 318, acc: 12.0, lat: 24.6, nos: 1.42, mass: 1.45, desc: 'SUV coupé de prestige : toit fuyant, voies larges et V8 biturbo.' },
+  { id: 'jasmin_e4', name: 'Jasmin e-4 Berline', cls: 'A', tier: 3, style: 'ev_berline', price: 128000, vmax: 312, acc: 13.6, lat: 25.4, nos: 1.3, mass: 1.2, desc: 'Berline électrique quatre portes : toit vitré, silence et accélération foudroyante.' },
+  { id: 'barq_e1', name: 'Barq E-1 Superbike', cls: 'S', tier: 4, cat: 'moto', style: 'moto_esport', price: 158000, vmax: 330, acc: 15.0, lat: 26.0, nos: 1.4, mass: 0.5, desc: 'Superbike 100 % électrique : carénage à lames, bloc batterie apparent et signature LED.' },
+  { id: 'carthage_royal', name: 'Carthage Royal Tourer 1800', cls: 'S', tier: 4, cat: 'moto', style: 'moto_touring', price: 146000, vmax: 268, acc: 11.0, lat: 21.8, nos: 1.3, mass: 0.75, desc: 'Grande routière de luxe : valises peintes, dosseret en cuir, bulle haute et chromes.' },
   // Sept nouveaux coupés et supercars.
   { id:'tunis_raptor',name:'Tunis Raptor GT',cls:'A',tier:3,style:'sports',price:98000,vmax:326,acc:11.8,lat:25.2,nos:1.32,desc:'Coupé sportif à moteur avant et châssis affûté.' },
-  { id:'capbon_spyder',name:'Cap Bon Spyder',cls:'A',tier:3,style:'gt',price:112000,vmax:332,acc:12.1,lat:25.8,nos:1.36,desc:'Grand tourisme découvrable, équilibre et vitesse.' },
+  { id:'capbon_spyder',name:'Cap Bon Spyder',cls:'A',tier:3,style:'spyder',price:112000,vmax:332,acc:12.1,lat:25.8,nos:1.36,desc:'Grand tourisme découvrable, équilibre et vitesse.' },
   { id:'medina_coupe_rs',name:'Médina Coupé RS',cls:'B',tier:2,style:'coupe',price:62000,vmax:296,acc:10.2,lat:24.8,nos:1.24,desc:'Coupé compact, léger et précis.' },
-  { id:'sahara_x8',name:'Sahara X8',cls:'A',tier:3,style:'suv',price:104000,vmax:306,acc:10.9,lat:23.2,nos:1.38,mass:1.4,desc:'SUV sportif huit cylindres et transmission intégrale.' },
+  { id:'sahara_x8',name:'Sahara X8',cls:'A',tier:3,style:'suvcoupe',price:104000,vmax:306,acc:10.9,lat:23.2,nos:1.38,mass:1.4,desc:'SUV sportif huit cylindres et transmission intégrale.' },
   { id:'carthage_muscle',name:'Carthage Muscle 70',cls:'B',tier:2,style:'muscle',price:74000,vmax:302,acc:10.4,lat:22.8,nos:1.28,desc:'Muscle car rétro moderne au couple généreux.' },
   { id:'ifriqiya_proto',name:'Ifriqiya Prototype',cls:'S',tier:4,style:'prototype',price:248000,vmax:378,acc:14.2,lat:29.1,nos:1.66,desc:'Prototype de compétition à appui aérodynamique extrême.' },
   { id:'blue_coast_ev',name:'Blue Coast EV',cls:'A',tier:3,style:'hyper_ev',price:126000,vmax:340,acc:14.5,lat:28.5,nos:1.4,desc:'Sportive électrique à accélération instantanée.' },
   // Sept motos : sport, trail et scooters premium.
   { id:'zembra_600',name:'Zembra 600 RR',cls:'A',tier:3,cat:'moto',style:'moto_sport',price:58000,vmax:286,acc:12.1,lat:23.5,nos:1.22,mass:0.48,desc:'Moto sportive carénée, moteur quatre cylindres.' },
-  { id:'sidi_bou_naked',name:'Sidi Bou Naked 900',cls:'A',tier:3,cat:'moto',style:'moto_sport',price:52000,vmax:274,acc:12.4,lat:24.2,nos:1.2,mass:0.49,desc:'Roadster nerveux, position droite et couple puissant.' },
+  { id:'sidi_bou_naked',name:'Sidi Bou Naked 900',cls:'A',tier:3,cat:'moto',style:'moto_naked',price:52000,vmax:274,acc:12.4,lat:24.2,nos:1.2,mass:0.49,desc:'Roadster nerveux, position droite et couple puissant.' },
   { id:'matmata_trail',name:'Matmata Trail 750',cls:'B',tier:2,cat:'moto',style:'moto_trail',price:39000,vmax:238,acc:10.8,lat:22,nos:1.16,mass:0.54,desc:'Trail polyvalent pour les routes et pistes du Sud.' },
   { id:'gammarth_racer',name:'Gammarth Racer 1000',cls:'S',tier:4,cat:'moto',style:'moto_sport',price:96000,vmax:324,acc:13.8,lat:25,nos:1.34,mass:0.47,desc:'Moto hypersport de circuit.' },
   { id:'nabeul_scoot_gt',name:'Nabeul Scooter GT',cls:'C',tier:1,cat:'moto',style:'moto_scoot',price:12500,vmax:184,acc:8.8,lat:20.8,nos:1.04,mass:0.43,desc:'Maxi-scooter GT confortable et rapide.' },
-  { id:'kasserine_enduro',name:'Kasserine Enduro X',cls:'B',tier:2,cat:'moto',style:'moto_trail',price:34500,vmax:232,acc:10.5,lat:22.4,nos:1.13,mass:0.52,desc:'Enduro légère pour les chemins accidentés.' },
-  { id:'carthage_tourer',name:'Carthage Tourer 1200',cls:'A',tier:3,cat:'moto',style:'moto_trail',price:68000,vmax:268,acc:11.4,lat:22.8,nos:1.18,mass:0.58,desc:'Moto de tourisme puissante et stable.' },
+  { id:'kasserine_enduro',name:'Kasserine Enduro X',cls:'B',tier:2,cat:'moto',style:'moto_enduro',price:34500,vmax:232,acc:10.5,lat:22.4,nos:1.13,mass:0.52,desc:'Enduro légère pour les chemins accidentés.' },
+  { id:'carthage_tourer',name:'Carthage Tourer 1200',cls:'A',tier:3,cat:'moto',style:'moto_touring',price:68000,vmax:268,acc:11.4,lat:22.8,nos:1.18,mass:0.58,desc:'Moto de tourisme puissante et stable.' },
   // Sept motos haut de gamme supplémentaires : superbike, naked et adventure.
   { id:'sahara_apex_1100',name:'Sahara Apex 1100',cls:'S',tier:4,cat:'moto',style:'moto_sport',price:118000,vmax:336,acc:14.2,lat:25.8,nos:1.42,mass:0.46,desc:'Superbike haut de gamme, moteur quatre cylindres et aérodynamique de piste.' },
   { id:'carthage_vortex_900',name:'Carthage Vortex 900',cls:'A',tier:3,cat:'moto',style:'moto_sport',price:89000,vmax:312,acc:13.1,lat:25.2,nos:1.34,mass:0.47,desc:'Sportive premium légère, freinage radial et châssis précis.' },
   { id:'bizerte_titan_1300',name:'Bizerte Titan 1300',cls:'S',tier:4,cat:'moto',style:'moto_trail',price:126000,vmax:298,acc:12.6,lat:23.8,nos:1.38,mass:0.62,desc:'Maxi-trail de luxe, grand tourisme et suspensions pilotées.' },
-  { id:'gulf_nightblade_1000',name:'Gulf Nightblade 1000',cls:'A',tier:3,cat:'moto',style:'moto_sport',price:94000,vmax:318,acc:13.5,lat:25.5,nos:1.36,mass:0.48,desc:'Naked premium au couple généreux et à la réponse vive.' },
-  { id:'djerba_tourer_1600',name:'Djerba Tourer 1600',cls:'S',tier:4,cat:'moto',style:'moto_trail',price:139000,vmax:286,acc:12.2,lat:22.8,nos:1.32,mass:0.68,desc:'Routière de prestige, carénage protecteur et confort longue distance.' },
-  { id:'atlas_rally_850',name:'Atlas Rally 850 Pro',cls:'A',tier:3,cat:'moto',style:'moto_trail',price:82000,vmax:274,acc:11.8,lat:23.6,nos:1.28,mass:0.52,desc:'Adventure rallye avec grande garde au sol et suspensions longues courses.' },
+  { id:'gulf_nightblade_1000',name:'Gulf Nightblade 1000',cls:'A',tier:3,cat:'moto',style:'moto_naked',price:94000,vmax:318,acc:13.5,lat:25.5,nos:1.36,mass:0.48,desc:'Naked premium au couple généreux et à la réponse vive.' },
+  { id:'djerba_tourer_1600',name:'Djerba Tourer 1600',cls:'S',tier:4,cat:'moto',style:'moto_touring',price:139000,vmax:286,acc:12.2,lat:22.8,nos:1.32,mass:0.68,desc:'Routière de prestige, carénage protecteur et confort longue distance.' },
+  { id:'atlas_rally_850',name:'Atlas Rally 850 Pro',cls:'A',tier:3,cat:'moto',style:'moto_rally',price:82000,vmax:274,acc:11.8,lat:23.6,nos:1.28,mass:0.52,desc:'Adventure rallye avec grande garde au sol et suspensions longues courses.' },
   { id:'tunis_eclipse_750',name:'Tunis Eclipse 750',cls:'B',tier:2,cat:'moto',style:'moto_sport',price:67000,vmax:258,acc:11.4,lat:23.2,nos:1.2,mass:0.49,desc:'Sportive premium polyvalente, équilibre entre accélération et maniabilité.' },
   // Sept 4x4 et pick-up.
   { id:'jebel_raptor',name:'Jebel Raptor 4x4',cls:'A',tier:3,cat:'offroad',style:'offroad',price:69000,vmax:248,acc:9.4,lat:21,nos:1.24,mass:1.58,desc:'Tout-terrain à garde au sol haute et pneus renforcés.' },
@@ -9373,7 +9448,7 @@ function updateGame(dt) {
   p.gear = p.vfw < -0.5 ? 'R' : gear; p.rpm = rpm;
   let siren = 0;
   if (G.chase) for (const c of G.cars) if (c.kind === 'cop' && !c.wreck) siren = Math.max(siren, clamp(1 - Math.hypot(c.x - p.x, c.z - p.z) / 250, 0, 1));
-  const ap = G.auP || (G.auP = {}); ap.bike = !!p.model.cyc; ap.rain = G.env && G.env.rain ? 1 : 0; ap.ev = p.car && p.car.style === 'ev'; ap.rpm = rpm; ap.gear = gear; ap.load = racing ? inp.gas : (inp.rev || 0); ap.speed = Math.min(1.2, sf); ap.skid = (p.sliding || (inp.hand && p.v > 6)) ? Math.min(1, Math.abs(p.vl) / 8 + 0.3) : 0; ap.nitro = p.nitroOn; ap.siren = siren; ap.crowd = racing && G.state === 'race' ? 1 : 0; ap.mute = false;
+  const ap = G.auP || (G.auP = {}); ap.bike = !!p.model.cyc; ap.rain = G.env && G.env.rain ? 1 : 0; ap.ev = p.car && (p.car.style === 'moto_esport' || p.car.style === 'quad_elec' || !!(STYLES[p.car.style] && STYLES[p.car.style].ev)); ap.rpm = rpm; ap.gear = gear; ap.load = racing ? inp.gas : (inp.rev || 0); ap.speed = Math.min(1.2, sf); ap.skid = (p.sliding || (inp.hand && p.v > 6)) ? Math.min(1, Math.abs(p.vl) / 8 + 0.3) : 0; ap.nitro = p.nitroOn; ap.siren = siren; ap.crowd = racing && G.state === 'race' ? 1 : 0; ap.mute = false;
   AU.update(ap);
   G.shake *= Math.exp(-dt * 3); G.flash *= Math.exp(-dt * 3); G.hitFx = (G.hitFx || 0) * Math.exp(-dt * 5);
   UI.hud(dt);
@@ -9899,7 +9974,7 @@ function renderWorld(dtv) {
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
   if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
-  if (window.SJHeli) try { SJHeli.draw(); if (window.SJJets) SJJets.draw(); if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); if (window.SJBits) SJBits.draw(); } catch (e) { }
+  if (window.SJHeli) try { SJHeli.draw(); if (window.SJJets) SJJets.draw(); if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); if (window.SJBits) SJBits.draw(); if (window.SJFlag) SJFlag.draw(); } catch (e) { }
   if (window.SJCrew) try { SJCrew.draw(); } catch (e) { }
   if (window.SJFans) try { SJFans.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
@@ -10167,7 +10242,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V351';
+const GAME_VERSION = 'V352';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -15211,7 +15286,7 @@ body.final-lap #h-lap{color:#ffd24a}
   try { setTimeout(() => fetch('models/joueur_lod.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.lod = d; }).catch(() => { }), 1500); } catch (e) { }
   let forPlayer = false;
   const _dc = drawCar; drawCar = function (c, M, far) { forPlayer = !!(G.player && c === G.player && SAVE.settings.pjModel !== false); try { return _dc.apply(this, arguments); } finally { forPlayer = false; } };
-  const _dm = driverMesh; driverMesh = function (idx, pose) { if (forPlayer) { const m = SJPilot.get(pose) || (idx < 1000 && DRIVERS[idx] ? SJPilot.getAI(pose, idx) : null); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
+  const _dm = driverMesh; driverMesh = function (idx, pose) { if (pose === 'esport') pose = 'sport'; else if (pose === 'touring') pose = 'scoot'; if (forPlayer) { const m = SJPilot.get(pose) || (idx < 1000 && DRIVERS[idx] ? SJPilot.getAI(pose, idx) : null); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
 })();
 </script>
 <script>
@@ -16246,6 +16321,15 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     if (X && X.kind === 'rtg') { T.at(X.i * T.ds, A); const e = G.cam.eye; if ((A.x - e[0]) ** 2 + (A.z - e[2]) ** 2 < 260 * 260) { if (!S.box) { const mb = new MB(), RD = [0.72, 0.07, 0.07], DK = [0.08, 0.08, 0.09], YL = [0.92, 0.62, 0.06]; mb.box(0, 0, 0, 6.06, 2.6, 2.44, RD, 18); for (let u = -2.7; u <= 2.8; u += 0.45) for (const w of [-1.235, 1.235]) mb.box(u, 0.15, w, 0.18, 2.3, 0.05, V3.sc(RD, 0.8), 0); textQuads(mb, 'TUNIS CARGO', [2.55, 1.1, -1.29], [-1, 0, 0], [0, 1, 0], 0.078, [0.95, 0.94, 0.9], 0); textQuads(mb, 'TUNIS CARGO', [-2.55, 1.1, 1.29], [1, 0, 0], [0, 1, 0], 0.078, [0.95, 0.94, 0.9], 0); mb.box(0, 2.62, 0, 6.1, 0.28, 0.7, YL, 0); for (const u of [-2.6, 2.6]) for (const w of [-0.9, 0.9]) bar(mb, [u * 0.4, 2.85, w * 0.6], [u * 0.42, 5.4, w * 0.9], 0.03, DK, 4, 0.03, 4); mb.box(0, 5.3, 0, 3.2, 0.6, 8.9, DK, 4); mb.box(1.2, 4.2, 2.9, 1.3, 1.2, 1.3, YL, 0); mb.box(1.2, 4.35, 2.2, 1.1, 0.8, 0.06, [0.1, 0.16, 0.2], 3); S.box = R.upload(mb); }
         const t = (G.time || 0) * 0.32, d = Math.sin(t) * (X.D - 4.4), sw = 0.03 * Math.sin((G.time || 0) * 1.7); M4.basisTo(S.M, A.x + A.rx * d, A.y + X.H - 5.2, A.z + A.rz * d, A.tx, 0, A.tz, A.rx * sw, 1, A.rz * sw); R.draw(S.box, S.M); } }
     if (!S.d.length) return; if (!S.m) S.m = [0, 1, 2, 3].map(piece); R.setDirt(0, 0, [0, 0, 0]); R.setBrake(0); for (const q of S.d) { if (q.p) R.setPaint(q.p); const ca = Math.cos(q.a), sa = Math.sin(q.a), cb = Math.cos(q.b), sb = Math.sin(q.b); M4.basisTo(S.M, q.x, q.y, q.z, sa, 0, ca, ca * sb, cb, -sa * sb); R.draw(S.m[q.k], S.M); } } };
+})()</script>
+<script>(()=>{
+/* V352 — commissaire de l'arrivée : quand le premier entre dans les derniers mètres, un grand drapeau à damier s'agite au bord de la ligne. Aucun texte. */
+  const F = { fr: [], M: new Float32Array(16), M2: new Float32Array(16), man: null }, A = {};
+  function frame(k) { const mb = new MB(), nu = 10, nv = 7, w = 1.75, h = 1.2, ph = k / 8 * 6.28318, P = (a, b) => { const x = a / nu * w; return [x, 0.85 + b / nv * h - x * 0.06 + Math.sin(x * 2.6 - ph) * 0.05 * x, Math.sin(x * 3.4 - ph) * 0.17 * Math.min(1, x * 1.6)]; }; for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) mb.quad(P(a, b), P(a + 1, b), P(a + 1, b + 1), P(a, b + 1), (a + b) % 2 ? [0.03, 0.03, 0.035] : [0.97, 0.97, 0.96], 0); bar(mb, [0, -0.25, 0], [0, 2.15, 0], 0.02, [0.8, 0.8, 0.8], 4, 0.02, 6); return R.upload(mb); }
+  function man() { const mb = new MB(), OR = [0.95, 0.36, 0.04], NA = [0.06, 0.08, 0.16], SK = [0.62, 0.42, 0.29], WH = [0.95, 0.95, 0.93]; for (const x of [-0.1, 0.1]) { bar(mb, [x, 0.08, 0], [x, 0.9, 0], 0.07, NA, 0, 0.09, 8); mb.box(x, 0, 0.05, 0.11, 0.09, 0.27, [0.04, 0.04, 0.045], 0); } mb.append(loftSE([{ z: -0.13, yb: 0.92, yt: 1.42, w: 0.36 }, { z: 0, yb: 0.86, yt: 1.48, w: 0.46 }, { z: 0.13, yb: 0.92, yt: 1.42, w: 0.36 }], OR, 0, 3, 14)); for (const y of [1.05, 1.22]) mb.box(0, y, 0, 0.47, 0.04, 0.27, WH, 0); bar(mb, [0.2, 1.4, 0], [0.3, 1.62, 0.12], 0.055, OR, 0, 0.05, 8); bar(mb, [0.3, 1.62, 0.12], [0.3, 1.9, 0.2], 0.045, OR, 0, 0.04, 8); bar(mb, [-0.2, 1.4, 0], [-0.3, 1.12, 0.06], 0.055, OR, 0, 0.045, 8); bar(mb, [-0.3, 1.12, 0.06], [-0.26, 0.9, 0.14], 0.045, OR, 0, 0.04, 8); sphere(mb, 0.3, 1.94, 0.21, 0.05, SK, 0, -Math.PI / 2, Math.PI / 2, 8); bar(mb, [0, 1.44, 0], [0, 1.55, 0], 0.055, SK, 0, 0.055, 8); sphere(mb, 0, 1.66, 0.01, 0.115, SK, 0, -Math.PI / 2, Math.PI / 2, 12); mb.dome(0, 1.69, 0, 0.125, 0.11, 0.13, 12, 4, WH, 0); mb.box(0, 1.69, 0.14, 0.16, 0.012, 0.1, WH, 0); return R.upload(mb); }
+  window.SJFlag = { draw() { const T = G.T, p = G.player, g = G.cfg; if (!T || !p || !g || !R.detail || g.mode !== 'race' || (G.state !== 'race' && G.state !== 'finish')) return; const laps = g.laps || 1; let lead = p.progress; for (const c of G.cars) if (c.kind === 'ai' && c.progress > lead) lead = c.progress; if (lead < laps * T.L - 160) return;
+    T.at(4, A); const th = T.def.theme, sd = th === 'circuit' ? -T.inSide : 1, W = T.W || 6, d = sd * (W + 0.85), x = A.x + A.rx * d, z = A.z + A.rz * d, e = G.cam.eye; if ((x - e[0]) ** 2 + (z - e[2]) ** 2 > 220 * 220) return; const y = A.y + (th === 'city' ? 0.18 : 0), fx = -A.tx, fz = -A.tz, t = G.time || 0; M4.basisTo(F.M, x, y, z, fx, 0, fz, 0, 1, 0); R.draw(F.man || (F.man = man()), F.M);
+    const sw = Math.sin(t * 5.2) * 0.75, hx = F.M[0] * 0.3 + F.M[4] * 1.94 + F.M[8] * 0.21 + x, hy = F.M[5] * 1.94 + y, hz = F.M[2] * 0.3 + F.M[6] * 1.94 + F.M[10] * 0.21 + z; M4.basisTo(F.M2, hx, hy, hz, fx, 0, fz, fz * Math.sin(sw), Math.cos(sw), -fx * Math.sin(sw)); const k = Math.floor(t * 14) & 7; R.draw(F.fr[k] || (F.fr[k] = frame(k)), F.M2); } };
 })()</script>
 </body>
 </html>

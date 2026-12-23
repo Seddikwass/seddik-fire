@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V352 — Collection haut de gamme
+
+- Cinq carrosseries nouvelles : `spyder` (découvrable, `S.open`), `hyper_didon` (dérive), `grandgt`, `suvcoupe`, `ev_berline`. Deux motos : `esport` (électrique) et `touring`.
+- Sept modèles ajoutés (115 véhicules). Neuf modèles existants reçoivent une carrosserie conforme à leur description.
+- Capots sculptés sur les voitures modernes. Hypercars électriques : plus d'échappement ni de son thermique.
+- Côte : yachts au mouillage. Arrivée : commissaire au drapeau à damier (`SJFlag`).
+
 ## V351 — Vrais moteurs de moto, portique du port, débris
 
 - Motos : `engine()` (carter, cylindre à ailettes, collecteurs, radiateur, berceau, chaîne) ; masque d'enduro à LED ; roues de scooter ajourées.

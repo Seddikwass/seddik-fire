@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V355 — Grand désert, robes de moto et objets percutables
+
+- Désert : dunes dans le profil du terrain, buttes érodées (`addMesa`), sable et brume moins brûlés, méharistes (`T.meh`).
+- Port : conteneurs en tôle ondulée. Motos : `motoRobe` découpe la carrosserie au plan, variantes `moto_<genre>_<b-f>`.
+- Deux modèles `iap` de plus : `sj_sultan_6x6`, `sj_comete_zarzis` (dix produits au total).
+- `SJChoc` : cônes, bidons et ballots percutables ; rival « chasseur » en appel de phares.
+
 ## V354 — Pilotes vivants et vie autour de la piste
 
 - Pilotes : casque articulé (`drawDrv`, `ms.head`) qui suit les virages et les rivaux, harnais, bras levé (victoire, protestation).

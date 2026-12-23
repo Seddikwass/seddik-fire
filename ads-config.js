@@ -10,6 +10,6 @@ window.SF_ADS = {
 /* Cartes Prestige : identifiants des produits intégrés à créer dans la Play Console (achat unique, non consommable).
    Les prix se règlent uniquement dans la Play Console. */
 window.SF_SHOP = {
-  produits: { volcan: 'carte_volcan', ciel: 'carte_ciel', atlantide: 'carte_atlantide', luna: 'carte_luna', corsaires: 'carte_corsaires', mars: 'carte_mars', carthage: 'carte_carthage', neotunis: 'carte_neotunis', neige: 'carte_neige' },
+  produits: { jura: 'carte_jura', djinn: 'carte_djinn', volcan: 'carte_volcan', ciel: 'carte_ciel', atlantide: 'carte_atlantide', luna: 'carte_luna', corsaires: 'carte_corsaires', mars: 'carte_mars', carthage: 'carte_carthage', neotunis: 'carte_neotunis', neige: 'carte_neige' },
   pack: 'pack_prestige'
 };

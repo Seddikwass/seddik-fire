@@ -70,6 +70,13 @@ def gun(k,par=None):
             box((e['x']+e['w']/2,0,-(e['y']+3)),(e['w'],13,4),gm(e['c']),g,bv=.6)
             x=e['x']+3
             while x<e['x']+e['w']-3:box((x+1.5,0,-(e['y']+.3)),(3.6,14,3.4),gm(e['c']),g,bv=.6);x+=7
+        elif t=='bow':
+            x,y=e['x'],e['y'];s_=mat('acier',0x9aa4ae,.22,1)
+            for q in(-1,1):
+                P_=[Vector((x+10*math.cos(u*1.2)-62*(u**2),q*(8+118*u),-y)) for u in[i/12 for i in range(13)]]
+                for u,(a,b) in enumerate(zip(P_,P_[1:])):cyl(a,b,6.4-.32*u,6.2-.32*u,s_ if u%4 else gm('#c79a3e'),g,14);sph(b,(6.1-.32*u,)*3,s_,g,14)
+                cyl(P_[-1],P_[-1]+Vector((0,0,.1)),11,11,gm('#23262b'),g,24);cyl(P_[-1],(152,q*3,-6),1.1,1.1,mat('corde',0xe8dcc0,.6),g,8)
+            box((x+4,0,-y),(20,22,16),gm('#23262b'),g,bv=2)
         elif t=='screw':cyl((e['x'],-13.2,-e['y']),(e['x'],13.2,-e['y']),e['r'],e['r'],mat('vis',0x9aa3ad,.25,1),g,20)
         elif t=='guard':
             x,y,w,h=e['x'],e['y'],e['w'],e['h'];pt=[(x,y),(x+2,y+h-5),(x+5,y+h-1),(x+10,y+h),(x+w-8,y+h),(x+w-2,y+h-3),(x+w,y+h-9),(x+w,y)]
@@ -101,7 +108,7 @@ if __name__=='__main__':
         g=gun(k);bpy.context.view_layer.update();mn=Vector((1e9,)*3);mx=-mn
         for o in g.children_recursive:
             for v in o.bound_box:q=o.matrix_world@Vector(v);mn=Vector(map(min,mn,q));mx=Vector(map(max,mx,q))
-        T_=math.radians(float(A_[3]) if len(A_)>3 else 14);cx=(mn.x+mx.x)/2;cz=(mn.z+mx.z)/2;w_=mx.x-mn.x+16;h_=(mx.z-mn.z)*math.cos(T_)+30*math.sin(T_)+18
+        T_=math.radians(float(A_[3]) if len(A_)>3 else 14);cx=(mn.x+mx.x)/2;cz=(mn.z+mx.z)/2;w_=mx.x-mn.x+16;h_=(mx.z-mn.z)*math.cos(T_)+30*math.sin(T_)+18+(250*math.sin(T_) if k=='arc' else 0)
         PX_=900 if w_>230 else 560;sc.render.resolution_x=PX_;sc.render.resolution_y=int(PX_*h_/w_);c.ortho_scale=max(w_,h_);co.location=(cx,-900*math.cos(T_),cz+900*math.sin(T_));co.rotation_euler=(math.pi/2-T_,0,0)
         sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGBA';PF=A_[4] if len(A_)>4 else 'gun';sc.render.filepath='/tmp/%s_%s.png'%(PF,k);bpy.ops.render.render(write_still=True);print('GUNM',k,PX_/w_,cx,cz,sc.render.resolution_x,sc.render.resolution_y,mx.x)
         for o in list(g.children_recursive)+[g]:bpy.data.objects.remove(o,do_unlink=True)

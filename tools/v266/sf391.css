@@ -1,0 +1,4 @@
+/* v3.91 — essai gratuit et bandeaux */
+#sfPrB.m-jura{background:linear-gradient(90deg,transparent,rgba(70,96,20,.92) 22%,rgba(70,96,20,.92) 78%,transparent)}#sfPrB.m-djinn{background:linear-gradient(90deg,transparent,rgba(74,34,150,.92) 22%,rgba(74,34,150,.92) 78%,transparent)}
+#sfTry{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;padding:7px 14px;border-radius:999px;background:rgba(12,14,20,.86);border:1.5px solid #ffc83a;color:#fff;font:800 14px/1.2 Inter,system-ui,sans-serif;pointer-events:none}#sfTry.hot{background:#b3261e;border-color:#fff}
+#sfShop .sfTr{margin-top:8px}

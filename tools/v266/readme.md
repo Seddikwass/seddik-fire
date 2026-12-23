@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.91 — Tataouine Jurassique, Médina des Djinns, armes explosives et essai gratuit
+
+- **Deux cartes Prestige de plus** (`carte_jura`, `carte_djinn`) : *Tataouine Jurassique* (laboratoires, dinosaures, nids, ambre géant ; un T-Rex charge dans un couloir annoncé au sol) et *Médina des Djinns* (lampe géante qui exauce un vœu par partie, trésors, cristaux, trois djinns qui poursuivent ; toujours la nuit). Une tenue, un boss, des véhicules et une finition d'arme par carte.
+- **Essai gratuit de 60 secondes** sur chaque carte Prestige, une fois par jour et par carte (`tryGo`, `tryEnd`) ; il ne débloque rien et ne donne pas d'XP.
+- **Armes** : lance-grenades Vulcain-40 et arbalète à carreaux explosifs (`ex:[rayon, dégâts]`), modélisés sous Blender.
+- **Cartes gratuites** : toits 3D des cabanes, maisons en tuiles et sociétés, caisses 3D, sable moins jaune, cailloux, terre craquelée, chott en polygones de sel.
+
 ## v3.90 — Volcan de Zembra, Cité du Ciel, véhicules qui s'abîment et podium
 
 - **Deux cartes Prestige de plus** (`carte_volcan`, `carte_ciel`) : *Volcan de Zembra* (cratère, lacs de lave qui brûlent, forges, squelette de dragon, éruption) et *Cité du Ciel* (palais blancs à coupoles bleues, montgolfières, Pégase, arbres en fleurs, puits de vent qui font courir plus vite, orage céleste). Tenues Seigneur du feu et Gardien céleste, un boss, des véhicules (moto de feu, blindé de lave, tapis volant, char ailé) et une finition d'arme par carte.

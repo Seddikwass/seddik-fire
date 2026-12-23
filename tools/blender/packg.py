@@ -1,6 +1,6 @@
 import math,json,os
 from PIL import Image,ImageFilter
-T=math.radians(56);M={};im=Image.new('RGBA',(1024,1500),(0,0,0,0));x=y=rh=0
+T=math.radians(56);M={};im=Image.new('RGBA',(1024,2400),(0,0,0,0));x=y=rh=0
 for l in open('/tmp/gunm.txt'):
     _,k,s,cx,cz,W,H,mx=l.split();s,cx,cz,W,H,mx=map(float,(s,cx,cz,W,H,mx));pis=k in('m9','m1911','pm');g=(36,-66) if pis else (112,-64) if k=='uzi' else (136,-52)
     a=Image.open('/tmp/gtop_%s.png'%k);px=(g[0]-cx)*s+W/2;py=H/2-(g[1]-cz)*math.cos(T)*s;f=1.15/s  # 1.15 px par unite d'arme

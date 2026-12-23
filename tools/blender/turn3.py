@@ -2,19 +2,28 @@ import sys;sys.path.insert(0,'.')
 import bpy,numpy as np;bpy.ops.wm.read_factory_settings(use_empty=True)
 import guns3d as GG
 from lib import *
-cid,mode,N,SPP=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);gk={'Erika':'awm','Ch22':'m4','Ch24':'mp5','Ch32':'m16','Heraklios':'spas','Ch42':'aigle','Ch26':'m4','Swat':'m4','Seddik':'ak'}.get(cid,'ak')
+cid,mode,N,SPP=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);gk={'Erika':'awm','Ch22':'m4','Ch24':'mp5','Ch32':'m16','Heraklios':'spas','Ch42':'aigle','Ch26':'m4','Swat':'m4','Seddik':'ak','Punic':'spas','Neon':'m4','Snow':'awm','Corsair':'ak','Astro':'m16'}.get(cid,'ak')
 D=np.load('/tmp/chr_%s.npz'%cid);k=float(D['k'])*100
 cv=lambda a:np.stack([a[...,0],-a[...,2],a[...,1]],-1)/k   # personnage face a -Y
 V=cv(D['g' if mode=='garde' else 'w']);tri=D['tri'];zmin=V[:,2].min();V=V-np.array([0,0,zmin])
 piv=empty('piv');me=bpy.data.meshes.new('h');me.from_pydata(V.tolist(),[],tri.tolist());o=obj('h',me,None,piv,True)
 ul=me.uv_layers.new();ul.data.foreach_set('uv',D['uv'].astype(np.float32).reshape(-1))
+
+import os
+def glow(nt,b,t,ti):
+    p='/home/claude/chars/%s/glow.npz'%cid
+    if not os.path.exists(p):return
+    Z=np.load(p);t=int(t)
+    if t in Z['l'].tolist():nt.links.new(ti.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.6
+    elif t==0 and Z['g'].max()>0:
+        q=bpy.data.images.new('gl',1024,1024);x=np.zeros((1024,1024,4),np.float32);g=Z['g'][::-1];x[...,0]=g*.06;x[...,1]=g*.85;x[...,2]=g;x[...,3]=1;q.pixels.foreach_set(x.reshape(-1));q.pack();n=nt.nodes.new('ShaderNodeTexImage');n.image=q;nt.links.new(n.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.4
 used=np.unique(D['m']);mp={}
 for i,t in enumerate(used):
     im=bpy.data.images.new('t%d'%t,1024,1024);px=np.ones((1024,1024,4),np.float32);px[...,:3]=D['tex'][t][::-1]/255.;q_=px[...,:3]
     if cid=='Erika' and q_.std()<.12 and q_.mean()>.7:px[...,:3]=q_*np.array([.80,.56,.42],np.float32)
     if cid=='Survivor' and q_.std()<.05 and q_.mean()>.9:px[...,:3]=q_*np.array([.74,.66,.52],np.float32)
     im.pixels.foreach_set(px.reshape(-1));im.pack()
-    m=bpy.data.materials.new('m%d'%t);m.use_nodes=True;nt=m.node_tree;ti=nt.nodes.new('ShaderNodeTexImage');ti.image=im;b=nt.nodes['Principled BSDF'];nt.links.new(ti.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.62
+    m=bpy.data.materials.new('m%d'%t);m.use_nodes=True;nt=m.node_tree;ti=nt.nodes.new('ShaderNodeTexImage');ti.image=im;b=nt.nodes['Principled BSDF'];nt.links.new(ti.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.62;glow(nt,b,t,ti)
     bp=nt.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.35;bp.inputs['Distance'].default_value=.004;nt.links.new(ti.outputs['Color'],bp.inputs['Height']);nt.links.new(bp.outputs['Normal'],b.inputs['Normal']);me.materials.append(m);mp[t]=i
 me.polygons.foreach_set('material_index',np.array([mp[t] for t in D['m']],np.int32))
 gr=Vector(cv(D['gr' if mode=='garde' else 'wr']))-Vector((0,0,zmin));d=Vector(cv(D['gd' if mode=='garde' else 'wd'])*k).normalized()

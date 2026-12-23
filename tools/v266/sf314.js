@@ -3,7 +3,7 @@
 const hs=(x,y,k)=>{let n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(k|0,1442695041))|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295};
 const PC={key:'',cars:[],wear:[]};
 const COL=['#c0392b','#ecf0f1','#2c3e50','#7f8c8d','#2e86c1','#f4f6f7','#1e8449','#b9770e','#5b2c6f','#d5d8dc','#17202a','#a93226'];
-function scan(){const key=(MAP&&MAP.id)+':'+WS+':'+roads.length+':'+blds.length;if(PC.key===key)return;PC.key=key;PC.cars=[];PC.wear=[];let city=false;try{city=MAP.st==='ville'||mapTheme()==='city'}catch(e){}const RW=city?46:20;
+function scan(){const key=(MAP&&MAP.id)+':'+WS+':'+roads.length+':'+blds.length;if(PC.key===key)return;PC.key=key;PC.cars=[];PC.wear=[];if(MAP.bare||MAP.id==='corsaires')return;let city=false;try{city=MAP.st==='ville'||mapTheme()==='city'}catch(e){}const RW=city?46:20;
   const near=(x,y)=>{for(const b of blds){if(x>b.x-70&&x<b.x+b.w+70&&y>b.y-70&&y<b.y+b.h+70)return true}return false};
   for(const rd of roads)for(let i=0;i<rd.length-1;i++){const [x0,y0]=rd[i],[x1,y1]=rd[i+1],L=Math.hypot(x1-x0,y1-y0);if(L<80)continue;const ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,a=Math.atan2(uy,ux);
     for(let d=50;d<L-50;d+=44){const side=hs(x0+d,y0,1)<.5?1:-1,r=hs(x0+d,y0+d,2);
@@ -21,7 +21,7 @@ function car(c,night){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);const L=
   ctx.fillStyle=shade(col,.7);ctx.fillRect(L*.1,-W/2-2,3,2);ctx.fillRect(L*.1,W/2,3,2);
   ctx.fillStyle=night?'rgba(255,240,200,.9)':'rgba(255,250,230,.85)';ctx.fillRect(L/2-2,-W/2+2,2,3.5);ctx.fillRect(L/2-2,W/2-5.5,2,3.5);ctx.fillStyle='rgba(200,30,30,.85)';ctx.fillRect(-L/2,-W/2+2,2,3.5);ctx.fillRect(-L/2,W/2-5.5,2,3.5);
   ctx.restore()}
-function wear(w){ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);const s=w.s;
+function wear(w){if(MAP.snow)return;ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);const s=w.s;
   if(w.k==='patch'){ctx.fillStyle='rgba(22,22,24,.55)';ctx.beginPath();ctx.moveTo(-16*s,-7*s);ctx.lineTo(14*s,-9*s);ctx.lineTo(17*s,6*s);ctx.lineTo(-12*s,9*s);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(60,60,60,.45)';ctx.lineWidth=1;ctx.stroke()}
   else if(w.k==='oil'){const g=ctx.createRadialGradient(0,0,1,0,0,11*s);g.addColorStop(0,'rgba(10,10,14,.5)');g.addColorStop(.6,'rgba(60,40,90,.18)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,12*s,8*s,.4,0,TAU);ctx.fill()}
   else{ctx.fillStyle='rgba(30,26,22,.65)';ctx.beginPath();ctx.ellipse(0,0,7*s,5*s,.3,0,TAU);ctx.fill();ctx.fillStyle='rgba(120,110,95,.5)';ctx.beginPath();ctx.ellipse(-1.5*s,-1.2*s,4*s,2.6*s,.3,0,TAU);ctx.fill();ctx.strokeStyle='rgba(90,85,80,.5)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(0,0,8*s,.2,1.4);ctx.arc(0,0,8.5*s,3.4,4.4);ctx.stroke()}

@@ -42,11 +42,21 @@ def legcyc(ph,D,d,lift,back=False,drop=5,bob=3,w=9,over=1.12,kick=0):
         if back:z=-z
         o.append(np.array([side*w,y,z+2]));pp.append(pt if not back else pt*.4)
     legs(sp,o[0],o[1],pole=(0,0,1));addf(sp,'Hips',None) if 0 else None;feet(sp,pp[0],pp[1]);return sp
+def legside(ph,D=1.3,d=.52,lift=15):
+    """pas chasses croises vers la droite du soldat, bassin face a la cible"""
+    sp={};A=D*d*50*.62;o=[];pp=[];sp['root']=np.array([0,-8-2.5*math.cos(4*math.pi*(ph-d/2)),0.])
+    for side,of in((1,0),(-1,.5)):
+        u=(ph+of)%1
+        if u<d:q=u/d;x=-A*(1-2*q);y=FOOT_Y+max(0,(q-.75)/.25)**1.6*7;pt=22*max(0,(q-.75)/.25)**1.4
+        else:v=(u-d)/(1-d);x=A-2*A*sm(v);y=FOOT_Y+math.sin(math.pi*v**.85)*lift+7*(1-v)**3;pt=22*(1-v)**1.5
+        o.append(np.array([side*13+x,y,2+side*9+(6*math.sin(math.pi*((u-d)/(1-d)))*side if u>=d else 0)]));pp.append(pt)
+    legs(sp,o[0],o[1],pole=(0,0,1));feet(sp,pp[0],pp[1]);return sp
 def legstand(b=0,crouch=0):
     sp={'root':np.array([0,-3-crouch-.5*b,0.])};legs(sp,np.array([11,FOOT_Y,13]),np.array([-12,FOOT_Y,-12]));return sp
 A={}  # nom -> (couche, n, boucle, duree, demi-etendue(m), fonction)
 def loco(name,D,d,lift,dur,back=False,**k):A['L_'+name]=('L',20,1,dur,.78,lambda t:legcyc(t,D,d,lift,back,**k))
 loco('walk',1.25,.6,9,1.0);loco('run',1.95,.40,24,.72,kick=30,drop=7,bob=4,over=1.25);loco('sprint',2.5,.33,34,.62,kick=46,drop=8,bob=5,over=1.3);loco('walkB',1.15,.6,8,1.0,True)
+A['L_side']=('L',20,1,.8,.78,legside)
 A['L_stand']=('L',1,0,1,.78,lambda t:legstand())
 def U_idle(t):
     b=math.sin(2*math.pi*t);sp=legstand(b);upper(sp,off=(0,.7*b,0),**AIM);return sp
@@ -143,6 +153,7 @@ def lower_tris():
 if __name__=='__main__':
     Mm=H/1.8;names=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else list(A);PX_='top'
     if names==['ride']:A=B;names=list(B);PX_='rid'
+    if names==['L_side']:PX_='sid'
     out=[];meta={}
     for n in names:
         la,nf,lo,du,h,f=A[n];hs=[];gs=[];hd=[]

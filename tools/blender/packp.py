@@ -1,18 +1,23 @@
 import json,os,math
 from PIL import Image,ImageEnhance
-P={'carthage':['arena','temple','col','colb','eleph','braz','ship'],'neotunis':['nr0','nr1','nr2','hv0','hv1','drone','core'],'neige':['cr0','cr1','fir','sman','iglo','sled']}
-px=dict(col=70,colb=70,temple=62,arena=52,eleph=80,braz=70,ship=34,nr0=60,nr1=60,nr2=60,hv0=76,hv1=76,drone=60,core=70,cr0=60,cr1=60,sman=80,iglo=64,sled=90,fir=62)
-an=dict(col=(.62,1.9),colb=(.62,.6),eleph=(.55,2),braz=(.5,.8),core=(.55,1),sman=(.6,1.1),iglo=(.35,0),sled=(.15,0))
+P={'x':['x_snow','x_hbike','x_mbike','x_hcar','x_htaxi','x_hpol','x_rover'],'corsaires':['galion','epave','canon','coffre','tour','baril','tr0','tr1'],'mars':['ha0','ha1','fusee','solaire','parab','crist'],'carthage':['arena','temple','col','colb','eleph','braz','ship'],'neotunis':['nr0','nr1','nr2','hv0','hv1','drone','core'],'neige':['cr0','cr1','fir','sman','iglo','sled']}
+px=dict(**{k:130 for k in('x_snow','x_hbike','x_mbike','x_hcar','x_htaxi','x_hpol','x_rover')},galion=30,epave=42,canon=80,coffre=90,tour=56,baril=80,tr0=60,tr1=60,ha0=60,ha1=60,fusee=46,solaire=60,parab=70,crist=70,col=70,colb=70,temple=62,arena=52,eleph=80,braz=70,ship=34,nr0=60,nr1=60,nr2=60,hv0=76,hv1=76,drone=60,core=70,cr0=60,cr1=60,sman=80,iglo=64,sled=90,fir=62)
+an=dict(canon=(.45,.5),coffre=(.6,.5),tour=(.35,2),baril=(.55,.5),fusee=(.75,4),solaire=(.25,.3),parab=(.4,1.2),crist=(.5,.8),col=(.62,1.9),colb=(.62,.6),eleph=(.55,2),braz=(.5,.8),core=(.55,1),sman=(.6,1.1),iglo=(.35,0),sled=(.15,0))
 M={}
 for m,L in P.items():
     I=[]
     for n in L:
         a=Image.open('/tmp/pr/%s.png'%n).convert('RGBA');w,h=a.size;t,cz=an.get(n,(0,0));ox=w/2;oy=h/2+cz*math.sin(t)*px[n]
         b=a.getchannel('A').point(lambda v:255*(v>4)).getbbox();a=a.crop(b)
-        r,g,bb,al=a.split();im=Image.merge('RGB',(r,g,bb));im=ImageEnhance.Color(im).enhance(1.9 if m=='neotunis' else 1.2);im=ImageEnhance.Contrast(im).enhance(1.08);im.putalpha(al);I.append((n,im,ox-b[0],oy-b[1]))
+        r,g,bb,al=a.split();im=Image.merge('RGB',(r,g,bb));im=ImageEnhance.Color(im).enhance(1.9 if m=='neotunis' else 1.45 if m=='x' else 1.2);im=ImageEnhance.Contrast(im).enhance(1.08);im.putalpha(al);I.append((n,im,ox-b[0],oy-b[1]))
     I.sort(key=lambda t:-t[1].size[1]);W=2040;x=y=rh=0;S=Image.new('RGBA',(W,3000),(0,0,0,0));M[m]={}
     for n,a,ox,oy in I:
         if x+a.size[0]>W:x=0;y+=rh+2;rh=0
         S.paste(a,(x,y));M[m][n]=[x,y,a.size[0],a.size[1],round(ox,1),round(oy,1),px[n]];x+=a.size[0]+2;rh=max(rh,a.size[1])
-    S=S.crop((0,0,W,y+rh));o='assets/props/pr_%s.webp'%m;S.save(o,quality=86,method=6);print(o,S.size,os.path.getsize(o))
+    S=S.crop((0,0,W,y+rh));o='assets/props/veh_x.webp' if m=='x' else 'assets/props/pr_%s.webp'%m;S.save(o,quality=86,method=6);print(o,S.size,os.path.getsize(o))
 open('/tmp/prm.json','w').write(json.dumps(M,separators=(',',':')))
+
+d=json.load(open('/tmp/prm.json'));X=d.pop('x')
+t=open('/tmp/sf387.tpl.js',encoding='utf-8').read().replace('__META__',json.dumps(d,separators=(',',':')));open('/tmp/v266/sf387.js','w',encoding='utf-8').write(t)
+import re
+t=open('/tmp/v266/sf388.js',encoding='utf-8').read();t=re.sub(r'const XM=.*;','const XM='+json.dumps(X,separators=(',',':'))+';',t,count=1);open('/tmp/v266/sf388.js','w',encoding='utf-8').write(t)

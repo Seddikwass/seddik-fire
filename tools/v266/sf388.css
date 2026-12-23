@@ -1,0 +1,4 @@
+/* ===== v3.88 — Tenues exclusives ===== */
+#sfPick button.lk img{filter:brightness(.62) saturate(.7)}#sfPick button.lk{position:relative}#sfPick button.lk::after{content:"🔒";position:absolute;right:8px;top:8px;font-size:18px}
+#sfShop .im .hr{inset:auto 6px 0 auto;width:auto;height:74%;object-fit:contain;z-index:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}#sfShop .im em{position:absolute;left:14px;top:36px;z-index:1;font:800 12px/1.2 Inter,system-ui,sans-serif;font-style:normal;color:#fff;padding:4px 8px;border-radius:7px;background:rgba(8,10,14,.75);border:1px solid var(--pc)}#sfShop .im h3{right:38%}
+@media(max-width:620px){#sfPrM .g{grid-template-columns:1fr 1fr}#sfPrM button{height:138px}#sfPrM .t{flex-direction:column;align-items:flex-start;gap:5px}#sfPrM .t b{font-size:13px}#sfShop .im{min-height:210px}}

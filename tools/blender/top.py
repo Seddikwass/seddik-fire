@@ -2,13 +2,22 @@ import sys,json;sys.path.insert(0,'.')
 import bpy,numpy as np;bpy.ops.wm.read_factory_settings(use_empty=True)
 from lib import *
 cid,CELL,SPP=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);OUT=sys.argv[4];PF=sys.argv[6] if len(sys.argv)>6 else 'top';D=np.load('/tmp/%s_%s.npz'%(PF,cid));J=json.load(open('/tmp/%s_%s.json'%(PF,cid)));k=float(D['k'])*100;tri=D['tri'];low=D['low'];uvs=D['uv'].reshape(-1,3,2);MI=D['m'];VV=D['v']
+
+import os
+def glow(nt,b,t,ti):
+    p='/home/claude/chars/%s/glow.npz'%cid
+    if not os.path.exists(p):return
+    Z=np.load(p);t=int(t)
+    if t in Z['l'].tolist():nt.links.new(ti.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.6
+    elif t==0 and Z['g'].max()>0:
+        q=bpy.data.images.new('gl',1024,1024);x=np.zeros((1024,1024,4),np.float32);g=Z['g'][::-1];x[...,0]=g*.06;x[...,1]=g*.85;x[...,2]=g;x[...,3]=1;q.pixels.foreach_set(x.reshape(-1));q.pack();n=nt.nodes.new('ShaderNodeTexImage');n.image=q;nt.links.new(n.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.4
 used=np.unique(MI);mats=[];mp={}
 for i,t in enumerate(used):
     im=bpy.data.images.new('t%d'%t,1024,1024);px=np.ones((1024,1024,4),np.float32);px[...,:3]=D['tex'][t][::-1]/255.;q_=px[...,:3]
     if cid=='Erika' and q_.std()<.12 and q_.mean()>.7:px[...,:3]=q_*np.array([.80,.56,.42],np.float32)
     if cid=='Survivor' and q_.std()<.05 and q_.mean()>.9:px[...,:3]=q_*np.array([.74,.66,.52],np.float32)
     px[...,:3]=np.clip(px[...,:3]*1.12+.02,0,1)
-    im.pixels.foreach_set(px.reshape(-1));im.pack();m=bpy.data.materials.new('m%d'%t);m.use_nodes=True;nt=m.node_tree;ti=nt.nodes.new('ShaderNodeTexImage');ti.image=im;b=nt.nodes['Principled BSDF'];nt.links.new(ti.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.6;mats.append(m);mp[t]=i
+    im.pixels.foreach_set(px.reshape(-1));im.pack();m=bpy.data.materials.new('m%d'%t);m.use_nodes=True;nt=m.node_tree;ti=nt.nodes.new('ShaderNodeTexImage');ti.image=im;b=nt.nodes['Principled BSDF'];nt.links.new(ti.outputs['Color'],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.6;glow(nt,b,t,ti);mats.append(m);mp[t]=i
 def part(mask):
     T=tri[mask];u,inv=np.unique(T,return_inverse=True);inv=inv.reshape(-1,3);me=bpy.data.meshes.new('p');me.from_pydata(np.zeros((len(u),3)).tolist(),[],inv.tolist());o=obj('p',me,None,None,True);l=me.uv_layers.new();l.data.foreach_set('uv',uvs[mask].astype(np.float32).reshape(-1))
     for m in mats:me.materials.append(m)

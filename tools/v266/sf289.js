@@ -2,7 +2,7 @@
 {
 const AN=[];let anT=0;
 const CC=['#d98b3a','#3a3532','#e9e4da','#8c8278','#b8763c'],DC=['#a77b4f','#d8c6a6','#4d3f34','#c49a63'];
-function spawn(){if(AN.length>=7||typeof blds==='undefined'||!blds.length)return;
+function spawn(){if(MAP&&MAP.bare)return;if(AN.length>=7||typeof blds==='undefined'||!blds.length)return;
   for(let k=0;k<6;k++){const b=blds[Math.floor(Math.random()*blds.length)],cx=b.x+b.w/2,cy=b.y+b.h/2,d=Math.hypot(cx-cam.x,cy-cam.y);if(d<350||d>1100)continue;
     const side=Math.floor(Math.random()*4),x=side===0?b.x-16:side===1?b.x+b.w+16:b.x+Math.random()*b.w,y=side<2?b.y+Math.random()*b.h:side===2?b.y-16:b.y+b.h+16;
     if(isWater(x,y)||bldAt(x,y))continue;const dog=Math.random()<.35;
@@ -26,7 +26,7 @@ function draw(a){const run=a.sp>100,step=Math.sin(a.ph)*(a.sp>0?1:0),s=a.dog?1.7
   ctx.restore()}
 function ground(){if(LOWD||game.mode!=='play'&&game.mode!=='paused')return;if(game.mode==='play')upd(Math.min(.1,Math.max(0,TIME-(AN._t||TIME))));AN._t=TIME;for(const a of AN)if(vis(a.x,a.y,30))draw(a)}
 /* mouettes qui tournent au-dessus des bateaux de pêche */
-function gulls(){if(!Q.hi||LOWD||game.mode==='lobby'||typeof coastX!=='function')return;
+function gulls(){if(MAP&&MAP.bare)return;if(!Q.hi||LOWD||game.mode==='lobby'||typeof coastX!=='function')return;
   for(let i=0;i<4;i++){const yy=430+i*820+Math.sin(TIME*.16+i*1.7)*18,xx=coastX(yy)+125+(i%2)*105+Math.sin(TIME*.11+i)*13;if(!vis(xx,yy,160))continue;
     for(let j=0;j<3;j++){const R=55+j*22,a=TIME*(.5+j*.12)*(j%2?-1:1)+j*2.1+i,x=xx+Math.cos(a)*R,y=yy-20+Math.sin(a)*R*.7,z=60+j*15,h=a+(j%2?-1:1)*Math.PI/2,fl=Math.sin(TIME*7+j*3+i);
       ctx.fillStyle='rgba(0,30,40,.14)';ctx.beginPath();ctx.ellipse(x+z*.3,y+z*.45,6,2.4,h,0,TAU);ctx.fill();

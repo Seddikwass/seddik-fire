@@ -15,7 +15,7 @@ function person(p){const sw=Math.sin(p.ph)*(p.run?5:3);ctx.save();ctx.translate(
   if(p.bag){ctx.fillStyle='#8e6e4e';ctx.fillRect(-2,-11,6,4)}
   ctx.fillStyle=p.scarf?p.scarf:p.skin;ctx.beginPath();ctx.arc(1,0,3.9,0,TAU);ctx.fill();if(!p.scarf){ctx.fillStyle=p.hair;ctx.beginPath();ctx.arc(.2,0,3.4,Math.PI*.55,Math.PI*1.45);ctx.fill()}
   ctx.restore()}
-function civilians(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)return;try{city=MAP.st==='ville'||mapTheme()==='city'}catch(e){city=false}RW=city?46:20;const night=stats.tod==='night',max=night?3:(MOBF?7:10),dt=clamp(TIME-(CV.lt||TIME),0,.1);CV.lt=TIME;
+function civilians(){if(MAP&&MAP.bare)return;if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)return;try{city=MAP.st==='ville'||mapTheme()==='city'}catch(e){city=false}RW=city?46:20;const night=stats.tod==='night',max=night?3:(MOBF?7:10),dt=clamp(TIME-(CV.lt||TIME),0,.1);CV.lt=TIME;
   if(game.mode==='play'&&!player.inPlane&&CV.list.length<max&&Math.random()<.05){const s=spawnPt();if(s){const k=Math.floor(Math.random()*CLOTH.length);CV.list.push({x:s.x,y:s.y,a:s.a,ph:Math.random()*6,c:CLOTH[k],hair:HAIR[k%HAIR.length],skin:['#e0b48f','#c68e64','#a8754f','#f0cba8'][k%4],scarf:Math.random()<.3?['#f8f9f9','#1b2631','#922b21','#d4ac0d'][k%4]:null,bag:Math.random()<.25,run:0,sp:22+Math.random()*10,stop:0,t:0})}}
   let src=null;for(const e of ents){if(e.alive&&e.firedT>1.15){src=e;break}}const boom=fxBooms.find(b=>matchT-b.t<1);
   for(let i=CV.list.length-1;i>=0;i--){const p=CV.list[i];p.t+=dt;if(game.mode==='play'){

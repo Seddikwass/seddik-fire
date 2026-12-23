@@ -9,7 +9,7 @@ function grid(){try{if(typeof ground==='undefined'||!ground||!ground.width)retur
 /* v3.74 : pas d'herbe sur les routes, places pavées et bâtiments (résultat mémorisé) */
 let OKM=null,okr=null;function okT(cx,cy,t,x,y){if(!OKM||okr!==GR){OKM=new Uint8Array(GN*GN*3);okr=GR}const i=(cy*GN+cx)*3+t;let v=OKM[i];if(!v){v=1;if(nearRoad(x,y,mapTheme()==='city'?88:46)||bldAt(x,y))v=2;else for(const p of PAVED)if(x>p.x-6&&y>p.y-6&&x<p.x+p.w+6&&y<p.y+p.h+6){v=2;break}OKM[i]=v}return v===1}
 function sh(c,k){return 'rgb('+Math.min(255,((c>>16)&255)*k|0)+','+Math.min(255,((c>>8)&255)*k|0)+','+Math.min(255,(c&255)*k|0)+')'}
-function grass(){if(MAP.snow||!Q.hi||reduceMotion||game.mode!=='play'||!player||player.inPlane||!V)return;const g=grid();if(!g)return;
+function grass(){if(MAP.snow||MAP.bare||!Q.hi||reduceMotion||game.mode!=='play'||!player||player.inPlane||!V)return;const g=grid();if(!g)return;
   const near=[];for(const e of ents)if(e.alive&&!e.inPlane&&!(e.air>0)&&!e.veh&&e.x>V.x0-40&&e.x<V.x1+40&&e.y>V.y0-40&&e.y<V.y1+40)near.push(e);
   const cx0=Math.max(0,Math.floor(V.x0/G)),cy0=Math.max(0,Math.floor(V.y0/G)),cx1=Math.min(GN-1,Math.ceil(V.x1/G)),cy1=Math.min(GN-1,Math.ceil(V.y1/G));
   if((cx1-cx0)*(cy1-cy0)>1400)return;

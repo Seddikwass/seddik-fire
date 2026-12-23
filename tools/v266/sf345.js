@@ -10,7 +10,7 @@ const sunk=()=>{if(game.mode!=='play')return;if(typeof SFN!=='undefined'&&SFN){S
 try{QLV.high.dpr=2;QLV.ultra.dpr=3;if(Q&&Q.lv==='high'){Q.dpr=2;resize()}else if(Q&&Q.lv==='ultra'){Q.dpr=3;resize()}}catch(e){}
 const hh=(a,b)=>{let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
 const RD={key:'',list:[]};
-function build(){const k=(MAP&&MAP.id)+':'+(roads?roads.length:0);if(RD.key===k)return;RD.key=k;RD.list=[];if(!roads)return;const city=MAP.gen==='city'||MAP.id==='ville';const hw=city?40:15;
+function build(){const k=(MAP&&MAP.id)+':'+(roads?roads.length:0);if(RD.key===k)return;RD.key=k;RD.list=[];if(MAP.snow||MAP.bare)return;if(!roads)return;const city=MAP.gen==='city'||MAP.id==='ville';const hw=city?40:15;
   for(const r of roads)for(let i=1;i<r.length;i++){const[ax,ay]=r[i-1],[bx,by]=r[i],L=Math.hypot(bx-ax,by-ay);if(L<30)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;
     for(let d=25;d<L-20;d+=55){const q=hh(ax+d|0,ay+d|0);if(q>.55)continue;const o=(hh(ay|0,(ax+d)|0)-.5)*2*hw*.75,x=ax+ux*d-uy*o,y=ay+uy*d+ux*o;if(isWater(x,y)||bldAt(x,y))continue;
       const t=q<.18?'crack':q<.3?'patch':q<.42?'oil':'skid';RD.list.push({x,y,a:Math.atan2(uy,ux),t,q,s:.7+hh(i,d|0)*.8})}}}

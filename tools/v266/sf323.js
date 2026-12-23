@@ -30,7 +30,7 @@ function cat(c,night){const s=c.sz;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(
   function ears(x,y,r){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.fillStyle=D;ctx.beginPath();ctx.moveTo(-.5,-2.2);ctx.lineTo(-2.6,-4);ctx.lineTo(1.4,-3);ctx.closePath();ctx.moveTo(-.5,2.2);ctx.lineTo(-2.6,4);ctx.lineTo(1.4,3);ctx.closePath();ctx.fill();ctx.restore()}
   function stripes(x,y,r,p){if(p===1){ctx.strokeStyle=D;ctx.globalAlpha=.55;ctx.lineWidth=1;ctx.beginPath();for(let i=-2;i<=2;i++){ctx.moveTo(x+i*r*.35,y-r*.75);ctx.quadraticCurveTo(x+i*r*.35+1,y,x+i*r*.35,y+r*.75)}ctx.stroke();ctx.globalAlpha=1}
     else if(p===2){ctx.fillStyle=D;ctx.beginPath();ctx.arc(x-r*.3,y-r*.3,r*.45,0,TAU);ctx.fill();ctx.fillStyle='#2a2a2e';ctx.beginPath();ctx.arc(x+r*.35,y+r*.25,r*.35,0,TAU);ctx.fill()}}}
-function cats(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)return;build();const dt=clamp(TIME-(CT.lt||TIME),0,.1);CT.lt=TIME;const night=stats.tod==='night';
+function cats(){if(MAP&&MAP.bare)return;if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)return;build();const dt=clamp(TIME-(CT.lt||TIME),0,.1);CT.lt=TIME;const night=stats.tod==='night';
   let src=null;for(const e of ents){if(e.alive&&e.firedT>1.15){src=e;break}}const boom=fxBooms.find(b=>matchT-b.t<1);const th=src||boom;
   for(const c of CT.list){if(c.gone){if(TIME>c.gone&&!vis(c.hx,c.hy,40)){c.gone=0;c.run=0;c.x=c.hx;c.y=c.hy;c.a=c.ha}else continue}
     const near=vis(c.x,c.y,60);if(!near&&!c.run)continue;

@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v3.88 — Cinq cartes Prestige, tenues exclusives, boss et véhicules de chaque monde
+
+- Deux nouvelles cartes : Île des Corsaires (`corsaires`, produit `carte_corsaires`) et Mars · Base Carthage (`mars`, produit `carte_mars`). Décors : `tools/blender/prest2.py`.
+- Une tenue 3D exclusive par carte (`tools/blender/skins.py`), avec une finition d'arme assortie.
+- Un boss par carte, dans sa tenue ; véhicules propres à chaque monde : motoneige, moto volante, voitures volantes, rover.
+- Mouvement : vrais pas de côté (`L_side`) pour tous les soldats ; le bassin reste face à la cible.
+- Produits à créer dans la Play Console : `carte_corsaires`, `carte_mars`, `carte_carthage`, `carte_neotunis`, `carte_neige`, `pack_prestige`.
+
 ## v3.87 — Cartes Prestige et boutique Google Play
 
 - Trois cartes payantes : Carthage impériale (`carthage`), Néo-Tunis 2126 (`neotunis`), Aïn Draham · Hiver blanc (`neige`). Décors Blender : `tools/blender/prest.py` et `packp.py`.

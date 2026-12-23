@@ -6,11 +6,11 @@ def grade(a):
 def outl(a):
     a=grade(a)
     al=a.getchannel('A');o=Image.new('RGBA',a.size,(16,12,8,0));o.putalpha(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)).point(lambda v:int(v*.62)));o.alpha_composite(a);return o
-for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42'.split():
+for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro'.split():
     L=c.lower()
     if not os.path.exists('/tmp/tp/%s.ok'%c):continue
-    if os.path.exists(A+L+'_a.json') and os.path.getmtime(A+L+'_a.json')>os.path.getmtime('/tmp/tp/%s.ok'%c):continue
-    J=json.load(open('/tmp/top_%s.json'%c));N=sum(a['n'] for a in J.values());K=10;per=190;S=[Image.new('RGBA',(K*C,min(per,N-s*per+K-1)//K*C),(0,0,0,0)) for s in range((N+per-1)//per)];i=0;M={}
+    if os.path.exists(A+L+'_a.json') and os.path.getmtime(A+L+'_a.json')>os.path.getmtime('/tmp/tp/%s.ok'%c) and '"L_side"' in open(A+L+'_a.json').read():continue
+    J=json.load(open('/tmp/top_%s.json'%c));J.update(json.load(open('/tmp/sid_%s.json'%c)) if 'L_side' not in J else {});N=sum(a['n'] for a in J.values());K=10;per=190;S=[Image.new('RGBA',(K*C,min(per,N-s*per+K-1)//K*C),(0,0,0,0)) for s in range((N+per-1)//per)];i=0;M={}
     for n,a in J.items():
         a['i']=i;a['half']=round(a['half'],1);a['dur']=round(a['dur'],3);M[n]={k:v for k,v in a.items() if v is not None}
         for f in range(a['n']):s,q=divmod(i,per);S[s].paste(outl(Image.open('/tmp/tp/%s_%s_%02d.png'%(c,n,f))),((q%K)*C,(q//K)*C));i+=1

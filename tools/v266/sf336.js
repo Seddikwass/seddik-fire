@@ -7,7 +7,7 @@ function spot(k){for(let t=0;t<12;t++){const a=Math.random()*TAU,r=300+Math.rand
     if(k==='liz'){let best=null;for(const s of solids)if(s.k==='rock'&&Math.hypot(s.x-x,s.y-y)<160){best=[s.x+(s.w||20)*(Math.random()-.5)*.6,s.y+(s.h||20)*(Math.random()-.5)*.6];break}
       if(!best){const b=bldAt(x+30,y)||bldAt(x-30,y)||bldAt(x,y+30);if(b)best=[clamp(x,b.x-4,b.x+b.w+4),clamp(y,b.y-4,b.y+b.h+4)]}if(!best)continue;if(isWater(best[0],best[1])||bldAt(best[0],best[1]))continue;return best}
     if(!(desert()||sandy(x,y)))continue;return[x,y]}return null}
-function spawn(){if(game.mode!=='play'||TIME<spT)return;spT=TIME+6;const cnt={fen:0,sco:0,liz:0};for(const c of CR)cnt[c.k]++;const night=stats.tod==='night';
+function spawn(){if(MAP&&MAP.bare)return;if(game.mode!=='play'||TIME<spT)return;spT=TIME+6;const cnt={fen:0,sco:0,liz:0};for(const c of CR)cnt[c.k]++;const night=stats.tod==='night';
   const want={fen:desert()?1:0,sco:desert()?1:0,liz:night?0:1};
   for(const k of['fen','sco','liz'])if(cnt[k]<want[k]){const p=spot(k);if(p)CR.push({k,x:p[0],y:p[1],a:Math.random()*TAU,st:0,t:TIME+1+Math.random()*3,sp:0,ph:Math.random()*6,run:0})}}
 function upd(dt){if(game.mode!=='play')return;let shot=null;for(const e of ents)if(e.alive&&e.firedT>1.12){shot=e;break}
@@ -38,7 +38,7 @@ function liz(c){const m=c.sp>0,pu=m?0:Math.max(0,Math.sin(TIME*4+c.ph))*.25;ctx.
   ctx.fillStyle='rgba(60,50,30,.5)';for(let i=-2;i<3;i++){ctx.beginPath();ctx.arc(i*1.3,0,.45,0,TAU);ctx.fill()}ctx.restore()}
 function crit(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;const night=stats.tod==='night';for(const c of CR){if(!vis(c.x,c.y,20))continue;if(c.k==='fen')fen(c,night);else if(c.k==='sco')sco(c);else liz(c)}}
 /* ---------- vautours ---------- */
-function vult(){if(LOWD||stats.tod==='night'||(game.mode!=='play'&&game.mode!=='paused'))return;const sites=[];for(const k of corpses){const age=matchT-k.t;if(age<14)continue;if(sites.some(s=>Math.hypot(s.x-k.x,s.y-k.y)<220))continue;if(!vis(k.x,k.y,400))continue;sites.push(k);if(sites.length>=3)break}
+function vult(){if(MAP&&MAP.bare)return;if(LOWD||stats.tod==='night'||(game.mode!=='play'&&game.mode!=='paused'))return;const sites=[];for(const k of corpses){const age=matchT-k.t;if(age<14)continue;if(sites.some(s=>Math.hypot(s.x-k.x,s.y-k.y)<220))continue;if(!vis(k.x,k.y,400))continue;sites.push(k);if(sites.length>=3)break}
   for(const s of sites){const age=matchT-s.t,n=Math.min(3,1+(age/25|0));for(let i=0;i<n;i++){const r=70+i*24,sp=.35+i*.07,a=TIME*sp*(i%2?-1:1)+i*2.1+s.x*.01,z=130+i*25,wx=s.x+Math.cos(a)*r,wy=s.y+Math.sin(a)*r*.8;
       if(vis(wx+40,wy+50,40)){ctx.save();ctx.translate(wx+z*.3,wy+z*.38);ctx.rotate(a+(i%2?-1:1)*Math.PI/2);ctx.fillStyle='rgba(0,0,0,.14)';bird(1.05,0);ctx.restore()}
       const sc=1+PK*z,x=cam.x+(wx-cam.x)*sc,y=cam.y+(wy-cam.y)*sc+PTY*z;if(!vis(x,y,40))continue;ctx.save();ctx.translate(x,y);ctx.rotate(a+(i%2?-1:1)*Math.PI/2);ctx.scale(sc,sc);bird(1,Math.sin(TIME*2+i)*.06,true);ctx.restore()}}

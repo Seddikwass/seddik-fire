@@ -11,7 +11,7 @@ function build(){const k=(MAP&&MAP.id)+':'+blds.length;if(SM.key===k)return;SM.k
         SM.tab.push({x,y,h});SM.src.push({x:x+2,y:y-2,z:14,h:h+7,kind:'tab'});break}}}}
 function wind(){const st=wet();return{a:.55+Math.sin(TIME*.05)*.35,s:st?2.2:1,rise:st?.45:1}}
 /* four à pain en terre cuite, au sol */
-function tabouna(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;build();const night=stats.tod==='night'||(SUNK||0)>.7;
+function tabouna(){if(MAP&&MAP.bare)return;if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;build();const night=stats.tod==='night'||(SUNK||0)>.7;
   for(const t of SM.tab){if(!vis(t.x,t.y,40))continue;ctx.save();ctx.translate(t.x,t.y);
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(4,5,15,13,0,0,TAU);ctx.fill();
     ctx.fillStyle='rgba(60,45,30,.25)';ctx.beginPath();ctx.arc(0,0,19,0,TAU);ctx.fill();

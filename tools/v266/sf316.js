@@ -27,7 +27,7 @@ function drawScooter(c){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);ctx.fi
   ctx.strokeStyle='#555';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(8,-6);ctx.lineTo(8,6);ctx.stroke();}
   ctx.fillStyle='#3a3f47';ctx.beginPath();ctx.ellipse(-2,0,5,6.5,0,0,TAU);ctx.fill();ctx.strokeStyle='#3a3f47';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(7,-5.5);ctx.moveTo(0,5);ctx.lineTo(7,5.5);ctx.stroke();
   ctx.fillStyle=['#e74c3c','#f1c40f','#ecf0f1','#2e86c1'][(c.x|0)%4];ctx.beginPath();ctx.arc(0,0,3.6,0,TAU);ctx.fill();ctx.fillStyle='rgba(30,40,50,.8)';ctx.fillRect(2.2,-2,1.4,4);ctx.restore()}
-function traffic(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)return;try{city=MAP.st==='ville'||mapTheme()==='city'}catch(e){city=false}const lane=city?24:9,dt=clamp(TIME-(TF.lt||TIME),0,.1);TF.lt=TIME;const max=stats.tod==='night'?3:(MOBF?4:6);
+function traffic(){if(MAP&&(MAP.bare||MAP.id==='corsaires'))return;if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||!player)return;try{city=MAP.st==='ville'||mapTheme()==='city'}catch(e){city=false}const lane=city?24:9,dt=clamp(TIME-(TF.lt||TIME),0,.1);TF.lt=TIME;const max=stats.tod==='night'?3:(MOBF?4:6);
   if(game.mode==='play'&&!player.inPlane&&TF.list.length<max&&Math.random()<.03){const s=spawn();if(s)TF.list.push(s)}
   let th=null;for(const e of ents){if(e.alive&&e.firedT>1.15){th=e;break}}if(!th)th=fxBooms.find(b=>matchT-b.t<1)||null;
   for(let i=TF.list.length-1;i>=0;i--){const c=TF.list[i];c.t+=dt;const rd=roads[c.ri];if(!rd){TF.list.splice(i,1);continue}

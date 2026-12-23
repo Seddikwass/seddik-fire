@@ -1,0 +1,94 @@
+# Tenues exclusives des cartes Prestige (maillage SWAT de l'utilisateur, tissus et equipements refaits)
+import sys,math,pickle,os,numpy as np
+from PIL import Image,ImageFilter
+D='/home/claude/chars/';cid=sys.argv[1]
+R=pickle.load(open(D+'Swat/rig.pkl','rb'));T=np.load(D+'Swat/tex.npy').copy();rs=np.random.RandomState(len(cid)*7)
+nm=[R['name'][b] for b in R['order']];BN=lambda n:nm.index(n)
+def noise(n,o=4):
+    a=np.zeros((1024,1024));w=1;t=0
+    for k in range(o):
+        g=Image.fromarray((rs.rand(n*2**k,n*2**k)*255).astype(np.uint8)).resize((1024,1024),Image.BICUBIC);a+=w*np.asarray(g)/255.;t+=w;w*=.5
+    return a/t
+hx=lambda h:np.array([h>>16&255,h>>8&255,h&255],np.float32)
+C=dict(
+ Punic=dict(cam=[0xa8231c,0x8c1a16,0x74130f,0xc23a2a,0x5c0e0c],gear=[2.5,1.75,.85],add=[34,20,2],mix=.55),
+ Neon=dict(cam=[0x1a2030,0x151a28,0x10141f,0x262f45,0x0b0e16],gear=[.62,.68,.95],add=[4,6,14],mix=.7,glow=1),
+ Snow=dict(cam=[0xe8eef4,0xd3dde8,0xaebccb,0xf8fbff,0x8495a8],gear=[2.05,2.1,2.15],add=[46,52,60],mix=.8),
+ Corsair=dict(cam=[0x2c5670,0x244a62,0x1c3a50,0xe8dcc0,0x162c3e],gear=[2.1,1.4,.72],add=[26,12,2],mix=.6),
+ Astro=dict(cam=[0xf0f1f2,0xe2e5e8,0xd3d8dd,0xffffff,0xe8762a],gear=[2.2,2.25,2.3],add=[50,52,56],mix=.75))[cid]
+t=T[0].astype(np.float32);r,g,b=t[...,0],t[...,1],t[...,2];blue=np.clip((b-r-14)/22.,0,1);blue=np.asarray(Image.fromarray((blue*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)))/255.
+lum=(r*.3+g*.55+b*.15)/118.;P=[hx(c) for c in C['cam']];n1,n2,n3=noise(9),noise(12),noise(16);q=lambda n,p:n>np.quantile(n,p)
+base=np.zeros((1024,1024,3),np.float32)+P[0]
+if cid=='Corsair':
+    yy=np.arange(1024)[:,None]*np.ones((1,1024));base[(yy//22)%2==1]=P[3];base[540:]=P[1];base[540:][q(n1,.8)[540:]]=P[2]
+elif cid=='Astro':
+    base[q(n1,.7)]=P[1];base[q(n2,.86)]=P[2]
+    for y in(560,700,860):base[y:y+26]=P[4]
+elif cid=='Punic':
+    base[q(n1,.6)]=P[1];base[q(n2,.8)]=P[2];yy=np.arange(1024)
+    for y in range(0,1024,96):base[y:y+7]=hx(0xe0ac3c)
+else:
+    base[q(n1,.56)]=P[1];base[q(n2,.68)]=P[2];base[q(n3,.84)]=P[3];base[q(n1*.5+n3*.5,.93)]=P[4]
+base=np.asarray(Image.fromarray(base.astype(np.uint8)).filter(ImageFilter.GaussianBlur(.8))).astype(np.float32)
+cam=base*np.clip(C['mix']+(1-C['mix'])*lum*1.35,0,1.7)[...,None]*np.clip(.45+.62*lum,.3,1.25)[...,None]*1.1;k=blue[...,None]
+dark=t*np.array(C['gear'],np.float32)+np.array(C['add'],np.float32);dark[:,:]=np.minimum(dark,250)
+sk=((r>120)&(r-b>25))[...,None]  # peau conservee
+T[0]=np.clip(np.where(sk,t*1.05,cam*k+dark*(1-k)),0,255).astype(np.uint8);T[0][240:355,770:815]=np.median(T[0][240:355,735:765].reshape(-1,3),0)
+glow=np.zeros((1024,1024),np.float32)
+if C.get('glow'):
+    for i in range(0,1024,56):
+        s=rs.rand(1024//32)>.42;m=np.repeat(s,32)
+        glow[i:i+4,:]=np.maximum(glow[i:i+4,:],m[None]);glow[:,i:i+4]=np.maximum(glow[:,i:i+4],np.repeat(rs.rand(32)>.5,32)[:,None])
+    glow*=(blue>.6)
+TX=[]
+def solid(c,v=.25,n=40):
+    a=np.zeros((1024,1024,3),np.float32)+hx(c);a*=(1-v/2+v*noise(n,3))[...,None];TX.append(np.clip(a,0,255).astype(np.uint8));return len(T)+len(TX)-1
+GLOWS=[]
+def lamp(c):
+    i=solid(c,0);GLOWS.append(i);return i
+V=[R['V']];UV=[np.asarray(R['UV'])];NR=[np.asarray(R['NRM'])];cp=[np.asarray(R['tri_cp'])];uvi=[np.asarray(R['UVI'])];ni=[np.asarray(R['NI'])];tm=[np.asarray(R['tri_m'])];W=[R['W']];I=[R['I']];nv,nu,nn=len(V[0]),len(UV[0]),len(NR[0])
+def blob(c,h,m,e=.28,n=16,bone='Spine2',rx=0,rz=0):
+    global nv,nu,nn
+    PP=[];Q=[];U=[];sg=lambda a,p:np.sign(a)*abs(a)**p;cr,sr=math.cos(rx),math.sin(rx);cz,sz=math.cos(rz),math.sin(rz);M=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[1,0,0],[0,cr,-sr],[0,sr,cr]])
+    for i in range(n+1):
+        for j in range(2*n+1):
+            v=-math.pi/2+math.pi*i/n;u=-math.pi+math.pi*j/n;p=np.array([sg(math.cos(v),e)*sg(math.cos(u),e),sg(math.sin(v),e),sg(math.cos(v),e)*sg(math.sin(u),e)]);w=np.array([sg(math.cos(v),2-e)*sg(math.cos(u),2-e),sg(math.sin(v),2-e),sg(math.cos(v),2-e)*sg(math.sin(u),2-e)])/np.array(h);w/=np.linalg.norm(w)+1e-9
+            U.append([p[0]*.5+.5,p[2]*.5+.5]);PP.append(M@(p*np.array(h))+np.array(c));Q.append(M@w)
+    F=[]
+    for i in range(n):
+        for j in range(2*n):a=i*(2*n+1)+j;F+=[[a,a+2*n+1,a+1],[a+1,a+2*n+1,a+2*n+2]]
+    F=np.array(F);V.append(np.array(PP));NR.append(np.array(Q));UV.append(np.array(U));cp.append(F+nv);uvi.append(F+nu);ni.append(F+nn);tm.append(np.full(len(F),m));w=np.zeros((len(PP),4));w[:,0]=1;W.append(w);I.append(np.full((len(PP),4),BN(bone)));nv+=len(PP);nu+=len(PP);nn+=len(PP)
+H='Head';LA,RA='LeftArm','RightArm'
+if cid=='Punic':
+    gd=solid(0xd8a238,.35);rd=solid(0xb01a1c,.4,14);dr=solid(0x6e1012,.3);br=solid(0x8a5a24,.4)
+    blob((0,173,-2),(14,10,16.5),gd,.9,bone=H);blob((0,185.5,-3),(2.4,6.5,18.5),rd,.55,bone=H);blob((0,180,-3),(3.1,3.4,17),dr,.5,bone=H);blob((0,165,12.5),(12.5,2,3),gd,.6,bone=H)
+    blob((0,123,-38),(23,1.3,27),rd,.3,rx=-.95);blob((0,147,-15),(20,3.4,7),dr,.6);blob((0,128,-19),(17,1.5,17),gd,.95,rx=-1.15);blob((0,129,-20.5),(5,1.5,5),rd,.95,rx=-1.15)
+    for s,bn in((1,LA),(-1,RA)):blob((s*20,149,-3),(8.5,4.5,9.5),gd,.85,bone=bn);blob((s*24,146,-3),(8,3.6,8.6),br,.85,bone=bn)
+if cid=='Neon':
+    bk=solid(0x141a26,.2);cy=lamp(0x18e4ff);mg=lamp(0xff2bd0);gy=solid(0x39455a,.2)
+    blob((0,172,-2),(13.6,11.5,16.2),bk,.75,bone=H);blob((0,167,9.5),(11.2,3.2,6),cy,.5,bone=H);blob((0,183,-4),(1.2,1.6,12),cy,.4,bone=H);
+    for s in(1,-1):blob((s*9,178.5,-5),(1.0,1.4,9),mg,.4,bone=H)
+    blob((0,127,-22),(13,18,7),bk,.32);blob((0,142,-25),(8.6,4.2,8.6),gy,.9);blob((0,145.6,-25),(5.6,1.6,5.6),cy,.9)
+    for s,bn in((1,LA),(-1,RA)):blob((s*11,128,-28),(1.2,13,1.8),mg if s>0 else cy,.3);blob((s*20.5,149,-3),(8.5,4.2,9),gy,.55,bone=bn);blob((s*20.5,153,-3),(1.3,1.0,8),cy,.35,bone=bn);blob((s*34,147.5,-4),(1.2,2.6,4.6),cy,.4,bone=bn)
+if cid=='Snow':
+    w_=solid(0xeef3f8,.12);bl=solid(0x9fb2c6,.2);orr=solid(0xf07a1c,.2);br=solid(0x8a5e34,.4);dk=solid(0x2a323c,.2)
+    blob((0,172,-3),(14.4,12,17),w_,.85,bone=H);blob((0,168,10.5),(11.5,3.8,5),orr,.55,bone=H);blob((0,168,-1),(14.8,1.7,17.2),dk,.8,bone=H)
+    blob((0,125,-22),(14,19,7.5),w_,.3);blob((0,110,-30),(9.5,8,3),bl);blob((0,151,-22),(18,5.8,5.8),bl,.6)
+    for s in(1,-1):blob((s*6.6,138,-32),(5.2,1.1,14),br,.8,rx=-.75);blob((s*6.6,138.6,-32),(3.6,1.1,11.5),dk,.8,rx=-.75)
+    for s,bn in((1,LA),(-1,RA)):blob((s*20.5,148.5,-3),(8.2,4,9),w_,.7,bone=bn)
+if cid=='Corsair':
+    rd=solid(0xb3202a,.35,14);gd=solid(0xe0ac3c,.3);st=solid(0xc4ccd4,.2);br=solid(0x5e3a1c,.4);wh=solid(0xefe6d0,.3)
+    blob((0,173.5,-3),(14.6,8.2,17.2),rd,.8,bone=H);blob((0,179.5,-4),(12.6,6.4,14.6),wh,.9,bone=H);blob((0,176,13.6),(2.6,3.2,2),gd,.9,bone=H);blob((2,184,10),(1.6,6,2.6),rd,.8,bone=H,rx=-.5)
+    for q_ in(-1,1):blob((q_*3.5,150,-19),(2.2,10,1.2),rd,.6,rx=-.5)
+    blob((0,122,-30),(19,1.3,18),rd,.35,rx=-1.05);blob((2,135,-24),(3.0,1.0,25),st,.5,rx=-.55,rz=.5);blob((-6,150,-10),(5.5,1.4,3),gd,.6,rz=.5)
+    for s,bn in((1,LA),(-1,RA)):blob((s*20,149,-3),(8.4,3.8,9),gd if s>0 else br,.85,bone=bn)
+    blob((0,104,1),(18.5,4.2,13.5),rd,.9,bone='Spine')
+if cid=='Astro':
+    w_=solid(0xf2f3f5,.1);orr=solid(0xe8762a,.15);gd=solid(0xf2b63c,.15);gy=solid(0x6c7682,.2);cy=lamp(0x40d8ff)
+    blob((0,169,-1),(17.5,16,18.5),w_,.95,bone=H);blob((0,170,7),(13.4,10,13.4),gd,.9,bone=H);
+    for s in(1,-1):blob((s*17,170,-2),(2.4,4,4),orr,.7,bone=H);blob((s*8,184,4),(1.8,1.6,3),cy,.6,bone=H)
+    blob((0,126,-24),(16,22,9.5),w_,.35);blob((0,150,-24),(12,3.4,8),gy,.5);blob((0,147.5,-31),(3.4,3,3.4),cy,.8)
+    for s,bn in((1,LA),(-1,RA)):blob((s*11,126,-31),(4.2,19,4.2),orr,.6);blob((s*21,148.5,-3),(9.4,5.4,10.5),w_,.85,bone=bn);blob((s*29,148.5,-3),(2.2,5.9,9.6),orr,.8,bone=bn)
+os.makedirs(D+cid,exist_ok=True)
+R.update(V=np.concatenate(V),NRM=np.concatenate(NR),UV=np.concatenate(UV),tri_cp=np.concatenate(cp),UVI=np.concatenate(uvi),NI=np.concatenate(ni),tri_m=np.concatenate(tm),W=np.concatenate(W),I=np.concatenate(I).astype(R['I'].dtype))
+pickle.dump(R,open(D+cid+'/rig.pkl','wb'));np.save(D+cid+'/tex.npy',np.concatenate([T,np.stack(TX)]));np.savez(D+cid+'/glow.npz',g=glow,l=np.array(GLOWS,int));print(cid,len(TX))

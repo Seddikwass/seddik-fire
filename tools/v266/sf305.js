@@ -1,7 +1,7 @@
 /* ===== v3.05 — Caravanes et buissons roulants au Sahara, néons de la ville la nuit, flamme de série au lobby ===== */
 {
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
-const desert=()=>{try{return mapTheme()==='desert'}catch(e){return MAP&&MAP.st==='sahara'}};
+const desert=()=>{if(MAP&&MAP.bare)return false;try{return mapTheme()==='desert'}catch(e){return MAP&&MAP.st==='sahara'}};
 const free=(x,y)=>x>80&&y>80&&x<WS-80&&y<WS-80&&!isWater(x,y)&&!bldAt(x,y);
 /* ---------- 1. CARAVANES DE DROMADAIRES ---------- */
 const CV={list:[],wind:0,tw:[],lt:0};

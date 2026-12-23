@@ -2,7 +2,7 @@
 {
 const U={key:'',poles:[],wires:[],props:[]};self.SFUL=U;
 const hh=(a,b)=>{let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
-function build(){U.poles=[];U.wires=[];U.props=[];if(MAP.id==='carthage'||MAP.id==='neige')return;
+function build(){U.poles=[];U.wires=[];U.props=[];if(MAP.prestige&&MAP.id!=='neotunis')return;
   /* poteaux le long des routes */
   for(const rd of roads){let acc=60,side=hh(rd.length,(rd[0][0]|0))<.5?-1:1,prev=null;
     for(let i=0;i<rd.length-1;i++){const[ax,ay]=rd[i],[bx,by]=rd[i+1],L=Math.hypot(bx-ax,by-ay);if(L<1)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;

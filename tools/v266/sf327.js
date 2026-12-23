@@ -18,7 +18,7 @@ function slow(win){if(reduceMotion)return;const t=now();SM.win=win;SM.dur=win?1.
 /* ---------- 2. FLAQUES ---------- */
 const PD={key:'',list:[],W:0,night:0,lt:0,sp:0};
 const hh=(a,b)=>{let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
-function build(){const k=(MAP&&MAP.id)+':'+(roads?roads.length:0);if(PD.key===k)return;PD.key=k;PD.list=[];if(!roads)return;const city=MAP&&(MAP.st==='city'||MAP.id==='city');
+function build(){const k=(MAP&&MAP.id)+':'+(roads?roads.length:0);if(PD.key===k)return;PD.key=k;PD.list=[];if(MAP&&MAP.prestige&&MAP.id!=='neotunis')return;if(!roads)return;const city=MAP&&(MAP.st==='city'||MAP.id==='city');
   for(const r of roads){for(let i=1;i<r.length;i++){const[ax,ay]=r[i-1],[bx,by]=r[i],L=Math.hypot(bx-ax,by-ay);if(L<40)continue;const nx=-(by-ay)/L,ny=(bx-ax)/L,hw=city?40:16;
       for(let d=50;d<L-30;d+=110){const q=hh(ax+d|0,ay|0);if(q>.6)continue;const u=d/L,o=(hh(ay|0,ax+d|0)-.5)*2*hw*.8,x=ax+(bx-ax)*u+nx*o,y=ay+(by-ay)*u+ny*o;if(isWater(x,y)||bldAt(x,y))continue;
         const s=10+q*48,parts=[];const n=2+(q*7|0)%3;for(let j=0;j<n;j++){const a=hh(j,x|0)*TAU,rr=s*(.3+.4*hh(y|0,j));parts.push([Math.cos(a)*rr,Math.sin(a)*rr*.7,s*(.55+.5*hh(j+3,x|0)),s*(.35+.3*hh(j+5,y|0)),hh(j+9,x|0)*3])}
@@ -40,5 +40,5 @@ function puddles(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;bu
   if(game.mode==='play'&&t>PD.sp){PD.sp=t+.12;for(const e of ents){if(!e.alive||e.inPlane||e.air>0)continue;const sp=e._pdx===undefined?0:Math.hypot(e.x-e._pdx,e.y-e._pdy)/.12;e._pdx=e.x;e._pdy=e.y;if(sp<30&&!e.veh)continue;if(!vis(e.x,e.y,40))continue;
       for(const P of PD.list){if(Math.abs(P.x-e.x)>P.s||Math.abs(P.y-e.y)>P.s)continue;if(Math.min(1,W*1.4-P.th*.9)<.3)continue;puff(e.x,e.y,e.veh?10:4,'rgba(200,220,235,.85)',e.veh?160:70,.35,e.veh?3:2,40);break}}}}
 {const _d=drawScorches;drawScorches=function(){try{puddles()}catch(e){}return _d.apply(this,arguments)}}
-{let shown=0;setInterval(()=>{try{if(game.mode==='play'&&PD.night&&!shown&&matchT>8&&matchT<20&&player&&player.alive&&!player.inPlane){shown=1;sysFeed('🌧️ '+SL('Il a plu cette nuit : les routes sont pleines de flaques','It rained last night: the roads are full of puddles','طاحت النوّ البارح: الطرقات مليانة برك'),4,'tip')}if(game.mode!=='play')shown=0}catch(e){}},1000)}
+{let shown=0;setInterval(()=>{try{if(game.mode==='play'&&PD.night&&!(MAP&&MAP.prestige)&&!shown&&matchT>8&&matchT<20&&player&&player.alive&&!player.inPlane){shown=1;sysFeed('🌧️ '+SL('Il a plu cette nuit : les routes sont pleines de flaques','It rained last night: the roads are full of puddles','طاحت النوّ البارح: الطرقات مليانة برك'),4,'tip')}if(game.mode!=='play')shown=0}catch(e){}},1000)}
 }

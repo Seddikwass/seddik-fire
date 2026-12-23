@@ -8,7 +8,7 @@ const storm=()=>{const d=new Date().getDay();return d===1||d===4};
 /* 2. toits : cheminées qui fument le jour, braseros allumés la nuit */
 const EM=[];
 function roofs(){EM.length=0;if(game.mode!=='play'&&game.mode!=='paused')return;if(LOWD||typeof blds==='undefined')return;const night=stats.tod==='night';
-  for(const b of blds){if(b.w<70||b.h<70||!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;const al=b.al==null?1:b.al;if(al<.3)continue;const r=hs(b.y,b.x);if(r>.3)continue;
+  for(const b of blds){if(b.pr)continue;if(b.w<70||b.h<70||!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;const al=b.al==null?1:b.al;if(al<.3)continue;const r=hs(b.y,b.x);if(r>.3)continue;
     const h=b.fh||FH,sc=1+PK*h,ty=PTY*h,x=b.x+18+hs(b.x,7)*(b.w-36),y=b.y+b.h-18-hs(b.y,3)*(b.h*.4);
     ctx.save();ctx.globalAlpha=al;ctx.translate(cam.x*(1-sc),cam.y*(1-sc)+ty);ctx.scale(sc,sc);
     if(night){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+2,y+3,8,6,0,0,TAU);ctx.fill();ctx.fillStyle='#3a332d';ctx.beginPath();ctx.arc(x,y,7,0,TAU);ctx.fill();ctx.fillStyle='#1d1915';ctx.beginPath();ctx.arc(x,y,5,0,TAU);ctx.fill();

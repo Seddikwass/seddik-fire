@@ -2,7 +2,7 @@
 {
 const U={key:'',poles:[],wires:[],props:[]};self.SFUL=U;
 const hh=(a,b)=>{let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
-function build(){U.poles=[];U.wires=[];U.props=[];
+function build(){U.poles=[];U.wires=[];U.props=[];if(MAP.id==='carthage'||MAP.id==='neige')return;
   /* poteaux le long des routes */
   for(const rd of roads){let acc=60,side=hh(rd.length,(rd[0][0]|0))<.5?-1:1,prev=null;
     for(let i=0;i<rd.length-1;i++){const[ax,ay]=rd[i],[bx,by]=rd[i+1],L=Math.hypot(bx-ax,by-ay);if(L<1)continue;const ux=(bx-ax)/L,uy=(by-ay)/L;
@@ -13,7 +13,7 @@ function build(){U.poles=[];U.wires=[];U.props=[];
   /* fils entre lampadaires (ville) */
   if(typeof LAMPS!=='undefined'&&LAMPS.length){const S=LAMPS.slice().sort((a,b)=>a.y-b.y||a.x-b.x);for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j];if(Math.abs(a.y-b.y)<3&&Math.abs(a.x-b.x)>60&&Math.abs(a.x-b.x)<330){if(!S.some(c=>c!==a&&c!==b&&Math.abs(c.y-a.y)<3&&c.x>Math.min(a.x,b.x)&&c.x<Math.max(a.x,b.x)))U.wires.push([{x:a.x,y:a.y,lamp:1},{x:b.x,y:b.y,lamp:1},hh(a.x|0,b.y|0)])}}}
   /* objets devant les portes */
-  for(const b of blds){if(b.tun||b._co||!/^(house|med|farm|ksar|shop|res)/.test(b.st||''))continue;for(const d of b.doors||[]){const q=hh(d.x|0,d.y|0);if(q>.55)continue;
+  for(const b of blds){if(b.pr)continue;if(b.tun||b._co||!/^(house|med|farm|ksar|shop|res)/.test(b.st||''))continue;for(const d of b.doors||[]){const q=hh(d.x|0,d.y|0);if(q>.55)continue;
       const k=Math.floor(hh((d.x|0)+3,(d.y|0)+7)*5),off=34,lat=(hh(d.y|0,d.x|0)<.5?-1:1)*34,x=d.x+d.nx*off+d.ny*lat,y=d.y+d.ny*off-d.nx*lat;
       if(isWater(x,y)||bldAt(x,y)||nearRoad(x,y,66))continue;U.props.push({x,y,k,a:Math.atan2(d.ny,d.nx),c:Math.floor(q*997)%6})}}}
 function ensure(){const k=MAP&&MAP.id+':'+WS+':'+blds.length;if(k&&U.key!==k){U.key=k;try{build()}catch(e){U.poles=[];U.wires=[];U.props=[]}}}

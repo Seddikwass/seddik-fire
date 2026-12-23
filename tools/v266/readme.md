@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.87 — Cartes Prestige et boutique Google Play
+
+- Trois cartes payantes : Carthage impériale (`carthage`), Néo-Tunis 2126 (`neotunis`), Aïn Draham · Hiver blanc (`neige`). Décors Blender : `tools/blender/prest.py` et `packp.py`.
+- Un événement par carte : trésor d'Hannibal, impulsion électrique, blizzard. Trois étoiles à gagner par carte (Top 5, 5 éliminations, victoire).
+- Achat unique par Google Play (`@capgo/native-purchases`), aucun paiement sur le site web. Produits intégrés (non consommables) à créer dans la Play Console : `carte_carthage`, `carte_neotunis`, `carte_neige`, `pack_prestige`. Les prix se règlent dans la Play Console et le jeu les affiche tout seul.
+- L'APK de test débloque sans paiement (`SF_SHOP_TEST`, posé seulement par `android-apk.yml`) ; la version signée du Play Store n'a jamais ce mode.
+
 ## v3.86 — Véhicules à 2 et 4 roues, tir en roulant, escadron à moto
 
 - Moto, scooter, quad, buggy, jeep, pick-up, 4x4, berline, taxi et police modélisés avec Blender (`tools/blender/veh2.py`), plus grands, avec pilotes au guidon ou au volant, roues qui braquent et dérapages.

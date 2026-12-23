@@ -3,7 +3,7 @@
 const wet=()=>document.body.classList.contains('sfRain');
 /* ---------- 1. TOITS ET VERRIÈRES DES IMMEUBLES DE VERRE : le ciel et les nuages s'y reflètent ---------- */
 function glass(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;const night=stats.tod==='night';ctx.save();
-  for(const b of blds){if(b.st!=='glass'&&b.st!=='tower')continue;if(b.al!=null&&b.al<.6)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;const gl=b.st==='glass';
+  for(const b of blds){if(b.pr)continue;if(b.st!=='glass'&&b.st!=='tower')continue;if(b.al!=null&&b.al<.6)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;const gl=b.st==='glass';
     ctx.save();const _h=b.fh||FH,_sc=1+PK*_h;ctx.translate(cam.x*(1-_sc),cam.y*(1-_sc)+PTY*_h);ctx.scale(_sc,_sc);ctx.beginPath();ctx.rect(b.x+3,b.y+3,b.w-6,b.h-6);ctx.clip();
     if(gl){const sky=ctx.createLinearGradient(b.x,b.y,b.x+b.w,b.y+b.h);if(night){sky.addColorStop(0,'rgba(40,60,110,.22)');sky.addColorStop(1,'rgba(10,20,50,.18)')}else{sky.addColorStop(0,'rgba(150,205,245,.55)');sky.addColorStop(.5,'rgba(95,150,210,.42)');sky.addColorStop(1,'rgba(55,100,160,.5)')}ctx.fillStyle=sky;ctx.fillRect(b.x,b.y,b.w,b.h)}
     if(!night){/* nuages qui glissent dans le reflet */ctx.globalCompositeOperation='screen';for(let k=0;k<3;k++){const cx=b.x+((TIME*7+k*137+b.x*.3)%(b.w+160))-80,cy=b.y+b.h*(.25+k*.25);const g=ctx.createRadialGradient(cx,cy,2,cx,cy,46);g.addColorStop(0,'rgba(255,255,255,'+(gl?.42:.14)+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(cx,cy,60,26,0,0,TAU);ctx.fill()}

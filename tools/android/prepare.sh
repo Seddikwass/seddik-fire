@@ -18,6 +18,11 @@ grep -q 'TTS_SERVICE' "$M" || sed -i 's#</manifest>#    <queries><intent><action
 # 3. Réglages pub chargés avant le jeu dans la version Android
 grep -q 'ads-config.js' www/index.html || sed -i 's#</head>#<script src="ads-config.js"></script>\n</head>#' www/index.html
 
+# 3 bis. APK de test : cartes Prestige débloquées sans paiement (jamais dans la version signée du Play Store)
+if [ "${SHOP_TEST:-0}" = "1" ]; then
+  grep -q 'SF_SHOP_TEST' www/ads-config.js || printf '\nwindow.SF_SHOP_TEST = 1;\n' >> www/ads-config.js
+fi
+
 # 4. Numéros de version (versionCode doit augmenter à chaque envoi sur le Play Store)
 VC=${VERSION_CODE:-1}
 VN=$(grep -o "^VER = '[0-9.]*'" tools/v266/apply.py | sed "s/.*'\(.*\)'/\1/")

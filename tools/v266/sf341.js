@@ -5,7 +5,7 @@ const KINDS=[{k:'ph',t:'PHARMACIE',ar:'صيدلية',c:['#1f8a4c','#f4f4ee'],n:'
   {k:'tel',t:'TAXIPHONE',ar:'تاكسيفون',c:['#1f5fa8','#eef4ff'],n:'#6ab8ff'},{k:'bou',t:'BOUCHERIE',ar:'جزّار',c:['#a32020','#f6e6e6'],n:'#ff6a5a'},{k:'epi',t:'ÉPICERIE',ar:'عطّار',c:['#2f7d6d','#eafbf6'],n:'#7affd9'}];
 const SH={key:'',list:[]};const hb=b=>((Math.round(b.x)*73856093)^(Math.round(b.y)*19349663))>>>0;
 function build(){const k=(MAP&&MAP.id)+':'+blds.length;if(SH.key===k)return;SH.key=k;SH.list=[];let ph=0;
-  for(const b of blds){if(!/^(shop|market)$/.test(b.st||'')&&!(b.st==='res'&&hb(b)%3===0)&&!(b.st==='house'&&MAP.id!=='ville'&&hb(b)%6===0))continue;if(b.w<50||b.h<40||b.tun)continue;const h=hb(b);
+  for(const b of blds){if(b.pr)continue;if(!/^(shop|market)$/.test(b.st||'')&&!(b.st==='res'&&hb(b)%3===0)&&!(b.st==='house'&&MAP.id!=='ville'&&hb(b)%6===0))continue;if(b.w<50||b.h<40||b.tun)continue;const h=hb(b);
     const S=[[b.x+b.w/2,b.y+b.h,0,1,b.w],[b.x+b.w/2,b.y,0,-1,b.w],[b.x+b.w,b.y+b.h/2,1,0,b.h],[b.x,b.y+b.h/2,-1,0,b.h]];let side=null;
     for(const s of S){if(typeof nearRoad==='function'&&nearRoad(s[0]+s[2]*45,s[1]+s[3]*45,60)){side=s;break}}if(!side)side=S[h%4];
     let kd=KINDS[h%KINDS.length];if(!ph&&h%3===0){kd=KINDS[0]}if(kd.k==='ph')ph++;

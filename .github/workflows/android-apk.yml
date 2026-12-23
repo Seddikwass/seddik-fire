@@ -58,6 +58,7 @@ jobs:
       - name: AdMob (publicités de test), voix et version
         env:
           VERSION_CODE: ${{ github.run_number }}
+          SHOP_TEST: '1'
         run: bash tools/android/prepare.sh
       - name: Build debug APK
         working-directory: android

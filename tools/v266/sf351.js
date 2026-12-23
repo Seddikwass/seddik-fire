@@ -15,7 +15,7 @@ const CO=[
  {n:'CAP BON AGRO',k:'agro',st:'port',c:['#386641','#f2e8cf'],ic:'🍊'}];
 const L=self.SFCO=[];
 function landOK(x,y,w,h){for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const px=x-50+(w+100)*i/4,py=y-50+(h+100)*j/4;if(px<120||py<120||px>WS-120||py>WS-120||isWater(px,py))return false}return true}
-function place(){L.length=0;if(!MAP)return;const th=mapTheme();
+function place(){L.length=0;if(!MAP||MAP.prestige)return;const th=mapTheme();
   let pool=CO.slice();if(th==='desert')pool=pool.filter(c=>c.k!=='agro');else pool=pool.filter(c=>c.k!=='oil'||th==='coast');
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(SR()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   const want=th==='city'?4:5;let tries=0;const _lx=LXF;LXF=null;

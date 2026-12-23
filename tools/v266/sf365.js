@@ -11,7 +11,7 @@ function clouds(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||stats.tod
     if(cx+w<V.x0||cx>V.x1||cy+hgt<V.y0||cy>V.y1)continue;ctx.globalAlpha=al*(.6+.4*hh(i,j+9));ctx.drawImage(B,cx,cy,w,hgt)}
   ctx.restore()}
 function glass(){if(LOWD||!Q.hi||(game.mode!=='play'&&game.mode!=='paused')||stats.tod==='night')return;
-  for(const b of blds){if(b.tun||!/^(glass|tower)/.test(b.st||''))continue;if(b.al!=null&&b.al<.6)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;
+  for(const b of blds){if(b.pr)continue;if(b.tun||!/^(glass|tower)/.test(b.st||''))continue;if(b.al!=null&&b.al<.6)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;
     const per=7+(b.x%5),ph=((TIME+(b.x*.013+b.y*.007))%per)/per;if(ph>.35)continue;const _h=b.fh||FH,_sc=1+PK*_h,k=ph/.35;
     ctx.save();ctx.translate(cam.x*(1-_sc),cam.y*(1-_sc)+PTY*_h);ctx.scale(_sc,_sc);ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.clip();ctx.globalCompositeOperation='screen';
     const L=b.w+b.h,p=-L*.3+k*L*1.6,x=b.x+p,g=ctx.createLinearGradient(x-40,b.y,x+40,b.y+b.h*.4);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,230,.55)');g.addColorStop(1,'rgba(255,255,255,0)');

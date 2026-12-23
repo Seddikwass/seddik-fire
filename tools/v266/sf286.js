@@ -8,7 +8,7 @@ function flag(){if(FLG)return FLG;FLG=document.createElement('canvas');FLG.width
   g.fillStyle='#e70013';g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?1.9:4.5;g.lineTo(32.5+Math.cos(a)*r,20+Math.sin(a)*r)}g.closePath();g.fill();return FLG}
 const CL=['#f2efe6','#3f6fb5','#d84a3a','#f0c24a','#6aa75a','#e9e2d0','#8e5ea8','#2d2d33'];
 function roofs(){if(game.mode!=='play'&&game.mode!=='paused')return;if(LOWD||typeof blds==='undefined')return;const wa=Math.atan2(.4,1),wind=TIME;
-  for(const b of blds){if(b.w<70||b.h<70||!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;const al=b.al==null?1:b.al;if(al<.3)continue;let r=hs(b.x,b.y);if(r>=.14&&(b._co||b._rk==='patio'||b._rk==='coupole'||!/^(med|ksar|res)/.test(b.st||'')||mapTheme()==='wood'))continue;const h=b.fh||FH,sc=1+PK*h,ty=PTY*h;
+  for(const b of blds){if(b.pr)continue;if(b.w<70||b.h<70||!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;const al=b.al==null?1:b.al;if(al<.3)continue;let r=hs(b.x,b.y);if(r>=.14&&(b._co||b._rk==='patio'||b._rk==='coupole'||!/^(med|ksar|res)/.test(b.st||'')||mapTheme()==='wood'))continue;const h=b.fh||FH,sc=1+PK*h,ty=PTY*h;
     if(r>.42)continue;ctx.save();ctx.globalAlpha=al;ctx.translate(cam.x*(1-sc),cam.y*(1-sc)+ty);ctx.scale(sc,sc);
     if(r<.14){/* drapeau tunisien qui flotte en haut d'un mât */
       const px=b.x+b.w-14,py=b.y+14,F=flag(),N=10,W=34,H=22;

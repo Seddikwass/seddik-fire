@@ -4,7 +4,7 @@ const hb=b=>((Math.round(b.x)*73856093)^(Math.round(b.y)*19349663))>>>0;
 const wet=()=>document.body.classList.contains('sfRain');
 const SM={key:'',src:[],tab:[]};
 function build(){const k=(MAP&&MAP.id)+':'+blds.length;if(SM.key===k)return;SM.key=k;SM.src=[];SM.tab=[];
-  for(const b of blds){if(!/^(house|med|ksar|farm|cabin|hut)/.test(b.st||'')||b.tun)continue;const h=hb(b);if(b.w<40||b.h<40)continue;
+  for(const b of blds){if(b.pr)continue;if(!/^(house|med|ksar|farm|cabin|hut)/.test(b.st||'')||b.tun)continue;const h=hb(b);if(b.w<40||b.h<40)continue;
     if(h%4===0){const cx=(h>>>9)%2?b.x+b.w*.78:b.x+b.w*.22,cy=(h>>>10)%2?b.y+b.h*.25:b.y+b.h*.7;SM.src.push({b,x:cx,y:cy,z:(b.fh||FH),h,kind:'ch'})}
     if(h%5===1||(/^(farm|hut|cabin)/.test(b.st)&&h%2===0)){for(let t=0;t<4;t++){const s=(h>>>(t*3))%4,x=s===0?b.x-18:s===1?b.x+b.w+18:b.x+b.w*(.3+.4*((h>>>5)%10)/10),y=s===2?b.y-18:s===3?b.y+b.h+18:b.y+b.h*(.3+.4*((h>>>7)%10)/10);
         if(isWater(x,y)||bldAt(x,y)||bldAt(x+12,y)||bldAt(x-12,y)||(typeof nearRoad==='function'&&nearRoad(x,y,30)))continue;let bad=false;for(const s2 of solids||[]){if(Math.abs((s2.x+(s2.w||0)/2)-x)<30&&Math.abs((s2.y+(s2.h||0)/2)-y)<30){bad=true;break}}if(bad)continue;

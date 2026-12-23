@@ -7,3 +7,9 @@ window.SF_ADS = {
   interstitial: 'ca-app-pub-5407470300305605/5882788467', /* bloc « Interstitiel » : entre deux parties (1 partie sur 3) */
   test: true
 };
+/* Cartes Prestige : identifiants des produits intégrés à créer dans la Play Console (achat unique, non consommable).
+   Les prix se règlent uniquement dans la Play Console. */
+window.SF_SHOP = {
+  produits: { carthage: 'carte_carthage', neotunis: 'carte_neotunis', neige: 'carte_neige' },
+  pack: 'pack_prestige'
+};

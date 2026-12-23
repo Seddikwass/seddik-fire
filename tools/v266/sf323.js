@@ -4,7 +4,7 @@ const COL=[['#e39a4c','#b8652a',1],['#2a2a2e','#111114',0],['#f2efe8','#cfc8bb',
 const hb=(x,y)=>{let h=(Math.round(x)*73856093)^(Math.round(y)*19349663);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0};
 const CT={key:'',list:[]};
 function build(){const k=(MAP&&MAP.id)+':'+blds.length;if(CT.key===k)return;CT.key=k;CT.list=[];
-  for(const b of blds){if(!/^(house|med|ksar|shop|farm)/.test(b.st||'')||b.tun)continue;const h=hb(b.x,b.y);if(h%9>0)continue;let got=0;
+  for(const b of blds){if(b.pr)continue;if(!/^(house|med|ksar|shop|farm)/.test(b.st||'')||b.tun)continue;const h=hb(b.x,b.y);if(h%9>0)continue;let got=0;
     for(let t=0;t<4;t++){const s=(h>>>(4+t*2))%4,u=.15+.7*((h>>>(9+t))%100)/100,o=9;
       const x=s===0?b.x-o:s===1?b.x+b.w+o:b.x+b.w*u,y=s===2?b.y-o:s===3?b.y+b.h+o:b.y+b.h*u;
       if(isWater(x,y)||bldAt(x,y)||bldAt(x+6,y+6)||bldAt(x-6,y-6))continue;

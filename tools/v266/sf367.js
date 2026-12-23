@@ -17,7 +17,7 @@ function mk(white){const c=document.createElement('canvas');c.width=c.height=256
 const FLAT=/^(tower|market)/;
 function roofs(){if(LOWD||!Q.hi||(game.mode!=='play'&&game.mode!=='paused'))return;if(!PAT){PAT=ctx.createPattern(mk(0),'repeat');PATW=ctx.createPattern(mk(1),'repeat')}
   const nt=stats.tod==='night';
-  for(const b of blds){if(b.tun||!FLAT.test(b.st||'')||b._co)continue;if(b.al!=null&&b.al<.6)continue;if(b.w<30||b.h<30)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;
+  for(const b of blds){if(b.pr)continue;if(b.tun||!FLAT.test(b.st||'')||b._co)continue;if(b.al!=null&&b.al<.6)continue;if(b.w<30||b.h<30)continue;if(!vis(b.x+b.w/2,b.y+b.h/2,Math.max(b.w,b.h)))continue;
     const _h=b.fh||FH,_sc=1+PK*_h,white=/^(house|med)/.test(b.st);ctx.save();ctx.translate(cam.x*(1-_sc),cam.y*(1-_sc)+PTY*_h);ctx.scale(_sc,_sc);if(b.al!=null&&b.al<1)ctx.globalAlpha=b.al;
     ctx.beginPath();ctx.rect(b.x,b.y,b.w,b.h);ctx.save();ctx.clip();ctx.globalCompositeOperation='overlay';ctx.globalAlpha*=white?.7:.9;ctx.fillStyle=white?PATW:PAT;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.restore();
     /* rebord (acrotère) : bande intérieure en relief */

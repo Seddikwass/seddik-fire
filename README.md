@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V356 — Circuits Prestige et grande collection
+
+- Quatre circuits `iap` en fin de `TRACKS` : `neige_aindraham` (`hiver`), `chott_rose` (`rose`, `plat`), `nuit_lanternes` (`lanternes`), `gp_nuit` (`led`).
+  Produits : `sj_circuit_neige`, `sj_circuit_chott`, `sj_circuit_lanternes`, `sj_circuit_gp_nuit`. `FREE_TRACKS` sert aux compteurs et aux tirages.
+- Neuf véhicules `iap` : `sj_chasse_royale`, `sj_sirocco_lm`, `sj_mehari_royale`, `sj_zitouna_e`, `sj_bey_1938`, `sj_scorpion_chott`, `sj_guepard_v4`, `sj_fennec_or`, `sj_jasmin_gt`. Total : 23 produits.
+- Pour tous : flancs sculptés, disques de frein rougis, casques différenciés, tours de télévision, youyous (`SJAmb`).
+
 ## V355 — Grand désert, robes de moto et objets percutables
 
 - Désert : dunes dans le profil du terrain, buttes érodées (`addMesa`), sable et brume moins brûlés, méharistes (`T.meh`).

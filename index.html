@@ -60,6 +60,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 #topbar .brand b{color:var(--acc);margin-left:4px}
 .adbonus{display:flex;align-items:center;gap:6px;font-family:var(--fh);font-size:15px;padding:6px 12px;background:linear-gradient(90deg,#1c8f4a,#26b35f);color:#fff;border:0;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);cursor:pointer;min-height:36px}
 .cats [data-cat=prestige]{border-color:#d9a63a!important;color:#ffdc8a}.cats [data-cat=prestige].on{background:linear-gradient(90deg,#b9821f,#f3cf74)!important;color:#1c1303!important}
+.trk.iap{border-color:rgba(226,176,70,.75)!important}.trk.iap b{color:#ffe09a}.trk.tlock canvas{filter:saturate(.55) brightness(.72)}.trk.tlock small:last-child{color:#ffd877}#q-track-filters [data-filter=prestige]{border-color:#d9a63a;color:#ffdc8a}.ts-buy.iap{background:linear-gradient(90deg,#b9821f,#f3cf74 55%,#c8922c)!important;color:#1c1303!important}.ts-buy.iap:disabled{opacity:.85;filter:saturate(.75);font-size:14px}#confirm{z-index:400}
 .ccard.iap{border-color:rgba(226,176,70,.6)!important;background:linear-gradient(100deg,rgba(150,104,20,.42),rgba(12,14,20,.9) 65%)!important}.ccard.iap small{color:#ffd877}
 #g-action.iap{background:linear-gradient(90deg,#b9821f,#f3cf74 55%,#c8922c)!important;color:#1c1303!important}#g-action.iap:disabled{opacity:.85;filter:saturate(.75);font-size:14px}
 .adbonus svg{width:20px;height:20px}.adbonus.dim{filter:saturate(.25) brightness(.8)}
@@ -1750,7 +1751,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V355</span>
+    <span id="build-tag" aria-label="Version">V356</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -3103,6 +3104,15 @@ Object.assign(STYLES, {
   ev_berline: { L: 5.0, W: 2.02, bot: 0.19, wr: 0.38, zr: -0.61, zf: 0.65, flare: 0.05, ytK: [[-1, 0.92], [-0.93, 0.97], [-0.6, 0.98], [-0.4, 0.96], [0.2, 0.88], [0.55, 0.76], [0.88, 0.6], [1, 0.51]], wK: [[-1, 0.86], [-0.9, 1], [0.85, 0.95], [1, 0.82]], cabR: -0.84, cabF: 0.4, roof: 1.36, roofW: 0.62, rs: 1.15, fs: 1.02, spoiler: 'none', doors: 4, rim: 'ten', ev: true, glassRoof: true, lux: true },
   hyper_didon: { L: 4.75, W: 2.12, bot: 0.12, wr: 0.37, zr: -0.62, zf: 0.67, flare: 0.1, ytK: [[-1, 0.84], [-0.93, 0.9], [-0.5, 0.94], [-0.3, 0.88], [0.2, 0.64], [0.55, 0.53], [0.88, 0.41], [1, 0.34]], wK: [[-1, 0.88], [-0.9, 1], [0.85, 0.96], [1, 0.82]], cabR: -0.32, cabF: 0.46, roof: 1.06, roofW: 0.5, rs: 0.7, fs: 1.1, spoiler: 'bigwing', doors: 2, rim: 'mesh', intakes: true, lightbar: true, canards: true, blackA: true, fin: true },
 });
+// V356 — six carrosseries : break de chasse, prototype, découvrable des dunes, monocorps électrique, coupé Art déco, muscle élargi
+Object.assign(STYLES, {
+  chasse: { L: 5.02, W: 2.06, bot: 0.18, wr: 0.385, zr: -0.6, zf: 0.67, flare: 0.07, ytK: [[-1, 0.9], [-0.93, 0.97], [-0.6, 1.0], [-0.3, 0.96], [0.1, 0.87], [0.5, 0.78], [0.88, 0.62], [1, 0.52]], wK: [[-1, 0.88], [-0.9, 1], [0.85, 0.96], [1, 0.84]], cabR: -0.95, cabF: 0.16, roof: 1.34, roofW: 0.66, rs: 0.72, fs: 0.98, spoiler: 'roof', doors: 2, rim: 'mesh', lux: true, gold: true, two: true, glassRoof: true, grille: 2, lightbar: true },
+  proto_lm: { L: 4.78, W: 2.16, bot: 0.1, wr: 0.37, zr: -0.62, zf: 0.64, flare: 0.05, ytK: [[-1, 0.72], [-0.93, 0.82], [-0.62, 0.9], [-0.36, 0.78], [0.0, 0.6], [0.3, 0.58], [0.64, 0.66], [0.88, 0.46], [1, 0.3]], wK: [[-1, 0.92], [-0.9, 1], [0.88, 0.99], [1, 0.88]], cabR: -0.3, cabF: 0.42, roof: 1.06, roofW: 0.42, rs: 0.9, fs: 0.95, spoiler: 'bigwing', doors: 2, rim: 'disc', fin: true, canards: true, blackA: true, spats: 2, gold: true, stripe: true, jets: true, grille: 0 },
+  dunes: { L: 4.6, W: 2.08, bot: 0.52, wr: 0.47, zr: -0.62, zf: 0.66, flare: 0.1, ytK: [[-1, 1.14], [-0.95, 1.2], [-0.5, 1.2], [0.2, 1.16], [0.5, 1.12], [0.88, 1.0], [1, 0.9]], wK: [[-1, 0.92], [-0.9, 1], [0.86, 0.97], [1, 0.88]], cabR: -0.62, cabF: 0.24, roof: 1.72, roofW: 0.8, rs: 0.12, fs: 0.6, spoiler: 'none', doors: 2, rim: 'five', open: true, gold: true, two: true, bullbar: true, arch: 0.8, grille: 2 },
+  mono_e: { L: 4.9, W: 2.04, bot: 0.17, wr: 0.385, zr: -0.62, zf: 0.62, flare: 0.05, ytK: [[-1, 0.98], [-0.93, 1.04], [-0.6, 1.02], [-0.2, 0.98], [0.3, 0.94], [0.62, 0.88], [0.88, 0.76], [1, 0.66]], wK: [[-1, 0.86], [-0.9, 1], [0.85, 0.94], [1, 0.76]], cabR: -0.9, cabF: 0.62, roof: 1.46, roofW: 0.6, rs: 1.0, fs: 1.4, spoiler: 'none', doors: 4, rim: 'disc', ev: true, glassRoof: true, gold: true, spats: 1, lightbar: true, lux: true },
+  deco38: { L: 5.3, W: 1.98, bot: 0.24, wr: 0.4, zr: -0.58, zf: 0.68, flare: 0.09, ytK: [[-1, 0.52], [-0.94, 0.68], [-0.8, 0.86], [-0.55, 1.02], [-0.3, 1.08], [0.2, 1.06], [0.6, 1.04], [0.92, 0.98], [1, 0.88]], wK: [[-1, 0.62], [-0.9, 0.78], [-0.55, 1], [0.4, 0.98], [0.86, 0.8], [1, 0.56]], cabR: -0.7, cabF: 0.0, roof: 1.5, roofW: 0.66, rs: 1.1, fs: 0.46, spoiler: 'none', doors: 2, rim: 'dish', round: true, gold: true, two: true, spats: 1, arch: 0.95, tanit: true, lux: true, grille: 2 },
+  scorpion: { L: 4.92, W: 2.18, bot: 0.17, wr: 0.4, zr: -0.6, zf: 0.65, flare: 0.13, ytK: [[-1, 0.94], [-0.93, 0.99], [-0.6, 1.0], [-0.48, 0.97], [0.1, 0.94], [0.5, 0.92], [0.9, 0.84], [1, 0.76]], wK: [[-1, 0.92], [-0.9, 1], [0.9, 0.98], [1, 0.9]], cabR: -0.64, cabF: 0.02, roof: 1.3, roofW: 0.68, rs: 0.95, fs: 0.76, spoiler: 'bigwing', doors: 2, rim: 'five', scoop: true, louvers: true, canards: true, gold: true, two: true, jets: true, blackA: true, grille: 1 },
+});
 // V355 — grand 6x6 d'apparat (six : troisième essieu)
 Object.assign(STYLES, {
   royal6: { L: 6.35, W: 2.22, bot: 0.66, wr: 0.52, zr: -0.27, zf: 0.68, flare: 0.1, ytK: [[-1, 1.42], [-0.95, 1.46], [-0.2, 1.46], [0.3, 1.46], [0.62, 1.42], [0.9, 1.34], [1, 1.22]], wK: [[-1, 0.96], [-0.92, 1], [0.88, 1], [1, 0.92]], cabR: -0.3, cabF: 0.36, roof: 2.2, roofW: 0.88, rs: 0.12, fs: 0.62, spoiler: 'none', doors: 4, rim: 'dish', bed: true, gold: true, two: true, arch: 0.8, six: true, rails: true, grille: 2 },
@@ -3347,6 +3357,7 @@ const CAB7 = {
   sedan: [-0.68, 0.28, 0.62, 0.8, 0.2, 0.24, 0.12, 0], offroad: [-0.94, 0.16, 0.08, 0.52, 0.09, 0.13, 0.12, 0],
   pickup: [-0.4, 0.3, 0.08, 0.64, 0.08, 0.14, 0.1, 0], retro70: [-0.56, 0.16, 0.34, 0.46, 0.1, 0.12, 0.14, 0],
   retro80: [-0.66, 0.18, 0.66, 0.74, 0.12, 0.14, 0.08, 0],
+  chasse: [-0.95, 0.17, 0.74, 1.0, 0.18, 0.24, 0.05, 0], proto_lm: [-0.3, 0.43, 0.9, 0.96, 0.24, 0.3, 0.03, 0], dunes: [-0.62, 0.25, 0.12, 0.6, 0.1, 0.16, 0.08, 0], mono_e: [-0.9, 0.63, 1.02, 1.42, 0.2, 0.26, 0.06, 0], deco38: [-0.7, 0.01, 1.1, 0.48, 0.2, 0.2, 0.06, 0], scorpion: [-0.64, 0.03, 0.95, 0.78, 0.18, 0.22, 0.05, 0],
   royal6: [-0.3, 0.37, 0.12, 0.64, 0.08, 0.14, 0.08, 0],
   barchetta: [-0.24, 0.31, 0.1, 0.54, 0.2, 0.26, 0.05, 0], aigle: [-0.4, 0.47, 0.8, 1.15, 0.22, 0.3, 0.03, 0],
   emir: [-0.44, 0.46, 0.95, 1.04, 0.22, 0.3, 0.03, 0], palace: [-0.68, 0.21, 0.64, 0.64, 0.14, 0.18, 0.05, 0], longtail: [-0.34, 0.39, 1.25, 1.12, 0.24, 0.3, 0.03, 0], sultan: [-0.93, 0.27, 0.36, 0.54, 0.1, 0.13, 0.06, 0],
@@ -3653,8 +3664,12 @@ function buildCarModel(styleName, extra = {}) {
     const line = (e, f0, f1, w, c, m, o, za = zA0, zb = zA1) => { for (let k = 0; k < n; k++) { const z0 = lerp(za, zb, k / n), z1 = lerp(za, zb, (k + 1) / n), g0 = lerp(f0, f1, k / n), g1 = lerp(f0, f1, (k + 1) / n), A = on(z0, e, g0, o), B = on(z1, e, g1, o), C = on(z1, e, g1 + w, o), D = on(z0, e, g0 + w, o); nd.quad(D, C, B, A, c, m); nd.quad(M2(A), M2(B), M2(C), M2(D), c, m); } };
     line(12, 0.2, 0.45, 0.07, [0.03, 0.03, 0.034], 0, 0.004); line(14, 0.55, 0.15, 0.1, SH, 1, 0.004); line(14, 0.65, 0.25, 0.07, LT, 1, 0.0045);
     const L2 = zA1 - zA0; if (L2 > 0.6 && !S.ev) { const zv = zA0 + L2 * 0.2, zw = Math.min(zv + 0.42, zA1 - 0.1); for (let k = 0; k < 6; k++) { const z0 = lerp(zv, zw, k / 6), z1 = lerp(zv, zw, (k + 0.62) / 6), A = on(z0, 13, 0.25, 0.006), B = on(z1, 13, 0.25, 0.006), C = on(z1, 13, 0.95, 0.006), D = on(z0, 13, 0.95, 0.006); nd.quad(D, C, B, A, [0.025, 0.025, 0.03], 0); nd.quad(M2(A), M2(B), M2(C), M2(D), [0.025, 0.025, 0.03], 0); } } }
+  // V356 — flancs sculptés : arête vive au-dessus des roues et creux d'ombre en bas de porte, posés sur la tôle
+  if (!S.round && !S.rect && !S.chrome && !/^(vanx|louagex)$/.test(styleName)) { const q = (z, u, sx, o) => { const R = carRing(G.prof(z)), e = Math.floor(u), a = R[e], b = R[e + 1], f = u - e; return [sx * (lerp(a[0], b[0], f) + o), lerp(a[1], b[1], f), z]; }, za = zr + ra * 0.7, zb = zf - ra * 0.55, n = 16, ln = (u0, u1, w, c, m, o, z0, z1) => { for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, A = lerp(z0, z1, t0), B = lerp(z0, z1, t1), a = lerp(u0, u1, t0), b = lerp(u0, u1, t1), e0 = w * Math.min(1, 4 * t0 * (1 - t0) + 0.15), e1 = w * Math.min(1, 4 * t1 * (1 - t1) + 0.15); for (const sx of [-1, 1]) { const Q = [q(A, a, sx, o), q(B, b, sx, o), q(B, b + e1, sx, o), q(A, a + e0, sx, o)]; if (sx > 0) nd.quad(Q[3], Q[2], Q[1], Q[0], c, m); else nd.quad(Q[0], Q[1], Q[2], Q[3], c, m); } } };
+    ln(5.62, 5.34, 0.16, [0.42, 0.42, 0.42], 1, 0.004, za, zb); ln(5.8, 5.52, 0.1, [1.3, 1.3, 1.3], 1, 0.0045, za, zb); ln(3.75, 4.05, 0.42, [0.5, 0.5, 0.5], 1, 0.004, zr + ra + 0.08, zf - ra - 0.05); }
   // V352 — détails des modèles haut de gamme
-  if (S.open) { const HB = [0.62, 0.63, 0.66]; for (const sx of [-1, 1]) { const x = sx * hW * 0.36, z = zR + 0.02, y0 = yt(zR) - 0.06, yT = roofY - 0.05; bar(mb, [x - 0.15, y0, z], [x - 0.12, yT, z], 0.024, HB, 4, 0.024, 8); bar(mb, [x + 0.15, y0, z], [x + 0.12, yT, z], 0.024, HB, 4, 0.024, 8); bar(mb, [x - 0.12, yT, z], [x + 0.12, yT, z], 0.024, HB, 4, 0.024, 8);   // arceaux
+  if (S.open && S.bot > 0.4) { const HB = [0.7, 0.55, 0.22], yT = roofY + 0.02, zA = zF - fs * 0.96, zB = zR + 0.05, xw = G.xRoof * 0.98; for (const sx of [-1, 1]) { bar(mb, [sx * hW * 0.86, yt(zB) - 0.05, zB], [sx * xw, yT, zB], 0.035, HB, 4, 0.035, 10); bar(mb, [sx * xw, yT, zB], [sx * xw, yT, zA], 0.035, HB, 4, 0.035, 10); bar(mb, [sx * xw, yT, zB], [sx * hW * 0.8, yt(-hL + 0.35) - 0.03, -hL + 0.4], 0.03, HB, 4, 0.03, 10); } for (const z of [zA, zB, (zA + zB) / 2]) bar(mb, [-xw, yT, z], [xw, yT, z], 0.032, HB, 4, 0.032, 10); for (const x of [-0.6, -0.2, 0.2, 0.6]) { bar(mb, [x, yT + 0.1, zA - 0.1], [x, yT + 0.1, zA], 0.07, [0.05, 0.05, 0.055], 0, 0.085, 12); discZ(mb, x, yT + 0.1, zA + 0.004, 0.072, [1, 0.96, 0.82], 15, 14); } }   // arceau-cage des dunes
+  if (S.open && S.bot <= 0.4) { const HB = [0.62, 0.63, 0.66]; for (const sx of [-1, 1]) { const x = sx * hW * 0.36, z = zR + 0.02, y0 = yt(zR) - 0.06, yT = roofY - 0.05; bar(mb, [x - 0.15, y0, z], [x - 0.12, yT, z], 0.024, HB, 4, 0.024, 8); bar(mb, [x + 0.15, y0, z], [x + 0.12, yT, z], 0.024, HB, 4, 0.024, 8); bar(mb, [x - 0.12, yT, z], [x + 0.12, yT, z], 0.024, HB, 4, 0.024, 8);   // arceaux
       const a = [], zE = -hL + 0.42; for (let k = 0; k <= 8; k++) { const t = k / 8, zz = lerp(zR - 0.02, zE, t), w = lerp(0.2, 0.06, t), h = lerp(0.17, 0.012, Math.pow(t, 0.8)); a.push({ z: zz, w, y: yt(zz) + 0.0, h }); } for (let k = 0; k < 8; k++) for (let q = 0; q < 6; q++) { const f = (e, u) => { const an = Math.PI * u / 6; return [x + Math.cos(an) * e.w, e.y + Math.sin(an) * e.h, e.z]; }; mb.quad(f(a[k], q), f(a[k], q + 1), f(a[k + 1], q + 1), f(a[k + 1], q), WHITE, 1); } for (let q = 0; q < 6; q++) { const f = u => { const an = Math.PI * u / 6; return [x + Math.cos(an) * 0.2, a[0].y + Math.sin(an) * 0.17, a[0].z]; }; mb.tri([x, a[0].y, a[0].z], f(q), f(q + 1), CARBON, 4); } }
     const top = G.prof(zF - fs * 0.985); bar(mb, [-top.xE * 0.98, top.yE + 0.01, zF - fs], [top.xE * 0.98, top.yE + 0.01, zF - fs], 0.022, TRIM, 4, 0.03, 8); }
   if (S.gold) { const GD = [0.86, 0.62, 0.2], at = (z, q, sx, o) => { const R = carRing(G.prof(clamp(z, -hL + G.rrT, hL - G.rrN))), e = Math.floor(q), a = R[e], b = R[e + 1], f = q - e, x = lerp(a[0], b[0], f), y = lerp(a[1], b[1], f); return [sx * (x + o), y + (q > 8 ? o * 0.7 : 0), z]; };
@@ -3662,7 +3677,7 @@ function buildCarModel(styleName, extra = {}) {
     for (const sx of [-1, 1]) { const n = 10; for (let k = 0; k < n; k++) { const z0 = lerp(zr + ra + 0.06, zf - ra - 0.06, k / n), z1 = lerp(zr + ra + 0.06, zf - ra - 0.06, (k + 1) / n); bar(mb, at(z0, 3.1, sx, 0.008), at(z1, 3.1, sx, 0.008), 0.011, GD, 4, 0.011, 5); }
       if (S.two) { const m = 26; for (let k = 0; k < m; k++) { const z0 = lerp(-hL + G.rrT, hL - G.rrN, k / m), z1 = lerp(-hL + G.rrT, hL - G.rrN, (k + 1) / m); bar(nd, at(z0, 7.98, sx, 0.004), at(z1, 7.98, sx, 0.004), 0.007, GD, 4, 0.007, 4); } }
       if (S.arc) { const zc = zR + rs * 0.62, n2 = 22, P = t => { const an = lerp(-1.32, 1.3, t); return at(zc - Math.cos(an) * 0.62 + 0.42 + (t > 0.6 ? (t - 0.6) * 0.9 : 0), lerp(2.7, 11.7, t), sx, 0.012); }; for (let k = 0; k < n2; k++) bar(mb, P(k / n2), P((k + 1) / n2), 0.02, GD, 4, 0.026, 7); }   // grand arc doré derrière la porte
-      if (S.spats) { const s2 = G.prof(zr), x = sx * (Math.max(s2.w, s2.wl) * 1.0 + 0.012), R1 = ra * 1.05, y0 = r * 0.62, n2 = 16, A = []; for (let k = 0; k <= n2; k++) { const an = lerp(-0.32, Math.PI + 0.32, k / n2); A.push([x - sx * 0.02 * Math.max(0, Math.sin(an)), Math.max(y0, r + Math.sin(an) * R1), zr + Math.cos(an) * R1]); } const C = [x + sx * 0.004, r * 1.1, zr]; for (let k = 0; k < n2; k++) mb.tri(C, A[k], A[k + 1], WHITE, 1); for (let k = 0; k < n2; k++) bar(nd, A[k], A[k + 1], 0.006, GD, 4, 0.006, 4); discX(mb, x + sx * 0.012, r * 1.1, zr, 0.05, GD, 4, 14, 0.004); }   // roues arrière carénées
+      if (S.spats) for (const zq of S.spats === 2 ? [zr, zf] : [zr]) { const s2 = G.prof(zq), x = sx * (Math.max(s2.w, s2.wl) * 1.0 + 0.012), R1 = ra * 1.05, y0 = r * 0.62, n2 = 16, A = []; for (let k = 0; k <= n2; k++) { const an = lerp(-0.32, Math.PI + 0.32, k / n2); A.push([x - sx * 0.02 * Math.max(0, Math.sin(an)), Math.max(y0, r + Math.sin(an) * R1), zq + Math.cos(an) * R1]); } const C = [x + sx * 0.004, r * 1.1, zq]; for (let k = 0; k < n2; k++) mb.tri(C, A[k], A[k + 1], WHITE, 1); for (let k = 0; k < n2; k++) bar(nd, A[k], A[k + 1], 0.006, GD, 4, 0.006, 4); discX(mb, x + sx * 0.012, r * 1.1, zq, 0.05, GD, 4, 14, 0.004); }   // roues arrière carénées
     }
     if (S.stripe) for (const [f0, f1] of [[0.02, 0.36], [0.5, 0.6]]) { const run = (za, zb, n) => { for (let k = 0; k < n; k++) { const z0 = lerp(za, zb, k / n), z1 = lerp(za, zb, (k + 1) / n), q = (z, f, sx) => at(z, 15 - f, sx, 0.005); for (const sx of [-1, 1]) mb.quad(q(z0, f1, sx), q(z1, f1, sx), q(z1, f0, sx), q(z0, f0, sx), GD, 4); } }; run(zF + 0.1, hL - G.rrN, 14); if (!S.open) run(-hL + G.rrT, zR - 0.02, 12); }   // double bande dorée
     if (S.blades) for (let k = 0; k < 6; k++) { const z = lerp(zR + rs * 0.78, -hL + 0.66, k / 5), q = G.prof(z), y = Math.max(q.yc, q.yE) + 0.035, w = lerp(G.xRoof * 1.25, W * 0.6, k / 5); mb.box(0, y, z, w, 0.022, 0.19, k % 2 ? CARBON : [0.05, 0.05, 0.055], 4); mb.box(0, y + 0.006, z + 0.096, w, 0.008, 0.006, GD, 4); }   // lames du capot moteur
@@ -4008,7 +4023,7 @@ STYLES.sport_wide = Object.assign({}, STYLES.sports, {L:4.86,W:2.04,bot:0.19,wr:
 const MODEL_BUILDERS = {
   police: () => buildCarModel('sedan', { police: true }), polgt: () => buildCarModel('gt', { police: true }), taxi: () => buildCarModel('sedan', { taxi: true }),
   van: () => buildVan(), louage: () => buildVan([0.8, 0.08, 0.08]), truck: () => buildTruck(), truck_tanker: () => buildTruck('tanker'), truck_benne: () => buildTruck('benne'), bus: () => buildBus(),
-  moto_sport: () => buildMoto('sport'), moto_trail: () => buildMoto('trail'), moto_rally: () => buildMoto('rally'), moto_enduro: () => buildMoto('enduro'), moto_supermoto: () => buildMoto('supermoto'), moto_scoot: () => buildMoto('scoot'), moto_naked: () => buildMoto('naked'), moto_cruiser: () => buildMoto('cruiser'), moto_esport: () => buildMoto('esport'), moto_cafe: () => buildMoto('cafe'), moto_bobber: () => buildMoto('bobber'), moto_comete: () => buildMoto('comete'), moto_touring: () => buildMoto('touring'),
+  moto_sport: () => buildMoto('sport'), moto_trail: () => buildMoto('trail'), moto_rally: () => buildMoto('rally'), moto_enduro: () => buildMoto('enduro'), moto_supermoto: () => buildMoto('supermoto'), moto_scoot: () => buildMoto('scoot'), moto_naked: () => buildMoto('naked'), moto_cruiser: () => buildMoto('cruiser'), moto_esport: () => buildMoto('esport'), moto_cafe: () => buildMoto('cafe'), moto_bobber: () => buildMoto('bobber'), moto_comete: () => buildMoto('comete'), moto_fighter: () => buildMoto('fighter'), moto_fennec: () => buildMoto('fennec'), moto_maxi: () => buildMoto('maxi'), moto_touring: () => buildMoto('touring'),
   bike_piste: () => buildBike('piste'), bike_fat: () => buildBike('fat'), bike_gravel: () => buildBike('gravel'),
   quad_sport: () => buildQuad('sport'), quad_cross: () => buildQuad('cross'), quad_dune: () => buildQuad('dune'), quad_util: () => buildQuad('util'), quad_mini: () => buildQuad('mini'), quad_elec: () => buildQuad('elec'), quad_raid: () => buildQuad('raid'), quad_race: () => buildQuad('race'),
   bike_ville: () => buildBike('ville'), bike_bmx: () => buildBike('bmx'), bike_vtt: () => buildBike('vtt'), bike_route: () => buildBike('route'), bike_elec: () => buildBike('elec'), bike_clm: () => buildBike('clm'),
@@ -4103,6 +4118,37 @@ function buildMoto(kind, lv) {
     for (const x of [-0.055, 0.055]) { bar(mb, [x, 1.0, 0.47], [x, 1.02, 0.44], 0.045, GD, 4, 0.045, 14); discZ(mb, x, 1.02, 0.437, 0.038, [0.9, 0.9, 0.86], 0, 14, -1); }
     add(loftSE([{ z: 1.0, yb: 0.52, yt: 0.55, w: 0.12 }, { z: 0.78, yb: 0.655, yt: 0.685, w: 0.16 }, { z: 0.52, yb: 0.6, yt: 0.63, w: 0.13 }], P, 1, 2.2, 10)); brakes(zf, 0.2, GD); ringX(0.085, zr, 0.14);
     heads = [[0, 0.9, 0.75]]; exhaust = [[0.19, 0.42, -0.92], [-0.19, 0.42, -0.92]];
+  } else if (kind === 'fighter') {
+    // V356 — « Guépard » : roadster de combat, réservoir tendu, optique en V, ailerons, cadre treillis doré, selle relevée
+    L = 2.02; r = 0.32; zf = 0.72; zr = -0.7; H = 1.3; rim = 'mesh'; ww = 0.19; const GD = [0.86, 0.62, 0.2], K2 = [0.045, 0.045, 0.05];
+    engine(0.33, 0.03, { h: 0.27, twin: 1, rad: 1, noFrame: 1, w: 0.25, ac: GD });
+    add(loftSE([{ z: 0.46, yb: 0.84, yt: 0.94, w: 0.2 }, { z: 0.34, yb: 0.72, yt: 1.06, w: 0.5 }, { z: 0.14, yb: 0.74, yt: 1.1, w: 0.52 }, { z: -0.06, yb: 0.8, yt: 1.0, w: 0.34 }, { z: -0.16, yb: 0.85, yt: 0.92, w: 0.24 }], P, 1, 3.4, 18));
+    add(loftSE([{ z: -0.08, yb: 0.86, yt: 0.94, w: 0.26 }, { z: -0.36, yb: 0.88, yt: 0.95, w: 0.28 }, { z: -0.5, yb: 0.94, yt: 1.04, w: 0.22 }], [0.3, 0.14, 0.07], 0, 3)); add(loftSE([{ z: -0.42, yb: 0.92, yt: 1.02, w: 0.2 }, { z: -0.62, yb: 1.0, yt: 1.1, w: 0.18 }, { z: -0.86, yb: 1.13, yt: 1.16, w: 0.05 }], P, 1, 3.2));
+    for (const sx of [-1, 1]) { const q = [[0.05, 0.98, 0.46], [0.15, 0.7, 0.16], [0.15, 0.6, -0.24], [0.14, 0.38, -0.14]]; for (let k = 0; k < 3; k++) bar(mb, [sx * q[k][0], q[k][1], q[k][2]], [sx * q[k + 1][0], q[k + 1][1], q[k + 1][2]], 0.019, GD, 4, 0.019, 8); bar(mb, [sx * 0.05, 0.86, 0.45], [sx * 0.15, 0.44, 0.2], 0.019, GD, 4, 0.019, 8); bar(mb, [sx * 0.15, 0.7, 0.16], [sx * 0.15, 0.44, 0.2], 0.014, GD, 4); bar(mb, [sx * 0.15, 0.6, -0.24], [sx * 0.15, 0.44, 0.2], 0.014, GD, 4);
+      const pl = (Q, c, m) => { mb.quad(Q[0], Q[1], Q[2], Q[3], c, m); mb.quad(Q[3], Q[2], Q[1], Q[0], c, m); }; pl([[sx * 0.26, 0.98, 0.5], [sx * 0.29, 0.74, 0.42], [sx * 0.2, 0.62, 0.02], [sx * 0.24, 0.86, 0.1]], P, 1); for (const y of [0.92, 0.8]) pl([[sx * 0.27, y, 0.54], [sx * 0.28, y - 0.01, 0.34], [sx * 0.42, y - 0.06, 0.32], [sx * 0.4, y - 0.06, 0.44]], K2, 4);
+      bar(mb, [sx * 0.03, 0.88, 0.7], [sx * 0.15, 0.99, 0.61], 0.016, [0.92, 0.97, 1], 15, 0.013, 6); bar(mb, [sx * 0.05, 0.85, 0.69], [sx * 0.12, 0.88, 0.64], 0.02, [1, 0.95, 0.85], 15, 0.016, 6); bar(mb, [sx * 0.09, r, zf], [sx * 0.09, 1.0, 0.47], 0.03, GD, 4, 0.032, 12); bar(mb, [sx * 0.07, 1.07, 0.44], [sx * 0.37, 1.07, 0.4], 0.016, K2, 0); mb.box(sx * 0.39, 1.06, 0.4, 0.06, 0.04, 0.12, K2, 0); mb.box(sx * 0.45, 1.05, 0.44, 0.1, 0.04, 0.03, K2, 0);
+      bar(mb, [sx * 0.1, r, zr], [sx * 0.11, 0.4, -0.12], 0.04, [0.12, 0.12, 0.13], 4, 0.055); bar(mb, [sx * 0.07, 0.93, -0.58], [sx * 0.08, 1.02, -0.88], 0.045, [0.3, 0.3, 0.32], 4, 0.052, 12); bar(mb, [sx * 0.08, 1.02, -0.88], [sx * 0.081, 1.028, -0.905], 0.054, GD, 4, 0.046, 12); }
+    add(loftSE([{ z: 0.7, yb: 0.82, yt: 0.9, w: 0.1 }, { z: 0.62, yb: 0.8, yt: 1.02, w: 0.3 }, { z: 0.5, yb: 0.86, yt: 1.08, w: 0.26 }], P, 1, 2.8)); add(loftSE([{ z: 1.0, yb: 0.52, yt: 0.55, w: 0.13 }, { z: 0.78, yb: 0.65, yt: 0.685, w: 0.17 }, { z: 0.54, yb: 0.6, yt: 0.63, w: 0.13 }], P, 1, 2.2, 10));
+    brakes(zf, 0.21, GD); ringX(0.085, zr, 0.14); mb.box(0, 1.13, -0.87, 0.07, 0.025, 0.02, RED, 5); heads = [[0, 0.9, 0.7]]; exhaust = [[0.08, 1.03, -0.93], [-0.08, 1.03, -0.93]];
+  } else if (kind === 'fennec') {
+    // V356 — « Fennec Or » : baroudeuse de luxe, tour de navigation, double réservoir, sacoches de cuir, jantes à rayons dorées
+    L = 2.34; r = 0.39; zf = 0.84; zr = -0.78; H = 1.68; rim = 'ten'; ww = 0.15; const GD = [0.86, 0.62, 0.2], LEA = [0.34, 0.17, 0.08], K2 = [0.05, 0.05, 0.055];
+    engine(0.4, 0.0, { h: 0.27, twin: 1, rad: 1, fy: 1.05, ac: GD, fc: [0.62, 0.45, 0.15] }); mb.box(0, 0.24, 0.08, 0.34, 0.03, 0.6, GD, 4);
+    add(loftSE([{ z: 0.46, yb: 0.8, yt: 1.02, w: 0.3 }, { z: 0.3, yb: 0.58, yt: 1.12, w: 0.62 }, { z: 0.06, yb: 0.6, yt: 1.1, w: 0.58 }, { z: -0.12, yb: 0.84, yt: 1.02, w: 0.34 }], P, 1, 3, 20)); add(loftSE([{ z: -0.04, yb: 0.97, yt: 1.06, w: 0.3 }, { z: -0.4, yb: 0.96, yt: 1.05, w: 0.31 }, { z: -0.66, yb: 0.98, yt: 1.09, w: 0.27 }], LEA, 0, 3));
+    add(loftSE([{ z: 0.8, yb: 0.98, yt: 1.2, w: 0.24 }, { z: 0.66, yb: 0.92, yt: 1.42, w: 0.4 }, { z: 0.5, yb: 0.96, yt: 1.4, w: 0.36 }], P, 1, 3)); add(loftSE([{ z: 0.66, yb: 1.38, yt: 1.44, w: 0.32 }, { z: 0.56, yb: 1.42, yt: 1.6, w: 0.3 }, { z: 0.47, yb: 1.46, yt: 1.76, w: 0.25 }], GL, 3, 2.3)); add(loftSE([{ z: 1.18, yb: 0.8, yt: 0.83, w: 0.13 }, { z: 0.9, yb: 0.88, yt: 0.92, w: 0.19 }, { z: 0.62, yb: 0.88, yt: 0.93, w: 0.18 }], P, 1, 2.2, 10));
+    for (const y of [1.03, 1.16]) for (const x of [-0.062, 0.062]) { bar(mb, [x, y, 0.74], [x, y, 0.806], 0.05, K2, 0, 0.056, 14); discZ(mb, x, y, 0.81, 0.045, HEAD, 15, 14); }
+    for (const sx of [-1, 1]) { bar(mb, [sx * 0.1, r, zf], [sx * 0.1, 1.2, 0.5], 0.032, GD, 4, 0.034, 10); bar(mb, [sx * 0.08, 1.2, 0.48], [sx * 0.42, 1.22, 0.44], 0.017, K2, 0); mb.box(sx * 0.4, 1.2, 0.53, 0.14, 0.08, 0.04, K2, 0); bar(mb, [sx * 0.11, r, zr], [sx * 0.12, 0.44, -0.1], 0.034, [0.12, 0.12, 0.13], 4, 0.055); add(loftSE([{ z: -0.36, yb: 0.5, yt: 0.92, w: 0.17, x: sx * 0.31 }, { z: -0.42, yb: 0.47, yt: 0.95, w: 0.2, x: sx * 0.32 }, { z: -0.84, yb: 0.47, yt: 0.95, w: 0.2, x: sx * 0.32 }, { z: -0.9, yb: 0.5, yt: 0.92, w: 0.17, x: sx * 0.31 }], LEA, 0, 5, 14)); for (const z of [-0.52, -0.74]) { mb.box(sx * 0.425, 0.5, z, 0.012, 0.44, 0.035, [0.2, 0.1, 0.05], 0); mb.box(sx * 0.432, 0.74, z, 0.014, 0.045, 0.055, GD, 4); } bar(mb, [sx * 0.2, 0.34, 0.4], [sx * 0.33, 0.62, 0.3], 0.02, GD, 4); bar(mb, [sx * 0.33, 0.62, 0.3], [sx * 0.24, 0.86, 0.14], 0.02, GD, 4); }
+    bar(mb, [-0.3, 1.14, -0.86], [0.3, 1.14, -0.86], 0.13, [0.72, 0.62, 0.42], 0, 0.13, 16); for (const x of [-0.18, 0.18]) bar(mb, [x - 0.02, 1.14, -0.86], [x + 0.02, 1.14, -0.86], 0.136, LEA, 0, 0.136, 16); bar(mb, [0.15, 0.42, -0.05], [0.2, 0.98, -0.66], 0.05, TI, 4); bar(mb, [0.2, 0.98, -0.66], [0.215, 1.04, -0.98], 0.062, K2, 4, 0.066, 12);
+    brakes(zf, 0.22, GD); ringX(0.085, zr, 0.15); mb.box(0, 0.98, -1.0, 0.1, 0.035, 0.02, RED, 5); heads = [[0, 1.1, 0.83]]; exhaust = [[0.215, 1.04, -1.02]];
+  } else if (kind === 'maxi') {
+    // V356 — « Jasmin GT » : grand scooter de luxe, tablier sculpté, double optique, selle en cuir à dosseret, top-case peint
+    L = 2.2; r = 0.3; zf = 0.8; zr = -0.72; H = 1.45; rim = 'five'; ww = 0.17; const GD = [0.86, 0.62, 0.2], LEA = [0.62, 0.44, 0.28], K2 = [0.05, 0.05, 0.055];
+    add(loftSE([{ z: 0.86, yb: 0.5, yt: 0.66, w: 0.2 }, { z: 0.74, yb: 0.42, yt: 0.98, w: 0.5 }, { z: 0.56, yb: 0.36, yt: 1.1, w: 0.64 }, { z: 0.42, yb: 0.32, yt: 1.02, w: 0.6 }], P, 1, 2.6, 24)); add(loftSE([{ z: 0.46, yb: 0.24, yt: 0.4, w: 0.5 }, { z: 0.1, yb: 0.22, yt: 0.36, w: 0.5 }, { z: -0.12, yb: 0.24, yt: 0.52, w: 0.46 }], P, 1, 3)); mb.box(0, 0.365, 0.2, 0.42, 0.02, 0.42, K2, 0);
+    add(loftSE([{ z: -0.02, yb: 0.34, yt: 0.72, w: 0.34 }, { z: -0.24, yb: 0.36, yt: 0.8, w: 0.46 }, { z: -0.62, yb: 0.5, yt: 0.86, w: 0.44 }, { z: -0.98, yb: 0.66, yt: 0.86, w: 0.3 }, { z: -1.14, yb: 0.72, yt: 0.8, w: 0.1 }], P, 1, 2.6, 22)); add(loftSE([{ z: 0.02, yb: 0.7, yt: 0.82, w: 0.3 }, { z: -0.26, yb: 0.76, yt: 0.89, w: 0.36 }, { z: -0.5, yb: 0.82, yt: 0.97, w: 0.36 }, { z: -0.84, yb: 0.84, yt: 0.98, w: 0.28 }], LEA, 0, 2.8)); add(loftSE([{ z: -0.84, yb: 0.94, yt: 1.24, w: 0.3 }, { z: -0.91, yb: 0.94, yt: 1.26, w: 0.28 }], LEA, 0, 3.4)); add(loftSE([{ z: -0.9, yb: 0.9, yt: 1.16, w: 0.42 }, { z: -0.95, yb: 0.88, yt: 1.21, w: 0.48 }, { z: -1.2, yb: 0.88, yt: 1.2, w: 0.48 }, { z: -1.26, yb: 0.92, yt: 1.14, w: 0.38 }], P, 1, 3.6, 18));
+    add(loftSE([{ z: 0.72, yb: 1.0, yt: 1.05, w: 0.42 }, { z: 0.6, yb: 1.06, yt: 1.26, w: 0.4 }, { z: 0.48, yb: 1.1, yt: 1.48, w: 0.32 }], GL, 3, 2.4)); add(loftSE([{ z: 1.08, yb: 0.44, yt: 0.47, w: 0.14 }, { z: 0.9, yb: 0.6, yt: 0.64, w: 0.2 }, { z: 0.62, yb: 0.54, yt: 0.58, w: 0.17 }], P, 1, 2.2, 12));
+    for (const sx of [-1, 1]) { bar(mb, [sx * 0.05, 0.8, 0.77], [sx * 0.21, 0.9, 0.67], 0.028, [0.95, 0.98, 1], 15, 0.018, 8); bar(mb, [sx * 0.04, 0.73, 0.8], [sx * 0.2, 0.8, 0.71], 0.007, GD, 4, 0.007, 5); bar(mb, [sx * 0.09, r, zf], [sx * 0.08, 0.82, 0.6], 0.03, GD, 4); bar(mb, [sx * 0.06, 1.05, 0.44], [sx * 0.3, 1.05, 0.42], 0.018, K2, 0); bar(mb, [sx * 0.3, 1.05, 0.42], [sx * 0.38, 1.03, 0.39], 0.022, LEA, 0); bar(mb, [sx * 0.32, 1.0, 0.6], [sx * 0.42, 1.12, 0.58], 0.012, K2, 0); mb.box(sx * 0.43, 1.12, 0.58, 0.13, 0.075, 0.04, P, 1); bar(mb, [sx * 0.12, r, zr], [sx * 0.13, 0.4, -0.2], 0.036, K2, 4, 0.05); let q0 = null; for (let k = 0; k <= 10; k++) { const q = [sx * (0.2 + 0.035 * Math.sin(k * 0.31)), 0.6 + k * 0.012, -0.1 - k * 0.085]; if (q0) bar(mb, q0, q, 0.008, GD, 4, 0.008, 5); q0 = q; } bar(mb, [sx * 0.06, 0.78, -1.08], [sx * 0.13, 0.82, -1.02], 0.016, RED, 5, 0.012, 6); }
+    bar(mb, [0.2, 0.32, -0.3], [0.25, 0.42, -0.86], 0.06, K2, 4, 0.066, 12); bar(mb, [0.25, 0.42, -0.86], [0.252, 0.425, -0.89], 0.07, GD, 4, 0.06, 12); mb.box(0, 1.02, 0.5, 0.26, 0.1, 0.02, [0.12, 0.4, 0.6], 15); brakes(zf, 0.18, GD); ringX(0.085, zr, 0.13);
+    heads = [[0, 0.86, 0.8]]; exhaust = [[0.25, 0.43, -0.92]];
   } else if (kind === 'comete') {
     // V355 — « Comète » : carénage intégral de record de vitesse, roue avant enveloppée, dérive arrière, filets dorés
     L = 2.5; r = 0.32; zf = 0.76; zr = -0.74; H = 1.2; rim = 'disc'; ww = 0.17; const GD = [0.86, 0.62, 0.2], K2 = [0.04, 0.04, 0.045];
@@ -4259,7 +4305,7 @@ function buildMoto(kind, lv) {
     for (const sx of [-1, 1]) { bar(mb, [0, yR - 0.03, zR2 + 0.02], [sx * 0.13, yR - 0.03, zR2 + 0.01], 0.008, BLK, 0, 0.008, 5); mb.box(sx * 0.15, yR - 0.045, zR2, 0.05, 0.03, 0.035, [1, 0.5, 0.05], 5); }
     mb.box(0, yR + 0.005, zR2 - 0.008, kind === 'scoot' ? 0.22 : 0.15, 0.014, 0.014, RED, 5);
   }
-  return finishModel(mb, { style: 'moto_' + kind, L, W: 0.82, H, wr: r, ww, wheels: [[0, r, zf, 1], [0, r, zr, 0]], exhaust, heads, roofY: H, roofZ: -0.2, tailY: 0.8, rim, bike: kind, lv: lv === undefined && /^(sport|trail|naked|scoot|rally|enduro|supermoto)$/.test(kind) ? 0 : lv });
+  return finishModel(mb, { style: 'moto_' + kind, L, W: 0.82, H, wr: r, ww, wheels: [[0, r, zf, 1], [0, r, zr, 0]], exhaust, heads, roofY: H, roofZ: -0.2, tailY: 0.8, rim, bike: kind, lv: lv === undefined && /^(sport|trail|naked|scoot|rally|enduro|supermoto)$/.test(kind) ? 0 : lv === undefined ? { fennec: 1, fighter: 3 }[kind] : lv });
 }
 
 /* =====================================================================
@@ -5016,9 +5062,10 @@ const POSES = {
   scoot: { hip: [0, 0.88, -0.32], sh: [0, 1.39, -0.24], head: [0, 1.56, -0.2], hands: [[0.32, 1.02, 0.41], [-0.32, 1.02, 0.41]], knees: [[0.18, 0.9, 0.12], [-0.18, 0.9, 0.12]], feet: [[0.15, 0.31, 0.13], [-0.15, 0.31, 0.13]], helmet: true },
 };
 Object.assign(POSES, CYC_POSES, QUAD_POSES);
-POSES.esport = Object.assign({}, POSES.sport); POSES.cafe = Object.assign({}, POSES.sport); POSES.bobber = POSES.cruiser; POSES.comete = POSES.sport; POSES.touring = POSES.scoot;   // V352
+POSES.esport = Object.assign({}, POSES.sport); POSES.cafe = Object.assign({}, POSES.sport); POSES.bobber = POSES.cruiser; POSES.comete = POSES.sport; POSES.fighter = POSES.naked; POSES.maxi = POSES.scoot; POSES.touring = POSES.scoot;   // V352
 POSES.supermoto = Object.assign({}, POSES.trail, { hands: [[0.37, 1.16, 0.46], [-0.37, 1.16, 0.46]] }); POSES.cyc_gravel = POSES.cyc_route;
 POSES.rally = Object.assign({}, POSES.trail, { hip: [0, 1.08, -0.26], sh: [0, 1.6, -0.12], head: [0, 1.77, -0.06] }); POSES.enduro = Object.assign({}, POSES.trail, { hands: [[0.38, 1.18, 0.47], [-0.38, 1.18, 0.47]] });   // V239   // V224 : postures des cyclistes ; V234 : pilotes de quad
+POSES.fennec = POSES.rally;
 const DRV_MESH = {};
 // V314 — motards « civils » de la circulation : blouson, jean, casque foncé (plus de mannequins en combinaison rouge)
 const CIV_RIDERS = [
@@ -5416,6 +5463,26 @@ const TRACK_PAL = {
   mahdia: { walls: [[0.95, 0.95, 0.93], [0.9, 0.88, 0.84]], shut: [[0.08, 0.32, 0.72]], dome: 0.15 },
 };
 for (const k in TRACK_PAL) TRACK_PAL[k].walls = TRACK_PAL[k].walls.map(c => { const m = Math.max(c[0], c[1], c[2]); return m > 0.84 ? c.map(v => v * (0.75 + (m - 0.84) * 0.3) / m) : c; });   // V348 — chaux réelle : le blanc garde son relief au soleil
+/* V356 — circuits PRESTIGE : achat réel (Google Play). Toujours en fin de liste, pour ne pas décaler les numéros des circuits gratuits. */
+TRACKS.push(
+ { id: 'neige_aindraham', name: 'Aïn Draham — Cols enneigés', sub: 'Aïn Draham • Forêt sous la neige et chalets rouges', theme: 'forest', seed: 401, iap: 'sj_circuit_neige', hiver: true,
+   pts: [[0, -330, 14], [-20, -60, 22], [60, 130, 32], [-10, 300, 44], [120, 430, 54], [300, 400, 60], [330, 240, 52], [470, 170, 44], [600, 250, 50], [700, 120, 40], [620, -60, 30], [480, -110, 24], [520, -270, 18], [400, -420, 14], [220, -380, 12], [90, -450, 12]],
+   env: { expo: 0.8, sky: [0.3, 0.42, 0.62], hor: [0.78, 0.82, 0.9], gnd: [0.5, 0.52, 0.58], fog: [0.74, 0.79, 0.87], fogDen: 0.0036, sunDir: nrm([0.55, 0.42, 0.35]), sunCol: [1.12, 1.0, 0.86], wet: 0.12, clouds: 0.75, sunSize: 0.0016, sat: 0.96, grade: GR([0.0, 0.01, 0.03], [1.0, 1.0, 1.02], 0.3) },
+   road: [0.24, 0.25, 0.28], cols: [[0.8, 0.795, 0.84], [0.77, 0.765, 0.815], [0.73, 0.725, 0.78], [0.62, 0.6, 0.62], [0.5, 0.47, 0.46], [0.6, 0.57, 0.56]] },
+ { id: 'chott_rose', name: 'Chott el-Jérid — Lac de sel rose', sub: 'Chott el-Jérid • Miroir rose, pyramides de sel et vitesse pure', theme: 'desert', seed: 409, iap: 'sj_circuit_chott', plat: true, rose: true,
+   pts: [[0, -620, 1], [0, -240, 1], [12, 180, 1], [70, 500, 1], [240, 640, 1], [450, 570, 1], [520, 330, 1], [455, 80, 1], [540, -170, 1], [510, -470, 1], [330, -660, 1], [130, -730, 1]],
+   env: { expo: 0.9, sky: [0.26, 0.36, 0.66], hor: [0.98, 0.7, 0.7], gnd: [0.6, 0.48, 0.48], fog: [0.92, 0.7, 0.7], fogDen: 0.0019, sunDir: nrm([-0.6, 0.2, 0.5]), sunCol: [1.35, 0.98, 0.8], wet: 0, clouds: 0.5, sunSize: 0.003, haze: 1, dust: [0.95, 0.85, 0.84], sat: 1.05, grade: GR([0.02, 0.004, 0.02], [1.04, 0.98, 0.97], 0.3) },
+   road: [0.24, 0.22, 0.23], cols: [[0.68, 0.58, 0.58], [0.66, 0.5, 0.51], [0.62, 0.42, 0.45], [0.7, 0.6, 0.6], [0.7, 0.55, 0.5], [0.75, 0.6, 0.55]] },
+ { id: 'nuit_lanternes', name: 'Ksar Ghilane — Nuit des mille lanternes', sub: 'Ksar Ghilane • Piste de sable, lanternes et ciel étoilé', theme: 'desert', seed: 419, iap: 'sj_circuit_lanternes', piste: true, lanternes: true,
+   pts: [[0, -400, 3], [30, -120, 9], [-80, 110, 16], [-30, 340, 10], [170, 430, 18], [340, 330, 12], [500, 420, 20], [640, 270, 12], [580, 60, 8], [690, -130, 15], [590, -350, 9], [400, -300, 13], [260, -450, 7], [110, -510, 4]],
+   env: { expo: 2.0, sky: [0.012, 0.022, 0.07], hor: [0.13, 0.1, 0.17], gnd: [0.09, 0.075, 0.08], fog: [0.085, 0.07, 0.115], fogDen: 0.0022, sunDir: nrm([-0.4, 0.55, 0.35]), sunCol: [0.36, 0.4, 0.58], wet: 0, clouds: 0, night: true, bake: [2.0, 1.12, 0.45], sunSize: 0.0012, dust: [0.4, 0.3, 0.24], grade: GR([0.012, 0.012, 0.05], [1.08, 0.98, 0.86], 0.32) },
+   road: [0.5, 0.36, 0.24], cols: [[0.72, 0.5, 0.33], [0.68, 0.47, 0.3], [0.62, 0.42, 0.27], [0.58, 0.42, 0.29], [0.5, 0.32, 0.2], [0.55, 0.36, 0.23]] },
+ { id: 'gp_nuit', name: 'Tunis — Grand Prix de nuit', sub: 'Tunis • Arches de lumière, projecteurs et tribunes pleines', theme: 'circuit', seed: 431, iap: 'sj_circuit_gp_nuit', led: true,
+   pts: [[0, -400, 2], [0, 320, 2], [50, 440, 3], [200, 460, 4], [255, 340, 4], [185, 200, 3], [250, 90, 3], [410, 110, 4], [480, 250, 5], [620, 260, 5], [690, 120, 4], [620, -40, 3], [480, -80, 3], [470, -220, 3], [600, -320, 3], [550, -470, 2], [370, -490, 2], [240, -390, 2], [110, -480, 2]],
+   env: { expo: 1.9, sky: [0.015, 0.02, 0.07], hor: [0.14, 0.1, 0.2], gnd: [0.08, 0.08, 0.1], fog: [0.1, 0.08, 0.15], fogDen: 0.002, sunDir: nrm([-0.3, 0.6, 0.4]), sunCol: [0.26, 0.3, 0.44], wet: 0.4, clouds: 0, night: true, bake: [1.7, 1.55, 1.35], sunSize: 0.0006, grade: GR([0.01, 0.01, 0.05], [1.04, 1.0, 0.96], 0.33) },
+   road: [0.13, 0.13, 0.145], cols: [[0.16, 0.3, 0.12], [0.15, 0.28, 0.12], [0.13, 0.24, 0.11], [0.2, 0.28, 0.14], [0.4, 0.38, 0.36], [0.45, 0.43, 0.42]] },
+);
+const FREE_TRACKS = TRACKS.filter(d => !d.iap);
 for (const d of TRACKS) if (TRACK_PAL[d.id]) d.pal = TRACK_PAL[d.id];
 
 
@@ -5767,7 +5834,7 @@ function buildTrack(def, quality) {
     let pr;
     if (theme === 'city') pr = [[W + 4, h + 0.06, 0], [W + 48, h + 0.06, 1], [W + 70, yG, 2]];
     else if (theme === 'desert') { // V355 — vraies dunes le long de la piste : pente douce, crête vive, face d'avalanche ; elles s'effacent par endroits
-      const e0 = Math.sin(i * 0.021 + side * 2.1 + def.seed) * 0.55 + Math.sin(i * 0.0083 + side * 1.3 + def.seed * 0.7) * 0.6, e = clamp((e0 - 0.02) / 0.5, 0, 1), H = (5 + 4.5 * Math.abs(Math.sin(i * 0.0127 + side))) * e * e * (3 - 2 * e), o = 3.5 * Math.sin(i * 0.034 + side);
+      const e0 = Math.sin(i * 0.021 + side * 2.1 + def.seed) * 0.55 + Math.sin(i * 0.0083 + side * 1.3 + def.seed * 0.7) * 0.6, e = clamp((e0 - 0.02) / 0.5, 0, 1), H = (def.plat ? 0 : 1) * (5 + 4.5 * Math.abs(Math.sin(i * 0.0127 + side))) * e * e * (3 - 2 * e), o = 3.5 * Math.sin(i * 0.034 + side);
       pr = [[W + 1.2, h - 0.02, 3], [W + 4, h - 0.06, 0], [W + 15 + o, h - 0.35 + H * 0.3, 1], [W + 27 + o, h - 0.6 + H, 1], [W + 36 + o, h - 0.9 + H * 0.28, 0], [W + 78, yG, 2]]; }
     else if (theme === 'circuit') pr = [[W + 1.2, h - 0.02, 3], [W + 3, h - 0.03, 0], [W + 70, h - 0.08, 1], [W + 110, yG, 2]];
     else if (theme === 'port') pr = side === T.inSide ? [[W + 1.2, h - 0.02, 3], [W + 4, h - 0.03, 0], [W + 420, h - 0.06, 1]] : [[W + 1.2, h - 0.02, 3], [W + 4, h - 0.03, 0], [W + 62, h - 0.05, 1], [W + 62.3, yG - 0.6, 5]];
@@ -5825,7 +5892,7 @@ function buildTrack(def, quality) {
   const hr = (k) => { const v = Math.sin(k * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
   const pos = (i, d, dy = 0) => { i = ((i % N) + N) % N; return [px[i] + rx[i] * d, py[i] + dy, pz[i] + rz[i] * d]; };
   // V341 — clarté réelle de l'enrobé : sec, il renvoie 10 à 15 % de la lumière (gris moyen), il n'est pas noir
-  const cols = theme === 'desert' ? def.cols.map(c => [c[0] * 0.79, c[1] * 0.775, c[2] * 0.82]) : def.cols, road = (!def.env.night && !def.env.rain && Math.max(...def.road) < 0.3) ? def.road.map((v, k) => (0.165 + v) * [1.05, 1.0, 0.92][k]) : theme === 'desert' ? def.road.map((v, k) => v * [0.8, 0.8, 0.86][k]) : def.road;
+  const cols = theme === 'desert' && !def.rose ? def.cols.map(c => [c[0] * 0.79, c[1] * 0.775, c[2] * 0.82]) : def.cols, road = (!def.env.night && !def.env.rain && Math.max(...def.road) < 0.3) ? def.road.map((v, k) => (0.165 + v) * [1.05, 1.0, 0.92][k]) : theme === 'desert' ? def.road.map((v, k) => v * [0.8, 0.8, 0.86][k]) : def.road;
   // tunnel (ville)
   let tun = null;
   if (theme === 'city') {
@@ -7514,7 +7581,7 @@ function buildTrack(def, quality) {
   // sol
   {
     const mb = ch('always'), S = 6000, water = theme === 'port';
-    mb.quad([cx - S, yG, cz - S], [cx + S, yG, cz - S], [cx + S, yG, cz + S], [cx - S, yG, cz + S], water ? [0.03, 0.09, 0.12] : cols[2], water ? 9 : TMAT);
+    mb.quad([cx - S, yG, cz - S], [cx + S, yG, cz - S], [cx + S, yG, cz + S], [cx - S, yG, cz + S], water ? [0.03, 0.09, 0.12] : def.rose ? [0.7, 0.36, 0.43] : cols[2], water ? 9 : def.rose ? 4 : TMAT);
   }
   /* ---------- V346 — décors propres à chaque circuit (placement déterministe : aucun appel à r()) ---------- */
   function build346() {
@@ -7641,12 +7708,30 @@ function buildTrack(def, quality) {
     }
   }
   try { build346(); } catch (e) { console.warn('V346', e); }
+  // V356 — décor des circuits Prestige
+  try { if (R.detail) { const free = (i, side, off, rr) => { const p = objAt(i, side, off); if (!placeOK(p[0], p[2], rr) || T.cliff(i, side)) return null; for (const q of T.deco || (T.deco = [])) if ((q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2 < (rr + q[3]) ** 2) return null; p[1] = T.groundY(p[0], p[2]); T.deco.push([p[0], p[1], p[2], rr, side, i]); return p; }, around = (n, o0, o1, rr, k0, f) => { for (let k = 0; k < n; k++) for (let t = 0; t < 14; t++) { const h = k0 + k * 5 + t * 1.7, i = Math.floor((k + 0.1 + 0.8 * hr(h)) / n * N) % N, sd = hr(h + 0.6) < 0.5 ? -1 : 1, p = free(i, sd, W + o0 + (o1 - o0) * hr(h + 0.2), rr); if (p) { f(p, i, sd, k, ch(rk(i))); break; } } }, GD = [0.86, 0.62, 0.2], RD = [0.75, 0.05, 0.07], WT = [0.95, 0.95, 0.97];
+    if (def.hiver) { // bonshommes de neige à chéchia, congères le long de la route, chalets éclairés
+      around(12, 3.4, 7, 1.4, 1200, (p, i, sd, k, mb) => { const s = 0.85 + 0.4 * hr(k), y = p[1], fx = -rx[i] * sd, fz = -rz[i] * sd, B = (yy, rr) => sphere(mb, p[0], y + yy * s, p[2], rr * s, WT, 0, -Math.PI / 2, Math.PI / 2, 14); B(0.42, 0.52); B(1.1, 0.37); B(1.62, 0.25); mb.cyl(p[0], y + 1.78 * s, p[2], 0.2 * s, 0.2 * s, 14, RD, 0, 0.18 * s); bar(mb, [p[0] + fx * 0.22 * s, y + 1.62 * s, p[2] + fz * 0.22 * s], [p[0] + fx * 0.52 * s, y + 1.58 * s, p[2] + fz * 0.52 * s], 0.045 * s, [0.95, 0.42, 0.05], 0, 0.005, 6); for (const e of [-1, 1]) { const q = [p[0] + fx * 0.22 * s + fz * e * 0.09 * s, y + 1.7 * s, p[2] + fz * 0.22 * s - fx * e * 0.09 * s]; sphere(mb, q[0], q[1], q[2], 0.03 * s, [0.02, 0.02, 0.02], 0, -Math.PI / 2, Math.PI / 2, 6); bar(mb, [p[0] + fz * e * 0.3 * s, y + 1.2 * s, p[2] - fx * e * 0.3 * s], [p[0] + fz * e * 0.95 * s, y + 1.65 * s, p[2] - fx * e * 0.95 * s], 0.025, [0.25, 0.15, 0.08], 0, 0.012, 5); } for (let q = 0; q < 10; q++) { const a = q / 10 * 6.2832; mb.box(p[0] + Math.cos(a) * 0.27 * s, y + 1.36 * s, p[2] + Math.sin(a) * 0.27 * s, 0.17 * s, 0.1 * s, 0.09 * s, q % 2 ? RD : WT, 0, -a + 1.57); } });
+      for (let i = 0; i < N; i += 2) for (const sd of [-1, 1]) { if (hr(i * 0.7 + sd) < 0.35 || T.cliff(i, sd)) continue; const p = objAt(i, sd, W + 2.5 + hr(i + sd * 3) * 0.9); if (!placeOK(p[0], p[2], 0.5)) continue; const y = T.groundY(p[0], p[2]); ch(rk(i)).dome(p[0], y - 0.12, p[2], 1.3 + hr(i) * 1.2, 0.35 + hr(i + 9) * 0.5, 0.9 + hr(i + 4) * 0.5, 9, 3, WT, 0); } }
+    if (def.rose) { // pyramides de sel, barque échouée, roses des sables géantes
+      around(26, 8, 60, 4, 1300, (p, i, sd, k, mb) => { const h = 1.8 + 3.2 * hr(k * 1.3), n = 14; for (let q = 0; q < n; q++) { const a0 = q / n * 6.2832, a1 = (q + 1) / n * 6.2832, R1 = a => h * 1.05 * (1 + 0.07 * Math.sin(a * 5 + k)), P = (a, u) => [p[0] + Math.cos(a) * R1(a) * u, p[1] - 0.1 + h * (1 - u), p[2] + Math.sin(a) * R1(a) * u]; mb.quad(P(a1, 1), P(a0, 1), P(a0, 0.45), P(a1, 0.45), [0.93, 0.86, 0.87], 0); mb.tri(P(a1, 0.45), P(a0, 0.45), P(0, 0), [0.99, 0.95, 0.95], 0); } });
+      around(5, 9, 24, 5, 1400, (p, i, sd, k, mb) => { const P = localP(p[0], p[1] + 0.25, p[2], hd[i] + 0.6 + k), C = [[0.1, 0.34, 0.58], [0.7, 0.1, 0.08], [0.12, 0.42, 0.3]][k % 3], H = [[-3.2, 0.5, 1.1], [-1.6, 1.0, 0.85], [0.6, 1.05, 0.85], [2.4, 0.65, 1.1], [3.6, 0.04, 1.6]], T2 = (x, y, z) => P(x + y * 0.32, y - Math.abs(x) * 0.1, z); for (let q = 0; q < 4; q++) { const a = H[q], b = H[q + 1]; for (const e of [-1, 1]) { mb.quad(T2(e * a[1] * 0.3, -0.2, a[0]), T2(e * b[1] * 0.3, -0.2, b[0]), T2(e * b[1], b[2] * 0.6, b[0]), T2(e * a[1], a[2] * 0.6, a[0]), C, 0); mb.quad(T2(e * a[1], a[2] * 0.6, a[0]), T2(e * b[1], b[2] * 0.6, b[0]), T2(e * b[1], b[2], b[0]), T2(e * a[1], a[2], a[0]), WT, 0); mb.quad(T2(e * a[1] * 0.93, a[2], a[0]), T2(e * b[1] * 0.93, b[2], b[0]), T2(0, 0.1, b[0]), T2(0, 0.1, a[0]), [0.42, 0.3, 0.2], 0); } } mb.quad(T2(-0.5, 1.1, -3.2), T2(0.5, 1.1, -3.2), T2(0.15, -0.2, -3.2), T2(-0.15, -0.2, -3.2), C, 0); bar(mb, T2(0, 0.1, 0.4), T2(0, 4.6, 0.2), 0.06, [0.4, 0.28, 0.18], 0, 0.04, 6); });
+      around(9, 6, 16, 2.4, 1500, (p, i, sd, k, mb) => { for (let q = 0; q < 11; q++) { const a = q * 2.4 + k, t = 0.3 + 0.6 * hr(q + k * 7), l = 0.7 + 0.8 * hr(q * 3 + k), u = [Math.cos(a) * Math.cos(t), Math.sin(t), Math.sin(a) * Math.cos(t)], w = [-Math.sin(a), 0, Math.cos(a)], c = V3.sc([0.86, 0.6, 0.5], 0.8 + 0.4 * hr(q)); const O = [p[0], p[1] + 0.1, p[2]], X = (r2, v) => [O[0] + u[0] * l * r2 + w[0] * v, O[1] + u[1] * l * r2, O[2] + u[2] * l * r2 + w[2] * v]; for (const e of [0, 0.05]) mb.quad(X(0, -0.2 + e), X(0.6, -0.42 + e), X(1.15, e), X(0.6, 0.42 + e), c, 0); } }); }
+    if (def.lanternes) { // deux rangées de lanternes ajourées, éclairage précalculé, tentes illuminées
+      for (let i = 4; i < N; i += 4) for (const sd of [-1, 1]) { const p = objAt(i, sd, W + 3.8); p[1] = T.groundY(p[0], p[2]); const mb = ch(rk(i)), k = (i / 4 | 0) % 3, C = [[0.9, 0.42, 0.08], [0.9, 0.12, 0.05], [0.06, 0.4, 0.6]][k], y = p[1], h = 2.7 + 0.4 * hr(i + sd); bar(mb, [p[0], y - 0.2, p[2]], [p[0], y + h, p[2]], 0.045, [0.25, 0.15, 0.08], 0, 0.035, 6); const ax = p[0] - rx[i] * sd * 0.45, az = p[2] - rz[i] * sd * 0.45; bar(mb, [p[0], y + h, p[2]], [ax, y + h, az], 0.03, [0.25, 0.15, 0.08], 0, 0.025, 5); const ly = y + h - 1.05; mb.cyl(ax, ly, az, 0.17, 0.13, 6, GD, 4, 0.29); mb.cyl(ax, ly + 0.13, az, 0.29, 0.5, 6, C, 2, 0.29); mb.cyl(ax, ly + 0.63, az, 0.33, 0.32, 6, GD, 4, 0.04); for (let q = 0; q < 6; q++) { const a = q / 6 * 6.2832; bar(mb, [ax + Math.cos(a) * 0.3, ly + 0.1, az + Math.sin(a) * 0.3], [ax + Math.cos(a) * 0.3, ly + 0.66, az + Math.sin(a) * 0.3], 0.02, GD, 4, 0.02, 4); } if (i % 8 === 4) T.lamps.push({ p: [ax, ly + 0.9, az], c: [C[0], C[1] * 0.95, C[2]], r: 17, k: 1.35 }); }
+      for (let i = 10; i < N - 8; i += 20) { const mb = ch(rk(i)), a = pos(i, -(W + 4), 5.6), b = pos(i, W + 4, 5.6); for (const [q, sd] of [[a, -1], [b, 1]]) { const g0 = T.groundY(q[0], q[2]); bar(mb, [q[0], g0 - 0.2, q[2]], [q[0], q[1] + 0.1, q[2]], 0.07, [0.3, 0.18, 0.1], 0, 0.05, 6); } let q0 = null; for (let k = 0; k <= 16; k++) { const t = k / 16, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) - 1.1 * 4 * t * (1 - t), lerp(a[2], b[2], t)]; if (q0) bar(mb, q0, q, 0.012, [0.1, 0.08, 0.06], 0, 0.012, 3); if (k % 2) { const C = [[0.42, 0.2, 0.04], [0.45, 0.06, 0.03], [0.05, 0.3, 0.2], [0.35, 0.06, 0.3]][(k >> 1) % 4]; mb.cyl(q[0], q[1] - 0.72, q[2], 0.17, 0.52, 6, C, 2, 0.24); mb.cyl(q[0], q[1] - 0.2, q[2], 0.26, 0.16, 6, GD, 4, 0.03); } q0 = q; } T.lamps.push({ p: pos(i, 0, 4.4), c: [1, 0.66, 0.32], r: 24, k: 1.2 }); } }
+    if (def.led) { // arches lumineuses, ruban LED sur les murets, mâts d'éclairage
+      const HU = h => { const f = n => { const k = (n + h * 6) % 6; return Math.max(0.05, Math.min(1, Math.abs(k - 3) - 1)); }; return [f(0) , f(4), f(2)].map(v => Math.max(0.06, Math.min(1, v))); };
+      for (let i = 14, g = 0; i < N - 10; i += 30, g++) { if (T.cross && Math.abs(i - T.cross.i) < 8) continue; const mb = ch(rk(i)), c = [[1, 0.05, 0.04], [1, 0.5, 0.05], [0.04, 0.4, 1], [0.75, 0.1, 0.9]][g % 4], R1 = W + 4.7, n = 22; let q0 = null, u0 = null; for (let k = 0; k <= n; k++) { const a = Math.PI * k / n, d = -Math.cos(a) * R1, y = Math.pow(Math.sin(a), 0.75) * 7.4, q = pos(i, d, y), u = pos(i, d * 0.955, y * 0.95); if (k === 0 || k === n) { q[1] -= 0.6; } if (q0) { bar(mb, q0, q, 0.17, [0.1, 0.1, 0.12], 4, 0.17, 6); bar(mb, u0, u, 0.1, c, 2, 0.1, 6); } q0 = q; u0 = u; } T.lamps.push({ p: pos(i, 0, 6.4), c: c.map(v => 0.35 + v * 0.65), r: 30, k: 1.25 }); }
+      for (let i = 0; i < N; i++) { const mb = ch(rk(i)), c = HU((i / 60) % 1); for (const sd of [-1, 1]) { const A = pos(i, sd * (W + 2.5), 0.12), B = pos((i + 1) % N, sd * (W + 2.5), 0.12); bar(mb, A, B, 0.05, c, 15, 0.05, 4); } }
+      for (let i = 22; i < N; i += 44) for (const sd of [-1, 1]) { const p = objAt(i, sd, W + 13); if (!placeOK(p[0], p[2], 1.2)) continue; const mb = ch(rk(i)), y = T.groundY(p[0], p[2]); bar(mb, [p[0], y, p[2]], [p[0], y + 17, p[2]], 0.3, [0.5, 0.51, 0.54], 4, 0.16, 8); mb.box(p[0], y + 16.4, p[2], 0.5, 1.9, 3.4, [0.12, 0.12, 0.14], 0, hd[i]); const f = [-rx[i] * sd, 0, -rz[i] * sd]; for (let a = 0; a < 2; a++) for (let b = 0; b < 4; b++) mb.box(p[0] + f[0] * 0.3 + tx[i] * (b - 1.5) * 0.8, y + 16.65 + a * 0.8, p[2] + f[2] * 0.3 + tz[i] * (b - 1.5) * 0.8, 0.3, 0.55, 0.6, [1, 0.97, 0.88], 15, hd[i]); T.lamps.push({ p: [p[0] + f[0] * 5, y + 13, p[2] + f[2] * 5], c: [1, 0.95, 0.84], r: 58, k: 1.7 }); } }
+  } } catch (e) { console.warn('V356', e); }
   // V353 — emplacements des troupes de musiciens et des écrans géants (dessinés et animés par SJFete)
   try { T.bands = []; T.screens = []; if (R.detail) { const taken = T.deco || (T.deco = []), ok = (i, side, off, rr, sl = 0.9) => { const p = objAt(i, side, off); if (!placeOK(p[0], p[2], rr) || T.cliff(i, side)) return null; if (T.cross && Math.abs(i - T.cross.i) * ds < rr + 8) return null; for (const q of taken) if ((q[0] - p[0]) ** 2 + (q[2] - p[2]) ** 2 < (rr + q[3]) ** 2) return null; for (const m of T.mspots || []) if ((m.x - p[0]) ** 2 + (m.z - p[2]) ** 2 < (rr + 1) ** 2) return null; const g = [[0, 0], [rr, 0], [-rr, 0], [0, rr], [0, -rr]].map(e => T.groundY(p[0] + e[0] * 0.7, p[2] + e[1] * 0.7)); if (Math.max(...g) - Math.min(...g) > sl) return null; p[1] = sl > 1 ? Math.min(...g) + 0.15 : g[0]; taken.push([p[0], p[1], p[2], rr, side, i]); return p; };
     const put = (n, offs, rr, k0, f, sl) => { for (let k = 0; k < n; k++) { let done = false; for (let t = 0; t < 60 && !done; t++) { const i = Math.floor(((k + 0.12 + 0.8 * ((t * 0.137 + hr(k0 + k)) % 1)) / n) * N) % N; for (const sd of hr(k0 + t) < 0.5 ? [1, -1] : [-1, 1]) { const o = offs[t % offs.length], p = ok(i, sd, W + o, rr, sl); if (p) { f(p, i, sd); done = true; break; } } } } };
     put(3, [4.6, 5.4, 6.4, 7.6], 2.7, 900, (p, i, sd) => T.bands.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd, fz: -rz[i] * sd }));
-    T.picks = []; T.fams = []; put(2, [9, 11, 14, 18], 4.6, 940, (p, i, sd) => { const fx = -tx[i] - rx[i] * sd * 0.45, fz = -tz[i] - rz[i] * sd * 0.45, l = Math.hypot(fx, fz); T.screens.push({ x: p[0], y: p[1], z: p[2], fx: fx / l, fz: fz / l }); });
-    put(2, [5.4, 6.4, 7.6, 9.5, 12], 3.2, 960, (p, i, sd) => T.picks.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd, fz: -rz[i] * sd })); T.meh = []; if (theme === 'desert') put(4, [7, 9, 12, 16, 21, 26], 4.2, 990, (p, i, sd) => T.meh.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd * 0.7 - tx[i] * 0.7, fz: -rz[i] * sd * 0.7 - tz[i] * 0.7 }), 2.6); put(3, [4.6, 5.6, 7, 9], 2.3, 980, (p, i, sd) => T.fams.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd, fz: -rz[i] * sd })); } } catch (e) { console.warn('V353', e); }
+    T.picks = []; T.fams = []; T.tvs = []; put(2, [9, 11, 14, 18], 4.6, 940, (p, i, sd) => { const fx = -tx[i] - rx[i] * sd * 0.45, fz = -tz[i] - rz[i] * sd * 0.45, l = Math.hypot(fx, fz); T.screens.push({ x: p[0], y: p[1], z: p[2], fx: fx / l, fz: fz / l }); });
+    put(2, [5.4, 6.4, 7.6, 9.5, 12], 3.2, 960, (p, i, sd) => T.picks.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd, fz: -rz[i] * sd })); T.meh = []; if (theme === 'desert') put(4, [7, 9, 12, 16, 21, 26], 4.2, 990, (p, i, sd) => T.meh.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd * 0.7 - tx[i] * 0.7, fz: -rz[i] * sd * 0.7 - tz[i] * 0.7 }), 2.6); put(3, [5, 6.5, 8, 11, 14], 1.9, 970, (p, i, sd) => T.tvs.push({ x: p[0], y: p[1], z: p[2], a: hd[i] })); put(3, [4.6, 5.6, 7, 9], 2.3, 980, (p, i, sd) => T.fams.push({ x: p[0], y: p[1], z: p[2], fx: -rx[i] * sd, fz: -rz[i] * sd })); } } catch (e) { console.warn('V353', e); }
   // éclairage précalculé (nuit)
   if (def.env.night && T.lamps.length) {
     bakeLamps(chunks, T.lamps);   // V350 — calcul sorti de buildTrack et allégé : chargement de nuit plus rapide
@@ -7661,7 +7746,10 @@ function buildTrack(def, quality) {
       mb.quad(pos(i, off[i] - hw, up), pos(i, off[i] + hw, up), pos(j, off[j] + hw * 0.2, up), pos(j, off[j] - hw * 0.2, up), c, 15); }
   }
   LODCH = null;
-  for (const [key, mb] of chunks) { if (key[0] !== 'L' && key[0] !== 'D' && key[0] !== 'F' && mb.n) mb.smoothFast(38); else if ((key[0] === 'D' || key[0] === 'F') && mb.n) mb.smoothFast(38, true); const m = R.upload(mb); if (m) { m.always = key === 'always'; if (key[0] === 'D') m.maxD = LOD_D; if (key[0] === 'F') { m.minD = LOD_D; m.nosh = true; } if (key[0] === 'G') { m.nosh = true; m.maxD = 110; } if (key[0] === 'L') { m.nosh = true; m.rline = true; m.maxD = 140; } T.meshes.push(m); } }
+  // V356 — neige : elle se pose sur tout ce qui regarde le ciel (toits, branches, rochers, murets), jamais sur la chaussée
+  const poudre = def.hiver ? mb => { const a = mb.a, S3 = STRIDE * 3; for (let o = 0; o < a.length; o += S3) { const m = Math.round(a[o + 9]), fo = m === 20; if (!fo && m !== 0 && m !== 4 && m !== 16 && m !== 17 && m !== 18) continue; let kk = 0; for (let e = 0; e < 3; e++) { const q = o + e * STRIDE, k = clamp((a[q + 4] - (fo ? -0.05 : 0.38)) / (fo ? 0.45 : 0.4), 0, 1) * 0.9; kk += k / 3; if (k <= 0) continue; a[q + 6] += (0.9 - a[q + 6]) * k; a[q + 7] += (0.895 - a[q + 7]) * k; a[q + 8] += (0.94 - a[q + 8]) * k; } if (fo && kk > 0.3) for (let e = 0; e < 3; e++) a[o + e * STRIDE + 9] = 0; } } : null;
+  if (def.hiver) for (const k of [...chunks.keys()]) if (k[0] === 'G') chunks.delete(k);
+  for (const [key, mb] of chunks) { if (key[0] !== 'L' && key[0] !== 'D' && key[0] !== 'F' && mb.n) mb.smoothFast(38); else if ((key[0] === 'D' || key[0] === 'F') && mb.n) mb.smoothFast(38, true); if (poudre) poudre(mb); const m = R.upload(mb); if (m) { m.always = key === 'always'; if (key[0] === 'D') m.maxD = LOD_D; if (key[0] === 'F') { m.minD = LOD_D; m.nosh = true; } if (key[0] === 'G') { m.nosh = true; m.maxD = 110; } if (key[0] === 'L') { m.nosh = true; m.rline = true; m.maxD = 140; } T.meshes.push(m); } }
   T.verts = T.meshes.reduce((s, m) => s + m.n, 0);
   // fonctions d'accès
   T.wrap = s => ((s % total) + total) % total;
@@ -8684,7 +8772,7 @@ const ACH = [
   ['speed250', '⚡', s => (s.top || 0) * 3.6 >= 250, 3000, 'Dépasser 250 km/h', 'Go over 250 km/h', 'تجاوز 250 كم/س'],
   ['km100', '🛣️', s => (s.dist || 0) >= 100000, 4000, '100 km parcourus', '100 km driven', '100 كم مقطوعة'],
   ['tour10', '🗺️', s => Object.keys(s.trk || {}).length >= 10, 3000, 'Courir sur 10 circuits', 'Race on 10 tracks', 'السباق في 10 حلبات'],
-  ['tourAll', '🕌', s => Object.keys(s.trk || {}).length >= TRACKS.length, 15000, 'Tour de Tunisie : tous les circuits', 'Tour of Tunisia: every track', 'جولة تونس: كل الحلبات'],
+  ['tourAll', '🕌', s => Object.keys(s.trk || {}).length >= FREE_TRACKS.length, 15000, 'Tour de Tunisie : tous les circuits', 'Tour of Tunisia: every track', 'جولة تونس: كل الحلبات'],
   ['style', '💨', s => (s.bestStyle || 0) >= 3000, 3000, '3 000 points de style en une course', '3,000 style points in one race', '3000 نقطة أسلوب في سباق'],
   ['garage10', '🔧', () => SAVE.owned.length >= 10, 5000, 'Posséder 10 véhicules', 'Own 10 vehicles', 'امتلاك 10 مركبات'],
   ['wheelie5', '🤸', () => (SAVE.bestWh || 0) >= 5, 3000, 'Figure de 5 secondes', '5-second stunt', 'حركة 5 ثواني'],
@@ -8715,7 +8803,7 @@ function quickSurprise() {
   // course surprise : tout est tiré au sort parmi ce que le joueur possède
   const q = UI.q, rr = Math.random(), modes = rr < 0.5 ? 'race' : rr < 0.64 ? 'velo' : rr < 0.78 ? 'quad' : rr < 0.9 ? 'chase' : 'tt';
   const bikes = CARS.filter(c => catOf(c) === 'velo' && SAVE.owned.includes(c.id)), w = Math.random();
-  q.mode = modes; q.track = Math.floor(Math.random() * TRACKS.length); q.weather = TRACKS[q.track].env.night ? 0 : w < 0.6 ? 0 : w < 0.8 ? 1 : 2;
+  q.mode = modes; q.track = Math.floor(Math.random() * FREE_TRACKS.length); q.weather = TRACKS[q.track].env.night ? 0 : w < 0.6 ? 0 : w < 0.8 ? 1 : 2;
   q.opp = 4 + Math.floor(Math.random() * 4); q.laps = 2; if (modes === 'velo') q.bike = bikes[Math.floor(Math.random() * bikes.length)].id;
   if (modes === 'quad') { const qs = CARS.filter(c => catOf(c) === 'quad' && SAVE.owned.includes(c.id)); if (qs.length) q.quad = qs[Math.floor(Math.random() * qs.length)].id; else q.mode = 'race'; }
   try { UI.renderQuick(); } catch (e) { }
@@ -8843,6 +8931,15 @@ const CARS = [
   { id: 'palais_beylical', name: 'Palais Beylical', cls: 'S', tier: 4, style: 'palace', price: 0, val: 380000, iap: 'sj_palais_beylical', pn: '#f2f2f2', vmax: 318, acc: 11.4, lat: 23.6, nos: 1.45, mass: 1.7, desc: 'Limousine d’apparat : calandre en arc de médina, signe de Tanit sur le capot, salon de cuir.' },
   { id: 'faucon_blanc', name: 'Faucon Blanc GT', cls: 'S', tier: 4, style: 'longtail', price: 0, val: 400000, iap: 'sj_faucon_blanc', pn: '#e9e4d6', vmax: 388, acc: 14.4, lat: 28.4, nos: 1.7, desc: 'Longue queue profilée, roues arrière carénées et toit de verre : taillée par le vent du désert.' },
   { id: 'sultan_sahara', name: 'Sultan du Sahara V12', cls: 'S', tier: 4, style: 'sultan', price: 0, val: 360000, iap: 'sj_sultan_sahara', pn: '#0d0d0f', vmax: 306, acc: 11.8, lat: 23.8, nos: 1.45, mass: 1.8, desc: 'Le SUV des grands départs : V12, dorures et calandre en arc outrepassé.' },
+  { id: 'centenaire_chasse', name: 'Hannibal Chasse Royale', cls: 'S', tier: 4, style: 'chasse', price: 0, val: 390000, iap: 'sj_chasse_royale', pn: '#123a2e', vmax: 352, acc: 13.2, lat: 26.8, nos: 1.5, mass: 1.2, desc: 'Break de chasse V12 : long toit de verre, robe deux tons et cuir. Le grand voyage en grand luxe.' },
+  { id: 'sirocco_lm', name: 'Sirocco LM Hybride', cls: 'S', tier: 4, style: 'proto_lm', price: 0, val: 450000, iap: 'sj_sirocco_lm', pn: '#f2f2f2', vmax: 388, acc: 15.0, lat: 30.0, nos: 1.7, desc: 'Prototype d’endurance : quatre roues carénées, dérive dorsale et bande dorée.' },
+  { id: 'mehari_royale', name: 'Méhari Royale', cls: 'S', tier: 4, style: 'dunes', price: 0, val: 340000, iap: 'sj_mehari_royale', pn: '#d8b26a', vmax: 284, acc: 12.2, lat: 23.4, nos: 1.5, mass: 1.5, desc: 'Découvrable des dunes : arceau-cage doré, pare-buffle et rampe de phares.' },
+  { id: 'zitouna_e', name: 'Zitouna E-Concept', cls: 'S', tier: 4, style: 'mono_e', price: 0, val: 400000, iap: 'sj_zitouna_e', pn: '#5f7f56', vmax: 340, acc: 15.0, lat: 27.4, nos: 1.5, mass: 1.25, desc: 'Monocorps électrique du futur : bulle de verre, roues carénées, signature lumineuse continue.' },
+  { id: 'bey_1938', name: 'Bey 1938 Aérodyne', cls: 'S', tier: 4, style: 'deco38', price: 0, val: 480000, iap: 'sj_bey_1938', pn: '#4a1020', vmax: 312, acc: 11.8, lat: 23.6, nos: 1.45, mass: 1.6, desc: 'Coupé Art déco : poupe en goutte d’eau, calandre-porte de médina et signe de Tanit.' },
+  { id: 'scorpion_chott', name: 'Scorpion du Chott', cls: 'S', tier: 4, style: 'scorpion', price: 0, val: 410000, iap: 'sj_scorpion_chott', pn: '#c8501e', vmax: 366, acc: 14.6, lat: 27.0, nos: 1.65, desc: 'Muscle élargie : prise d’air géante, persiennes, feux en réacteur et triple échappement.' },
+  { id: 'guepard_v4', name: 'Guépard V4 SF', cls: 'S', tier: 4, cat: 'moto', style: 'moto_fighter', price: 0, val: 240000, iap: 'sj_guepard_v4', pn: '#d9a21b', vmax: 330, acc: 15.0, lat: 26.0, nos: 1.45, mass: 0.48, desc: 'Roadster de combat : cadre treillis doré, ailerons et regard de félin.' },
+  { id: 'fennec_or', name: 'Fennec Or Raid 1250', cls: 'S', tier: 4, cat: 'moto', style: 'moto_fennec', price: 0, val: 230000, iap: 'sj_fennec_or', pn: '#c9b27c', vmax: 288, acc: 13.2, lat: 24.4, nos: 1.4, mass: 0.6, desc: 'Grande raideuse du désert : quatre phares, sacoches de cuir et fourche dorée.' },
+  { id: 'jasmin_gt', name: 'Jasmin GT 650', cls: 'S', tier: 4, cat: 'moto', style: 'moto_maxi', price: 0, val: 200000, iap: 'sj_jasmin_gt', pn: '#1c2f4d', vmax: 252, acc: 12.4, lat: 24.0, nos: 1.35, mass: 0.6, desc: 'Le scooter version palace : selle de cuir clair, filets dorés et top-case peint.' },
   { id: 'sultan_6x6', name: 'Grand Sultan 6x6', cls: 'S', tier: 4, style: 'royal6', price: 0, val: 430000, iap: 'sj_sultan_6x6', pn: '#1d2a20', vmax: 286, acc: 11.6, lat: 22.8, nos: 1.5, mass: 2.4, desc: 'Trois essieux, six roues dorées et rampe de phares : le palais roulant des grandes dunes.' },
   { id: 'comete_zarzis', name: 'Comète de Zarzis', cls: 'S', tier: 4, cat: 'moto', style: 'moto_comete', price: 0, val: 250000, iap: 'sj_comete_zarzis', pn: '#0b4f6c', vmax: 338, acc: 14.9, lat: 25.6, nos: 1.45, mass: 0.5, desc: 'Moto de record entièrement carénée : dérive arrière, filets dorés et silhouette de goutte d’eau.' },
   { id: 'carthago_barchetta', name: 'Carthago Barchetta Or', cls: 'S', tier: 4, style: 'barchetta', price: 0, val: 410000, iap: 'sj_carthago_barchetta', pn: '#7a0f1c', vmax: 376, acc: 14.9, lat: 29.4, nos: 1.6, desc: 'Barquette sans toit : double bande dorée, arceaux polis, le vent de Carthage en plein visage.' },
@@ -10122,7 +10219,7 @@ function renderWorld(dtv) {
   }
   for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
   if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
-  if (window.SJHeli) try { SJHeli.draw(); if (window.SJJets) SJJets.draw(); if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); if (window.SJBits) SJBits.draw(); if (window.SJFlag) SJFlag.draw(); if (window.SJFete) SJFete.draw(); if (window.SJVie) SJVie.draw(); if (window.SJChoc) SJChoc.draw(); } catch (e) { }
+  if (window.SJHeli) try { SJHeli.draw(); if (window.SJJets) SJJets.draw(); if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); if (window.SJBits) SJBits.draw(); if (window.SJFlag) SJFlag.draw(); if (window.SJFete) SJFete.draw(); if (window.SJVie) SJVie.draw(); if (window.SJChoc) SJChoc.draw(); if (window.SJAmb) SJAmb.draw(); } catch (e) { }
   if (window.SJCrew) try { SJCrew.draw(); } catch (e) { }
   if (window.SJFans) try { SJFans.draw(); } catch (e) { }
   R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
@@ -10134,7 +10231,7 @@ function renderWorld(dtv) {
     if (glow && c.camD < 220 && !(inCarCam() && c === p)) R.draw(c.model.cones, c.M);
   }
   R.endMain();
-  G.smoke.draw(); G.glow.draw();
+  G.smoke.draw(); if (G.neige && G.neige.n) G.neige.draw(); G.glow.draw();
   if (env.rain && G.rainSys) { G.rainSys.update(dtv, G.cam.eye); G.rainSys.draw(env.night ? RAIN_N : RAIN_D); }
   if (window.SJBolt) try { SJBolt.draw(); } catch (e) { }
   const sf = clamp(p.v / p.st.vmax, 0, 1.3), FX = G.fx || (G.fx = {});
@@ -10387,11 +10484,14 @@ const ADS = {
    Sur le web, aucun paiement : on peut admirer et essayer les couleurs, jamais acheter.
    La liste des achats vient de Google Play ; une copie locale sert hors connexion. Un remboursement retire le véhicule.
    ===================================================================== */
+Object.assign(TXT.trk, { neige_aindraham: ['Aïn Draham • Forêt sous la neige et chalets rouges', 'Aïn Draham • Snowy forest and red-roof chalets', 'عين دراهم • غابة تحت الثلج وبيوت حمراء'], chott_rose: ['Chott el-Jérid • Miroir rose, pyramides de sel, vitesse pure', 'Chott el-Jérid • Pink mirror, salt pyramids, pure speed', 'شط الجريد • مرآة وردية وأهرامات ملح وسرعة خالصة'], nuit_lanternes: ['Ksar Ghilane • Piste de sable, lanternes et ciel étoilé', 'Ksar Ghilane • Sand track, lanterns and starry sky', 'قصر غيلان • مسلك رملي وفوانيس وسماء مرصعة'], gp_nuit: ['Tunis • Arches de lumière, projecteurs et tribunes pleines', 'Tunis • Light arches, floodlights and packed stands', 'تونس • أقواس ضوئية وكشافات ومدارج معبأة'] });
 { const X = {fr: {"cat_prestige": "Prestige", "iapReal": "Achat réel", "iapBuy": "ACHETER · {0}", "iapApp": "Achat uniquement dans l’appli Android", "iapOff": "Boutique indisponible pour le moment", "iapAsk": "Achat réel de {0} pour {1}, payé par Google Play. Si tu es mineur, demande d’abord à tes parents. Continuer ?", "iapPend": "Paiement en attente : le véhicule arrivera dès que Google Play l’aura validé.", "iapNo": "Achat annulé : rien n’a été débité par le jeu.", "iapRest": "Achats restaurés", "iapRestore": "Restaurer mes achats"}, en: {"cat_prestige": "Prestige", "iapReal": "Real purchase", "iapBuy": "BUY · {0}", "iapApp": "Available only in the Android app", "iapOff": "Store unavailable right now", "iapAsk": "Real purchase of {0} for {1}, paid through Google Play. If you are a minor, ask your parents first. Continue?", "iapPend": "Payment pending: the vehicle will arrive once Google Play confirms it.", "iapNo": "Purchase not completed.", "iapRest": "Purchases restored", "iapRestore": "Restore my purchases"}, ar: {"cat_prestige": "برستيج", "iapReal": "شراء حقيقي", "iapBuy": "شراء · {0}", "iapApp": "الشراء متاح فقط في تطبيق أندرويد", "iapOff": "المتجر غير متاح الآن", "iapAsk": "شراء حقيقي لـ{0} بسعر {1} عبر Google Play. إن كنت قاصرًا فاستأذن والديك أولًا. هل تتابع؟", "iapPend": "الدفع قيد الانتظار: ستصل المركبة بعد تأكيد Google Play.", "iapNo": "لم تكتمل عملية الشراء.", "iapRest": "تمت استعادة المشتريات", "iapRestore": "استعادة مشترياتي"}, es: {"cat_prestige": "Prestige", "iapReal": "Compra real", "iapBuy": "COMPRAR · {0}", "iapApp": "Solo disponible en la app de Android", "iapOff": "Tienda no disponible ahora", "iapAsk": "Compra real de {0} por {1}, pagada con Google Play. Si eres menor, pregunta antes a tus padres. ¿Continuar?", "iapPend": "Pago pendiente: el vehículo llegará cuando Google Play lo confirme.", "iapNo": "Compra no completada.", "iapRest": "Compras restauradas", "iapRestore": "Restaurar mis compras"}, pt: {"cat_prestige": "Prestige", "iapReal": "Compra real", "iapBuy": "COMPRAR · {0}", "iapApp": "Disponível só no app Android", "iapOff": "Loja indisponível agora", "iapAsk": "Compra real de {0} por {1}, paga pelo Google Play. Se você é menor, peça antes aos seus pais. Continuar?", "iapPend": "Pagamento pendente: o veículo chega quando o Google Play confirmar.", "iapNo": "Compra não concluída.", "iapRest": "Compras restauradas", "iapRestore": "Restaurar minhas compras"}, de: {"cat_prestige": "Prestige", "iapReal": "Echter Kauf", "iapBuy": "KAUFEN · {0}", "iapApp": "Nur in der Android-App erhältlich", "iapOff": "Shop derzeit nicht verfügbar", "iapAsk": "Echter Kauf: {0} für {1}, bezahlt über Google Play. Minderjährige fragen zuerst ihre Eltern. Fortfahren?", "iapPend": "Zahlung ausstehend: Das Fahrzeug kommt, sobald Google Play bestätigt.", "iapNo": "Kauf nicht abgeschlossen.", "iapRest": "Käufe wiederhergestellt", "iapRestore": "Käufe wiederherstellen"}, it: {"cat_prestige": "Prestige", "iapReal": "Acquisto reale", "iapBuy": "COMPRA · {0}", "iapApp": "Disponibile solo nell’app Android", "iapOff": "Negozio non disponibile ora", "iapAsk": "Acquisto reale di {0} a {1}, pagato con Google Play. Se sei minorenne chiedi prima ai genitori. Continuare?", "iapPend": "Pagamento in attesa: il veicolo arriverà dopo la conferma di Google Play.", "iapNo": "Acquisto non completato.", "iapRest": "Acquisti ripristinati", "iapRestore": "Ripristina i miei acquisti"}, tr: {"cat_prestige": "Prestij", "iapReal": "Gerçek satın alma", "iapBuy": "SATIN AL · {0}", "iapApp": "Yalnızca Android uygulamasında", "iapOff": "Mağaza şu anda kullanılamıyor", "iapAsk": "{0} için {1} tutarında gerçek satın alma, Google Play ile ödenir. Reşit değilsen önce ailene sor. Devam edilsin mi?", "iapPend": "Ödeme beklemede: Google Play onaylayınca araç gelecek.", "iapNo": "Satın alma tamamlanmadı.", "iapRest": "Satın alımlar geri yüklendi", "iapRestore": "Satın alımlarımı geri yükle"}, tn: {"cat_prestige": "برستيج", "iapReal": "شراء بالفلوس بالحق", "iapBuy": "اشري · {0}", "iapApp": "الشراء كان في تطبيق أندرويد", "iapOff": "الحانوت موش متوفّر توّا", "iapAsk": "باش تشري {0} بـ {1} بالفلوس بالحق، والخلاص عبر Google Play. كان مازلت صغير، شاور والديك قبل. نكمّلو؟", "iapPend": "الخلاص مازال يستنّى: الكروسة توصل كي Google Play يأكّد.", "iapNo": "الشراء ما كملش.", "iapRest": "المشتريات رجعت", "iapRestore": "رجّع مشترياتي"}}; for (const l in X) if (LANGS[l]) Object.assign(LANGS[l], X[l]); }
 const IAP_KEY = 'superjoud_iap_v1';
 const IAP = {
   P: null, prices: {}, busy: false, have: [],
   cars() { return CARS.filter(c => c.iap); },
+  items() { return this.cars().concat(TRACKS.filter(d => d.iap)); }, sheet: -1,
+  locked(d) { return !!(d && d.iap) && !this.have.includes(d.iap); },
   async init() {
     try { const a = JSON.parse(localStorage.getItem(IAP_KEY) || '[]'); if (Array.isArray(a) && ADS.native()) this.have = a; } catch (e) { }
     this.sync(); if (!ADS.native()) return;
@@ -10400,16 +10500,16 @@ const IAP = {
     document.addEventListener('visibilitychange', () => { if (!document.hidden && !this.busy) this.restore(false); });
   },
   async connect() { if (!this.P) return;
-    try { const r = await this.P.getProducts({ productIdentifiers: this.cars().map(c => c.iap), productType: 'inapp' }); for (const q of (r && r.products) || []) if (q.identifier && q.priceString) this.prices[q.identifier] = q.priceString; } catch (e) { }
+    try { const r = await this.P.getProducts({ productIdentifiers: this.items().map(c => c.iap), productType: 'inapp' }); for (const q of (r && r.products) || []) if (q.identifier && q.priceString) this.prices[q.identifier] = q.priceString; } catch (e) { }
     await this.restore(false); this.redraw(); },
   async restore(say) { if (!this.P) return;
     try { if (this.P.restorePurchases) await this.P.restorePurchases().catch(() => { }); const r = await this.P.getPurchases({ productType: 'inapp' }); if (!r || !Array.isArray(r.purchases)) return;
-      const ids = this.cars().map(c => c.iap); this.keep(r.purchases.filter(q => this.paid(q) && ids.includes(q.productIdentifier)).map(q => q.productIdentifier)); if (say) toast(t('iapRest')); } catch (e) { if (say) toast(t('iapOff')); } },
+      const ids = this.items().map(c => c.iap); this.keep(r.purchases.filter(q => this.paid(q) && ids.includes(q.productIdentifier)).map(q => q.productIdentifier)); if (say) toast(t('iapRest')); } catch (e) { if (say) toast(t('iapOff')); } },
   paid(q) { return !!q && (q.purchaseState === 'PURCHASED' || String(q.purchaseState) === '1'); },
   keep(a) { const s = JSON.stringify([...new Set(a)].sort()); if (s === JSON.stringify(this.have)) return; this.have = JSON.parse(s); try { localStorage.setItem(IAP_KEY, s); } catch (e) { } this.sync(); this.redraw(); },
   // le garage suit toujours les achats réels, pour tous les profils de l'appareil
   sync() { let ch = false; for (const c of this.cars()) { const ok = this.have.includes(c.iap), i = SAVE.owned.indexOf(c.id); if (ok && i < 0) { SAVE.owned.push(c.id); ch = true; } else if (!ok && i >= 0) { SAVE.owned.splice(i, 1); if (SAVE.car === c.id) SAVE.car = 'sprint'; ch = true; } } if (ch) saveGame(); },
-  redraw() { if (UI.screen === 'garage') UI.renderGarage(); },
+  redraw() { if (UI.screen === 'garage') UI.renderGarage(); if (UI.screen === 'quick') { UI.renderQuick(); if (this.sheet >= 0 && !$('trk-sheet').classList.contains('hidden')) { const d = TRACKS[this.sheet]; if (!this.locked(d)) $('trk-sheet').classList.add('hidden'); else { const b = document.querySelector('#trk-sheet .ts-buy'); if (b) this.button(b, d); } } } },
   label(c) { return '💎 ' + (this.prices[c.iap] || t('iapReal')); },
   button(b, c) { const pr = this.prices[c.iap]; if (!ADS.native()) { b.textContent = t('iapApp'); b.disabled = true; b.onclick = null; return; }
     if (!pr) { b.textContent = t('iapOff'); b.disabled = !this.P; b.onclick = () => this.connect(); return; }
@@ -10417,7 +10517,8 @@ const IAP = {
   async buy(c) { if (this.busy || !this.P) return; this.busy = true; this.redraw(); let q = null;
     try { q = await this.P.purchaseProduct({ productIdentifier: c.iap, productType: 'inapp', quantity: 1 }); } catch (e) { }
     this.busy = false;
-    if (q && q.productIdentifier === c.iap && this.paid(q)) { SAVE.car = c.id; SAVE.paint[c.id] = UI.viewPaint || SAVE.paint[c.id] || c.pn; if (UI.viewNeon) SAVE.neon[c.id] = UI.viewNeon; SAVE.rims[c.id] = UI.viewRim || SAVE.rims[c.id] || { s: MODELS[c.style].rim, c: RIM_COLORS[2] }; GAR.happy = performance.now() / 1000 + 3.5; AU.chime(); AU.rev(); this.keep(this.have.concat(c.iap)); saveGame(); }
+    if (q && q.productIdentifier === c.iap && this.paid(q) && c.pts) { AU.chime(); this.keep(this.have.concat(c.iap)); UI.q.track = TRACKS.indexOf(c); if (VMODE[UI.q.mode] && VMODE[UI.q.mode].raid && !c.piste) UI.q.mode = 'race'; try { celebrate('fireworks'); } catch (e) { } }
+    else if (q && q.productIdentifier === c.iap && this.paid(q)) { SAVE.car = c.id; SAVE.paint[c.id] = UI.viewPaint || SAVE.paint[c.id] || c.pn; if (UI.viewNeon) SAVE.neon[c.id] = UI.viewNeon; SAVE.rims[c.id] = UI.viewRim || SAVE.rims[c.id] || { s: MODELS[c.style].rim, c: RIM_COLORS[2] }; GAR.happy = performance.now() / 1000 + 3.5; AU.chime(); AU.rev(); this.keep(this.have.concat(c.iap)); saveGame(); }
     else { toast(t(q ? 'iapPend' : 'iapNo')); await this.restore(false); }
     this.redraw(); },
 };
@@ -10429,7 +10530,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V355';
+const GAME_VERSION = 'V356';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -10609,15 +10710,16 @@ const UI = {
     const q = this.q;
     $('q-modes').innerHTML = ['race', 'offroad', 'quad', 'moto', 'velo', 'tt', 'chase'].map(k => `<button class="mode ${q.mode === k ? 'on' : ''}" data-m="${k}"><b>${t('m_' + k)}</b><small>${t('m_' + k + 'D')}</small></button>`).join('');
     $('q-modes').querySelectorAll('button').forEach(b => b.onclick = () => { q.mode = b.dataset.m; if (q.mode === 'chase') q.traffic = 1; if (VMODE[q.mode] && VMODE[q.mode].raid && !(TRACKS[q.track] || {}).piste) { q.track = TRACKS.findIndex(x => x.piste); q.trackFilter = 'piste'; } this.renderQuick(); });
-    const trackFilters=['all','piste','city','desert','mountain','coast','circuit'].map(k=>[k,t('f_'+k)]);
+    if (IAP.locked(TRACKS[q.track])) q.track = 0;
+    const trackFilters=['all','prestige','piste','city','desert','mountain','coast','circuit'].map(k=>[k,k==='prestige'?t('cat_prestige'):t('f_'+k)]);
     $('q-track-filters').innerHTML=trackFilters.map(([key,label])=>`<button type="button" data-filter="${key}" class="${(q.trackFilter||'all')===key?'on':''}">${label}</button>`).join('');
     $('q-track-filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{q.trackFilter=b.dataset.filter;this.renderQuick();});
-    const visibleTracks=TRACKS.map((d,i)=>({d,i})).filter(x=>(q.trackFilter||'all')==='all'||(q.trackFilter==='piste'?!!x.d.piste:x.d.theme===(q.trackFilter||'all')));
-    $('q-tracks').innerHTML = visibleTracks.map(({d,i}) => `<button class="trk ${q.track === i ? 'on' : ''}" data-i="${i}"><span class="tinfo" role="button" aria-label="${t('ts_info')}">i</span><canvas width="240" height="160"></canvas><b>${d.name}</b><small>${tTrk(d)}</small>${trackFacts(d)}<small>${t('record', SAVE.best[d.id + (VMODE[q.mode] ? '_' + q.mode : '')] ? fmtT(SAVE.best[d.id + (VMODE[q.mode] ? '_' + q.mode : '')]) : '—')}</small></button>`).join('');
-    $('q-tracks').querySelectorAll('button').forEach(b => { b.onclick = () => { q.track = +b.dataset.i; this.renderQuick(); }; b.querySelector('.tinfo').onclick = e => { e.stopPropagation(); const ti = +b.dataset.i; openTrackSheet(ti, () => { q.track = ti; this.renderQuick(); }); }; drawTrackPreview(b.querySelector('canvas'), TRACKS[+b.dataset.i], q.track === +b.dataset.i); });
+    const visibleTracks=TRACKS.map((d,i)=>({d,i})).filter(x=>(q.trackFilter||'all')==='all'||(q.trackFilter==='prestige'?!!x.d.iap:q.trackFilter==='piste'?!!x.d.piste:x.d.theme===(q.trackFilter||'all')));
+    $('q-tracks').innerHTML = visibleTracks.map(({d,i}) => `<button class="trk ${q.track === i ? 'on' : ''} ${d.iap ? 'iap' : ''} ${IAP.locked(d) ? 'tlock' : ''}" data-i="${i}"><span class="tinfo" role="button" aria-label="${t('ts_info')}">i</span><canvas width="240" height="160"></canvas><b>${d.name}</b><small>${tTrk(d)}</small>${trackFacts(d)}<small>${IAP.locked(d) ? '🔒 ' + IAP.label(d) : t('record', SAVE.best[d.id + (VMODE[q.mode] ? '_' + q.mode : '')] ? fmtT(SAVE.best[d.id + (VMODE[q.mode] ? '_' + q.mode : '')]) : '—')}</small></button>`).join('');
+    $('q-tracks').querySelectorAll('button').forEach(b => { b.onclick = () => { if (IAP.locked(TRACKS[+b.dataset.i])) { openTrackSheet(+b.dataset.i); return; } q.track = +b.dataset.i; this.renderQuick(); }; b.querySelector('.tinfo').onclick = e => { e.stopPropagation(); const ti = +b.dataset.i; openTrackSheet(ti, () => { q.track = ti; this.renderQuick(); }); }; drawTrackPreview(b.querySelector('canvas'), TRACKS[+b.dataset.i], q.track === +b.dataset.i); });
     { const VM = VMODE[q.mode], vb = !!VM, bx = $('q-bikes'); bx.classList.toggle('hidden', !vb);
       if (vb) { const K = VM.key, bikes = CARS.filter(c => catOf(c) === VM.cat); if (!q[K] || !SAVE.owned.includes(q[K])) q[K] = SAVE.owned.includes(SAVE.car) && catOf(CARS.find(c => c.id === SAVE.car) || {}) === VM.cat ? SAVE.car : (bikes.find(c => SAVE.owned.includes(c.id)) || {}).id || VM.def;
-        bx.innerHTML = `<h3>${t(VM.lbl)}</h3><div>` + bikes.map(c => { const own = SAVE.owned.includes(c.id), ln = !own && VM.loan && c.id === VM.def, ok = own || ln; return `<button class="bk ${q[K] === c.id ? 'on' : ''} ${ok ? '' : 'lock'}" data-b="${c.id}" ${ok ? '' : 'disabled'}><span class="cls mini ${c.cls}">${c.cls}</span><b>${c.name}${ln ? ` <em class="loan">${t('loan')}</em>` : ''}</b><small>${ok ? Math.round(c.vmax * spdU()) + ' ' + (MPH() ? 'mph' : 'km/h') : '🔒 ' + money(c.price)}</small></button>`; }).join('') + '</div>';
+        bx.innerHTML = `<h3>${t(VM.lbl)}</h3><div>` + bikes.map(c => { const own = SAVE.owned.includes(c.id), ln = !own && VM.loan && c.id === VM.def, ok = own || ln; return `<button class="bk ${q[K] === c.id ? 'on' : ''} ${ok ? '' : 'lock'}" data-b="${c.id}" ${ok ? '' : 'disabled'}><span class="cls mini ${c.cls}">${c.cls}</span><b>${c.name}${ln ? ` <em class="loan">${t('loan')}</em>` : ''}</b><small>${ok ? Math.round(c.vmax * spdU()) + ' ' + (MPH() ? 'mph' : 'km/h') : '🔒 ' + (c.iap ? IAP.label(c) : money(c.price))}</small></button>`; }).join('') + '</div>';
         bx.querySelectorAll('button.bk').forEach(b => b.onclick = () => { q[K] = b.dataset.b; this.renderQuick(); }); } }
     $('q-traf').classList.toggle('hidden', !!VMODE[q.mode]);
     $('q-laps').classList.toggle('hidden', q.mode === 'chase'); $('q-opp').classList.toggle('hidden', q.mode !== 'race' && !VMODE[q.mode]); $('q-diff').classList.toggle('hidden', q.mode !== 'race' && !VMODE[q.mode]);
@@ -10713,6 +10815,7 @@ const UI = {
     for (const k in st) b.style.setProperty(k, st[k], 'important');   // les règles tactiles du HUD sont en !important
   },
   startRace(cfg) {
+    if (!cfg.online && IAP.locked(TRACKS[cfg.track])) { this.show('quick'); openTrackSheet(cfg.track); return; }   // V356 — circuit Prestige non acheté
     guardArm(); G.hitsN = 0; G.passN = 0; G.mRank = 0;
     if (cfg.tier === undefined) cfg.tier = (CARS.find(k => k.id === SAVE.car) || CARS[0]).tier;
     this.lastCfg = Object.assign({}, cfg);
@@ -11065,12 +11168,13 @@ function openTrackSheet(i, onRace) {
 <div class="ts-side">${trackFacts(d)}<div class="ts-rec"><span>${t('ts_rec')}</span><b>${SAVE.best[d.id] ? fmtT(SAVE.best[d.id]) : '—'}</b></div>
 <div class="ts-leg"><span><i style="background:${SECT_COL[0]}"></i>S1</span><span><i style="background:${SECT_COL[1]}"></i>S2</span><span><i style="background:${SECT_COL[2]}"></i>S3</span><span><i class="pit"></i>${t('ts_pit')}</span></div>
 <small class="ts-pl">${t('ts_prof')}</small><canvas class="ts-prof"></canvas>
-${onRace ? `<button class="cta ts-go">${t('ts_race')} ›</button>` : ''}</div></div>`;
+${IAP.locked(d) ? `<button class="cta ts-buy iap"></button>` : onRace ? `<button class="cta ts-go">${t('ts_race')} ›</button>` : ''}</div></div>`;
   el.classList.remove('hidden');
   const close = () => { el.classList.add('hidden'); el.innerHTML = ''; };
   el.querySelector('.ts-x').onclick = close; el.onclick = e => { if (e.target === el) close(); };
-  if (onRace) el.querySelector('.ts-go').onclick = () => { close(); onRace(); };
-  requestAnimationFrame(() => { drawTrackPreview(el.querySelector('.ts-map canvas'), d, true, true); drawElevation(el.querySelector('.ts-prof'), d); });
+  if (onRace && el.querySelector('.ts-go')) el.querySelector('.ts-go').onclick = () => { close(); onRace(); };
+  { const bb = el.querySelector('.ts-buy'); if (bb) { IAP.sheet = i; IAP.button(bb, d); } else IAP.sheet = -1; }
+  requestAnimationFrame(() => { drawTrackPreview(el.querySelector('.ts-map canvas'), d, true, !IAP.locked(d)); drawElevation(el.querySelector('.ts-prof'), d); });
 }
 let MINI = null;
 function makeMinimap(T) {
@@ -11731,7 +11835,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   // ---------- étoiles ----------
   const STAR_M = [400, 800, 1600], STAR_XP = 80;
   const starsMap = () => (SAVE.stars && typeof SAVE.stars === 'object') ? SAVE.stars : (SAVE.stars = {});
-  const totalStars = () => { const m = starsMap(); let n = 0; for (const d of TRACKS) n += Math.min(3, m[d.id] || 0); return n; };
+  const totalStars = () => { const m = starsMap(); let n = 0; for (const d of FREE_TRACKS) n += Math.min(3, m[d.id] || 0); return n; };
   function starsFor(res) {
     if (res.mode === 'race') return res.pos > 0 ? (res.pos === 1 ? 3 : res.pos <= 3 ? 2 : 1) : 0;
     if (res.mode === 'tt') { if (!isFinite(res.time)) return 0; if (res.target) return res.time <= res.target * 0.97 ? 3 : res.time <= res.target ? 2 : 1; return res.record ? 3 : 2; }
@@ -11743,7 +11847,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   function updStarChip() {
     let c = document.getElementById('star-chip');
     if (!c) { const lv = document.getElementById('lvl-chip'); if (!lv) return; c = document.createElement('div'); c.id = 'star-chip'; c.className = 'starchip'; lv.after(c); }
-    c.innerHTML = `<b>★</b><span>${totalStars()}<small>/${TRACKS.length * 3}</small></span>`; c.title = tl('s_sum').replace('{0}', totalStars()).replace('{1}', TRACKS.length * 3);
+    c.innerHTML = `<b>★</b><span>${totalStars()}<small>/${FREE_TRACKS.length * 3}</small></span>`; c.title = tl('s_sum').replace('{0}', totalStars()).replace('{1}', FREE_TRACKS.length * 3);
   }
   const _upd = UI.updMoney; UI.updMoney = function () { _upd.apply(this, arguments); try { updStarChip(); } catch (e) { } };
 
@@ -11911,8 +12015,8 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
     { n: 70, m: 45000, xp: 1500, ic: '💎' }, { n: 105, m: 120000, xp: 3000, ic: '👑' },
   ];
   const stars = () => (SAVE.stars && typeof SAVE.stars === 'object') ? SAVE.stars : (SAVE.stars = {});
-  const total = () => { const m = stars(); let n = 0; for (const d of TRACKS) n += Math.min(3, m[d.id] || 0); return n; };
-  const maxS = () => TRACKS.length * 3;
+  const total = () => { const m = stars(); let n = 0; for (const d of FREE_TRACKS) n += Math.min(3, m[d.id] || 0); return n; };
+  const maxS = () => FREE_TRACKS.length * 3;
   const claimed = () => Math.max(0, Math.min(CH.length, SAVE.starClaim | 0));
   const ready = () => claimed() < CH.length && total() >= Math.min(CH[claimed()].n, maxS());
   function chip() {
@@ -11933,7 +12037,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
     const tot = total(), mx = maxS(), cl = claimed(), m = stars(), names = tl('k_names');
     const nodes = CH.map((c, k) => { const need = Math.min(c.n, mx), done = k < cl, can = !done && k === cl && tot >= need, pos = Math.round(need / mx * 1000) / 10;
       return `<div class="kc ${done ? 'done' : can ? 'can' : ''} ${opened && k === cl - 1 ? 'boom' : ''}" style="--x:${pos}%"><span class="ki">${done ? '✓' : c.ic}</span><b>${need} ★</b><small>${names[k]}</small><em>${money(c.m)}</em>${can ? `<button class="cta kbtn">${tl('k_open')}</button>` : ''}</div>`; }).join('');
-    const cards = TRACKS.map((d, i) => { const n = Math.min(3, m[d.id] || 0);
+    const cards = FREE_TRACKS.map((d, i) => { const n = Math.min(3, m[d.id] || 0);
       return `<button class="kt ${n === 3 ? 'full' : ''}" data-i="${i}"><b>${esc(d.name)}</b><span>${[1, 2, 3].map(k => `<i class="v5s ${k <= n ? 'on' : ''}">★</i>`).join('')}</span></button>`; }).join('');
     el.innerHTML = `<div class="pg-box kbox"><div class="ts-head"><div><small>${tl('k_title')}</small><h2>★ ${tot} / ${mx}</h2></div><button class="ts-x" aria-label="${t('pg_close')}">✕</button></div>
 <p class="khint">${cl >= CH.length ? tl('k_all') : tl('k_hint')}</p>
@@ -12001,7 +12105,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
   const hash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
   const dc = () => (SAVE.dc && typeof SAVE.dc === 'object') ? SAVE.dc : (SAVE.dc = { done: -1, n: 0 });
   function def(d) {
-    const pool = TRACKS.map((x, i) => i).filter(i => !TRACKS[i].piste), ti = pool[hash(d) % pool.length], T = TRACKS[ti];
+    const pool = FREE_TRACKS.map((x, i) => i).filter(i => !TRACKS[i].piste), ti = pool[hash(d) % pool.length], T = TRACKS[ti];
     const mode = ['race', 'race', 'chase', 'race', 'tt', 'race', 'chase'][hash(d + 7) % 7];
     const w = T.weather === 'rain' || T.env.night ? undefined : ['', '', 'night', '', 'rain'][hash(d + 3) % 5] || undefined;
     const lvl = Math.max(0, Math.min(CAREER.length - 1, SAVE.career || 0)), ev = CAREER[lvl];
@@ -12353,7 +12457,7 @@ html[dir=rtl] .hcb-r u{transform-origin:right}
       return;
     }
     const host = r.host === N.id, cfg = r.cfg || { track: 0, laps: 2 };
-    const opts = TRACKS.map((d, i) => d.piste ? '' : `<option value="${i}" ${i === cfg.track ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
+    const opts = TRACKS.map((d, i) => d.piste || IAP.locked(d) ? '' : `<option value="${i}" ${i === cfg.track ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
     const pl = r.players.map(p => `<li><b>${p.host ? '👑 ' : ''}${esc(p.name)}${p.id === N.id ? ' ·' : ''}</b><small>${esc((p.car && p.car.n) || '')}</small><i style="background:${/^#[0-9a-f]{3,8}$/i.test((p.car && p.car.c) || '') ? p.car.c : '#888'}"></i></li>`).join('');
     const el = modal(`<div class="ol-code"><span>${tl('o_code')}</span><strong>${r.code}</strong><button class="ghost ol-inv">${tl('o_share')}</button></div>
 <div class="ol-cols"><div><h4>${fmt(tl('o_players'), r.players.length)}</h4><ul class="ol-pl">${pl}</ul></div>
@@ -12659,9 +12763,9 @@ ${host ? `<label class="ol-f"><span>${tl('o_track')}</span><select id="ol-trk">$
   const name = () => { if (SAVE.netName) return SAVE.netName; try { const p = PROF.list.find(x => x.id === PROF.active); if (p && p.name) return p.name; } catch (e) { } return (DRIVERS.find(d => d.id === SAVE.driver) || DRIVERS[0]).name; };
 
   function stats() {
-    const m = SAVE.stars || {}; let st = 0; for (const d of TRACKS) st += Math.min(3, m[d.id] || 0);
+    const m = SAVE.stars || {}; let st = 0; for (const d of FREE_TRACKS) st += Math.min(3, m[d.id] || 0);
     const car = CARS.find(c => c.id === SAVE.car) || CARS[0], dc = SAVE.dc || {}, rv = SAVE.rival || {};
-    return { lv: SAVE.lv || 1, rank: rankName(SAVE.lv || 1), stars: st, max: TRACKS.length * 3, wins: (SAVE.stats && SAVE.stats.wins) || 0, career: Math.min(CAREER.length, SAVE.career || 0), cmax: CAREER.length, combo: (SAVE.stats && SAVE.stats.bestCombo) || 1, streak: dc.n || 0, car: car.name, paint: SAVE.paint && SAVE.paint[car.id] || car.pn || '#d81e1e', rivals: Math.max(0, (rv.lvl || 1) - 1) };
+    return { lv: SAVE.lv || 1, rank: rankName(SAVE.lv || 1), stars: st, max: FREE_TRACKS.length * 3, wins: (SAVE.stats && SAVE.stats.wins) || 0, career: Math.min(CAREER.length, SAVE.career || 0), cmax: CAREER.length, combo: (SAVE.stats && SAVE.stats.bestCombo) || 1, streak: dc.n || 0, car: car.name, paint: SAVE.paint && SAVE.paint[car.id] || car.pn || '#d81e1e', rivals: Math.max(0, (rv.lvl || 1) - 1) };
   }
   const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   function rr(x, c, y, w, h, r) { x.beginPath(); x.moveTo(c + r, y); x.arcTo(c + w, y, c + w, y + h, r); x.arcTo(c + w, y + h, c, y + h, r); x.arcTo(c, y + h, c, y, r); x.arcTo(c, y, c + w, y, r); x.closePath(); }
@@ -12941,7 +13045,7 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
   function slideshow() {
     const hero = document.querySelector('#scr-main .hero'); if (!hero || hero.querySelector('.hbg')) return;
     const bg = document.createElement('div'); bg.className = 'hbg'; bg.innerHTML = '<i></i><i></i><u></u>'; hero.prepend(bg);
-    const ids = TRACKS.filter(d => !d.piste).map(d => d.id); let k = Math.floor(Math.random() * ids.length), cur = 0;
+    const ids = FREE_TRACKS.filter(d => !d.piste).map(d => d.id); let k = Math.floor(Math.random() * ids.length), cur = 0;
     const layers = bg.querySelectorAll('i');
     const show = () => {
       const id = ids[k % ids.length]; k++; const img = new Image();
@@ -12953,15 +13057,15 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
 
   // ---------- progression globale ----------
   function parts() {
-    const st = SAVE.stars || {}; let stars = 0; for (const d of TRACKS) stars += Math.min(3, st[d.id] || 0);
+    const st = SAVE.stars || {}; let stars = 0; for (const d of FREE_TRACKS) stars += Math.min(3, st[d.id] || 0);
     const owned = CARS.filter(c => SAVE.owned.includes(c.id)).length;
     let ach = 0, achN = 0; try { achN = ACH.length; ach = ACH.filter(a => (SAVE.ach || {})[a[0]]).length; } catch (e) { }
-    const dr = SAVE.drift || {}; let med = 0; for (const d of TRACKS) med += Math.min(3, (dr[d.id] || {}).med || 0);
+    const dr = SAVE.drift || {}; let med = 0; for (const d of FREE_TRACKS) med += Math.min(3, (dr[d.id] || {}).med || 0);
     const p = [
       [tl('g_career'), Math.min(CAREER.length, SAVE.career || 0), CAREER.length, '🏁'],
-      [tl('g_stars'), stars, TRACKS.length * 3, '★'],
+      [tl('g_stars'), stars, FREE_TRACKS.length * 3, '★'],
       [tl('g_cars'), owned, CARS.length, '🚗'],
-      [tl('g_drift'), med, TRACKS.filter(d => !d.piste).length * 3, '🌀'],
+      [tl('g_drift'), med, FREE_TRACKS.filter(d => !d.piste).length * 3, '🌀'],
       [tl('g_lv'), Math.min(50, SAVE.lv || 1), 50, '⬆'],
     ];
     if (achN) p.splice(3, 0, [tl('g_ach'), ach, achN, '🏆']);
@@ -13441,7 +13545,7 @@ html[dir=rtl] .hbg u{background:linear-gradient(260deg,rgba(7,13,23,.94) 0%,rgba
   // ===================== rappels d'objectifs au menu =====================
   function reminders() {
     const out = [];
-    try { const m = SAVE.stars || {}; let st = 0; for (const d of TRACKS) st += Math.min(3, m[d.id] || 0); const CH = [10, 25, 45, 70, 105], N = ['Bronze', 'Argent', 'Or', 'Platine', 'Légende'], c = SAVE.starClaim | 0; if (c < CH.length && st < CH[c]) out.push(fmt(tl('r_star'), CH[c] - st, N[c])); } catch (e) { }
+    try { const m = SAVE.stars || {}; let st = 0; for (const d of FREE_TRACKS) st += Math.min(3, m[d.id] || 0); const CH = [10, 25, 45, 70, 105], N = ['Bronze', 'Argent', 'Or', 'Platine', 'Légende'], c = SAVE.starClaim | 0; if (c < CH.length && st < CH[c]) out.push(fmt(tl('r_star'), CH[c] - st, N[c])); } catch (e) { }
     try { const w = SAVE.wk; if (w && w.list) { const x = w.list.find(q => !q.done); if (x) { const lbl = (tl('m') || {})[x.id]; if (lbl) out.push(fmt(tl('r_miss'), fmt(lbl, x.goal), x.n, x.goal)); } } } catch (e) { }
     try { const s = ss(), t = tierOf(s.xp); if (t < TIERS) out.push(fmt(tl('r_seas'), t + 1, PER - s.xp % PER)); } catch (e) { }
     return out;
@@ -15197,7 +15301,7 @@ body.final-lap #h-lap{color:#ffd24a}
   const tl = k => ((L[LANG] || (LEN() ? L.en : L.fr))[k]) || L.fr[k];
   const fmt = (s, ...a) => a.reduce((x, v, i) => x.split('{' + i + '}').join(v), s);
   const MILES = [[5, 2000], [10, 5000], [20, 12000], [30, 25000], [0, 60000]];
-  const ids = () => TRACKS.map(t => t.id);
+  const ids = () => FREE_TRACKS.map(t => t.id);
   const owned = () => { SAVE.pc = SAVE.pc || {}; return ids().filter(id => SAVE.pc[id]); };
   const tname = (id, i) => { try { return (t('trk_' + id) !== 'trk_' + id ? t('trk_' + id) : '') || (TRACKS[i].name || id).split(' — ')[0]; } catch (e) { return id; } };
   // anciens joueurs : un circuit déjà gagné ou réussi à 3 étoiles compte
@@ -15207,7 +15311,7 @@ body.final-lap #h-lap{color:#ffd24a}
     let ov = document.getElementById('pc-ov'); if (ov) ov.remove();
     ov = document.createElement('div'); ov.id = 'pc-ov';
     const miles = MILES.map(([n, rw]) => { const need = n || N, ok = have.length >= need, done = SAVE.pcMile[need]; return `<div class="pcm ${ok ? 'ok' : ''}"><small>${fmt(tl('pc_mile'), need)}</small><b>+${money(rw)}</b>${done ? `<span>${tl('pc_done')}</span>` : ok ? `<button data-n="${need}" data-r="${rw}">${tl('pc_claim')}</button>` : `<i><u style="width:${Math.min(100, have.length / need * 100)}%"></u></i>`}</div>`; }).join('');
-    const cards = TRACKS.map((tr, i) => { const got = SAVE.pc[tr.id]; return `<div class="pcc ${got ? 'got' : ''}"><img loading="lazy" src="img/tracks/${tr.id}.jpg" alt=""><span>${esc(tname(tr.id, i))}</span>${got ? '<em>📮</em>' : `<em class="lk">🔒 ${tl('pc_lock')}</em>`}</div>`; }).join('');
+    const cards = FREE_TRACKS.map((tr, i) => { const got = SAVE.pc[tr.id]; return `<div class="pcc ${got ? 'got' : ''}"><img loading="lazy" src="img/tracks/${tr.id}.jpg" alt=""><span>${esc(tname(tr.id, i))}</span>${got ? '<em>📮</em>' : `<em class="lk">🔒 ${tl('pc_lock')}</em>`}</div>`; }).join('');
     ov.innerHTML = `<div class="pc-box"><div class="pc-h"><div><b>${tl('pc_t')}</b><small>${tl('pc_s')}</small></div><strong>${have.length}/${N}</strong><button class="x">✕</button></div><div class="pc-miles">${miles}</div><div class="pc-grid">${cards}</div></div>`;
     document.body.appendChild(ov);
     ov.querySelector('.x').onclick = () => ov.remove();
@@ -15218,7 +15322,7 @@ body.final-lap #h-lap{color:#ffd24a}
     try {
       const h = document.querySelector('#scr-main .hero'); if (!h) return; let c = h.querySelector('.pcchip');
       if (!c) { c = document.createElement('button'); c.className = 'pcchip'; c.onclick = album; h.appendChild(c); }
-      const have = owned().length, N = TRACKS.length, claim = MILES.some(([n]) => { const need = n || N; return have >= need && !(SAVE.pcMile || {})[need]; });
+      const have = owned().length, N = FREE_TRACKS.length, claim = MILES.some(([n]) => { const need = n || N; return have >= need && !(SAVE.pcMile || {})[need]; });
       c.textContent = fmt(tl('pc_btn'), have, N) + (claim ? ' · 🎁' : ''); c.classList.toggle('claim', claim);
     } catch (e) { }
   }
@@ -15452,7 +15556,7 @@ body.final-lap #h-lap{color:#ffd24a}
     const HM = new Uint8Array(n); { const Q = POSES[pose] || POSES.car; let top = 0, cx = 0, cz = 0, cn = 0; for (let i = 0; i < n; i++) if (Math.abs(P[i * 3]) < 140 && P[i * 3 + 1] > top && Math.abs(P[i * 3 + 2] / 1000 - Q.head[2]) < 0.45) top = P[i * 3 + 1];
       for (let i = 0; i < n; i++) if (P[i * 3 + 1] > top - 160 && Math.abs(P[i * 3]) < 160 && Math.abs(P[i * 3 + 2] / 1000 - Q.head[2]) < 0.45) { cx += P[i * 3]; cz += P[i * 3 + 2]; cn++; } if (cn) { cx /= cn; cz /= cn; if (CC === C) CC = new Uint8Array(C); }
       if (cn && !Q.cyc) for (let i = 0; i < n; i++) { const k = i * 3, x = P[k] - cx, y = P[k + 1] - (top - 130), z = P[k + 2] - cz; if (y < -125 || Math.hypot(x, y, z) > 215 || C[k] + C[k + 1] + C[k + 2] > 330) continue;
-        const l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1, nz = N[k + 2] / l; HM[i] = 1; if (nz > 0.3 && y > -42 && y < 48) { CC[k] = 26; CC[k + 1] = 58; CC[k + 2] = 104; HM[i] = 2; } else if (Math.abs(x) < 17 && y > 20) { CC[k] = CC[k + 1] = CC[k + 2] = 232; } else if (Math.abs(x) < 36 && y > 20) { CC[k] = 205; CC[k + 1] = 18; CC[k + 2] = 26; } } }
+        const l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1, nz = N[k + 2] / l; HM[i] = 1; if (nz > 0.3 && y > -42 && y < 48) { CC[k] = 26; CC[k + 1] = 58; CC[k + 2] = 104; HM[i] = 2; } else { const HP2 = [[[232, 232, 232], [205, 18, 26]], [[240, 190, 40], [20, 20, 24]], [[30, 130, 220], [235, 235, 235]], [[20, 20, 24], [240, 110, 20]], [[60, 200, 120], [235, 235, 235]], [[235, 235, 235], [120, 40, 190]]][drv ? (Math.abs((drv.id || '').split('').reduce((a, b) => a * 31 + b.charCodeAt(0) | 0, 7))) % 6 : 0]; const c3 = drv && HP2[0][0] === 240 ? (Math.abs(z) < 26 ? HP2[0] : Math.abs(z) < 48 ? HP2[1] : null) : Math.abs(x) < 17 && y > 20 ? HP2[0] : Math.abs(x) < 36 && y > 20 ? HP2[1] : null; if (c3) { CC[k] = c3[0]; CC[k + 1] = c3[1]; CC[k + 2] = c3[2]; } } } }
     const mb = new MB(), hb = new MB(); let A = mb.a, HP = null; const HD = new Uint8Array(n);
     {   // V354 — le casque devient une pièce à part : il pivote sur le cou
       const Q = POSES[pose] || POSES.car; let top = 0, cx = 0, cz = 0, cn = 0; if (!Q.cyc) { for (let i = 0; i < n; i++) if (Math.abs(P[i * 3]) < 140 && P[i * 3 + 1] > top && Math.abs(P[i * 3 + 2] / 1000 - Q.head[2]) < 0.45) top = P[i * 3 + 1];
@@ -15485,7 +15589,7 @@ body.final-lap #h-lap{color:#ffd24a}
   try { setTimeout(() => fetch('models/joueur_lod.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.lod = d; }).catch(() => { }), 1500); } catch (e) { }
   let forPlayer = false;
   const _dc = drawCar; drawCar = function (c, M, far) { forPlayer = !!(G.player && c === G.player && SAVE.settings.pjModel !== false); try { return _dc.apply(this, arguments); } finally { forPlayer = false; } };
-  const _dm = driverMesh; driverMesh = function (idx, pose) { if (pose === 'esport' || pose === 'cafe' || pose === 'comete') pose = 'sport'; else if (pose === 'bobber') pose = 'cruiser'; else if (pose === 'touring') pose = 'scoot'; if (forPlayer) { const m = SJPilot.get(pose) || (idx < 1000 && DRIVERS[idx] ? SJPilot.getAI(pose, idx) : null); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
+  const _dm = driverMesh; driverMesh = function (idx, pose) { if (pose === 'esport' || pose === 'cafe' || pose === 'comete') pose = 'sport'; else if (pose === 'bobber') pose = 'cruiser'; else if (pose === 'fighter') pose = 'naked'; else if (pose === 'fennec') pose = 'rally'; else if (pose === 'maxi') pose = 'scoot'; else if (pose === 'touring') pose = 'scoot'; if (forPlayer) { const m = SJPilot.get(pose) || (idx < 1000 && DRIVERS[idx] ? SJPilot.getAI(pose, idx) : null); if (m) return m; } else if (idx < 1000 && DRIVERS[idx] && SAVE.settings.pjModel !== false) { const m = SJPilot.getAI(pose, idx); if (m) return m; } return _dm.apply(this, arguments); };
 })();
 </script>
 <script>
@@ -16629,7 +16733,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
   function scan(T) { V.T = T; V.sea = null; V.bt = null; V.wv = []; V.fl = []; V.dust = null; V.dT = 6; const th = T.def.theme, W = T.W || 7, n = Math.floor(T.L / 12);
     if (th === 'coast' || th === 'port') { let best = 0; for (const sd of [-1, 1]) { const ok = []; let c = 0; for (let k = 0; k < n; k++) { T.at(k * 12, A); const d = sd * (W + 44), x = A.x + A.rx * d, z = A.z + A.rz * d, g = T.groundY(x, z) < 0.1 && T.roadDist(x, z, 36) >= 34; ok.push(g); if (g) c++; } if (c > best) { best = c; V.sea = { sd, ok, n }; } } if (best < n * 0.12) V.sea = null;
       if (V.sea && th === 'coast') for (let k = 6; k < n - 6; k++) { if (!V.sea.ok[k]) continue; T.at(k * 12, A); const d = V.sea.sd * (W + 9); if (T.groundY(A.x + A.rx * d, A.z + A.rz * d) > A.y + 0.3) continue; if (V.wv.some(q => Math.abs(q.s - k * 12) < T.L * 0.16)) continue; V.wv.push({ s: k * 12, t: -1, lap: -9 }); if (V.wv.length > 4) break; } }
-    for (const [s, st] of [[7, 1], [-15, 1], [T.L * 0.31, 0], [T.L * 0.66, 0]]) for (const sd of [-1, 1]) { T.at(T.wrap(s), A); const d = sd * (W + (th === 'city' ? 1.1 : 2.0)); V.fl.push({ s: T.wrap(s), st, x: A.x + A.rx * d, y: Math.max(A.y, (st ? A.y : Math.min(A.y + 0.4, T.groundY(A.x + A.rx * d, A.z + A.rz * d)))) + (th === 'city' ? 0.18 : 0), z: A.z + A.rz * d, h: A.h, t: 0, lap: -9 }); } }
+    for (const [s, st] of [[7, 1], [-15, 1], [T.L * 0.31, 0], [T.L * 0.66, 0], ...(T.def.led ? [[T.L * 0.12, 0], [T.L * 0.48, 0], [T.L * 0.8, 0]] : [])]) for (const sd of [-1, 1]) { T.at(T.wrap(s), A); const d = sd * (W + (th === 'city' ? 1.1 : 2.0)); V.fl.push({ s: T.wrap(s), st, x: A.x + A.rx * d, y: Math.max(A.y, (st ? A.y : Math.min(A.y + 0.4, T.groundY(A.x + A.rx * d, A.z + A.rz * d)))) + (th === 'city' ? 0.18 : 0), z: A.z + A.rz * d, h: A.h, t: 0, lap: -9 }); } }
   const seaAt = (T, s) => { const k = Math.floor(T.wrap(s) / 12), S = V.sea; return S.ok[k % S.n] && S.ok[(k + 1) % S.n] && S.ok[(k + S.n - 1) % S.n]; };
   window.updateGame = function (dt) { const r = orig.apply(this, arguments);
     try { const T = G.T, p = G.player, g = G.cfg; if (!dt || !T || !p || !g || !R.detail) return r; if (V.T !== T) scan(T); if (V.cars !== G.cars) { V.cars = G.cars; V.st = 0; V.fin = 0; V.pl = p.lastHit; for (const q of V.wv) { q.lap = -9; q.t = -1; } for (const q of V.fl) { q.lap = -9; q.t = 0; } }
@@ -16678,6 +16782,25 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
               if (near && AU.on && AU.ctx && C.t - (C.hn || -9) > 1.6) { C.hn = C.t; const v = 0.05 * Math.min(1, 18 / (Math.abs(d) + 8)); for (const f of [392, 494]) { AU.shot(f, 0.3, 'sawtooth', v); setTimeout(() => AU.shot(f, 0.5, 'sawtooth', v), 380); } } } } }
     } catch (e) { } return r; };
   window.SJChoc = { S, C, draw() { const T = G.T; if (!T || !R.detail || !(G.state === 'race' || G.state === 'countdown' || G.state === 'finish')) return; if (S.T !== T) { lay(T); reset(); } const e = G.cam.eye, M = S.M; R.setDirt(0, 0, [0, 0, 0]); S.m = S.m || [mk(0), mk(1), mk(2)]; for (const q of S.L) { if ((q.x - e[0]) ** 2 + (q.z - e[2]) ** 2 > 14400) continue; const s = Math.sin(q.a), c = Math.cos(q.a), a = Math.sin(q.r), b = Math.cos(q.r); M4.basisTo(M, q.x, q.y, q.z, s, 0, c, c * a, b, -s * a); R.draw(S.m[q.k], M); } } };
+})()</script>
+<script>(()=>{
+/* V356 — ambiance : neige qui tombe et coulées de poudreuse, lanternes volantes, étoiles filantes, disques de frein rougis,
+   tours de télévision dont le caméraman suit le joueur, youyous des familles. Aucun texte. */
+  const S = { T: null, cars: null, M: new Float32Array(16), t: 0, av: [], yy: 0 }, A = {}, Q = [0, 0, 0], orig = window.updateGame, R0 = Math.random; if (typeof orig !== 'function') return;
+  function scan(T) { S.T = T; S.av = []; if (T.def.hiver) for (const f of [0.14, 0.38, 0.6, 0.83]) { const s = T.L * f; T.at(s, A); const W = T.W || 7, g = sd => T.groundY(A.x + A.rx * sd * (W + 12), A.z + A.rz * sd * (W + 12)); S.av.push({ s, sd: g(1) > g(-1) ? 1 : -1, lap: -9, t: -1 }); } if (G.neige) G.neige.clear(); }
+  window.updateGame = function (dt) { const r = orig.apply(this, arguments);
+    try { const T = G.T, p = G.player, g = G.cfg; if (!dt || !T || !p || !g || !R.detail) return r; if (S.T !== T) scan(T); if (S.cars !== G.cars) { S.cars = G.cars; for (const q of S.av) { q.lap = -9; q.t = -1; } } const e = G.cam.eye, lo = SAVE.settings.quality === 'low', on = G.state === 'race' || G.state === 'finish' || G.state === 'countdown', W = T.W || 7, lap = Math.floor((p.progress || 0) / T.L); if (!on) return r;
+      if (T.def.hiver) { const N = G.neige || (G.neige = new PSys(520, false)); N.update(dt); const n = lo ? 2 : 6, vx = p.vx || 0, vz = p.vz || 0; for (let k = 0; k < n; k++) { const a = R0() * 6.283, d = 3 + R0() * 22; N.emit(e[0] + Math.cos(a) * d + vx * 0.75, e[1] - 2 + R0() * 9, e[2] + Math.sin(a) * d + vz * 0.75, 0.8 + R0() * 1.2, -1.7 - R0() * 0.9, (R0() - 0.5) * 1.4, 1.5 + R0() * 0.9, 0.05 + R0() * 0.06, 0, 0.97, 0.98, 1, 0.95, 0, 0); }
+        if (!lo) for (const q of S.av) { if (q.lap !== lap && G.state === 'race') { const d = T.dS(p.s, q.s); if (d > 0 && d < 34 + (p.v || 0) * 0.7) { q.lap = lap; q.t = 0; if (AU.on && AU.ctx) AU.noise(AU.ctx.currentTime, 'lowpass', 240, 0.24, 2.4); } } if (q.t < 0) continue; q.t += dt; if (q.t > 1.7) { q.t = -1; continue; } for (let k = 0; k < 9; k++) { T.at(T.wrap(q.s + (R0() - 0.5) * 30), A); const u = 1 - Math.min(1, q.t / 1.1), d = q.sd * (W + 2.5 + u * 16 * R0() + R0() * 3), x = A.x + A.rx * d, z = A.z + A.rz * d, v = 5 + R0() * 6; G.smoke.emit(x, Math.max(A.y, T.groundY(x, z)) + 0.3 + R0() * 1.5, z, -A.rx * q.sd * v, 0.8 + R0() * 2, -A.rz * q.sd * v, 1.3 + R0() * 0.9, 0.6 + R0() * 0.5, 2.1, 0.8, 0.83, 0.89, 0.3, 0.7, 1.4); } } }
+      if (T.def.lanternes) { S.t -= dt; if (S.t <= 0) { S.t = 0.16; T.at(T.wrap(p.s + 25 + R0() * 130), A); const d = (R0() < 0.5 ? -1 : 1) * (W + 5 + R0() * 34); G.glow.emit(A.x + A.rx * d, A.y + 2 + R0() * 5, A.z + A.rz * d, 0.5, 1.5 + R0() * 0.9, 0.3, 8, 0.42 + R0() * 0.2, 0, 1, 0.55, 0.16, 0.95, 0, 0); if (R0() < 0.012) { const a = R0() * 6.283, x = e[0] + Math.cos(a) * 170, z = e[2] + Math.sin(a) * 170; for (let k = 0; k < 16; k++) G.glow.emit(x + k * 1.4, e[1] + 105 - k * 0.8, z + k * 0.9, 95, -48, 40, 0.75 + k * 0.01, 0.9 * (1 - k / 18), 0, 0.85, 0.92, 1, 0.9 * (1 - k / 18), 0, 0); } } }
+      // disques rougis au gros freinage
+      if (!lo) for (const c of [p, ...G.cars]) { if (c === p && G.cars.includes(p) && c !== G.cars[0] && 0) continue; const m = c.model; if (!m || m.cyc || !m.wheels) continue; const hot = c.brake && Math.abs(c.v || 0) > 17; c.dh = Math.max(0, Math.min(1, (c.dh || 0) + (hot ? dt * 1.5 : -dt * 0.55))); if (c.dh < 0.25 || (c.x - e[0]) ** 2 + (c.z - e[2]) ** 2 > 1600 || c.dhT === G.time) continue; c.dhT = G.time; const M = carMatrix(c); for (const w of m.wheels) { const sx = Math.sign(w[0]) || 1; localToWorld(M, w[0] + sx * (m.bike ? 0.09 : (m.ww || 0.26) * 0.42), w[1], w[2], Q); G.glow.emit(Q[0], Q[1], Q[2], c.vx, 0, c.vz, 0.05, (m.wr || 0.36) * 0.78, 0, 1, 0.26, 0.05, 0.5 * c.dh, 0, 0); } }
+      // youyous
+      S.yy -= dt; if (S.yy <= 0 && AU.on && AU.ctx && T.fams) { let d = 1e9; for (const q of T.fams) d = Math.min(d, Math.hypot(q.x - p.x, q.z - p.z)); if (d < 45) { S.yy = 5.5; const v = 0.03 * (1 - d / 50); for (let k = 0; k < 17; k++) setTimeout(() => { try { AU.shot(k % 2 ? 1180 : 1390, 0.055, 'triangle', v * (k > 13 ? 0.6 : 1)); } catch (e) { } }, k * 58); } else S.yy = 0.3; }
+    } catch (e) { } return r; };
+  const tower = () => { const mb = new MB(), AL = [0.55, 0.56, 0.6], K = [0.07, 0.07, 0.08]; for (const x of [-0.7, 0.7]) for (const z of [-0.7, 0.7]) bar(mb, [x, 0, z], [x, 4.1, z], 0.04, AL, 4, 0.04, 6); for (let k = 0; k < 4; k++) for (const e of [-1, 1]) { bar(mb, [-0.7, k, e * 0.7], [0.7, k + 1, e * 0.7], 0.025, AL, 4, 0.025, 4); bar(mb, [e * 0.7, k + 1, -0.7], [e * 0.7, k, 0.7], 0.025, AL, 4, 0.025, 4); } mb.box(0, 3.1, 0, 1.6, 0.08, 1.6, [0.4, 0.28, 0.17], 0); for (const e of [-1, 1]) { mb.box(0, 3.5, e * 0.78, 1.6, 0.6, 0.03, [0.75, 0.05, 0.07], 0); mb.box(e * 0.78, 3.5, 0, 0.03, 0.6, 1.6, [0.75, 0.05, 0.07], 0); } mb.box(0, 5.35, 0, 1.9, 0.07, 1.9, [0.94, 0.93, 0.9], 0); for (const x of [-0.8, 0.8]) for (const z of [-0.8, 0.8]) bar(mb, [x, 4, z], [x, 5.36, z], 0.03, AL, 4, 0.03, 5); return R.upload(mb); };
+  const cam = () => { const mb = new MB(), K = [0.07, 0.07, 0.08], NA = [0.08, 0.12, 0.24], SK = [0.62, 0.42, 0.29]; bar(mb, [0, 3.18, 0.35], [0, 4.4, 0.35], 0.04, K, 4, 0.03, 8); mb.box(0, 4.4, 0.35, 0.22, 0.26, 0.55, K, 0); bar(mb, [0, 4.53, 0.6], [0, 4.53, 0.98], 0.1, K, 0, 0.13, 14); discZ(mb, 0, 4.53, 0.985, 0.1, [0.15, 0.25, 0.4], 4, 16); mb.box(0, 4.66, 0.15, 0.05, 0.04, 0.04, [1, 0.08, 0.05], 15); for (const x of [-0.1, 0.1]) bar(mb, [x, 3.18, -0.25], [x, 4.0, -0.25], 0.075, NA, 0, 0.09, 8); mb.append(loftSE([{ z: -0.37, yb: 3.98, yt: 4.5, w: 0.32 }, { z: -0.25, yb: 3.95, yt: 4.55, w: 0.44 }, { z: -0.12, yb: 3.98, yt: 4.5, w: 0.32 }], [0.95, 0.5, 0.06], 0, 3, 12)); for (const e of [-1, 1]) bar(mb, [e * 0.22, 4.44, -0.22], [e * 0.12, 4.46, 0.2], 0.055, [0.95, 0.5, 0.06], 0, 0.045, 7); sphere(mb, 0, 4.76, -0.2, 0.11, SK, 0, -Math.PI / 2, Math.PI / 2, 12); mb.dome(0, 4.78, -0.21, 0.12, 0.1, 0.125, 12, 4, K, 0); mb.box(0, 4.78, -0.07, 0.15, 0.012, 0.1, K, 0); for (const e of [-1, 1]) bar(mb, [e * 0.1, 4.74, -0.2], [e * 0.14, 4.74, -0.2], 0.045, K, 0, 0.045, 8); return R.upload(mb); };
+  window.SJAmb = { S, draw() { const T = G.T, p = G.player; if (!T || !p || !R.detail || !T.tvs || !(G.state === 'race' || G.state === 'countdown' || G.state === 'finish')) return; const e = G.cam.eye, M = S.M; for (const q of T.tvs) { if ((q.x - e[0]) ** 2 + (q.z - e[2]) ** 2 > 19600) continue; M4.basisTo(M, q.x, q.y, q.z, Math.sin(q.a), 0, Math.cos(q.a), 0, 1, 0); R.draw(S.tw || (S.tw = tower()), M); const dx = p.x - q.x, dz = p.z - q.z, l = Math.hypot(dx, dz) || 1; M4.basisTo(M, q.x, q.y, q.z, dx / l, 0, dz / l, 0, 1, 0); R.draw(S.cm || (S.cm = cam()), M); } } };
 })()</script>
 </body>
 </html>

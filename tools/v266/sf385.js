@@ -29,7 +29,7 @@ function legs(e,A,PS){const V=e._qv,sp=Math.hypot(V[0],V[1]),dt=e._qd||.016,mv=s
     const D=DM[an]*Math.max(1,sp/M/(an==='L_walk'?1.5:an==='L_sprint'?4.2:3.6));e._lp=(e._lp+(e._bk&&an==='L_run'?-1:1)*e._ld/(D*M)+10)%1;f=Math.floor(e._lp*A[an].n)%A[an].n;e._tn=0}
   else{const q=w1(e.angle-e._la);if(Math.abs(q)>.62)e._tn=1;if(e._tn){e._la+=q*(1-Math.exp(-dt*11));if(Math.abs(q)<.06)e._tn=0;else if(Math.abs(q)>.2){e._lp=(e._lp+dt*1.6)%1;an='L_walk';f=Math.floor((.22+.16*Math.sin(e._lp*TAU))*A.L_walk.n)%A.L_walk.n}}}
   return[an,f,w1(e._la-e.angle),mv,sp/M]}
-function top(e,A,L){const mv=L[3],w=curW(e),W=w&&WEAP[w.type];if(e.thrT!=null){const q=(matchT-e.thrT)/.95;if(q>=0&&q<1)return['U_toss',Math.floor(q*A.U_toss.n),0]}
+function top(e,A,L){const mv=L[3],w=curW(e),W=w&&WEAP[w.type];if(A.U_hit&&e._hitT!=null&&!(e.reloadT>0)){const q=(matchT-e._hitT)/.34;if(q>=0&&q<1)return['U_hit',Math.floor(q*A.U_hit.n),0]}if(e.thrT!=null){const q=(matchT-e.thrT)/.95;if(q>=0&&q<1)return['U_toss',Math.floor(q*A.U_toss.n),0]}
   if(e.reloadT>0){const q=clamp(1-e.reloadT/(e.reloadTot||1),0,.999);return['U_reload',Math.floor(q*A.U_reload.n),0]}
   if(W&&(e.firedT||0)>.3){const s=Math.max(0,W.rate-(e.fireCd||0)),q=s/.17;if(q<1&&e.fireCd>0)return['U_fire',Math.min(A.U_fire.n-1,Math.floor(q*A.U_fire.n)),1]}
   if(mv){const an=L[0]==='L_side'?(L[4]>1.5?'U_run':'U_walk'):L[0]==='L_sprint'&&!((e.firedT||0)>0)?'U_sprint':L[0]==='L_run'?'U_run':'U_walk';return[an,Math.floor(e._lp*A[an].n)%A[an].n,0]}

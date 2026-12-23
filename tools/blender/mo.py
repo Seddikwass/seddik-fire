@@ -77,6 +77,9 @@ def U_reload(t):
     lp=key(t,[(0,h0),(.14,mg),(.20,mg),(.27,mg+np.array([5,-13,-3])),(.40,np.array([19,99,9])),(.47,np.array([19,99,9])),(.60,mg+np.array([3,-9,0])),(.67,mg),(.71,mg+np.array([0,3,0])),(.80,g+d*6+np.array([4,4,0])),(.86,g+d*-1+np.array([5,4,0])),(1,h0)])
     upper(sp,g,d,lhp=lp,yaw=-33+9*k,pitch=6+7*k,head=26-4*k,roll=-3*k);return sp
 Au=lambda n,nf,lo,du,h,f:A.__setitem__(n,('U',nf,lo,du,h,f))
+def U_hit(t):
+    k=math.sin(math.pi*cl(t))**.8*(1-.35*t);sp=legstand(crouch=5*k);upper(sp,off=(4*k,-6*k,-9*k),yaw=-33-20*k,pitch=6-17*k,head=26+16*k,roll=-11*k,grip=AIM['grip'],d=(.02+.34*k,-.30*k,1));return sp
+Au('U_hit',8,0,.34,.62,U_hit)
 Au('U_idle',12,1,2.6,.62,U_idle);Au('U_walk',16,1,1,.62,U_walk);Au('U_run',16,1,.72,.62,U_run);Au('U_sprint',16,1,.62,.66,U_sprint);Au('U_fire',6,0,.16,.62,U_fire);Au('U_reload',26,0,2.4,.62,U_reload)
 CL={}
 def clip(n,m=False):
@@ -154,6 +157,7 @@ if __name__=='__main__':
     Mm=H/1.8;names=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else list(A);PX_='top'
     if names==['ride']:A=B;names=list(B);PX_='rid'
     if names==['L_side']:PX_='sid'
+    if names==['U_hit']:PX_='hit'
     out=[];meta={}
     for n in names:
         la,nf,lo,du,h,f=A[n];hs=[];gs=[];hd=[]

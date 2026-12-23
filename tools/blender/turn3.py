@@ -2,7 +2,7 @@ import sys;sys.path.insert(0,'.')
 import bpy,numpy as np;bpy.ops.wm.read_factory_settings(use_empty=True)
 import guns3d as GG
 from lib import *
-cid,mode,N,SPP=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);gk={'Erika':'awm','Ch22':'m4','Ch24':'mp5','Ch32':'m16','Heraklios':'spas','Ch42':'aigle','Ch26':'m4','Swat':'m4','Seddik':'ak','Punic':'spas','Neon':'m4','Snow':'awm','Corsair':'ak','Astro':'m16'}.get(cid,'ak')
+cid,mode,N,SPP=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);gk={'Erika':'awm','Ch22':'m4','Ch24':'mp5','Ch32':'m16','Heraklios':'spas','Ch42':'aigle','Ch26':'m4','Swat':'m4','Seddik':'ak','Punic':'spas','Neon':'m4','Snow':'awm','Corsair':'ak','Astro':'m16','Diver':'spas','Circus':'mp5'}.get(cid,'ak')
 D=np.load('/tmp/chr_%s.npz'%cid);k=float(D['k'])*100
 cv=lambda a:np.stack([a[...,0],-a[...,2],a[...,1]],-1)/k   # personnage face a -Y
 V=cv(D['g' if mode=='garde' else 'w']);tri=D['tri'];zmin=V[:,2].min();V=V-np.array([0,0,zmin])

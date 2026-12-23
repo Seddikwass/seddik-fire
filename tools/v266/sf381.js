@@ -7,7 +7,7 @@ let S0=null,M=null,O=null,L=null,PT=new Map();
 function masks(X,Y,S){const k=ground.width/WS,P=S/N,E=2,W=N+2*E;if(!S0){S0=mk(W,true);M=[0,1,2,3,4].map(()=>mk(W,true))}const g=S0[1];g.fillStyle='#0e5f86';g.fillRect(0,0,W,W);g.imageSmoothingEnabled=true;g.drawImage(ground,(X-E*P)*k,(Y-E*P)*k,W*P*k,W*P*k,0,0,W,W);const d=g.getImageData(0,0,W,W).data,im=M.map(m=>m[1].createImageData(W,W)),th=mapTheme(),city=MAP.gen==='city'||MAP.st==='ville',de=th==='desert',use=[0,0,0,0,0];
   for(let j=0;j<W;j++)for(let i=0;i<W;i++){const q=(j*W+i)*4,x=X+(i-E+.5)*P,y=Y+(j-E+.5)*P,r=d[q],G=d[q+1],b=d[q+2],mx=Math.max(r,G,b),mn=Math.min(r,G,b),sat=mx?(mx-mn)/mx:0;let w=[0,0,0,0,0];
     if(x<RM||y<RM||x>WS-RM||y>WS-RM)continue;if(isWater(x,y)||isWater(x+P*3,y)||isWater(x-P*3,y)||isWater(x,y+P*3)||isWater(x,y-P*3))continue;
-    if(MAP.snow){w[0]=mx>196?.85:.5}else if(city&&sat<.22){if(mx<135)w[3]=1;else w[4]=1}else{const gr=clamp((G-r)/22+.55,0,1);w[1]=gr;const sd=sandy(x,y)||de?1:clamp((mx-178)/40,0,1);w[0]=(1-gr)*sd;w[2]=(1-gr)*(1-sd)}
+    if(MAP.snow||MAP.bare){w[0]=mx>196?.85:.5}else if(city&&sat<.22){if(mx<135)w[3]=1;else w[4]=1}else{const gr=clamp((G-r)/22+.55,0,1);w[1]=gr;const sd=sandy(x,y)||de?1:clamp((mx-178)/40,0,1);w[0]=(1-gr)*sd;w[2]=(1-gr)*(1-sd)}
     for(let t=0;t<5;t++)if(w[t]>.03){im[t].data[q+3]=255*w[t];use[t]=1}}
   for(let t=0;t<5;t++)if(use[t])M[t][1].putImageData(im[t],0,0);return{use,E,W,P}}
 const AL=[.66,.74,.54,.56,.5];

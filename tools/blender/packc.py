@@ -1,7 +1,7 @@
 import os,sys
 from PIL import Image
 A='assets/mixamo/'
-for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro'.split():
+for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro Diver Circus'.split():
     L=c.lower();f=['/tmp/tn/%s_garde_%02d.png'%(c,i) for i in range(24)]
     if not all(map(os.path.exists,f)) or not os.path.exists('/tmp/tn/%s_win_00.png'%c):print('manque',c);continue
     if os.path.exists(A+L+'_turn3.webp') and os.path.getmtime(A+L+'_turn3.webp')>os.path.getmtime(f[23]):continue

@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.89 — Atlantide engloutie, Luna Park Carthage, bâtiments 3D et boss qui attaquent
+
+- **Deux cartes Prestige de plus** (`carte_atlantide`, `carte_luna`) : *Atlantide engloutie* (palais, jardin de corail, épave de Mahdia, trident géant, méduses, bancs de poissons, tourbillon qui aspire les joueurs) et *Luna Park Carthage* (chapiteau, grande roue, carrousel, montagnes russes, feux d'artifice, toujours la nuit). Chacune a sa tenue, son boss, sa finition d'arme et ses véhicules (scooter des mers, sous-marin, auto tamponneuse, kart).
+- **Bâtiments 3D sur les cartes gratuites** : riads, coupoles, mosquée, ksar, fort, hangars, casernes, ferme et hutte rendus sous Blender (`tools/blender/prest3.py`).
+- **Boss** : chaque boss a une attaque spéciale annoncée au sol 1,15 s avant l'impact (bordée, frappe orbitale, bombes à confettis, charge de feu, rayon néon, éclair du trident, souffle de glace).
+- **Soldats** : animation de réaction quand une balle touche (`U_hit`), sur les 18 personnages.
+
 ## v3.88 — Cinq cartes Prestige, tenues exclusives, boss et véhicules de chaque monde
 
 - Deux nouvelles cartes : Île des Corsaires (`corsaires`, produit `carte_corsaires`) et Mars · Base Carthage (`mars`, produit `carte_mars`). Décors : `tools/blender/prest2.py`.

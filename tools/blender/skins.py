@@ -15,6 +15,8 @@ C=dict(
  Neon=dict(cam=[0x1a2030,0x151a28,0x10141f,0x262f45,0x0b0e16],gear=[.62,.68,.95],add=[4,6,14],mix=.7,glow=1),
  Snow=dict(cam=[0xe8eef4,0xd3dde8,0xaebccb,0xf8fbff,0x8495a8],gear=[2.05,2.1,2.15],add=[46,52,60],mix=.8),
  Corsair=dict(cam=[0x2c5670,0x244a62,0x1c3a50,0xe8dcc0,0x162c3e],gear=[2.1,1.4,.72],add=[26,12,2],mix=.6),
+ Diver=dict(cam=[0x0f4a5c,0x0c3c4c,0x092c3a,0x1f9aa0,0x061e28],gear=[1.6,1.45,.9],add=[18,14,4],mix=.7),
+ Circus=dict(cam=[0xc21c30,0xa81628,0x8a1020,0xf6ecd8,0x5c0a16],gear=[.95,.9,.95],add=[10,6,10],mix=.6),
  Astro=dict(cam=[0xf0f1f2,0xe2e5e8,0xd3d8dd,0xffffff,0xe8762a],gear=[2.2,2.25,2.3],add=[50,52,56],mix=.75))[cid]
 t=T[0].astype(np.float32);r,g,b=t[...,0],t[...,1],t[...,2];blue=np.clip((b-r-14)/22.,0,1);blue=np.asarray(Image.fromarray((blue*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)))/255.
 lum=(r*.3+g*.55+b*.15)/118.;P=[hx(c) for c in C['cam']];n1,n2,n3=noise(9),noise(12),noise(16);q=lambda n,p:n>np.quantile(n,p)
@@ -24,6 +26,9 @@ if cid=='Corsair':
 elif cid=='Astro':
     base[q(n1,.7)]=P[1];base[q(n2,.86)]=P[2]
     for y in(560,700,860):base[y:y+26]=P[4]
+elif cid=='Circus':
+    xx=np.arange(1024)[None,:]*np.ones((1024,1));base[600:][((xx//30)%2==1)[600:]]=P[3];
+    for y in range(0,600,120):base[y:y+6]=hx(0xffc21a)
 elif cid=='Punic':
     base[q(n1,.6)]=P[1];base[q(n2,.8)]=P[2];yy=np.arange(1024)
     for y in range(0,1024,96):base[y:y+7]=hx(0xe0ac3c)
@@ -83,6 +88,19 @@ if cid=='Corsair':
     blob((0,122,-30),(19,1.3,18),rd,.35,rx=-1.05);blob((2,135,-24),(3.0,1.0,25),st,.5,rx=-.55,rz=.5);blob((-6,150,-10),(5.5,1.4,3),gd,.6,rz=.5)
     for s,bn in((1,LA),(-1,RA)):blob((s*20,149,-3),(8.4,3.8,9),gd if s>0 else br,.85,bone=bn)
     blob((0,104,1),(18.5,4.2,13.5),rd,.9,bone='Spine')
+if cid=='Diver':
+    br=solid(0xb8762e,.35);gl=lamp(0x40ffe0);dk=solid(0x16242c,.2);ye=solid(0xf2b01c,.2);st=solid(0x9aa6ae,.2)
+    blob((0,170,-1),(16.5,15.5,17.5),br,.95,bone=H);blob((0,170,12),(8.6,8.6,6),gl,.95,bone=H);blob((0,186,-2),(3.4,2.4,3.4),st,.8,bone=H)
+    for s in(1,-1):blob((s*15.5,170,1),(3,5.4,5.4),gl,.95,bone=H);blob((s*7.4,126,-26),(6.6,21,6.6),ye,.8);blob((s*7.4,148.5,-26),(2.6,3,2.6),st,.8)
+    blob((0,126,-20),(14,15,3),dk,.4);blob((0,150,0),(20,3.6,15),br,.8)
+    for s,bn in((1,LA),(-1,RA)):blob((s*21,148.5,-3),(8,4.4,9),br,.85,bone=bn)
+if cid=='Circus':
+    bk=solid(0x15131a,.2);rd=solid(0xd01c38,.25);gd=solid(0xffc21a,.3);wh=solid(0xf6ecd8,.2)
+    blob((0,171.5,-3),(18.5,1.6,20),bk,.95,bone=H);blob((0,179.5,-3),(12.8,9.5,15),bk,.7,bone=H);blob((0,174.5,-3),(13.4,2.4,15.6),rd,.75,bone=H);blob((0,189,-3),(13.3,1.0,15.4),gd,.8,bone=H)
+    blob((0,120,-30),(17,1.3,22),rd,.35,rx=-1.0);blob((0,120.9,-30.6),(13,1.1,18),gd,.35,rx=-1.0);blob((0,121.6,-31.2),(11.6,1.1,16.4),rd,.35,rx=-1.0)
+    for s,bn in((1,LA),(-1,RA)):
+        blob((s*20.5,149.5,-3),(8.2,2.6,9),gd,.85,bone=bn)
+        for q_ in range(5):blob((s*27,146.5,-10+q_*3.6),(1.6,3.6,1.3),gd,.7,bone=bn)
 if cid=='Astro':
     w_=solid(0xf2f3f5,.1);orr=solid(0xe8762a,.15);gd=solid(0xf2b63c,.15);gy=solid(0x6c7682,.2);cy=lamp(0x40d8ff)
     blob((0,169,-1),(17.5,16,18.5),w_,.95,bone=H);blob((0,170,7),(13.4,10,13.4),gd,.9,bone=H);

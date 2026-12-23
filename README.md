@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V359 — Aspect réel des véhicules, quatre circuits et huit véhicules Prestige
+
+- Peinture : constantes revues (teinte plus dense, moins de ciel dans le vernis). Roues : branches en volume, fût profond, disque percé et étrier (`hubMB`). Plaque « 123 تونس 4567 » (`glyphs`). Phares, poignées, rétroviseurs et calandres (types 3 et 4).
+- `drawDrv` : le pilote penche dans les virages et plonge au freinage.
+- Circuits `iap` : `tunis_futur` (`futur`), `grotte_cristal` (`grotte`), `aqueduc_romain` (`aqueduc`), `kairouan_mouled` (`mouled`).
+  Produits : `sj_circuit_2080`, `sj_circuit_cristal`, `sj_circuit_aqueduc`, `sj_circuit_mouled`.
+- Véhicules `iap` : `sj_didon_24`, `sj_ulysse_e`, `sj_limousine`, `sj_geant_erg`, `sj_superkart` (`buildKart`), `sj_hotrod` (`buildHotrod`), `sj_faucon_gp`, `sj_sultane`. Total : 61 produits.
+- `SJVol` : trafic aérien, brume des cascades, cracheurs de feu, accrochage entre deux rivaux.
+
 ## V358 — Vrai feuillage, mémoire allégée, quatre circuits et neuf véhicules Prestige
 
 - Mémoire : après l'envoi à la carte graphique, `buildTrack` vide ses `chunks` (environ 600 Mo gardés avant, 20 Mo après).

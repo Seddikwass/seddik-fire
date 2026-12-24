@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.94 — Rendu réaliste
+- **Étalonnage photo** activé par défaut (bouton « Rendu réaliste » dans le salon pour revenir aux couleurs vives).
+- **Ombres du soleil** : bâtiments à contour flou, arbres et palmiers avec leur vraie silhouette, mobiles avec le vent.
+- **Herbes, fleurs, cailloux et feuilles mortes** rendus sous Blender (19 modèles) ; les touffes s'écartent au passage des soldats et des véhicules.
+- **Butin en 3D** : munitions, soins, grenades, gilets et casques posés au sol à la place des pastilles.
+- **Lézard Rouge** : arrêt de 8 s en gare, on monte sur le toit des wagons, gardes et coffres à bord, +300 XP au terminus.
+
 ## v3.93 — Gorges de Selja et Lac Rose
 - **Deux cartes Prestige** (15 au total) : *Gorges de Selja* (`carte_selja`) — canyon rouge, gare beylicale, mine de phosphate, dynamite ; *Le Lac Rose* (`carte_chott`) — Chott El Jérid, saumure rose, bateaux échoués, cristaux de sel, tour Hélios, flamants.
 - **Événements** : le Lézard Rouge traverse toute la carte sur sa voie ferrée et laisse tomber sa cargaison ; le serpent de sel creuse vers le joueur et jaillit jusqu'à trois fois.

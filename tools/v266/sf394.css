@@ -1,0 +1,8 @@
+/* v3.94 — rendu réaliste */
+body.sfRL #game,body.sfRL.sfFF[data-sfg^="on"][data-sfg~="day"] #game{filter:saturate(.84) contrast(1.17) brightness(1.03)}
+body.sfRL.sfFF[data-sfg^="on"][data-sfg~="gold"] #game{filter:saturate(.9) contrast(1.16) brightness(1.02)}
+body.sfRL.sfFF[data-sfg^="on"][data-sfg~="night"] #game{filter:saturate(.86) contrast(1.12) brightness(1.08)}
+body.sfRL.sfFF[data-sfg^="on"][data-sfg~="rain"] #game{filter:saturate(.7) contrast(1.12) brightness(1)}
+body.sfRL.sfFF[data-sfg~="day"] .sfGa{background:linear-gradient(150deg,rgba(255,226,176,.4) 0%,rgba(255,236,210,.06) 46%,rgba(44,74,118,.34) 100%)}
+body.sfRL.sfFF[data-sfg~="day"] .sfGb{display:block;opacity:.55;background:radial-gradient(ellipse 82% 78% at 48% 46%,rgba(255,255,255,1) 52%,rgba(150,152,168,1) 100%)}
+#sfRLB{display:block;margin:6px auto 0;padding:6px 14px;border-radius:999px;background:rgba(20,22,28,.75);border:1px solid rgba(255,255,255,.25);color:#cfd2d8;font:800 12px/1.2 system-ui,sans-serif;cursor:pointer}#sfRLB.on{background:linear-gradient(90deg,rgba(60,120,90,.6),rgba(40,70,110,.6));border-color:rgba(150,220,190,.7);color:#eafff4}

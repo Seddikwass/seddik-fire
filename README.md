@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V360 — Stade, souks, lucioles, carnaval et huit véhicules Prestige
+
+- Correctif V359 (92a3445) : le pilote disparaissait dans les virages (ordre des arguments de `M4.mul`).
+- Métal et jantes assombris, reflets revus. Motos : pneu arrondi, disques fins percés, étriers, vraie plaque (`plateGlyphs`). Pins, chênes et oliviers avec `leafTuft`.
+- Circuits `iap` : `stade_rades` (`stade`), `souk_medina` (`souk`), `foret_lucioles` (`lucioles`), `carnaval_aoussou` (`carnaval`).
+  Produits : `sj_circuit_stade`, `sj_circuit_souks`, `sj_circuit_lucioles`, `sj_circuit_aoussou`.
+- Véhicules `iap` : `sj_fusee_chott` (`buildFusee`), `sj_dido_gt62`, `sj_jawhara_suv`, `sj_nour_aero`, `sj_guerrier_raid`, `sj_neon_88`, `sj_pionniere`, `sj_caravane_1300`. Total : 73 produits.
+- `SJFinal` : lucioles, confettis, sprint final (500 derniers mètres), canons à confettis à l'arrivée.
+
 ## V359 — Aspect réel des véhicules, quatre circuits et huit véhicules Prestige
 
 - Peinture : constantes revues (teinte plus dense, moins de ciel dans le vernis). Roues : branches en volume, fût profond, disque percé et étrier (`hubMB`). Plaque « 123 تونس 4567 » (`glyphs`). Phares, poignées, rétroviseurs et calandres (types 3 et 4).

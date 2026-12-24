@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V362 — Rendu réaliste et correctif nitro
+
+- Correctif : le voile du nitro (`#scrfx`) portait la classe `.nos` de la jauge et héritait de son panneau flou, posé sur les flèches de direction. Classe renommée `fxnitro`, voile placé sous le HUD.
+- Feuillage découpé feuille à feuille (matériau 20.4, cellules de 12 cm), montagnes avec falaises et maquis, vitres qui reflètent la rue, coulures sur les façades.
+- Couleurs : pigments ramenés à des teintes réelles, ciel de jour bleu (`makeEnv`), bitume plus neutre, ombres interpolées.
+- Étalonnage photo (`photo()`) appliqué directement dans les shaders quand le post-traitement est coupé (téléphones modestes).
+
 ## V361 — Pont, gorges, tunnel sous-marin, éoliennes et neuf véhicules Prestige
 
 - Peinture plus dense, nuages dans le vernis, vitres plus teintées, feux à LED contrastés, lunette arrière avec joint, dégivrage et essuie-glace.

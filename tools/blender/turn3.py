@@ -16,7 +16,7 @@ def glow(nt,b,t,ti):
     Z=np.load(p);t=int(t)
     if t in Z['l'].tolist():nt.links.new(ti.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.6
     elif t==0 and Z['g'].max()>0:
-        q=bpy.data.images.new('gl',1024,1024);x=np.zeros((1024,1024,4),np.float32);g=Z['g'][::-1];x[...,0]=g*(1 if cid=="Magma" else .1 if cid=="Djinn" else .06);x[...,1]=g*(.22 if cid=="Magma" else .85);x[...,2]=g*(.01 if cid=="Magma" else .5 if cid=="Djinn" else 1);x[...,3]=1;q.pixels.foreach_set(x.reshape(-1));q.pack();n=nt.nodes.new('ShaderNodeTexImage');n.image=q;nt.links.new(n.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.4
+        q=bpy.data.images.new('gl',1024,1024);x=np.zeros((1024,1024,4),np.float32);g=Z['g'][::-1];x[...,0]=g*(1 if cid=="Magma" else .5 if cid=="Rodeur" else .1 if cid=="Djinn" else .06);x[...,1]=g*(.22 if cid=="Magma" else .85);x[...,2]=g*(.01 if cid=="Magma" else .5 if cid=="Djinn" else 1);x[...,3]=1;q.pixels.foreach_set(x.reshape(-1));q.pack();n=nt.nodes.new('ShaderNodeTexImage');n.image=q;nt.links.new(n.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.4
 used=np.unique(D['m']);mp={}
 for i,t in enumerate(used):
     im=bpy.data.images.new('t%d'%t,1024,1024);px=np.ones((1024,1024,4),np.float32);px[...,:3]=D['tex'][t][::-1]/255.;q_=px[...,:3]

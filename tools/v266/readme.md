@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.92 — La Table du Géant, Tunis Sauvage, arbres qui tombent et bâtiments éventrés
+
+- **Deux cartes Prestige de plus** (`carte_geant`, `carte_sauvage`) : *La Table du Géant* (minuscule sur une nappe tunisienne : couscous, théière, harissa, brik, chéchia ; une cuillère géante s'abat cinq fois) et *Tunis Sauvage* (capitale abandonnée sous le lierre : horloge, métro, bus, hélicoptère ; la horde des Ombres, que l'on peut abattre). Une tenue, un boss, des véhicules et une finition d'arme par carte.
+- **Décor destructible** sur toutes les cartes : les arbres tombent sous les explosions et les véhicules lourds, les explosions éventrent les toits (gravats, fumée). Les arbres sont rendus à la partie suivante.
+- **Végétation refaite** feuille à feuille (`assets/trees/trees5.webp`, `tools/blender/trees5.py`) : oliviers, orangers, pins, chênes, buissons, plus bougainvilliers et jacarandas.
+
 ## v3.91 — Tataouine Jurassique, Médina des Djinns, armes explosives et essai gratuit
 
 - **Deux cartes Prestige de plus** (`carte_jura`, `carte_djinn`) : *Tataouine Jurassique* (laboratoires, dinosaures, nids, ambre géant ; un T-Rex charge dans un couloir annoncé au sol) et *Médina des Djinns* (lampe géante qui exauce un vœu par partie, trésors, cristaux, trois djinns qui poursuivent ; toujours la nuit). Une tenue, un boss, des véhicules et une finition d'arme par carte.

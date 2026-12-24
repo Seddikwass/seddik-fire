@@ -10395,7 +10395,7 @@ const DRSH = new Float32Array(16), DRSM = new Float32Array(16); DRSH[0] = DRSH[5
 function drawDrv(c, ms, M, cop) {
   // V359 — le corps vit : il penche vers l'intérieur à moto, il est tiré vers l'extérieur en voiture, il plonge au freinage
   if (c.v !== undefined && c.model && !c.model.cyc) { const m = c.model, bk = m.bike || m.rider, t = G.time || 0; if (c.lnT !== t) { const dt = clamp(t - (c.lnT === undefined ? t : c.lnT), 0, 0.1); c.lnT = t; const gl = clamp((c.roll || 0) * (bk ? 0.34 : 1.3), -0.16, 0.16), gf = c.brake && c.v > 6 ? 0.075 : clamp((c.acc2 || 0), 0, 0.03) - (c.nitroOn ? 0.03 : 0), k = Math.min(1, dt * 6); c.lnX = (c.lnX || 0) + (gl - (c.lnX || 0)) * k; c.lnZ = (c.lnZ || 0) + (gf - (c.lnZ || 0)) * k; }
-    if (Math.abs(c.lnX || 0) + Math.abs(c.lnZ || 0) > 0.003) { const y0 = bk ? 0.45 : 0, sx = bk ? -c.lnX : c.lnX; DRSH[4] = sx; DRSH[6] = c.lnZ; DRSH[12] = -sx * y0; DRSH[14] = -c.lnZ * y0; M = M4.mul(DRSM, M, DRSH) || DRSM; } }
+    if (Math.abs(c.lnX || 0) + Math.abs(c.lnZ || 0) > 0.003) { const y0 = bk ? 0.45 : 0, sx = bk ? -c.lnX : c.lnX; DRSH[4] = sx; DRSH[6] = c.lnZ; DRSH[12] = -sx * y0; DRSH[14] = -c.lnZ * y0; M = M4.mul(M, DRSH, DRSM); } }
   R.draw(ms, M); if (!ms.head) return; const p = ms.hp, m = c.model, t = G.time || 0; let yw = 0, pt = 0, rl = 0;
   if (cop) { yw = 0.12 * Math.sin(t * 0.8 + (c.uid || 0)); pt = -0.22 - 0.06 * Math.sin(t * 1.7); }   // le copilote lit ses notes
   else if (c.v !== undefined && c.x !== undefined && G.cars && G.player) { const k = Math.min(1, Math.abs(c.v || 0) / 16), st = c.kind === 'player' ? G.steer || 0 : clamp((c.dv || 0) * 0.15, -0.6, 0.6); let w = clamp(-st * 0.62, -0.62, 0.62) * k;

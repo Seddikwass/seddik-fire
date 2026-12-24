@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v3.93 — Gorges de Selja et Lac Rose
+- **Deux cartes Prestige** (15 au total) : *Gorges de Selja* (`carte_selja`) — canyon rouge, gare beylicale, mine de phosphate, dynamite ; *Le Lac Rose* (`carte_chott`) — Chott El Jérid, saumure rose, bateaux échoués, cristaux de sel, tour Hélios, flamants.
+- **Événements** : le Lézard Rouge traverse toute la carte sur sa voie ferrée et laisse tomber sa cargaison ; le serpent de sel creuse vers le joueur et jaillit jusqu'à trois fois.
+- **Roulade** : bouton à côté du tir ou touche Espace, dégâts réduits de 75 % pendant la roulade, 3 s de recharge ; les bots l'utilisent sous le feu.
+- **Mobilier 3D** dans les bâtiments à étage ouvert (26 modèles rendus sous Blender), ombres le long des murs et lumière des portes.
+- **Bords de carte** redessinés sur les cartes Prestige sans mer.
+- Tenues *Cheminot du Lézard* et *Nomade du sel*, quatre véhicules, deux finitions d'arme.
+
 ## v3.92 — La Table du Géant, Tunis Sauvage, arbres qui tombent et bâtiments éventrés
 
 - **Deux cartes Prestige de plus** (`carte_geant`, `carte_sauvage`) : *La Table du Géant* (minuscule sur une nappe tunisienne : couscous, théière, harissa, brik, chéchia ; une cuillère géante s'abat cinq fois) et *Tunis Sauvage* (capitale abandonnée sous le lierre : horloge, métro, bus, hélicoptère ; la horde des Ombres, que l'on peut abattre). Une tenue, un boss, des véhicules et une finition d'arme par carte.

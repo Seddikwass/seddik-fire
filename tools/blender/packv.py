@@ -17,7 +17,7 @@ json.dump(V,open('/tmp/veh6.json','w'),separators=(',',':'))
 r=Image.new('RGBA',(490*3,104*3),(0,0,0,0))
 for n,x in(('tankW',0),('tankB',90),('dish',180),('solar',270),('ac',400)):r.paste(gr(Image.open('/tmp/vh/rf_%s.png'%n).convert('RGBA')),(x*3,0))
 r.save('assets/props/roof5.webp',quality=88)
-for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro Diver Circus Magma Celeste Raptor Djinn Chef Rodeur'.split():
+for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro Diver Circus Magma Celeste Raptor Djinn Chef Rodeur Cheminot Nomade'.split():
     S=Image.new('RGBA',(6*200,400),(0,0,0,0));i=0
     for kd in('moto','quad','car'):
         for n in['R_%s_%02d'%(kd,f) for f in range(3)]+['S_%s_00'%kd]:S.paste(outl(Image.open('/tmp/rd/%s_%s.png'%(c,n))),((i%6)*200,(i//6)*200));i+=1

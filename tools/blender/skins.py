@@ -21,6 +21,8 @@ C=dict(
  Celeste=dict(cam=[0xf4f1ea,0xe4e0d6,0xcfd6e2,0xffffff,0x2f7fd8],gear=[2.4,1.95,1.1],add=[48,34,8],mix=.8),
  Raptor=dict(cam=[0x5c6a34,0x4a5628,0x38421e,0x8c7a44,0x262e14],gear=[1.7,1.3,.75],add=[14,9,2],mix=.6),
  Djinn=dict(cam=[0x4a2a8c,0x3c2074,0x2c1658,0x14a878,0x1c0e3c],gear=[2.2,1.65,.6],add=[34,22,4],mix=.65,glow=1),
+ Cheminot=dict(cam=[0x1c2a4a,0x24345a,0x16203a,0x2c3e68,0x10182c],gear=[1.3,.75,.55],add=[14,7,3],mix=.6),
+ Nomade=dict(cam=[0xf4dfe0,0xe8b8c0,0xfaf0ec,0xd890a0,0xc8a8a0],gear=[1.7,1.15,1.15],add=[24,14,14],mix=.7),
  Chef=dict(cam=[0xf6f2ea,0xe8e2d6,0xdcd4c6,0xfaf6ee,0xc8bfb0],gear=[2.2,.75,.6],add=[30,6,4],mix=.75),
  Rodeur=dict(cam=[0x4c4a3c,0x3c3a30,0x2c2b25,0x7a5a36,0x1c1c1a],gear=[1.35,1.05,.8],add=[10,8,4],mix=.55),
  Astro=dict(cam=[0xf0f1f2,0xe2e5e8,0xd3d8dd,0xffffff,0xe8762a],gear=[2.2,2.25,2.3],add=[50,52,56],mix=.75))[cid]
@@ -150,6 +152,24 @@ if cid=='Djinn':
     blob((0,127,-23),(12,20,5),pu,.6);blob((0,130,-28),(5.5,5.5,2.4),gd,.95);blob((0,130,-30),(3.2,3.2,2.2),em,.95)
     for i_ in range(7):blob(((-1)**i_*2.2*(i_>2),108-i_*3.4,-27-i_*3.6),(15-i_*1.4,3.0,4.2),(pu,p2)[i_%2],.8)
     for s,bn in((1,LA),(-1,RA)):blob((s*21,149,-3),(9.8,4.6,10.5),gd,.8,bone=bn);blob((s*22,152.8,-3),(6.4,2.0,7),pu,.9,bone=bn);blob((s*22,154.4,-3),(2.8,1.6,2.8),em,.95,bone=bn);blob((s*31,152,-3),(5,2,3),gd,.95,bone=bn,rz=s*.35)
+if cid=='Cheminot':
+    ny_=solid(0x1a2748,.45);rd=solid(0xc4221c,.3);gd=solid(0xf0b840,.22);bk=solid(0x14161a,.3);le_=solid(0x5a3218,.45,14);cu_=solid(0xc8743a,.22);gl_=lamp(0xffc860);st=solid(0xa8aeb6,.25)
+    blob((0,176,-3),(15.2,7.5,17),ny_,.6,bone=H);blob((0,183,-3),(17.6,3.4,19),ny_,.85,bone=H);blob((0,177,-3),(15.8,2.4,17.8),rd,.6,bone=H);blob((0,173.5,14),(11,1.4,7.5),bk,.75,bone=H,rx=.25);blob((0,180,14.6),(3.4,3.4,1.4),gd,.95,bone=H)
+    for s in(1,-1):blob((s*5.6,174.2,17),(4.2,3.8,3),gl_,.95,bone=H);blob((s*5.6,174.2,15.4),(5.2,4.8,3),cu_,.95,bone=H)
+    blob((0,166,12.6),(7.4,1.8,3.2),solid(0x3a2414,.5),.95,bone=H)
+    blob((0,128,-24),(12.5,16,8),le_,.55);blob((0,140,-24.6),(12.8,4.6,8.4),ny_,.7);blob((0,128,-32),(7,6,2),le_,.7);blob((0,128,-34),(2,2.4,1),gd,.9)
+    blob((14,124,-25),(4,11,4),cu_,.95);blob((14,136,-25),(2.6,2,2.6),gd,.9);blob((-14,122,-25),(4.4,6.4,4.4),rd,.8);blob((-14,129,-25),(3,2,3),gd,.9)
+    for s,bn in((1,LA),(-1,RA)):
+        blob((s*20.6,150,-3),(8.8,4.0,9.4),ny_,.7,bone=bn);blob((s*20.8,153.4,-3),(7.4,1.4,8),gd,.55,bone=bn)
+        for q_ in range(5):blob((s*(27.0),150.4,-9+q_*3),(1.3,3.0,1.1),gd,.95,bone=bn)
+if cid=='Nomade':
+    ro=solid(0xf2708e,.5,16);wh=solid(0xfdf4ee,.5,16);cr_=solid(0xffa8c4,.08);gd=solid(0xf0b840,.22);vi_=solid(0x2a1830,.08);le_=solid(0x7a4a34,.5);tu=solid(0x2aa8a0,.3)
+    blob((0,176,-4),(16,12,18),wh,.95,bone=H);blob((0,174,-3),(17.2,3.6,19),ro,.6,bone=H,rz=.12);blob((0,181,-3),(16,3.4,17.6),ro,.6,bone=H,rz=-.16);blob((0,187,-4),(11.5,3.6,12.6),wh,.95,bone=H);blob((0,163.5,9),(11.4,8,10),wh,.95,bone=H);blob((0,159,9.5),(12,2.4,10.6),ro,.7,bone=H)
+    blob((0,171.6,16.6),(10.6,3.9,4.2),vi_,.45,bone=H);blob((0,182,15),(2.6,3.4,2),cr_,.95,bone=H);blob((0,178.6,15.4),(1.8,1.4,1.4),gd,.95,bone=H)
+    blob((0,150,-15),(15,6,9),wh,.95);blob((5,134,-24),(5,16,3.4),ro,.9,rz=.1);blob((-4.5,130,-24.6),(4.6,18,3.2),wh,.9,rz=-.08)
+    blob((0,122,-24),(12.8,11,7),le_,.5);blob((0,113,-25),(14,4.6,5),ro,.95)
+    for i_,(x_,h_) in enumerate(((-7,9),(0,13),(6.5,8))):blob((x_,136+h_*.4,-27),(2.6,h_,2.6),cr_,.95,rz=x_*-.03)
+    for s,bn in((1,LA),(-1,RA)):blob((s*20.6,149,-3),(9.4,4.6,10),wh,.9,bone=bn);blob((s*20.8,152.8,-3),(7.0,1.8,7.6),ro,.7,bone=bn);blob((s*21,154.6,-3),(2.4,1.8,2.4),tu,.95,bone=bn)
 if cid=='Chef':
     wh=solid(0xfdfaf2,.12);rd=solid(0xd0241c,.25);gd=solid(0xe8b040,.3);st=solid(0xb8bec6,.25);wd_=solid(0x8a5a30,.4);gn=solid(0x3f8a34,.3);dk_=solid(0x9a1410,.3)
     blob((0,174,-3),(15.2,6,17),wh,.6,bone=H);blob((0,177.5,-3),(15.8,2.2,17.6),rd,.6,bone=H)

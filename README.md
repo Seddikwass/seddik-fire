@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V361 — Pont, gorges, tunnel sous-marin, éoliennes et neuf véhicules Prestige
+
+- Peinture plus dense, nuages dans le vernis, vitres plus teintées, feux à LED contrastés, lunette arrière avec joint, dégivrage et essuie-glace.
+- Arbres d'alignement : quatre essences. Bords de route : herbes et fleurs. Trottoirs : bancs, bacs en zellige, scooters, kiosques. Groupes de supporters (`T.fanF`).
+- Circuits `iap` : `pont_haubans` (`haubans`), `gorges_selja` (`selja`), `tunnel_abysses` (`abysse`), `eoliennes_capbon` (`eoles`).
+  Produits : `sj_circuit_pont`, `sj_circuit_selja`, `sj_circuit_abysses`, `sj_circuit_eoliennes`.
+- Véhicules `iap` : `sj_salammbo_w18`, `sj_taureau_beja`, `sj_ifriqiya`, `sj_kef_groupe_b`, `sj_medenine_targa`, `sj_libellule` (`buildLibellule`, trois roues), `sj_vipere_rr`, `sj_ovale_750`, `sj_imperiale_1800`. Total : 86 produits.
+- `SJReve` : pales d'éoliennes, poissons, méduses, baleine, éboulements, filets d'air dans l'aspiration, arrivée serrée au ralenti (jamais en ligne).
+
 ## V360 — Stade, souks, lucioles, carnaval et huit véhicules Prestige
 
 - Correctif V359 (92a3445) : le pilote disparaissait dans les virages (ordre des arguments de `M4.mul`).

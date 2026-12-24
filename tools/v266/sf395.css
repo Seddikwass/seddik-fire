@@ -1,0 +1,4 @@
+/* v3.95 — couchant plus doux en rendu réaliste */
+body.sfRL.sfFF[data-sfg~="gold"] .sfGa,body.sfRL[data-sfg~="gold"] .sfGa{opacity:.55;background:linear-gradient(150deg,rgba(255,196,120,.6) 0%,rgba(255,170,120,.2) 45%,rgba(50,70,120,.4) 100%)}
+body.sfRL[data-sfg~="gold"] .sfGc{opacity:.1}
+body.sfRL.sfFF[data-sfg^="on"][data-sfg~="gold"] #game{filter:saturate(.76) contrast(1.13) brightness(1.04)}

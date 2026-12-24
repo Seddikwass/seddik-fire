@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.95 — Façades et toits réalistes
+- **Façades** rendues sous Blender (16 travées : persiennes, grilles, balcons avec linge, climatiseurs, briques apparentes), fenêtres allumées au crépuscule et la nuit.
+- **22 toits refaits** : crasse, coulures, paraboles, antennes, fers d'attente, linge, bonbonnes de gaz, chaises.
+- **Pluie** : sol assombri, flaques qui reflètent le ciel. **Couchant** : lumière adoucie, ombres qui s'allongent.
+- Murs patinés à l'intérieur, grand ksar de Tataouine en 3D.
+
 ## v3.94 — Rendu réaliste
 - **Étalonnage photo** activé par défaut (bouton « Rendu réaliste » dans le salon pour revenir aux couleurs vives).
 - **Ombres du soleil** : bâtiments à contour flou, arbres et palmiers avec leur vraie silhouette, mobiles avec le vent.

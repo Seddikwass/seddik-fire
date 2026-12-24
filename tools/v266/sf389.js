@@ -4,9 +4,9 @@ const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en,PR=self.SFPR,isP=PR.
 /* ---------- 1. toits et cours en 3D sur toutes les cartes gratuites ---------- */
 const hb=b=>((Math.round(b.x)*73856093)^(Math.round(b.y)*19349663))>>>0;
 function dress(){if(!MAP||MAP.prestige)return;const th=mapTheme();for(const b of blds){if(b.lh||b.pr)continue;const K=b.tun||b.tunRoof||'',h=hb(b);if(b._co){if(b._co.st!=='glass'||b.w<420)b.pr='co'+(h&1);continue}if(b.hs==='tile'||b.hs==='brick'){b.pr='tu0';continue}if(b.st==='cabin'){b.pr='ch'+(h&1);continue}if(b.st==='shop'||b.st==='glass'||b.st==='res'){b.pr='co'+(h&1);continue}
-    if(K==='fort'||K==='ribat'){b.pr='fo0';continue}if(K&&K!=='house'&&K!=='dome'&&K!=='mosq')continue;if(K==='mosq'){b.pr='mq0';continue}
+    if(b.st==='ksar'&&b.w>300){b.pr='ks0';continue}if(K==='fort'||K==='ribat'){b.pr='fo0';continue}if(K&&K!=='house'&&K!=='dome'&&K!=='mosq')continue;if(K==='mosq'){b.pr='mq0';continue}
     if(b.hs&&b.hs!=='white'&&b.hs!=='blue')continue;
-    if(b.st==='med'){if(th==='desert')b.pr=h%3?'md1':'md2';else b.pr=K==='dome'?'md2':'md'+h%4}
+    if(b.st==='med'){if(th==='desert')b.pr=['md1','md5','md2','md6'][h&3];else b.pr=K==='dome'?(h&1?'md2':'md6'):'md'+h%8}
     else if(b.st==='ksar')b.pr=b.w>300?'ks0':'md1';else if(b.st==='port')b.pr='hg'+(h&1);else if(b.st==='mil')b.pr='ml'+(h&1);else if(b.st==='farm')b.pr='fm0';else if(b.st==='hut')b.pr='ht0'}}
 PR.load('base');
 {const _t=tunisify;tunisify=function(){const r=_t.apply(this,arguments);try{dress()}catch(e){self.__e389=String(e)}return r}}

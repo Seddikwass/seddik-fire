@@ -485,6 +485,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V363 — Arbres, public et champs réalistes
+
+- Public : hors stade, les rangs de supporters flottaient au-dessus du sol ou traversaient les façades. En ville ils sont sur le trottoir, ailleurs sur un gradin de bois posé au sol ; gradins des circuits orientés le long de la piste.
+- Feuillage : volumes intérieurs faits de feuilles (matériau 20.2), transparence au soleil, pins plus fournis. Coquelicots : fleurs mêlées à l'herbe.
+- Voitures : occlusion du sol sous la caisse (`occ`). Rouges du décor moins roses.
+
 ## V362 — Rendu réaliste et correctif nitro
 
 - Correctif : le voile du nitro (`#scrfx`) portait la classe `.nos` de la jauge et héritait de son panneau flou, posé sur les flèches de direction. Classe renommée `fxnitro`, voile placé sous le HUD.

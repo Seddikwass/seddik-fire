@@ -1751,7 +1751,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V362</span>
+    <span id="build-tag" aria-label="Version">V363</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2297,6 +2297,10 @@ void main(){
       float sand = step(base.g*1.12, base.r)*step(0.5, n.y)*clamp(1.0 - dist/90.0, 0.0, 1.0);
       if (sand > 0.0) { float ph = dot(W.xz, vec2(0.81,0.59))*2.6 + texture2D(uNoise, W.xz*0.045).r*7.0, rp = sin(ph);
         n = normalize(n + vec3(0.81,0.0,0.59)*cos(ph)*0.22*sand); base *= 1.0 + rp*0.06*sand; } }
+    if (uDetail > 0.5 && base.r > base.g*3.0) {   // V363 — champ de fleurs : pétales par milliers sur l'herbe
+      vec2 q = W.xz*4.2, id = floor(q), f = fract(q) - 0.5; float h = fract(sin(dot(id, vec2(12.9898,78.233)))*43758.5), h2 = fract(h*91.7), dn = texture2D(uNoise, W.xz*0.045).g, fw = smoothstep(18.0, 70.0, dist);
+      f -= (vec2(h, h2) - 0.5)*0.5; float fl = step(length(f), 0.2 + 0.16*h2)*step(0.62 - dn*0.7, h); vec3 gr2 = vec3(0.05,0.085,0.025)*(0.7 + 0.7*dn);
+      base = mix(gr2, base*(0.75 + 0.6*h2), mix(fl, clamp(dn*1.15 - 0.08, 0.15, 0.85), fw)); }
     if (uShore > 0.5) {   // V300 — bord de mer : sable mouillé brillant près de l'eau
       float wet = 1.0 - smoothstep(-0.5, 0.35, W.y + (texture2D(uNoise, W.xz*0.06).r - 0.5)*0.3);
       base = mix(base, base*vec3(0.82,0.82,0.85), wet*0.6);
@@ -2336,17 +2340,21 @@ void main(){
       vec3 q = W*vec3(8.0,9.5,8.0), id = floor(q), f = fract(q) - 0.5; float h1 = fract(sin(dot(id, vec3(12.9898,78.233,37.719)))*43758.5), h2 = fract(h1*57.31), h3 = fract(h1*131.7);
       f -= (vec3(h1,h2,h3) - 0.5)*0.36; float el = length(f*vec3(1.25 + h2, 1.9, 2.2 - h2)); if (el > 0.52 + dist*0.012) discard;
       base *= 0.62 + 0.75*h3; base = mix(base, base*vec3(1.35,1.1,0.6), step(0.8, h2)*0.6); n = normalize(n + (vec3(h2,h3,h1) - 0.5)*0.9); }
+    else if (m > 20.1 && dist < 90.0 && uDetail > 0.5) {   // V363 — l'intérieur du houppier est lui aussi fait de feuilles : clartés, trous d'ombre, dessous sombres
+      vec3 q = W*vec3(6.0,8.0,6.0), id = floor(q), f = fract(q) - 0.5; float h1 = fract(sin(dot(id, vec3(12.9898,78.233,37.719)))*43758.5), h2 = fract(h1*57.31), h3 = fract(h1*131.7);
+      f -= (vec3(h1,h2,h3) - 0.5)*0.34; float el = length(f*vec3(1.3 + h2, 1.8, 2.3 - h2)), k = 1.0 - smoothstep(35.0, 90.0, dist);
+      base *= mix(1.0, (el < 0.6 ? 0.98 + 0.95*h3 : 0.42)*(0.72 + 0.34*clamp(n.y + 0.35, 0.0, 1.0)), k); n = normalize(n + (vec3(h2,h3,h1) - 0.5)*1.1*k); }
     if (uDetail > 0.5) { float g = texture2D(uNoise, W.xz*0.35+vec2(W.y*0.31,0.0)).g; base *= 0.72 + 0.56*g;
       // V245 — touffes de feuilles : détail photo, variations de teinte (jeunes pousses / feuilles sèches) et relief
       vec2 lu = vec2(W.x + W.z*0.6, W.y*1.3 - W.z*0.4)*2.2; float lf = txm(lu, vec4(0.0,0.0,0.0,1.0)), nr = clamp(1.0 - dist/90.0, 0.0, 1.0);
       base *= mix(1.0, 0.6 + 0.4*lf, 0.3 + 0.3*nr);
       { float rim = 1.0 - abs(dot(n, v)); if (m > 20.1 && dist < 70.0 && lf < rim*1.8 - 0.3) discard; }   // V334 — bord du houppier découpé feuille à feuille (silhouette réelle au lieu d'une boule)
-      float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(1.0,0.86,0.78), vec3(1.24,0.88,0.72), hv);
+      float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(1.12,1.04,0.86), vec3(1.38,1.12,0.76), hv);   // V363 — feuillage éclairé par transparence, moins noir
       vec3 lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 4.0)*nr; n = normalize(n + vec3(lb.x, lb.z, -lb.x));
       // V277 — houppier lissé mais feuillu : normales bousculées par touffes (ombres et éclats de feuilles), creux plus sombres
       vec3 jn = texture2D(uNoise, W.xz*0.75 + vec2(W.y*0.6, W.y*0.35)).rgb - 0.5; n = normalize(n + jn*1.1);
       base *= 0.8 + 0.4*smoothstep(-0.25, 0.3, jn.g); }
-    trans = 0.45; spec = 0.05;
+    base *= mix(1.42, 1.0, uNight); trans = 0.62; spec = 0.05;
   }
   else if (mi == 21) {   // V297 — persiennes : lames horizontales inclinées, ombre sous chaque lame, peinture usée
     float sl = fract(W.y*9.0), dk = smoothstep(0.0, 0.22, sl)*(1.0 - smoothstep(0.82, 1.0, sl)*0.6);
@@ -2401,7 +2409,8 @@ void main(){
   }
   if (uDyn < 0.5 && emis <= 0.0 && mi != 9) {   // V362 — teintes réelles : aucun pigment n'est pur
     float mx = max(base.r, max(base.g, base.b)), mn = min(base.r, min(base.g, base.b)), sa = (mx - mn)/max(mx, 0.001), bl = dot(base, vec3(0.3,0.59,0.11));
-    base = mix(base, vec3(bl), 0.05 + 0.3*smoothstep(0.55, 1.0, sa)); if (base.b > base.r && base.b > base.g) base = mix(base, vec3(bl + 0.02)*vec3(0.62,1.0,1.55), 0.5*smoothstep(0.6, 1.0, sa)); }
+    float sk = smoothstep(0.55, 1.0, sa); base = mix(base, vec3(bl), 0.05 + 0.13*sk)*(1.0 - 0.2*sk); if (base.b > base.r && base.b > base.g) base = mix(base, vec3(bl + 0.02)*vec3(0.62,1.0,1.55), 0.5*smoothstep(0.6, 1.0, sa)); }
+  float occ = 1.0; if (uDyn > 0.5 && uStudio < 0.5) { float hh2 = vW.y - uDirtY; occ = mix(0.42, 1.0, smoothstep(0.02, 0.62, hh2 + max(n.y, 0.0)*0.5)); }   // V363 — occlusion du sol sous la caisse
   vec3 col;
   if (emis > 0.0) { col = base*emis; fogF *= 0.7; }
   else {
@@ -2416,7 +2425,7 @@ void main(){
     }
     vec3 sun = lin(uSunCol)*mix(1.12, 0.6, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
     vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.3+lin(uHorCol)*0.56, n.y*0.5+0.5)*1.85*mix(0.9, 0.7, uNight) + vec3(mix(0.06, 0.022, uNight))) * (uStudio > 0.5 ? 2.8 : 1.0);
-    col = base*(amb + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight)*0.85);
+    col = base*(amb*occ + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight)*0.85);
     if (trans > 0.0) col += base*sun*trans*max(dot(-v,uSunDir),0.0)*sh*0.6 + base*sun*trans*0.15*max(-ndl0,0.0);
     vec3 h = normalize(uSunDir+v);
     vec3 sc = sun*pow(max(dot(n,h),0.0),shin)*spec*sh;
@@ -2451,7 +2460,7 @@ void main(){
 #ifndef LITE
       if (uDetail > 0.5 && r.y > 0.0) ck = 0.7 + 0.75*smoothstep(0.3, 0.75, texture2D(uNoise, r.xz/(r.y + 0.45)*0.05 + 0.13).b);   // V361 — les nuages glissent dans le vernis
 #endif
-      col = col*(1.0-fr*0.6) + env(r)*ck*(fr*0.46+0.03)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
+      col = col*(1.0-fr*0.6) + env(r)*ck*mix(0.35, 1.0, occ)*(fr*0.46+0.03)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
       // reflet net du soleil dans le vernis (petit éclat, pas une tache)
       sc += lin(uSunCol)*pow(max(dot(n, normalize(uSunDir+v)),0.0), 2600.0)*4.0*sh;
     } else if (refl > 0.0) {
@@ -5951,7 +5960,7 @@ function addPine(mb, x, y, z, h, r) {
       pts.push([cx + Math.cos(a) * L, yb + (out ? -hh * (0.2 + r() * 0.25) : hh * 0.12), cz + Math.sin(a) * L]); }
     const cB = V3.sc(g, 0.5 + t * 0.25), cI = V3.sc(g, 0.8 + t * 0.25), cT = V3.sc(g, 1.25 + t * 0.2), cU = V3.sc(g, 0.32), low = [cx, yb - hh * 0.05, cz];
     for (let e = 0; e < NB * 2; e++) mb.tri(pts[e], pts[(e + 1) % (NB * 2)], apex, e % 2 === 0 ? cB : cI, 20.2, e % 2 === 0 ? cI : cB, cT);
-    if (R.detail && h < 17) for (let e = 0; e < NB * 2; e += 2) { const q = pts[e], sh = 0.75 + 0.5 * t; for (let j = 0; j < (IS_TOUCH ? 2 : 4); j++) { const u = 0.45 + j * 0.17, bx = cx + (q[0] - cx) * u, bz = cz + (q[2] - cz) * u, by = apex[1] + (q[1] - apex[1]) * u + 0.02, w = rr * 0.17, dx = (q[2] - cz) / rr, dz = -(q[0] - cx) / rr, l = rr * 0.24, ox = (q[0] - cx) / rr, oz = (q[2] - cz) / rr; for (const sg of [-1, 1]) mb.tri([bx, by, bz], [bx + ox * l * 0.5, by - l * 0.12, bz + oz * l * 0.5], [bx + dx * w * sg * 1.6 + ox * l, by - l * 0.45, bz + dz * w * sg * 1.6 + oz * l], V3.sc(g, sh), 20.4, V3.sc(g, sh * 1.35), V3.sc(g, sh * 1.6)); } }   // V360 — rameaux d'aiguilles
+    if (R.detail && h < 17) for (let e = 0; e < NB * 2; e += 2) { const q = pts[e], sh = 0.75 + 0.5 * t; for (let j = 0; j < (IS_TOUCH ? 3 : 5); j++) { const u = 0.4 + j * (IS_TOUCH ? 0.27 : 0.16), bx = cx + (q[0] - cx) * u, bz = cz + (q[2] - cz) * u, by = apex[1] + (q[1] - apex[1]) * u + 0.02, w = rr * 0.17, dx = (q[2] - cz) / rr, dz = -(q[0] - cx) / rr, l = rr * 0.24, ox = (q[0] - cx) / rr, oz = (q[2] - cz) / rr; for (const sg of [-1, 1]) mb.tri([bx, by, bz], [bx + ox * l * 0.5, by - l * 0.12, bz + oz * l * 0.5], [bx + dx * w * sg * 1.6 + ox * l, by - l * 0.45, bz + dz * w * sg * 1.6 + oz * l], V3.sc(g, sh), 20.4, V3.sc(g, sh * 1.35), V3.sc(g, sh * 1.6)); } }   // V360 — rameaux d'aiguilles
     if (k < NT - 2) for (let e = 0; e < NB * 2; e += 2) mb.tri(pts[(e + 2) % (NB * 2)], pts[e], low, cU, 20.2);   // dessous des branches (ombre)
   }
   const tp = [x + lx, y + h * 1.0, z + lz]; mb.tri([tp[0] - 0.12, tp[1] - h * 0.12, tp[2]], [tp[0] + 0.12, tp[1] - h * 0.12, tp[2]], tp, V3.sc(g, 1.4), 20);
@@ -6420,7 +6429,7 @@ function buildTrack(def, quality) {
         const hc = hair[(n * 2 + row + i) % hair.length];
         const waving = (n + row + i) % 3 !== 1, i0 = ((i % N) + N) % N;
         let handL = waving ? [x - 0.34, y + 1.28, z] : [x - 0.36, y + 0.48, z + 0.02];
-        const mh = window.mixFan ? mixFan(mb, x, y, z, -rx[i0] * side, -rz[i0] * side, i * 31 + n * 7 + row * 3, waving, shirt, row >= 1) : null;   // V324 — public Mixamo allégé
+        const mh = window.mixFan ? mixFan(mb, x, y, z, -rx[i0] * side, -rz[i0] * side, i * 31 + n * 7 + row * 3, waving, shirt, theme === 'city' ? false : row >= 1) : null;   // V324 — public Mixamo allégé
         if (mh) handL = mh; else {
         // V242 — le corps est un gabarit construit une fois par apparence, puis recopié : chargement bien plus rapide
         const vr = (i * 7 + n * 13 + row * 5) % 24, tk = (female ? 1 : 0) + '|' + shirt + '|' + tone + '|' + hc + '|' + (waving ? 1 : 0) + '|' + vr;
@@ -6445,22 +6454,23 @@ function buildTrack(def, quality) {
       if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;   // V278 — pas de public debout dans la mer
       if ((theme === 'mountain' || theme === 'forest') && [-30, -20, -10, 0, 10, 20, 30].some(k => cliffU((i + k + N) % N, side) > 0.04)) continue;   // V339 — pas de public collé contre une paroi rocheuse
       const mb = ch(rk(i)), stadium = theme === 'circuit', baseD = stadium ? W + 12 : W + 7.5;
-      const count = stadium ? 12 : 9, rows = stadium ? 3 : 2;
+      const count = stadium ? 12 : 9, rows = stadium ? 3 : theme === 'city' && IS_TOUCH ? 1 : 2, ville = theme === 'city', RY = [];   // V363 — en ville le public est sur le trottoir ; ailleurs, sur un vrai gradin de bois posé au sol
+      if (!stadium && !ville) for (let row = 0; row < rows; row++) { let lo = 1e9, hi = -1e9; for (const al of [-3, 0, 3]) { const q = pos(i + al, side * (baseD + row * 1.15), 0), g = T.groundY(q[0], q[2]); lo = Math.min(lo, g); hi = Math.max(hi, g); } const top = Math.max(hi + 0.3 + row * 0.42, row ? RY[row - 1] + 0.42 : -1e9), q = pos(i, side * (baseD + row * 1.15), 0); RY.push(top); for (let k = -4; k <= 4; k++) for (const e of [-0.36, 0, 0.36]) mb.box(q[0] + tx[i] * k * 1.5 + rx[i] * e, top - 0.06, q[2] + tz[i] * k * 1.5 + rz[i] * e, 0.32, 0.06, 1.47, V3.sc([0.46, 0.33, 0.21], 0.8 + 0.4 * hr(i + k * 3 + e * 7)), 0, hd[i]); for (const k of [-6.4, -2.2, 2.2, 6.4]) for (const e of [-0.45, 0.45]) mb.box(q[0] + tx[i] * k + rx[i] * e, lo - 0.5, q[2] + tz[i] * k + rz[i] * e, 0.07, top - lo + 0.44, 0.07, [0.42, 0.43, 0.46], 4, hd[i]); }
       { const ms = T.mspots || (T.mspots = []), dd = side * (baseD - 1.9);   // V321 — spectateurs Mixamo debout devant la tribune
         for (let n = 0; n < (stadium ? 6 : 5); n++) { const along = (n - (stadium ? 2.5 : 2)) * (stadium ? 2.3 : 2.1) + (hr(i * 7 + n + side) - 0.5) * 0.7, pp = pos(i, dd + side * (hr(i * 3 + n * 11 + side) - 0.5) * 0.5, 0); ms.push({ x: pp[0] + tx[i] * along, y: pp[1], z: pp[2] + tz[i] * along, fx: -rx[i] * side, fz: -rz[i] * side }); } }
       if (stadium) {
         for (let row = 0; row < rows; row++) {
           const d = side * (baseD + row * 1.65), p = pos(i, d, 0.55 + row * 0.62);
-          mb.box(p[0], p[1], p[2], 17, 0.48, 1.35, [0.48,0.49,0.5], 2, hd[i]);
+          mb.box(p[0], p[1] - 0.9, p[2], 1.6, 1.3, 19.5, [0.44, 0.45, 0.46], 18, hd[i]);
         }
         const rail = pos(i, side * (baseD + rows * 1.65), 2.5);
-        mb.box(rail[0], rail[1], rail[2], 17, 0.12, 0.12, [0.82,0.12,0.1], 4, hd[i]);
+        mb.box(rail[0], rail[1] + 0.35, rail[2], 0.07, 0.07, 19.5, [0.7, 0.12, 0.1], 4, hd[i]); for (let k = -4; k <= 4; k++) mb.box(rail[0] + tx[i] * k * 2.4, rail[1] - 0.8, rail[2] + tz[i] * k * 2.4, 0.06, 1.2, 0.06, [0.5, 0.5, 0.53], 4, hd[i]);
       }
       for (let row = 0; row < rows; row++) for (let n = 0; n < count; n++) {
         const along = (n - (count - 1) / 2) * (stadium ? 1.52 : 1.38) + ((row % 2) * 0.3);
-        const d = side * (baseD + (stadium ? row * 1.65 : row * 1.15));
-        const pp = pos(i, d, stadium ? 0.95 + row * 0.62 : 0.7 + row * 0.72);
-        const x = pp[0] + tx[i] * along, z = pp[2] + tz[i] * along, y = pp[1];
+        const d = side * (ville ? W + 3.9 + row * 0.95 + (hr(i + n * 3 + row) - 0.5) * 0.5 : baseD + (stadium ? row * 1.65 : row * 1.15));
+        const pp = pos(i, d, stadium ? 0.95 + row * 0.62 : 0);
+        const x = pp[0] + tx[i] * along, z = pp[2] + tz[i] * along, y = stadium ? pp[1] : ville ? T.groundY(x, z) + 0.16 : RY[row];
         fan(lodD(mb), x, y, z, i, n, row, side); if ((n + row) % 4 === 0) (T.fans || (T.fans = [])).push(x, y + 1.35, z);
       }
       // Panneaux publicitaires de course, espacés pour préserver les performances mobiles.
@@ -11081,7 +11091,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V362';
+const GAME_VERSION = 'V363';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

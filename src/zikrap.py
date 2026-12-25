@@ -37,6 +37,8 @@ def tune(x,ns):
   o/=np.abs(o).max();y=.62*o+.55*x+.25*np.tanh(3*x);y=flt(y,'high',150);y+=.45*flt(y,'band',[1800,5200]);return np.tanh(1.5*y/np.abs(y).max())*.8
 LY1=[[(0,7.4,'Seddik court'),(8,7.2,'plus vite que le vent')],[(0,7.4,'la rue est à moi'),(8,7.2,"j'avance devant")],[(0,7.4,'de Sidi Bou'),(8,7.2,"jusqu'à Tozeur")],[(0,7.4,'yalla yalla'),(8,6,"j'ai pas peur")]]
 LY2=[[(0,7.4,'dix étapes'),(8,7.2,'un seul roi')],[(0,7.4,'le rival est là'),(8,7.2,'il tremble déjà')],[(0,7.4,'un pas, deux pas'),(8,7.2,"tu m'auras pas")],[(0,7.4,'Seddik run'),(8,6,'on lâche pas')]]
+LY3=[[(0,7.4,'Yasmine arrive'),(8,7.2,'elle est rapide')],[(0,7.4,"toute l'équipe"),(8,7.2,'jamais timide')],[(0,7.4,'les pieds au sol'),(8,7.2,'la tête au ciel')],[(0,7.4,'cent étapes'),(8,6,'on est éternels')]]
+LY4=[[(0,7.4,'baisse les yeux'),(8,7.2,'Tunis est là')],[(0,7.4,'tu peux courir'),(8,7.2,'tu gagneras pas')],[(0,7.4,'le feu aux pieds'),(8,7.2,'le coeur en or')],[(0,7.4,'yalla Seddik'),(8,6,'encore plus fort')]]
 _VC={}
 def couplet(s,b0,LY,cr,g=1.):
   for i,l in enumerate(LY):
@@ -79,7 +81,7 @@ def duel():
     if last:
       for i in range(12):s.put('drum',s.at(b,8)+i*st*2/3,SN,.08+.35*i/12,(-1)**i*.3,.15)
       s.put('drum',s.at(b,12),TB,.7,-.3,.3);s.put('drum',s.at(b,14),TB,.8,.3,.3)
-  couplet(s,8,LY2,lambda b:CR2[b%4][0]);couplet(s,12,LY2,lambda b:CR2[b%4][0])
+  couplet(s,8,LY2,lambda b:CR2[b%4][0]);couplet(s,12,LY4,lambda b:CR2[b%4][0])
   for sc in range(3):s.put('mus',s.at(sc*8,0),impact(),.9,0,.4);x=riser(4*s.b);s.put('mus',s.at(sc*8,0)-len(x)/SR+s.n/SR,x,.34,0,.25)
   mix(s,'zik_duel',.5,dict(drum=.95,bass=.44,mus=.6,lead=.98,rev=.5));print('duel boucle',s.n/SR);return s
 def rap():
@@ -120,7 +122,8 @@ def rap():
       for i in range(16):s.put('drum',s.at(b,8)+i*st/2,SN,.08+.3*i/16,(-1)**i*.3,.15)
       s.put('drum',s.at(b,12),TB,.6,-.3,.3);s.put('drum',s.at(b,14),TB,.7,.3,.3);s.put('lead',s.at(b,14),hey(2,12,.2),1.3,0,.35)
   for sc in range(4):s.put('mus',s.at(sc*8,0),impact(),.8,0,.4);x=riser(4*s.b*1.0);s.put('mus',s.at(sc*8,0)-len(x)/SR+s.n/SR,x,.34,0,.25)
-  couplet(s,16,LY1,lambda b:CR[(b//2)%4][0]);couplet(s,20,LY1,lambda b:CR[(b//2)%4][0])
+  couplet(s,16,LY1,lambda b:CR[(b//2)%4][0]);couplet(s,20,LY3,lambda b:CR[(b//2)%4][0])
+  for b0 in(9,13,25,29):couplet(s,b0,[[(0,5.5,'Seddik run')]],lambda b:CR[b%4][0],.85)
   mix(s,'zik_course',.5,dict(drum=.95,bass=.44,mus=.60,lead=.98,rev=.5));return s
 def boombap():
   s=Song(90,16);st=s.st;K,SN,H=kick(),snr(),hat();DB={k:darb(k) for k in'DTkS'};sw=lambda q:(.16*st if q%2 else 0)

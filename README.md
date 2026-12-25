@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V367 — Supporters humains, citadine aux vraies proportions, port plus lisible
+
+- Bord de piste : les mannequins articulés sont remplacés par les personnages réels (visage, cheveux, cols, ourlets, mains).
+- Gradins : mains ajoutées aux silhouettes légères.
+- JOUD Sprint : capot court, pare-brise avancé, nez plus haut, feux en lames fines, optiques noires.
+- Port de Radès : bitume plus clair, éclairage au sodium renforcé.
+
 ## V366 — Sable réel, supporters aux vrais tissus, rendu allégé
 
 - Sable et pistes : rides de vent, grains et creux d'ombre (Douz, Ksar Ghilane, Semmama).

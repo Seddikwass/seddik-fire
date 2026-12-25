@@ -1,4 +1,4 @@
-# EJRI ! La course 100 % tunisienne
+# SEDDIK RUN
 
 Jeu de course sans fin en 3D (three.js). Site statique : ouvrir `index.html` via un serveur web.
 

@@ -31,9 +31,9 @@ const TX={
  foutas:cv(512,256,(g,w,h)=>{const P=[['#e3172d','#fff'],['#0b5cc4','#fff'],['#ffb51a','#d2232a'],['#12866b','#f8ecd0']];P.forEach(([a,b],i)=>{const x=i*128;g.fillStyle=a;g.fillRect(x,0,128,256);g.fillStyle=b;for(const y of[18,30,42,60,190,208,226])g.fillRect(x,y,128,y==60||y==190?10:5);for(let k=0;k<4;k++){g.save();g.translate(x+16+k*32,126);g.rotate(PI/4);g.fillRect(-12,-12,24,24);g.fillStyle=a;g.fillRect(-6,-6,12,12);g.fillStyle=b;g.restore()}g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+125,0,3,256);for(let k=0;k<32;k++){g.fillStyle=k%2?b:a;g.fillRect(x+k*4,246,4,10)}})})
 };
 /* ---------- Fichiers : photos, humains, animations ---------- */
-const AS='assets/',mob=matchMedia('(pointer:coarse)').matches,TL_=new THREE.TextureLoader();
-const T_={};const img=(n,srgb,rep=1)=>T_[n]||(T_[n]=new Promise(r=>TL_.load(AS+n,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=mob?4:12;r(t)},undefined,()=>{console.warn('texture',n);delete T_[n];r(null)})));
-const js=n=>fetch(AS+n+'.json').then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.json()});
+const AS='assets/',AU=n=>AS+n+(window.AH?.[n]?'?'+AH[n]:''),mob=matchMedia('(pointer:coarse)').matches,TL_=new THREE.TextureLoader();
+const T_={};const img=(n,srgb,rep=1)=>T_[n]||(T_[n]=new Promise(r=>TL_.load(AU(n),t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=mob?4:12;r(t)},undefined,()=>{console.warn('texture',n);delete T_[n];r(null)})));
+const js=n=>fetch(AU(n+'.json')).then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.json()});
 const un64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const SM=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
 // repère tangent calculé dans le shader : u et v par mètre, V vers la caméra
@@ -56,6 +56,7 @@ const MAT={
  leaf:SM({alphaTest:.42,side:2,roughness:.62}), frond:SM({alphaTest:.5,side:2,roughness:.55}), camel:SM({roughness:.9}),
  cloth:SM({map:tx(TX.foutas),side:2,roughness:.95}), glow:new THREE.MeshBasicMaterial({vertexColors:true}), sea:SM({roughness:.09,metalness:.35,envMapIntensity:1.3}), sign:null,
  clear:new THREE.MeshPhysicalMaterial({vertexColors:true,transparent:true,opacity:.5,roughness:.02,metalness:0,envMapIntensity:2.4,depthWrite:false,specularIntensity:1,ior:1.7}), inner:SM({side:1,roughness:.9}), pot:SM({metalness:1,roughness:1,envMapIntensity:1.5}), lant:SM({metalness:1,roughness:1,emissive:0xffffff,emissiveIntensity:1.6}), fishm:SM({metalness:.5,roughness:.55,envMapIntensity:1.4}),
+ rail:SM({roughness:.28,metalness:.85,envMapIntensity:1.3}),
  coin:SM({roughness:.3,metalness:.72,envMapIntensity:1.7,emissive:0x7a4800,emissiveIntensity:.6}),
  orn:SM({alphaTest:.4,side:2,roughness:.62,envMapIntensity:.8}),
  veh:SM({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,roughness:.16,metalness:.15,envMapIntensity:1.4,emissive:0xffffff,emissiveIntensity:1.5}),
@@ -80,7 +81,7 @@ const SIGNS=[['Pâtisserie','حلويات','#b3122a','#fff'],['Café','مقهى'
 ['Sidi Bou Saïd','سيدي بوسعيد','#0b5cc4','#fff'],['Avenue Bourguiba','شارع بورقيبة','#0b5cc4','#fff'],['Médina de Tunis','المدينة العربي','#0b5cc4','#fff'],['El Jem','الجم','#0b5cc4','#fff'],
 ['Oasis de Gabès','واحة قابس','#0b5cc4','#fff'],['Tozeur','توزر','#0b5cc4','#fff'],['Chapatti','شباطي','#e3172d','#ffe45c'],['Hanout','حانوت','#0e7a3b','#fff'],
 ['T','','#ffc21a','#0a2347'],['O','','#ffc21a','#0a2347'],['U','','#ffc21a','#0a2347'],['N','','#ffc21a','#0a2347'],['E','','#ffc21a','#0a2347'],['S','','#ffc21a','#0a2347'],['1','','#e8a200','#fff2b8'],['','','#fff','#fff'],['La Marsa','المرسى','#0b5cc4','#fff'],['Tunis','تونس','#0b5cc4','#fff'],['Kairouan','القيروان','#0b5cc4','#fff'],['Douz','دوز','#0b5cc4','#fff'],
-['Théâtre','المسرح البلدي','#1c2a33','#f2d58a'],['Arrivée','الوصول','#b3101f','#fff'],['Mercerie','خياط','#4a2a6a','#fff'],['Boulangerie','مخبزة','#c98a2b','#2a1405'],['Bijouterie','صائغ','#1b1b1b','#e8c766'],['Harissa','هريسة','#a30f1a','#ffe45c'],['Zitouna','زيت زيتونة','#4c5a1e','#f5efd6'],['Coiffeur','حلاق','#fff','#0b5cc4'],['Tabac','تبغ','#123c2b','#fff']];
+['Théâtre','المسرح البلدي','#1c2a33','#f2d58a'],['Arrivée','الوصول','#b3101f','#fff'],['Mercerie','خياط','#4a2a6a','#fff'],['Boulangerie','مخبزة','#c98a2b','#2a1405'],['Bijouterie','صائغ','#1b1b1b','#e8c766'],['Harissa','هريسة','#a30f1a','#ffe45c'],['Zitouna','زيت زيتونة','#4c5a1e','#f5efd6'],['Coiffeur','حلاق','#fff','#0b5cc4'],['Tabac','تبغ','#123c2b','#fff'],['La Goulette','حلق الوادي','#0a4fa3','#fff'],['Carthage','قرطاج','#0a4fa3','#fff'],['Sousse','سوسة','#0a4fa3','#fff'],['Taxiphone','تاكسيفون','#0b5cc4','#ffd400'],['Seddik Run','صديق','#e3172d','#fff']];console.assert(SIGNS.length<=64);
 const SI=n=>Math.max(0,SIGNS.findIndex(s=>s[0]===n));
 function makeSigns(){
  const c=cv(2048,2048,(g)=>{SIGNS.forEach(([f,a,bg,fg],i)=>{const x=(i%4)*512,y=(i>>2)*128;g.save();g.beginPath();g.rect(x,y,512,128);g.clip();g.fillStyle=bg;g.fillRect(x,y,512,128);g.fillStyle=fg;g.textBaseline='middle';g.textAlign='center';
@@ -109,11 +110,11 @@ class B{
   g.setAttribute('color',new THREE.BufferAttribute(C,3));for(const k in g.attributes)if(!'position normal uv color'.includes(k))g.deleteAttribute(k);
   g.applyMatrix4(this.m);(this.p[mat]||(this.p[mat]=[])).push(g);return this}
  box(mat,col,w,h,d,x,y,z,o){return this.add(geo('b',()=>new THREE.BoxGeometry(1,1,1).translate(0,.5,0)),mat,col,x,y,z,{...o,sx:w,sy:h,sz:d})}
- rbox(mat,col,w,h,d,r,x,y,z,o){return this.add(geo(`r${w},${h},${d},${r}`,()=>new RoundedBoxGeometry(w,h,d,3,r)),mat,col,x,y+h/2,z,o)}
+ rbox(mat,col,w,h,d,r,x,y,z,o){return this.add(geo(`r${w},${h},${d},${r}`,()=>new RoundedBoxGeometry(w,h,d,Math.max(w,h,d)>1.3?(mob?2:3):mob||Math.max(w,h,d)<.4?1:2,r)),mat,col,x,y+h/2,z,o)}
  cyl(mat,col,rt,rb,h,x,y,z,seg=14,o){return this.add(geo(`c${rt},${rb},${seg},${h}`,()=>new THREE.CylinderGeometry(rt,rb,h,seg).translate(0,h/2,0)),mat,col,x,y,z,o)}
- sph(mat,col,r,x,y,z,o){const q=this.hi?2:r<.07?0:r<.25?1:2;return this.add(geo('s'+q,()=>new THREE.SphereGeometry(1,[6,10,18][q],[4,7,12][q])),mat,col,x,y,z,{...o,sx:r*(o?.sx||1),sy:r*(o?.sy||1),sz:r*(o?.sz||1)})}
+ sph(mat,col,r,x,y,z,o){const q=this.hi?2:r<(mob?.13:.1)?0:r<(mob?.4:.25)?1:2;return this.add(geo('s'+q,()=>new THREE.SphereGeometry(1,[6,10,18][q],[4,7,12][q])),mat,col,x,y,z,{...o,sx:r*(o?.sx||1),sy:r*(o?.sy||1),sz:r*(o?.sz||1)})}
  dome(mat,col,r,x,y,z,sy=1){return this.add(geo('d',()=>new THREE.SphereGeometry(1,24,10,0,PI*2,0,PI/2)),mat,col,x,y,z,{sx:r,sy:r*sy,sz:r})}
- tor(mat,col,R,r,x,y,z,o={}){return this.add(geo(`t${R},${r},${o.arc||0}`,()=>new THREE.TorusGeometry(R,r,8,22,o.arc||PI*2)),mat,col,x,y,z,o)}
+ tor(mat,col,R,r,x,y,z,o={}){return this.add(geo(`t${R},${r},${o.arc||0}`,()=>new THREE.TorusGeometry(R,r,R<.1?5:7,R<.1?12:R<.3?18:22,o.arc||PI*2)),mat,col,x,y,z,o)}
  plane(mat,col,w,d,x,y,z,sz=1,o){return this.add(new THREE.PlaneGeometry(w,d,1,sz).rotateX(-PI/2),mat,col,x,y,z,o)}
  quad(mat,col,w,h,x,y,z,o){return this.add(new THREE.PlaneGeometry(w,h),mat,col,x,y,z,o)}
  sign(name,w,h,x,y,z,o){const i=typeof name==='number'?name:SI(name),g=new THREE.PlaneGeometry(w,h),U=g.attributes.uv;const u0=(i%4)/4,v1=1-(i>>2)/16,n=SIGNS[i][1]?0:.09;for(let k=0;k<4;k++)U.setXY(k,u0+(n+U.getX(k)*(1-2*n)+(0))*.25,v1-.0625+U.getY(k)*.0625);return this.add(g,'sign','#fff',x,y,z,o)}
@@ -148,7 +149,7 @@ class B{
  geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=/^(man_|veh|orn|decal|leaf|frond|pane|ao|clear)/.test(k)?g:mergeVertices(g,1e-3)}return o}
  tpl(){const g=this.geos();return Object.entries(g).map(([k,v])=>[v,k])}
 }
-function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.frustumCulled=false;g.add(m)}return g}
+function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;g.add(m)}return g}
 
 /* Panneau percé d'une arche */
 function archGeo(w,h,aw,ah,d,horse=0){return geo(`a${[w,h,aw,ah,d,horse]}`,()=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);

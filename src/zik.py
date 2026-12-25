@@ -74,7 +74,7 @@ def mix(s,f,duck=.62,lvl=dict(drum=1.,bass=.62,mus=.55,lead=.62,rev=.5)):
   for c in range(2):y=fftconvolve(s.bus['rev'][c],ir[c]);L=len(y);y=np.pad(y,(0,(-L)%s.n)).reshape(-1,s.n).sum(0);rv[c]=y
   o=s.bus['drum']*lvl['drum']+(s.bus['bass']*lvl['bass']+s.bus['mus']*lvl['mus'])*g+s.bus['lead']*lvl['lead']*(.55+.45*g)+rv*lvl['rev']*(.4+.6*g)
   o3=np.concatenate([o[:,-4096:],o],1);o=np.stack([flt(c,'high',28) for c in o3])[:,4096:]
-  o/=np.sqrt((o**2).mean())/.23;o=np.tanh(o*1.05);o*=.89/np.abs(o).max()
+  o/=np.sqrt((o**2).mean())/.23;o=np.tanh(o*1.05);o*=.80/np.abs(o).max()
   a=int(.25*SR);w=np.concatenate([o[:,-a:],o,o[:,:a]],1);wavfile.write('/tmp/'+f+'.wav',SR,(w.T*32767).astype('int16'));print(f,s.n/SR,'s rms',np.sqrt((o**2).mean()).round(3))
   subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/'+f+'.wav','-c:a','libmp3lame','-b:a','112k','assets/'+f+'.mp3'],check=True)
 def course():

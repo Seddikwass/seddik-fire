@@ -1738,6 +1738,8 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
 @media (max-width:620px){.dbgrid{grid-template-columns:repeat(4,1fr)}}
 #lastlap{display:none!important}
 </style>
+<style>/* V371 — menu des petits téléphones en paysage : rien ne se recouvre */
+@media (max-width:760px) and (orientation:landscape){#scr-main.screen{align-content:start!important;align-items:start!important;padding-top:60px!important}#scr-main .hero{height:auto!important;min-height:0!important}#scr-main .hero #dch{position:static!important;width:auto!important;max-width:none!important;margin:46px 0 0!important}}</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -1751,7 +1753,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V370</span>
+    <span id="build-tag" aria-label="Version">V371</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2103,6 +2105,7 @@ varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vMat; varying
 void main(){ vec4 w = uModel*vec4(aPos,1.0);
   if (aMat > 19.5 && aMat < 20.5 && uWind > 0.0) { float ph = w.x*0.35 + w.z*0.21; w.x += sin(uWind*1.7 + ph)*0.11 + sin(uWind*3.1 + ph*2.3)*0.03; w.z += cos(uWind*1.3 + ph)*0.08; }
   if (aMat > 30.5 && aMat < 31.5 && uWind > 0.0) { float ph = (w.x + w.z)*0.09 - uWind*1.15; w.y += pow(max(0.0, sin(ph)), 8.0)*0.38 + sin(uWind*2.1 + (w.x - w.z)*0.6)*0.012; }   // V317 — « ola » qui parcourt les tribunes + léger balancement
+  if (aMat > 31.6 && uWind > 0.0) { float ph = w.x*0.31 + w.z*0.23; w.y += sin(uWind*1.9 + ph)*0.16*aCol.r*aCol.r; w.x += sin(uWind*1.3 + ph)*0.09*aCol.r; }   // V371 — palmes qui ondulent
   if (aMat > 23.5 && aMat < 24.5) { float ph = w.x*0.55 + w.z*0.37, wt = uWind > 0.0 ? uWind : 0.0; w.x += (sin(wt*2.3 + ph)*0.06 + sin(wt*4.7 + ph*1.9)*0.02)*aLight; w.z += cos(wt*1.9 + ph)*0.045*aLight; } vW=w.xyz; vN=(uModel*vec4(aNorm,0.0)).xyz; vCol=aCol; vMat=aMat; vLight=aLight; vSh=uShMat*w; gl_Position=uProj*uView*w; }`;
 
 const GLSL_COMMON = `
@@ -2215,7 +2218,13 @@ void main(){
       n = normalize(n + (texture2D(uNoise, vW.xz*2.3 + vW.y*1.7).rgb - 0.5)*0.012); } }
   else if (mi == 2) { emis = 1.6 + uNight*0.9; }
   else if (mi == 3) { spec=1.6; shin=220.0; refl=0.9; coat=2.0; }
-  else if (m > 31.3) {   // V369 — foule : une bande par rangée, chaque spectateur est dessiné ici (vCol = position dans le bloc, hauteur, graine)
+  else if (mi == 32) {   // V371 — palme pennée
+    float t = vCol.r, e = abs(vCol.g), dry = step(1.5, vCol.b), sd = vCol.b - dry*2.0, q = t*45.0 - e*(4.6 - 1.6*t) + step(0.0, vCol.g)*0.5, id = floor(q), f = abs(fract(q) - 0.5), h1 = fract(sin(id*12.9898 + sd*78.2 + step(0.0, vCol.g)*3.1)*43758.5453);
+    float env1 = sin(3.14159*min(0.97, t*0.86 + 0.13))*(0.82 + 0.22*h1), w = (0.34 - 0.27*pow(e/max(env1, 0.01), 2.5)) + clamp(dist*0.0042 - 0.06, 0.0, 0.3);
+    if (e > 0.035 && (e > env1 || f > w)) discard;
+    base = lin(mix(mix(vec3(0.13,0.23,0.09), vec3(0.3,0.42,0.17), t*0.6 + 0.4*h1), vec3(0.56,0.43,0.25)*(0.7 + 0.4*h1), dry))*(0.8 + 0.35*(1.0 - f*2.0)); if (e < 0.035) base = lin(vec3(0.42,0.44,0.2));
+    n = normalize(n + (h1 - 0.5)*0.5); trans = 0.5; spec = 0.12; shin = 18.0; }
+  else if (m > 31.3 && mi == 31) {   // V369 — foule : une bande par rangée, chaque spectateur est dessiné ici (vCol = position dans le bloc, hauteur, graine)
     float cw = 0.54, id = floor(vCol.r/cw), sd = vCol.b, rw = mod(sd, 16.0), k1 = fract(sin(id*12.9898 + sd*7.233)*43758.5453), k2 = fract(k1*57.31), k3 = fract(k1*191.7), k4 = fract(k1*613.3);
     if (k1 < 0.06) discard;
     float px = (fract(vCol.r/cw) - 0.5)*cw + (k2 - 0.5)*0.1, sz = 0.92 + 0.13*k3, y = vCol.g/sz, up = step(0.62, k4), sw = sin(uTime*(3.5 + 2.0*k2) + k1*40.0)*up; px += sw*0.03*(y - 0.9); float ax = abs(px), aa = dist*0.0006;
@@ -2246,7 +2255,7 @@ void main(){
         float nr = clamp(1.0 - dist/160.0, 0.0, 1.0);
         base *= mix(vec3(1.0), tx2(uTxA, W.xz), 0.3 + 0.32*nr);   // V290 — grain de bitume plus fin de près (moins de paillettes)
         n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.08 + txBump(uTxA, W.xz, 9.0)*nr*0.45);
-        base *= mix(1.27, 0.5, uWet); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.6);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
+        base *= mix(1.27, 0.62, uWet)*(1.0 + 0.75*uNight); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.6);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
         {   // V313 — vraie route : rustines d'enrobé neuf, fissures colmatées au bitume (« serpents » noirs brillants), taches d'huile
           float nr2 = clamp(1.0 - dist/110.0, 0.0, 1.0);
           vec2 pq = W.xz/13.0, pc = floor(pq), pf = fract(pq); float ph = fract(sin(dot(pc, vec2(41.3, 289.1)))*43758.5);
@@ -2444,8 +2453,8 @@ void main(){
       float st = texture2D(uNoise, vec2(W.x*0.9 + W.z*0.9, W.y*0.04)).r;
       base *= 0.8 - 0.14*smoothstep(0.45, 0.85, st);
     }
-    vec3 sun = lin(uSunCol)*mix(1.12, 0.6, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
-    vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.3+lin(uHorCol)*0.56, n.y*0.5+0.5)*1.85*mix(0.9, 0.7, uNight) + vec3(mix(0.06, 0.022, uNight))) * (uStudio > 0.5 ? 2.8 : 1.0);
+    vec3 sun = lin(uSunCol)*mix(1.12, 1.15, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
+    vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.3+lin(uHorCol)*0.56, n.y*0.5+0.5)*1.85*mix(0.95, 1.5, uNight) + mix(vec3(0.065), vec3(0.062,0.07,0.092), uNight)) * (uStudio > 0.5 ? 2.8 : 1.0);
     col = base*(amb*occ + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight)*0.85);
     if (m > 31.3 && m < 31.5) col += base*vec3(1.0,0.96,0.88)*0.32*uNight;   // V369 — public éclairé par les projecteurs de la tribune
     if (trans > 0.0) col += base*sun*trans*max(dot(-v,uSunDir),0.0)*sh*0.6 + base*sun*trans*0.15*max(-ndl0,0.0);
@@ -2463,9 +2472,9 @@ void main(){
     if (uHead > 0.0) {
       vec3 L = vW-uHeadPos; float d = length(L); vec3 l = L/max(d,0.001);
       float cone = smoothstep(0.76,0.97,dot(l,uHeadDir));
-      float att = cone*uHead*2.85/(1.0+d*d*0.0026)*(1.0 - 0.85*smoothstep(0.01, 0.07, l.y));   // V309 — feux de croisement : coupure nette vers le haut, portée réaliste (plus de façades illuminées à 60 m)
+      float att = cone*uHead*3.6/(1.0+d*d*0.0016)*(1.0 - 0.85*smoothstep(0.01, 0.07, l.y));   // V309 — feux de croisement : coupure nette vers le haut, portée réaliste (plus de façades illuminées à 60 m)
       vec3 hc = vec3(1.0,0.93,0.8)*att;
-      float hd = max(dot(mi == 16 ? normalize(mix(n, vec3(0.0,1.0,0.0), 0.96)) : n,-l),0.0); col += base*hc*(hd*1.4 + 0.34*smoothstep(0.0,0.03,hd)*smoothstep(60.0,8.0,d));   // V369 — bitume éclairé en rasant (rugosité), portée 60 m
+      float hd = max(dot(mi == 16 ? normalize(mix(n, vec3(0.0,1.0,0.0), 0.96)) : n,-l),0.0); col += base*hc*(hd*1.4 + 0.42*smoothstep(0.0,0.03,hd)*smoothstep(85.0,8.0,d)); col += base*vec3(1.0,0.95,0.86)*uHead*uNight*0.16/(1.0 + d*d*0.0035);   // V371 — lumière diffuse autour de la voiture : bas-côtés et supporters visibles   // V369 — bitume éclairé en rasant (rugosité), portée 60 m
       sc += hc*pow(max(dot(n,normalize(-l+v)),0.0),shin)*spec;
     }
     float ndv = max(dot(n,v),0.0);
@@ -2504,7 +2513,7 @@ void main(){
     fogF *= 0.55;
   }
   col = mix(col, fogC, clamp(fogF,0.0,1.0));
-  float sceneLift = uNight > 0.5 ? 2.08 : (uWet > 0.5 ? 1.5 : 1.38);   // V310 — pluie : ambiance plus sombre
+  float sceneLift = uNight > 0.5 ? 2.35 : (uWet > 0.5 ? 2.35 : 1.42);   // V371 — nuit et pluie plus lisibles   // V310 — pluie : ambiance plus sombre
   gl_FragColor = vec4(photo(outc(col, uExpo * sceneLift)), uGlass > 0.5 ? ga : 1.0);
 }`;
 
@@ -2555,7 +2564,7 @@ void main(){
   if (t > 0.0 && uNight < 0.5) c *= mix(vec3(1.0), vec3(0.8,0.88,1.06), smoothstep(0.1,0.75,t)*0.8);   // zénith plus profond
   c = mix(c, lin(uFogCol), smoothstep(0.12,0.0,t)*0.8);
   if (uNight < 0.5) { float mv = min(c.r, c.b)*1.09 - c.g; if (mv > 0.0) c.g += mv*smoothstep(0.22, 0.42, uSunDir.y); }   // V362 — un ciel de jour n'est jamais mauve
-  gl_FragColor = vec4(photo(outc(c, uExpo)),1.0);
+  gl_FragColor = vec4(photo(outc(c, uExpo*(1.0 + 0.45*uNight)*(uClouds > 0.95 ? 1.35 : 1.0))),1.0);
 }`;
 
 const SH_PART_V = `attribute vec3 aPos; attribute vec4 aCol; attribute float aSize;
@@ -2903,7 +2912,7 @@ const R = {
     gl.uniform3fv(u.uSunDir, env.sunDir); gl.uniform3fv(u.uSunCol, env.sunCol); gl.uniform3fv(u.uSkyCol, env.sky);
     gl.uniform3fv(u.uHorCol, env.hor); gl.uniform3fv(u.uGndCol, env.gnd); gl.uniform3fv(u.uFogCol, env.fog);
     gl.uniform3fv(u.uBakeCol, env.bake || C_ZERO); gl.uniform1f(u.uStudio, env.studio || 0); gl.uniform1f(u.uGlass, 0);
-    gl.uniform1f(u.uFogDen, env.fogDen); gl.uniform1f(u.uTime, env.time || 0); gl.uniform1f(u.uWind, this.detail ? (env.time || 0.001) * (env.rain ? 1.6 : 1) : 0); gl.uniform1f(u.uWet, env.wet || 0); if (u.uCldSh) gl.uniform1f(u.uCldSh, env.night || env.studio ? 0 : Math.min(0.62, (env.clouds || 0) * 1.25)); if (u.uShore) gl.uniform1f(u.uShore, typeof G !== 'undefined' && G.T && G.T.theme === 'coast' ? 1 : 0);
+    gl.uniform1f(u.uFogDen, env.fogDen * 0.82); gl.uniform1f(u.uTime, env.time || 0); gl.uniform1f(u.uWind, this.detail ? (env.time || 0.001) * (env.rain ? 1.6 : 1) : 0); gl.uniform1f(u.uWet, env.wet || 0); if (u.uCldSh) gl.uniform1f(u.uCldSh, env.night || env.studio ? 0 : Math.min(0.62, (env.clouds || 0) * 1.25)); if (u.uShore) gl.uniform1f(u.uShore, typeof G !== 'undefined' && G.T && G.T.theme === 'coast' ? 1 : 0);
     gl.uniform1f(u.uNight, env.night ? 1 : 0); gl.uniform1f(u.uAlpha, 1); gl.uniform1f(u.uDirt, 0); if (u.uDmg) gl.uniform1f(u.uDmg, 0); gl.uniform1f(u.uExpo, expo); gl.uniform1f(u.uDetail, this.detail);
     gl.uniform3fv(u.uLP, env.lp); gl.uniform3fv(u.uLC, env.lc);
     gl.uniform1f(u.uHead, env.head || 0); gl.uniform3fv(u.uHeadPos, env.headPos || C_FAR); gl.uniform3fv(u.uHeadDir, env.headDir || C_FWD);
@@ -5956,21 +5965,11 @@ function addPalm(mb, x, y, z, h, r) {
   mb = lodD(mb);
   // V302 — palme pennée réaliste : nervure centrale + folioles fines et séparées (on voit le ciel entre elles), pliées en V, qui pendent vers la pointe
   const frond = (a, len, lift, droop, cB, cT, wd) => {
-    const dir = [Math.cos(a), 0, Math.sin(a)], sd = [-dir[2], 0, dir[0]], S = 6, sp = [];
-    for (let k = 0; k <= S; k++) { const t = k / S; sp.push([top[0] + dir[0] * len * t, top[1] + lift * t - droop * t * t, top[2] + dir[2] * len * t]); }
-    for (let k = 0; k < S; k++) {
-      const t0 = k / S, t1 = (k + 1) / S, cm = (t) => [cB[0] + (cT[0] - cB[0]) * t, cB[1] + (cT[1] - cB[1]) * t, cB[2] + (cT[2] - cB[2]) * t];
-      mb.quad([sp[k][0] - sd[0] * 0.035, sp[k][1], sp[k][2] - sd[2] * 0.035], [sp[k + 1][0] - sd[0] * 0.025, sp[k + 1][1], sp[k + 1][2] - sd[2] * 0.025], [sp[k + 1][0] + sd[0] * 0.025, sp[k + 1][1], sp[k + 1][2] + sd[2] * 0.025], [sp[k][0] + sd[0] * 0.035, sp[k][1], sp[k][2] + sd[2] * 0.035], V3.sc(cm(t0), 1.15), 20);
-      for (let q = 0; q < 3; q++) {
-        const t = t0 + (t1 - t0) * (q + 0.2) / 3, b0 = [sp[k][0] + (sp[k + 1][0] - sp[k][0]) * (q + 0.2) / 3, sp[k][1] + (sp[k + 1][1] - sp[k][1]) * (q + 0.2) / 3, sp[k][2] + (sp[k + 1][2] - sp[k][2]) * (q + 0.2) / 3];
-        const L = wd * 1.25 * Math.sin(Math.PI * Math.min(0.95, t * 0.9 + 0.12)) * (0.85 + r() * 0.3), c = cm(t), back = len / S * 0.32;
-        for (const sg of [-1, 1]) {
-          const tip = [b0[0] + sd[0] * sg * L + dir[0] * L * 0.45, b0[1] - L * (0.35 + t * 0.55) + (r() - 0.5) * 0.08, b0[2] + sd[2] * sg * L + dir[2] * L * 0.45];
-          const b1 = [b0[0] + dir[0] * back, b0[1] - droop * 0.02, b0[2] + dir[2] * back];
-          mb.tri(b0, b1, tip, c, 20, V3.sc(c, 0.92), V3.sc(c, 1.12));
-        }
-      }
-    }
+    // V371 — palme = ruban plié en V ; 45 folioles de chaque côté, découpées par le shader (matière 32 : vCol = position le long, côté, teinte)
+    const dir = [Math.cos(a), 0, Math.sin(a)], sd = [-dir[2], 0, dir[0]], S = 7, A = mb.a, dry = cT[0] > cT[1] ? 2 : 0, se = 0.8 + 0.4 * r(), seed = Math.floor(se * 50) / 50; for (let k = 0; k < 53; k++) r();
+    const P = (k, e) => { const t = k / S, w = wd * 1.5 * e; return [top[0] + dir[0] * len * t + sd[0] * w, top[1] + lift * t - droop * t * t - Math.abs(e) * wd * (0.42 + 0.5 * t), top[2] + dir[2] * len * t + sd[2] * w]; };
+    for (let k = 0; k < S; k++) for (const e of [-1, 1]) { const q = [P(k, 0), P(k + 1, 0), P(k + 1, e), P(k, e)], uv = [[k / S, 0], [(k + 1) / S, 0], [(k + 1) / S, e], [k / S, e]], nx = sd[0] * e * 0.45 + dir[0] * (k / S) * 0.5, nz = sd[2] * e * 0.45 + dir[2] * (k / S) * 0.5, nl = Math.hypot(nx, 1, nz);
+      for (const j of e > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) A.push(q[j][0], q[j][1], q[j][2], nx / nl, 1 / nl, nz / nl, uv[j][0], uv[j][1], seed + dry, 32, 0); }
   };
   for (let f = 0; f < nf; f++) {
     const a = rot + f / nf * 6.2832 + (r() - 0.5) * 0.3, tier = f % 3, g = jit([0.17, 0.31, 0.15], r, 0.14);   // V302 — vert-gris du palmier dattier
@@ -10856,7 +10855,7 @@ function renderWorld(dtv) {
   if (window.SJBolt) try { SJBolt.draw(); } catch (e) { }
   const sf = clamp(p.v / p.st.vmax, 0, 1.3), FX = G.fx || (G.fx = {});
   FX.bloom = env.night ? 1.25 : env.rain ? 0.6 : 0.3; FX.blur = p.model.cyc ? 0 : clamp((sf - 0.55) * 0.016, 0, 0.009) + (p.nitroOn ? 0.009 : 0);   // vélo : pas de flou de vitesse
-  FX.vig = 0.3; FX.sat = env.rain ? 0.95 : Math.min(1.0, env.sat || 1.0);
+  FX.vig = 0.12; FX.sat = env.rain ? 0.95 : Math.min(1.0, env.sat || 1.0);
   FX.flash = G.flash; FX.rain = env.rain ? (!inCarCam() ? 1 : 0.6) : 0; FX.time = G.time;
   FX.grade = env.grade; FX.flare = 1; FX.speed = p.model.cyc ? (p.nitroOn ? 0.4 : 0) : p.nitroOn ? 1 : clamp((sf - 0.8) * 3, 0, 0.6); FX.haze = env.haze || 0; FX.hit = G.hitFx || 0; FX.nos = p.nitroOn ? 1 : 0;
   R.finish(FX);
@@ -11156,7 +11155,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V370';
+const GAME_VERSION = 'V371';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11989,9 +11988,9 @@ function applySettings() {
   document.body.classList.toggle('lefty', !!SAVE.settings.lefty);
   try { applyLook(); } catch (e) { }
   const s = SAVE.settings, dpr = window.devicePixelRatio || 1;
-  if (s.quality === 'ultra') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.55 : 2.0); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.12; G.lodNear = 64; R.detail = 1.3; R.shadows = true; R.shadowSize = IS_TOUCH ? 2048 : 3072; G.drawMul = 1.16; G.lodNear = 72; R.detail = 1.4; R.sharp = 0.38; }
-  else if (s.quality === 'high') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.3 : 1.75); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.14; G.lodNear = 60; R.detail = 1.16; R.shadows = true; R.shadowSize = IS_TOUCH ? 1536 : 2048; R.sharp = 0.32; }
-  else if (s.quality === 'medium') { R.bloomScale = 0; PR = Math.min(dpr, 1.25); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 0.92; G.lodNear = 30; R.detail = 1.04; R.shadows = true; R.shadowSize = 1024; R.sharp = 0.22; }
+  if (s.quality === 'ultra') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.55 : 2.0); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.12; G.lodNear = 64; R.detail = 1.3; R.shadows = true; R.shadowSize = IS_TOUCH ? 2048 : 3072; G.drawMul = 1.16; G.lodNear = 72; R.detail = 1.4; R.sharp = 0.58; }
+  else if (s.quality === 'high') { R.bloomScale = 0; PR = Math.min(dpr, IS_TOUCH ? 1.3 : 1.75); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 1.14; G.lodNear = 60; R.detail = 1.16; R.shadows = true; R.shadowSize = IS_TOUCH ? 1536 : 2048; R.sharp = 0.52; }
+  else if (s.quality === 'medium') { R.bloomScale = 0; PR = Math.min(dpr, 1.25); R.post = true; R.bloom = false; R.aa = true; R.rays = false; G.drawMul = 0.92; G.lodNear = 30; R.detail = 1.04; R.shadows = true; R.shadowSize = 1024; R.sharp = 0.42; }
   else { R.bloomScale = 0; PR = Math.min(dpr, 0.9); R.post = false; R.bloom = false; R.aa = false; R.rays = false; G.drawMul = 0.62; G.lodNear = 16; R.detail = 0; R.shadows = false; R.sharp = 0; }
   // Profil mobile adaptatif : évite les saccades et pertes WebGL sur les téléphones modestes.
   // Les réglages graphiques choisis restent respectés sur ordinateur.
@@ -12216,6 +12215,16 @@ function bindInputs() {
 /* ---------- boucle principale + résolution dynamique ---------- */
 let LAST = 0;
 let BOOT_FRAMES = -1;
+// V371 — image nette d'abord : on ne baisse la définition que si cela accélère vraiment le jeu ; sinon on la rend.
+// Le mode « économie de batterie » (30 images/s) n'est plus pris pour une lenteur.
+const DS = { hold: 0, test: 0, f0: 0, d0: 1 };
+function dynRes(v) {
+  const cap = !!SAVE.settings.fpscap, lo = cap ? 24 : 36, hi = cap ? 28 : 52, fl = v < 20 ? 0.55 : 0.68;
+  if (DS.hold > 0) DS.hold--;
+  if (DS.test > 0) { if (--DS.test === 0 && v < DS.f0 * 1.06) { DYN = DS.d0; DS.hold = 20; } return; }
+  if (v < lo && DYN > fl && DS.hold <= 0) { DS.f0 = v; DS.d0 = DYN; DYN = Math.max(fl, DYN - (v < 24 ? 0.14 : 0.08)); DS.test = 2; }
+  else if (v > hi && DYN < 1) DYN = Math.min(1, DYN + 0.05);
+}
 function frame(now) {
   if (G.state === 'lost') return;
   requestAnimationFrame(frame);
@@ -12225,7 +12234,7 @@ function frame(now) {
   FPS.acc += raw; FPS.n++;
   if (FPS.acc >= 1) {
     FPS.v = FPS.n / FPS.acc; FPS.acc = 0; FPS.n = 0;
-    if (SAVE.settings.dyn && (G.state === 'race' || G.state === 'countdown')) { if (FPS.v < 38 && DYN > 0.5) DYN = Math.max(0.5, DYN - (FPS.v < 20 ? 0.15 : FPS.v < 28 ? 0.1 : 0.05)); else if (FPS.v > 54 && DYN < 1) DYN = Math.min(1, DYN + 0.04);
+    if (SAVE.settings.dyn && (G.state === 'race' || G.state === 'countdown')) { dynRes(FPS.v);
       if (IS_TOUCH) { if (FPS.v < 28 && G.drawMul > 0.6) G.drawMul = Math.max(0.6, G.drawMul - 0.08); else if (FPS.v > 52 && G.drawMulMax && G.drawMul < G.drawMulMax) G.drawMul = Math.min(G.drawMulMax, G.drawMul + 0.03); } }   // V239 : distance d'affichage adaptative
   }
   try {

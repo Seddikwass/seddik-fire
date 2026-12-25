@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V371 — Image claire et nette, palmiers réalistes
+
+- Résolution dynamique : ne baisse que si cela accélère vraiment le jeu ; le mode économie (30 images/s) garde la pleine définition.
+- Nuit, grotte et pluie éclaircies : phares plus puissants, bas-côtés et supporters visibles, air plus limpide, bords d'écran moins sombres.
+- Palmiers : palmes à folioles fines découpées par le shader, qui ondulent au vent.
+- Menu des petits téléphones en paysage : plus de recouvrement.
+
 ## V370 — Paysages tunisiens : pins d'Alep, cyprès, parois sans craquelures
 
 - Montagnes et forêts : pins d'Alep et cyprès à la place des sapins, troncs effilés à écorce, version légère au loin.

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v4.00 — Végétation vivante, nuit réaliste, carte Prestige « Médina de Tunis »
+- **Végétation** : onze essences refaites feuille par feuille (olivier, oranger, pin, chêne, palmier, ficus, bougainvillier, jasmin, cyprès, jacaranda, buisson). Cime séparée qui suit la perspective et les rafales, buissons qui s'écartent au passage, feuilles emportées par le vent. Sources : `tools/blender/arb.py`, `packa.py`.
+- **Nuit** : lampadaires, lanternes et maisons éclairées ont une lumière arrêtée par les murs (elle sort par les portes), avec pénombre, néons qui grésillent et insectes.
+- **Médina de Tunis** (`carte_medina`) : Zitouna, Bab Bhar, souks couverts, médersas, patios. Garde beylical, triporteur, mobylette, boss « Le Caïd du Souk », événement « Le trésor du Bey ». Source : `tools/blender/prest10.py`.
+- **Saut de toit en toit** sur toutes les cartes : roulade vers un toit voisin.
+
 ## v3.99 — Habitants en 3D, intérieurs réalistes, jeu plus fluide
 - **Fluidité** : dix voiles plein écran (dont trois `mix-blend-mode`) calculés une seule fois et posés en un calque (`#sfLy`).
 - **Habitants** : dix tenues (jebba et chéchia, safsari, hijab, fellah à la mdhalla…), marche en 8 images, clients assis aux terrasses, conducteurs de scooter. Source : `tools/blender/pop.py`.

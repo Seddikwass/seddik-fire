@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V370 — Paysages tunisiens : pins d'Alep, cyprès, parois sans craquelures
+
+- Montagnes et forêts : pins d'Alep et cyprès à la place des sapins, troncs effilés à écorce, version légère au loin.
+- Parois : roche à grain fin et talus enherbés, sans réseau de fissures géantes ; plus de tournesols sur les falaises.
+- Tunnels des villes : plus de feuillage à travers les murs.
+- Tunis de nuit : bitume gris éclairé, au lieu du violet.
+- Villes allégées : grilles, linge, climatiseurs, étals et enseignes seulement de près.
+
 ## V369 — Tribunes pleines, phares sur la route, supporters face à la piste
 
 - Foule des grandes tribunes dessinée par le shader (matériau 31.4) : rangées pleines et animées, tifo au croissant au stade de Radès.

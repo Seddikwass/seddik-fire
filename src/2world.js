@@ -9,7 +9,7 @@ function palm(b,x,z,h=7,sc=1){const lean=rnd(-.1,.1),lz=rnd(-.07,.07);let px=x,p
   const N2=g.attributes.normal;for(let k=0;k<N2.count;k++){const f=N2.getY(k)<0?-1:1;N2.setXYZ(k,f*N2.getX(k)*.6+.0,f*N2.getY(k)+.3,f*N2.getZ(k)*.6)}
   b.add(g,'frond',t>.86?'#d8bd84':'#fff',px,h+.05,pz,{ry:a,i:lerp(1.12,.72,t)*rnd(.85,1.1)})}b.shade(1.6,1.6,x,.03,z)}
 const coeur=(b,c,x,y,z,r,sy)=>b.add(geo('ico',()=>new THREE.IcosahedronGeometry(1,1)),'soft',c,x,y,z,{sx:r,sy:r*sy,sz:r});
-function tree(b,cols,x,z,h,r,o={}){coeur(b,cols==OLIVE?'#646c56':'#2f5424',x,h+r*.45,z,r*(cols==OLIVE?.42:.6),o.sy||1);b.cyl('plaster','#7d6d5a',.12,.2,h,x,0,z,9);for(let i=0;i<3;i++)b.cyl('plaster','#74644f',.04,.09,r*1.1,x,h-.1,z,6,{rz:Math.cos(i*2.1)*.6,rx:Math.sin(i*2.1)*.6});b.leaves(cols,o.n||46,r,x,h+r*.45,z,o)}
+function tree(b,cols,x,z,h,r,o={}){b.cyl('plaster','#7d6d5a',.12,.2,h,x,0,z,9);for(let i=0;i<3;i++)b.cyl('plaster','#74644f',.04,.09,r*1.1,x,h-.1,z,6,{rz:Math.cos(i*2.1)*.6,rx:Math.sin(i*2.1)*.6});b.leaves(cols,o.n||46,r,x,h+r*.45,z,o)}
 function pot(b,x,z,cols=BOUG){b.cyl('plaster','#c4643a',.26,.18,.42,x,0,z,12);b.tor('plaster','#d07448',.25,.03,x,.42,z,{rx:PI/2});b.leaves(G1,5,.28,x,.56,z,{s:.8});b.leaves(cols===BOUG?1:3,6,.3,x,.7,z,{s:.8})}
 function cat(b,x,z,ry,col){b.push(x,0,z,ry).sph('soft',col,.13,0,.15,0,{sy:1.25}).sph('soft',col,.095,0,.38,.05).cyl('soft',col,0,.035,.08,-.05,.44,.05,6).cyl('soft',col,0,.035,.08,.05,.44,.05,6).tor('soft',col,.12,.025,.08,.06,-.08,{rx:PI/2}).pop()}
 function lamp(b,x,z,night){b.cyl('paint','#1d2b35',.05,.09,3.7,x,0,z,8).cyl('paint','#1d2b35',.16,.16,.25,x,0,z,8).box('paint','#1d2b35',.9,.05,.05,x,3.65,z);for(const s of[-1,1]){b.cyl('glow',night?'#ffc870':'#fff6dd',.13,.09,.3,x+s*.42,3.28,z,8,{i:night?2.6:1});b.cyl('paint','#1d2b35',.02,.18,.14,x+s*.42,3.58,z,8)}}
@@ -103,11 +103,11 @@ const Z=[
  v:[b=>{row(b,-1,[9,9,9,9],fSidi);row(b,1,[9,9,9,9],fSidi);for(const s of[-1,1])lamp(b,s*4.5,s*8);wires(b,4.4)},
     b=>{row(b,-1,[8,10,9,9],fSidi);seaSide(b,1);for(let i=0;i<4;i++)boat(b,rnd(14,45),rnd(-16,16),pick(['#e3172d','#0d5fc9','#1c8a62','#fff']));for(let i=0;i<4;i++)pot(b,4.7,-14+i*9);lamp(b,4.6,0)},
     b=>{row(b,-1,[9,9,9,9],fSidi);row(b,1,[10,8,9,9],fSidi);for(const s of[-1,1])for(let i=0;i<2;i++)tree(b,G1,s*4.75,-9+i*17,2.3,1,{n:40})}],open:[0,1,0]},
-{id:'tunis',pic:'a',rot:.3,tint:'#fff0d8',lum:1.1,ei:.75,name:'Avenue Bourguiba',sky:['#2f74bf','#9cc6e6','#ffe3b0'],sun:'#ffd9a0',si:4.6,dir:[-.75,.62,.3],hemi:['#d5e6f7','#d8c2a0',1.25],fog:'#f3dfbf',hill:.25,
- tr:{g:'asphalt',gc:'#6c6f74',lc:'#8d8f92',sw:'pave',sc:'#ddd2c2'},
- v:[0,1,2].map(k=>b=>{if(k==2){SIDE(b,-1,-9,b=>theatre(b,17));SIDE(b,-1,4.5,b=>fTunis(b,9));SIDE(b,-1,13.5,b=>fTunis(b,9))}else row(b,-1,k==1?[9,9,9,9]:[8,10,8,10],fTunis);row(b,1,k==2?[9,9,9,9]:[10,8,10,8],fTunis);for(const s of[-1,1])for(let i=0;i<4;i++){const z=-13.5+i*9;b.cyl('plaster','#7d705f',.13,.21,2.9,s*4.75,.2,z,10);coeur(b,'#2f5424',s*4.75,3.98,z,.68,.8);b.leaves(FICUS,mob?44:64,1.1,s*4.75,3.8,z,{sy:.8,s:.55});b.shade(1.2,1.2,s*4.75,.215,z);if(i%2)lamp(b,s*4.7,z+4.5)}
+{id:'tunis',pic:'a',rot:.3,tint:'#f2f5ff',lum:1.2,ei:.75,name:'Avenue Bourguiba',sky:['#2f74bf','#9cc6e6','#ffe3b0'],sun:'#ffd9a0',si:4.6,dir:[-.75,.62,.3],hemi:['#d5e6f7','#d8c2a0',1.25],fog:'#f3dfbf',hill:.25,
+ tr:{g:'asphalt',gc:'#8f9297',lc:'#a9abae',sw:'pave',sc:'#ddd2c2'},
+ v:[0,1,2].map(k=>b=>{if(k==2){SIDE(b,-1,-9,b=>theatre(b,17));SIDE(b,-1,4.5,b=>fTunis(b,9));SIDE(b,-1,13.5,b=>fTunis(b,9))}else row(b,-1,k==1?[9,9,9,9]:[8,10,8,10],fTunis);row(b,1,k==2?[9,9,9,9]:[10,8,10,8],fTunis);for(const s of[-1,1])for(let i=0;i<4;i++){const z=-13.5+i*9;b.cyl('plaster','#7d705f',.13,.21,2.9,s*4.75,.2,z,10);b.leaves(FICUS,mob?62:86,1.1,s*4.75,3.8,z,{sy:.8,s:.55});b.shade(1.2,1.2,s*4.75,.215,z);if(i%2)lamp(b,s*4.7,z+4.5)}
   wires(b,3.75);if(k==1)horloge(b)})},
-{id:'medina',name:'Médina de Tunis',night:1,sky:['#070d2c','#1b2a63','#5a4a86'],sun:'#9fb6ff',si:2.4,dir:[.4,.9,.45],hemi:['#6f7fc4','#c98048',1.15],fog:'#2c2c5e',hill:.1,
+{id:'medina',name:'Médina de Tunis',night:1,sky:['#0b1645','#2a3f8c','#7a67ac'],sun:'#b4c6ff',si:3.8,dir:[.4,.9,.45],hemi:['#6f7fc4','#c98048',1.15],fog:'#2c2c5e',hill:.1,
  tr:{g:'stone',gc:'#a08e78',lc:'#bba88e',sw:'stone',sc:'#c4ad8c',kerb:'#d9c39c'},
  v:[0,1,2].map(k=>b=>{row(b,-1,[9,9,9,9],fMedina);row(b,1,[9,9,9,9],fMedina);
    for(let i=0;i<3;i++){const z=-12+i*12;if(k==i){b.push(0,0,z);b.add(archGeo(13,10.4,8.8,8.6,2.6),'stone','#ead5ac',0,0,-1.3);b.box('zel','#fff',12,.4,.06,0,9.95,1.33);b.sign('Souk',4,1,0,9.3,1.36);b.pop()}
@@ -136,9 +136,9 @@ function flags(b){for(let i=0;i<3;i++)for(const s of[-1,1]){b.push(s*6.42,0,-14+
 /* Mêmes villes, autre heure et autre météo */
 const vz=(g,o)=>Z.push({...Z[g],...o,geo:g});
 vz(0,{id:'marsa',name:'La Marsa',sky:['#38508f','#ef9a6a','#ffd9a0'],sun:'#ffad66',si:4.6,dir:[-.8,.36,.3],hemi:['#ffd2b0','#a8785a',1.1],fog:'#f6c79c',pic:'d',rot:.6,tint:'#ffd2ae',lum:1.12,ei:.75});
-vz(1,{id:'pluie',name:'Tunis sous la pluie',sg:'Tunis',sky:['#3b4654','#6f7c8a','#a9b3bc'],sun:'#c9d6e6',si:1.1,dir:[-.4,.9,.3],hemi:['#aebccb','#5a5f66',1.6],fog:'#98a4b0',hill:.1,pic:'b',rot:.3,tint:'#aebccd',lum:.62,ei:.85,wet:1});
+vz(1,{id:'pluie',name:'Tunis sous la pluie',sg:'Tunis',sky:['#566578','#8d9cad','#c6d0d9'],sun:'#c9d6e6',si:2.3,dir:[-.4,.9,.3],hemi:['#aebccb','#5a5f66',1.6],fog:'#b4c0cb',hill:.1,pic:'b',rot:.3,tint:'#aebccd',lum:.92,ei:1.15,wet:1});
 vz(2,{id:'kairouan',name:'Kairouan',night:0,sky:['#5b8fd0','#f3cfa0','#fff0d2'],sun:'#ffd49a',si:5,dir:[.75,.55,.35],hemi:['#dbe8f7','#c9a070',1.2],fog:'#f2dfc2',hill:.12,pic:'a',rot:.18,tint:'#fff0dd',lum:1.1,ei:.75});
-vz(5,{id:'douz',name:'Douz',night:1,sky:['#050a22','#15224f','#3d3a6e'],sun:'#a9bcff',si:3,dir:[.4,.85,.4],hemi:['#6f7fc4','#8a6a4a',1.2],fog:'#262b52',dune:1,hill:.2});
+vz(5,{id:'douz',name:'Douz',night:1,sky:['#050a22','#15224f','#3d3a6e'],sun:'#b9c9ff',si:4.2,dir:[.4,.85,.4],hemi:['#6f7fc4','#8a6a4a',1.2],fog:'#262b52',dune:1,hill:.2});
 /* Porte (bab) entre deux régions */
 function gateB(zi){const b=new B,n=Z[zi].sg||Z[zi].name;zi=Z[zi].geo??zi;const c=['#fdfdfa','#f3e6cb','#e9d3aa','#e6b273','#e3b57a','#e8b878'][zi],m=['plaster','stone','stone','stone','plaster','brick'][zi];
  b.add(archGeo(15,11,9,8.7,2.4,1),m,c,0,0,-1.2);for(const s of[-1,1]){b.box(m,c,2,11.4,3,s*7.4,0,0,{ao:.7});b.box('plaster','#fff',2.3,.35,3.3,s*7.4,11.4,0);zi%2?b.box(m,c,1.4,1,2,s*7.4,11.7,0):b.dome('plaster',zi==0?'#0d5fc9':'#fff',.95,s*7.4,11.7,0,1.1);b.box('zel','#fff',1.2,2.4,.06,s*7.4,7.6,1.53)}

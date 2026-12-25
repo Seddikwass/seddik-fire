@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v3.98 — Mer simulée, murs destructibles, ennemis sur les toits
+- **Mer** : houle calculée (spectre de Phillips, boucle de 24 images), hauts-fonds, herbiers, rouleaux et écume qui suivent le rivage lissé. Source : `tools/fx/mer.py`.
+- **Murs destructibles** : grenades, véhicules et frappes ouvrent des brèches praticables (gravats, briques, fers à béton, toit crevé, vitres soufflées). Les murs sont remis en place à la partie suivante.
+- **Conteneurs** du port refaits en 3D.
+- **Ennemis** : montée sur les toits, contournement, entraide entre coéquipiers, tir de suppression.
+- Cartes sans mer : la teinte bleue au bord est a disparu.
+
 ## v3.97 — Kerkouane engloutie, explosions volumétriques
 - **Carte Prestige** *Kerkouane engloutie* (`carte_kerkouane`, 16 au total) : cité punique du Cap Bon sous la tempête, sols rouges, baignoires de pierre, signe de Tanit, tenue *Marin de Kerkouane*, Zodiac à roues et moto des mers.
 - **Événement** : une vague géante balaie la carte ; on est à l'abri sur les toits, à moitié protégé à l'intérieur.

@@ -1,0 +1,5 @@
+/* v4.02 */
+#sfDv{background:rgba(8,44,62,.84);border-color:rgba(120,214,240,.6);color:#e4f8ff}
+#sfO2{position:fixed;left:50%;bottom:98px;width:180px;margin-left:-90px;height:16px;z-index:55;display:flex;align-items:center;gap:6px;pointer-events:none;color:#d8f4ff;font:800 11px system-ui,sans-serif;text-shadow:0 1px 2px #000}
+#sfO2[hidden]{display:none}#sfO2 i{flex:1;height:8px;border-radius:5px;background:rgba(6,18,28,.75);border:1px solid rgba(180,230,250,.5);overflow:hidden}#sfO2 u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2aa6d8,#a8ecff)}
+#sfO2.lo u{background:linear-gradient(90deg,#d83a2a,#ffb08a)}#sfO2.lo{animation:sfo2 .5s infinite alternate}@keyframes sfo2{to{opacity:.55}}

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v4.02 — Soldats sales et mouillés, bateaux et plongée, carte Prestige « Matmata »
+- **Soldats** : poussière, boue, eau et blessures appliquées sur chaque image d'animation ; chute selon l'impact (gros calibre, souffle d'explosion, eau).
+- **Mer** : flouka, zodiac et jet-ski pilotables avec inertie et sillage ; patrouille ennemie en zodiac ; plongée (touche N) avec oxygène ; trésors engloutis.
+- **Matmata** (`carte_matmata`) : cour troglodyte, ksar à ghorfas, galeries, guerrier de Matmata, 4x4 des dunes, moto des sables, boss « Le Gardien du ksar », événement « Le sol s'effondre ». Source : `tools/blender/prest12.py`, `feather.py`.
+- **Correction** : les véhicules de la Médina et d'El Jem roulaient à l'envers.
+
 ## v4.01 — Météo vivante, véhicules qui se cabossent, carte Prestige « El Jem »
 - **Météo** : orage qui arrive, pluie calculée goutte par goutte en perspective, flaques, foudre avec ombres projetées, vapeur après l'averse ; brouillard du matin ; dépôts de sable après le mur de sable. Test : `?meteo=orage` ou `?meteo=brume`.
 - **Véhicules** : tôle déformée selon l'endroit du choc, peinture éraflée, poussière et boue, reflets du ciel, roulis, débris au sol, phare cassé, épaves écrasées et fumantes.

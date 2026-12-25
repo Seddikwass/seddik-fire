@@ -2,7 +2,7 @@
 {
 const SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
 let RB=null,LD=[],TOP=[],edge=0,hint=0,key='';const HH=(a,b)=>{let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0};
-const flat=b=>!b.lh&&b.w>=108&&b.h>=88&&!/^(house|cabin|hut|farm)/.test(b.st||'')&&b.pr!=='tu0'&&b.pr!=='hg0'&&b.pr!=='mq0'&&b.pr!=='temple'&&!/^(ej0|ej2|ej3|mz0|mz3|kk0|kk2|sg0|sg1|cj0|cr|nr|at|chap|carr|galion)/.test(b.pr||'')&&!(b.tunRoof==='hotel');
+const flat=b=>!b.lh&&b.w>=108&&b.h>=88&&!/^(house|cabin|hut|farm)/.test(b.st||'')&&b.pr!=='tu0'&&b.pr!=='hg0'&&b.pr!=='mq0'&&b.pr!=='temple'&&!/^(mt0|mt1|mt3|ej0|ej2|ej3|mz0|mz3|kk0|kk2|sg0|sg1|cj0|cr|nr|at|chap|carr|galion)/.test(b.pr||'')&&!(b.tunRoof==='hotel');
 const T3=b=>{const h=b.fh||FH;return[1+PK*h,PTY*h]};
 /* une échelle contre le mur sud, loin des portes ; un toit sur trois cache du butin */
 function build(){const k=MAP.id+':'+blds.length+':'+(blds[0]?blds[0].x|0:0);if(key===k)return;key=k;LD=[];TOP=[];for(const b of blds){if(!flat(b))continue;const h=HH(b.x|0,b.y|0),ds=b.doors.filter(d=>d.ny>0).map(d=>(d.x-b.x)/b.w);let t=null;for(const q of h&1?[.16,.84,.32,.68]:[.84,.16,.68,.32]){if(ds.some(d=>Math.abs(d-q)*b.w<46))continue;const x=b.x+b.w*q,y=b.y+b.h+22;if(isWater(x,y)||pointBlocked(x,y,12))continue;t=q;break}if(t==null)continue;LD.push({b,x:b.x+b.w*t,y:b.y+b.h+20});

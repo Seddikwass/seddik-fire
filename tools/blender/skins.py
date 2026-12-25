@@ -23,6 +23,7 @@ C=dict(
  Djinn=dict(cam=[0x4a2a8c,0x3c2074,0x2c1658,0x14a878,0x1c0e3c],gear=[2.2,1.65,.6],add=[34,22,4],mix=.65,glow=1),
  Cheminot=dict(cam=[0x1c2a4a,0x24345a,0x16203a,0x2c3e68,0x10182c],gear=[1.3,.75,.55],add=[14,7,3],mix=.6),
  Nomade=dict(cam=[0xf4dfe0,0xe8b8c0,0xfaf0ec,0xd890a0,0xc8a8a0],gear=[1.7,1.15,1.15],add=[24,14,14],mix=.7),
+ Matmat=dict(cam=[0x6e5236,0x5c4228,0x82643f,0x4a3420,0xa08258],gear=[1.55,1.15,.70],add=[20,13,4],mix=.75),
  Gladia=dict(cam=[0x6a4a2c,0x5a3c22,0x7c5a38,0x4a3018,0x8a6844],gear=[1.9,1.25,.55],add=[24,13,2],mix=.7),
  Beylik=dict(cam=[0x1c2c54,0x16244a,0x111c3a,0x24386a,0x0c142a],gear=[2.0,1.35,.55],add=[26,15,3],mix=.7),
  Marin=dict(cam=[0xd8a018,0xc48e12,0xa87810,0xe4b23a,0x7a5a10],gear=[.75,.85,1.0],add=[6,10,14],mix=.72),
@@ -112,6 +113,14 @@ if cid=='Circus':
     for s,bn in((1,LA),(-1,RA)):
         blob((s*20.5,149.5,-3),(8.2,2.6,9),gd,.85,bone=bn)
         for q_ in range(5):blob((s*27,146.5,-10+q_*3.6),(1.6,3.6,1.3),gd,.7,bone=bn)
+if cid=='Matmat':# guerrier de Matmata : cheche clair, kachabia rayee a capuche, ceinture tissee, amulette
+    ch=solid(0xe6d6b0,.35,28);c2=solid(0xcdb88c,.35,28);bl=solid(0x24508a,.3);br=solid(0x5a3c22,.35,30);st=solid(0xd8c49a,.3);rd=solid(0xa8281e,.3);sv=solid(0xc8ccd0,.2)
+    for j_ in range(5):blob((0,170+j_*3.3,-3+(j_%2)*.8),(14.4-j_*.55,2.7,16.4-j_*.6),ch if j_%2 else c2,.55,bone=H,rz=(-1)**j_*.13)
+    blob((0,185,-3),(9.5,3.0,11),c2,.6,bone=H);blob((0,158.5,1),(12.8,4.2,12.4),ch,.55,bone='Neck');blob((-9.5,146,-15.5),(3.6,13,2.6),c2,.55,rz=.2);blob((10,171,-9),(3,7,3),ch,.6,bone=H,rz=.4)
+    for s in(1,-1):
+        for j_ in range(3):blob((s*(8+j_*5.2),149.2-j_*1.1,-3),(1.7,2.4,14),(st,br,st)[j_],.7)
+    blob((0,128,-21),(14.5,19,3.4),br,.45);[blob((-9+q_*6,128,-24),(1.3,17.5,1.5),st,.6) for q_ in range(4)]
+    blob((0,104,1),(18.7,4.4,13.7),rd,.85,bone='Spine');[blob((-12+q_*4.8,104,13.6),(1.6,3.0,1.4),st,.8,bone='Spine') for q_ in range(6)];blob((0,137,17.5),(3.2,3.6,1.6),sv,.75);blob((0,137,18.8),(1.4,1.6,1.0),bl,.8);blob((-13.5,96,12),(2.4,9,2.4),sv,.6,bone='Spine',rz=.3)
 if cid=='Gladia':# gladiateur d'El Jem : casque de bronze a cimier rouge, epauliere d'ecailles, plastron dore, glaive au dos
     bz=solid(0xb8782c,.3);gd=solid(0xe6b448,.25);rd=solid(0xb41820,.3,30);cu=solid(0x5a3018,.3);st=solid(0xc4ccd4,.2)
     blob((0,176,-3),(13.4,11.5,15.2),bz,.55,bone=H);blob((0,170,-3),(14.6,1.7,16.8),gd,.75,bone=H);blob((0,178,10.5),(2.0,8.5,2.2),gd,.8,bone=H)

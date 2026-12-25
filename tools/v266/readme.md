@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v3.99 — Habitants en 3D, intérieurs réalistes, jeu plus fluide
+- **Fluidité** : dix voiles plein écran (dont trois `mix-blend-mode`) calculés une seule fois et posés en un calque (`#sfLy`).
+- **Habitants** : dix tenues (jebba et chéchia, safsari, hijab, fellah à la mdhalla…), marche en 8 images, clients assis aux terrasses, conducteurs de scooter. Source : `tools/blender/pop.py`.
+- **Intérieurs** : carreaux de ciment, tomettes, parquet, granito, marbre, tapis margoum, murs enduits, portes cloutées, rayons de soleil doux ; mobilier refait. Sources : `tools/fx/sols.py`, `tools/blender/fur9.py`.
+- Flaques où se reflète le ciel, scooters garés à la bonne taille.
+
 ## v3.98 — Mer simulée, murs destructibles, ennemis sur les toits
 - **Mer** : houle calculée (spectre de Phillips, boucle de 24 images), hauts-fonds, herbiers, rouleaux et écume qui suivent le rivage lissé. Source : `tools/fx/mer.py`.
 - **Murs destructibles** : grenades, véhicules et frappes ouvrent des brèches praticables (gravats, briques, fers à béton, toit crevé, vitres soufflées). Les murs sont remis en place à la partie suivante.

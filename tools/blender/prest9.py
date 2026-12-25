@@ -53,6 +53,6 @@ def trou(n,W,H,face):# plaque percee : bord dechiquete, briques a nu, fers tordu
 for k,(w,h) in enumerate(((2.3,2.0),(2.7,1.8))):
     if want('br%d'%k):trou('br',w,h,k+1);rend('br%d'%k,w*1.6,h*1.6,90,0,0)
 for k in range(2):
-    if want('tr%d'%k):
-        trou('tr',2.6+k*.7,2.1,k+4);[box((ru_(-.8,.8),ru_(-.6,.6),-.36),(ru_(1.2,1.9),.12,.12),boi,None,(ru_(-.2,.2),ru_(-.2,.2),ru_(0,3)),.02) for _ in range(4)];[roc(ru_(-.8,.8),ru_(-.6,.6),-.38,ru_(.08,.2),be) for _ in range(16)];rend('tr%d'%k,5.0,3.8,80,0,0)
+    if want('rt%d'%k):
+        trou('tr',2.6+k*.7,2.1,k+4);[box((ru_(-.8,.8),ru_(-.6,.6),-.36),(ru_(1.2,1.9),.12,.12),boi,None,(ru_(-.2,.2),ru_(-.2,.2),ru_(0,3)),.02) for _ in range(4)];[roc(ru_(-.8,.8),ru_(-.6,.6),-.38,ru_(.08,.2),be) for _ in range(16)];rend('rt%d'%k,5.0,3.8,80,0,0)
 print('OK9')

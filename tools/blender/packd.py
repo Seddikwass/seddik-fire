@@ -1,8 +1,8 @@
 # v3.98 — atlas pr_deg.webp + meta dans sf398.js
 import json,math,os
 from PIL import Image,ImageEnhance
-px=dict(ct=130,gv=64,br=90,tr=80);cz=dict(ct=(.40,1.25),gv=(.25,.2));I=[]
-for n in['ct%d'%i for i in range(5)]+['gv0','gv1','gv2','br0','br1','tr0','tr1']:
+px=dict(ct=130,gv=64,br=90,rt=80);cz=dict(ct=(.40,1.25),gv=(.25,.2));I=[]
+for n in['ct%d'%i for i in range(5)]+['gv0','gv1','gv2','br0','br1','rt0','rt1']:
     a=Image.open('/tmp/pr/%s.png'%n).convert('RGBA');K=.55 if n[:2]=='ct' else 1;p=px[n[:2]]*K
     if K!=1:a=a.resize((int(a.size[0]*K),int(a.size[1]*K)),Image.LANCZOS)
     w,h=a.size;b=a.getchannel('A').point(lambda v:255*(v>6)).getbbox();a=a.crop(b);r,g,bb,al=a.split();im=Image.merge('RGB',(r,g,bb));im=ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(1.05)).enhance(1.12);a=Image.merge('RGBA',(*im.split(),al));I.append((n,a,w/2-b[0],h/2-b[1],p))

@@ -1,22 +1,33 @@
 
 /* ---------- Personnages : vrais humains numérisés + capture de mouvement ---------- */
+/* Équipe : les mêmes pilotes que SUPER SEDDIK & JOUD. Seddik est le plus fort. pk = bonus permanents */
 const CH=[
-{id:'seddik',n:'Seddik',d:'Le plus rapide de la houma',p:0},
-{id:'joud',n:'Joud',d:'Un sourire et des ailes',p:800,op:1},
-{id:'salah',n:'Am Salah',d:'70 ans et toujours en forme',p:2500,op:1,chechia:1},
-{id:'zohra',n:'Lella Zohra',d:'Ne touche pas à son couscous',p:5000,op:1,f:1},
-{id:'faris',n:'Faris de Douz',d:'Le vent du Sahara',p:9000},
-{id:'ali',n:'Raïs Ali',d:'Pêcheur du golfe de Gabès',p:14000}
-];
+{id:'seddik',n:'Seddik',d:'Champion, le plus fort de tous',p:0,w:100,pk:{all:.6,co:.25,fish:1,har:1}},
+{id:'joud',m:'n3',n:'Joud',d:'Stratège, précision et sang-froid',p:0,w:88,op:1,f:1,pk:{magnet:.4,co:.05}},
+{id:'skander',m:'ali',n:'Skander',d:'Tacticien, maîtrise technique',p:1500,w:70,pk:{shoes:.4}},
+{id:'emna',m:'n8',n:'Emna',d:'Élite, trajectoires propres',p:2500,w:72,op:1,f:1,pk:{x2:.4}},
+{id:'dali',m:'joud',n:'Dali',d:'Rival agressif, puissance brute',p:4000,w:75,op:1,pk:{fish:1}},
+{id:'nour',m:'n6',vh:'nour',n:'Nour',d:'Vétéran, expérience de course',p:5500,w:76,op:1,f:1,pk:{carpet:.5}},
+{id:'nouh',m:'n1',n:'Nouh',d:'Spécialiste des dépassements',p:7000,w:78,pk:{co:.1}},
+{id:'molka',m:'zohra',n:'Molka',d:'Attaque frontale',p:8500,w:80,op:1,f:1,pk:{co:.15}},
+{id:'mazen',m:'n7',n:'Mazen',d:'Expert des courses nocturnes',p:10000,w:82,op:1,pk:{magnet:.5}},
+{id:'rayhane',m:'n4',n:'Rayhane',d:'Grande vitesse',p:12000,w:83,f:1,pk:{shoes:.6}},
+{id:'haroun',m:'faris',n:'Haroun',d:'Spécialiste du contact',p:14000,w:85,pk:{fish:1,co:.05}},
+{id:'yasmine',m:'zohra',vb:'yasmine',n:'Yasmine',d:'Furtive, course précise',p:16000,w:86,op:1,f:1,pk:{har:1}},
+{id:'aziz',m:'n2',n:'Aziz',d:'Sprinteur, accélération',p:18000,w:89,op:1,pk:{x2:.6}},
+{id:'joseph',m:'n9',n:'Joseph',d:'Tactique et régularité',p:21000,w:90,op:1,pk:{carpet:.7}},
+{id:'yassine',m:'n10',n:'Yassine',d:'Technicien, réglages fins',p:24000,w:92,pk:{co:.2}},
+{id:'arafet',m:'salah',n:'Arafet',d:'Maître des circuits',p:28000,w:95,op:1,chechia:1,pk:{all:.25}}
+];const FAR={id:'faris'};
 const NPC=[{id:'n1'},{id:'n2',op:1},{id:'n3',op:1,f:1},{id:'n4',f:1},{id:'n5',op:1},{id:'n6',op:1,f:1},{id:'n7',op:1},{id:'n8',op:1,f:1},{id:'n9',op:1},{id:'n10'}];
 let ANIM=null;async function loadAnims(){const A=await js('anims');for(const k in A)A[k].q=A[k].q.map(s=>un64(s,Int16Array));ANIM=A}
 const RIG={};
-function loadRig(c){return RIG[c.id]||(RIG[c.id]=(async()=>{
- const an=c.id=='sheep',[d,bc,bn,hc,hn,op]=await Promise.all([js(c.id),img(c.id+'_body_c.jpg',1),img(c.id+'_body_n.jpg'),an?null:img(c.id+'_head_c.jpg',1),an?null:img(c.id+'_head_n.jpg'),c.op?img(c.id+'_op.webp',1):null]);
+function loadRig(c0){const id0=c0.m||c0.id,key=c0.id=='nour'||c0.id=='yasmine'?c0.id:id0,c={...c0,id:id0};return RIG[key]||(RIG[key]=(async()=>{
+ const an=c.id=='sheep',[d,bc,bn,hc,hn,op]=await Promise.all([js(c.id),img((c.vb||c.id)+'_body_c.jpg',1),img(c.id+'_body_n.jpg'),an?null:img((c.vh||c.id)+'_head_c.jpg',1),an?null:img(c.id+'_head_n.jpg'),c.op?img((c.vh||c.id)+'_op.webp',1):null]);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(un64(d.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(un64(d.n,Int8Array),3,true));g.setAttribute('uv',new THREE.BufferAttribute(un64(d.u,Float32Array),2));g.setAttribute('skinIndex',new THREE.BufferAttribute(un64(d.si,Uint8Array),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(un64(d.sw,Uint8Array),4,true));
  const I=un64(d.i,Uint16Array),by=[[],[],[]];for(const[s,n,m]of d.g)for(let k=s;k<s+n;k++)by[m].push(I[k]);g.setIndex(by.flat());let o=0;by.forEach((a,i)=>{if(a.length){g.addGroup(o,a.length,i);o+=a.length}});
- let lo=null;if(d.il){lo=g.clone();lo.clearGroups();lo.setIndex(new THREE.BufferAttribute(un64(d.il,Uint16Array),1));for(const[s,n,m]of d.gl)lo.addGroup(s,n,m)}const M=o=>new THREE.MeshStandardMaterial(o),mats=[M({map:bc,...(an?{bumpMap:bn,bumpScale:3}:{normalMap:bn}),roughness:.86,envMapIntensity:.95}),M({map:hc,normalMap:hn,roughness:.6,envMapIntensity:.9}),M({map:op,alphaTest:.3,side:2,roughness:.75})];
- return{d,g,mats,lo}})().catch(e=>{delete RIG[c.id];throw e}))}
+ let lo=null;if(d.il){lo=g.clone();lo.clearGroups();lo.setIndex(new THREE.BufferAttribute(un64(d.il,Uint16Array),1));for(const[s,n,m]of d.gl)lo.addGroup(s,n,m)}const M=o=>{const m=new THREE.MeshStandardMaterial(o);m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.2);outgoingLight+=rm*(.10+diffuseColor.rgb*.55)*(.35+.65*saturate(normal.y+.35));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'rim';return m},mats=[M({map:bc,...(an?{bumpMap:bn,bumpScale:3}:{normalMap:bn}),roughness:.86,envMapIntensity:.95}),M({map:hc,normalMap:hn,roughness:.6,envMapIntensity:.9}),M({map:op,alphaTest:.3,side:2,roughness:.75})];
+ return{d,g,mats,lo}})().catch(e=>{delete RIG[key];throw e}))}
 const Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Q3=new THREE.Quaternion(),AX={x:new V3(1,0,0),y:new V3(0,1,0),z:new V3(0,0,1)};
 function rigOf({d,g,mats}){
  const root=new THREE.Group(),body=new THREE.Group(),inn=new THREE.Group(),sc=new THREE.Group(),hold=new THREE.Group();root.add(body);body.add(inn);inn.add(sc);sc.scale.setScalar(.01);sc.add(hold);new THREE.Matrix4().fromArray(d.pm).decompose(hold.position,hold.quaternion,hold.scale);

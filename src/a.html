@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>EJRI ! La course tunisienne</title>
+<meta name="claude:search" content="Jeu de course sans fin en 3D réaliste (endless runner, dans le genre de Subway Surfers) 100 % tunisien. Le joueur court sur trois voies, saute, glisse et évite métros légers, louages et taxis, poursuivi par un mouton, de Sidi Bou Saïd à Tozeur. Humains animés, ciels et textures photo. Dinars, bonus, missions, boutique de personnages. Tactile et clavier.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#0b5cc4;--deep:#07336f;--white:#fff;--red:#e3172d;--sun:#ffc21a;--ink:#0a2347;--sky:#dcefff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#4aa8ec;color:var(--ink);font:500 16px/1.35 "Baloo Bhaijaan 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+h1,h2,.d{font-family:Lalezar,"Baloo Bhaijaan 2",system-ui,sans-serif;font-weight:400;line-height:1;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;z-index:5}
+.btn{min-height:52px;padding:8px 24px;border-radius:16px;font:400 24px/1 Lalezar,sans-serif;background:var(--blue);color:#fff;box-shadow:0 5px 0 var(--deep);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+.btn.go{background:var(--red);box-shadow:0 6px 0 #8f0716}.btn.go:active{box-shadow:0 1px 0 #8f0716}
+.btn.w{background:#fff;color:var(--blue);box-shadow:0 5px 0 #a9c8ea}
+.btn:disabled{filter:grayscale(1);opacity:.55;cursor:default}
+.dt{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc21a 45%,#d98a00);box-shadow:inset 0 0 0 .1em #b87400;vertical-align:-.17em;margin-right:.28em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-label="Jeu EJRI"></canvas><div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,#0206104d 100%)"></div>
+
+<style>
+#load{background:linear-gradient(#1f86e0,#8fd0fb 62%,#fff 62.2%);display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;z-index:20;transition:opacity .5s}
+#load h1{font-size:clamp(84px,24vw,150px);color:#fff;text-shadow:0 6px 0 var(--deep)}
+#load .bar{width:min(300px,70vw);height:16px;border-radius:9px;background:#fff;padding:3px}#load .bar i{display:block;height:100%;width:4%;border-radius:6px;background:var(--red);transition:width .2s}
+#load p{margin:0;font-weight:700;max-width:320px}
+</style>
+<div id="load" class="scr"><h1>EJRI !</h1><div class="bar"><i id="lbar"></i></div><p id="lmsg">On prépare les rues de Tunisie…</p></div>
+
+<style>
+#menu{display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px 20px;pointer-events:none}
+#menu>*{pointer-events:auto}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pill{background:#fff;border-radius:14px;padding:8px 14px;font-weight:800;font-size:18px;line-height:1.2;min-height:44px;display:flex;align-items:center}
+.logo{color:#fff;font-size:clamp(66px,19vw,120px);text-shadow:0 5px 0 var(--deep),0 10px 24px #05244e66}
+.logo small{display:block;font:700 17px/1.2 "Baloo Bhaijaan 2",sans-serif;text-shadow:0 1px 6px #05244ecc;margin-top:6px}
+.ico{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;color:var(--blue)}.ico svg{width:26px;height:26px}
+.col{display:flex;gap:8px}
+.bot{display:grid;gap:12px;width:min(460px,100%);margin:0 auto}
+.pick{display:flex;align-items:center;justify-content:space-between}
+.pick .nm{text-align:center;color:#fff;text-shadow:0 2px 0 var(--deep),0 0 14px #05244e99}.pick .nm b{display:block;font:400 34px/1 Lalezar}.pick .nm span{font-weight:700}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.row .btn{font-size:20px;padding:8px 4px}
+#play{font-size:38px;min-height:72px}
+@media(min-width:900px){.bot{margin:0 0 0 auto}}
+</style>
+<section id="menu" class="scr" hidden>
+ <div class="top"><h1 class="logo">EJRI !<small>La course 100 % tunisienne</small></h1>
+  <div style="display:grid;gap:8px;justify-items:end"><div class="pill"><i class="dt"></i><span id="mdt">0</span></div><div class="pill" id="mbest"></div>
+  <div class="col"><button class="ico" id="bq" aria-label="Qualité graphique"><b id="bqt" style="font-size:15px">Auto</b></button><button class="ico" data-mute aria-label="Son"></button></div></div></div>
+ <div class="bot">
+  <div class="pick"><button class="ico" id="prev" aria-label="Personnage précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><div class="nm"><b id="cn"></b><span id="cd"></span></div><button class="ico" id="next" aria-label="Personnage suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button></div>
+  <button class="btn go" id="play">Ejri !</button>
+  <div class="row"><button class="btn" id="bmis">Missions</button><button class="btn" id="bshop">Boutique</button><button class="btn" id="bgift">Cadeau</button></div>
+ </div>
+</section>
+
+<style>
+#hud{pointer-events:none;padding:12px 14px}
+#hud button{pointer-events:auto}
+.hr{text-align:right;color:#fff;text-shadow:0 2px 0 #05244e,0 0 10px #05244e88}
+#sc{font-size:40px;font-variant-numeric:tabular-nums}
+.hr .c{font-size:26px;margin-top:4px}
+#mul{display:inline-block;background:var(--red);border-radius:9px;padding:4px 9px 2px;font-size:22px;text-shadow:none}
+#toast{position:absolute;top:70px;left:14px;background:#fff;color:var(--blue);border-radius:12px;padding:8px 14px 6px;font-size:21px;opacity:0;transform:translateX(-20px);transition:.25s;max-width:58vw}
+#toast.on{opacity:1;transform:none}
+#lets{position:absolute;top:18px;left:70px;display:flex;gap:4px}#lets b{width:24px;height:28px;border-radius:6px;background:#05244e77;color:#ffffff88;display:grid;place-items:center;font:400 19px/1 Lalezar;padding-top:3px}#lets b.on{background:var(--sun);color:var(--ink)}
+#pows{position:absolute;left:14px;bottom:22px;display:grid;gap:8px}
+.pw{background:#fff;border-radius:12px;padding:6px 12px 8px;width:150px;font-weight:800}.pw i{display:block;height:7px;border-radius:4px;background:var(--blue);transform-origin:left}
+#har{position:absolute;right:14px;bottom:22px;width:74px;height:74px;border-radius:22px;background:var(--red);color:#fff;box-shadow:0 5px 0 #8f0716;display:grid;place-items:center}
+#har svg{width:44px;height:44px}#har b{position:absolute;right:-6px;top:-8px;background:#fff;color:var(--red);border-radius:10px;padding:3px 9px 0;font:400 19px/1.1 Lalezar}
+#tip{position:absolute;left:0;right:0;bottom:120px;text-align:center;color:#fff;font:400 26px/1.1 Lalezar;text-shadow:0 2px 0 #05244e,0 0 14px #05244e}
+</style>
+<section id="hud" class="scr" hidden>
+ <button class="ico" id="bpause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+ <div id="lets"></div>
+ <div class="hr" style="position:absolute;right:14px;top:12px"><div class="d" id="sc">0</div><div class="d c"><i class="dt"></i><span id="co">0</span> <span id="mul">x1</span></div></div>
+ <div id="toast" class="d" role="status"></div><div id="pows"></div><div id="tip"></div>
+ <button id="har" aria-label="Turbo harissa"><svg viewBox="0 0 48 48"><path d="M30 13c8 3 9 14 2 22-6 7-16 9-24 7 8-3 11-8 12-15 1-8 4-13 10-14z" fill="#fff"/><path d="M29 13c1-5 4-8 9-9" stroke="#8fe06a" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b id="hn">3</b></button>
+</section>
+
+<style>
+.ov{background:#05244e99;display:grid;place-items:center;padding:14px;z-index:9}
+.card{background:#fff;border-radius:24px;width:min(480px,100%);max-height:calc(100dvh - 28px);overflow:auto;padding:22px;touch-action:pan-y;overscroll-behavior:contain}
+.card h2{font-size:38px;color:var(--blue);margin-bottom:12px}
+.card p{margin:0 0 12px}
+.acts{display:grid;gap:12px;margin-top:16px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:2px solid var(--sky)}
+.li b{font-weight:800;font-size:18px;line-height:1.2}.li small{font-size:14px;display:block}
+.li .btn{font-size:19px;min-height:44px;padding:6px 14px}
+.pg{grid-column:1/-1;height:10px;border-radius:6px;background:var(--sky);overflow:hidden}.pg i{display:block;height:100%;background:var(--red)}
+.big{font-size:68px;color:var(--ink);font-variant-numeric:tabular-nums}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.st div{background:var(--sky);border-radius:14px;padding:10px;text-align:center;font-size:14px}.st b{display:block;font:400 26px/1.1 Lalezar}
+</style>
+<section id="ov" class="scr ov" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></section>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script>addEventListener('error',e=>{const m=document.getElementById('lmsg');if(m&&!window.EJRI)m.textContent='Le jeu n’a pas pu démarrer. Vérifie ta connexion puis recharge la page.'},true)</script>
+<script type="module">

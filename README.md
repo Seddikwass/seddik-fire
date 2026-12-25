@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V372 — Feux et vitres réalistes, grotte en vraie roche, supporters variés
+
+- Véhicules : cabochons arrière rubis à blocs et filet LED, vitres teintées, échappements ronds.
+- Grotte : roche continue, sans grandes facettes.
+- Supporters et banderoles différents selon le circuit.
+- Feuillages plus lumineux sous la pluie ; rustines du bitume plus discrètes.
+
 ## V371 — Image claire et nette, palmiers réalistes
 
 - Résolution dynamique : ne baisse que si cela accélère vraiment le jeu ; le mode économie (30 images/s) garde la pleine définition.

@@ -1753,7 +1753,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V371</span>
+    <span id="build-tag" aria-label="Version">V372</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2261,7 +2261,7 @@ void main(){
           vec2 pq = W.xz/13.0, pc = floor(pq), pf = fract(pq); float ph = fract(sin(dot(pc, vec2(41.3, 289.1)))*43758.5);
           float pin = step(0.12, pf.x)*step(pf.x, 0.88)*step(0.3, pf.y)*step(pf.y, 0.7)*step(0.72, ph);
           float ped = pin*(1.0 - smoothstep(0.0, 0.02, min(min(pf.x - 0.12, 0.88 - pf.x), min(pf.y - 0.3, 0.7 - pf.y))));
-          base = mix(base, base*vec3(0.84,0.84,0.86), pin); base = mix(base, vec3(0.03), ped*0.25*nr2);
+          base = mix(base, base*vec3(0.94,0.94,0.95), pin); base = mix(base, vec3(0.03), ped*0.1*nr2);
           float ts = texture2D(uNoise, W.xz*0.019 + 0.31).g, tz = step(0.5, texture2D(uNoise, W.xz*0.0065 + 0.61).r);
           float tl = (1.0 - smoothstep(0.004, 0.017, abs(ts - 0.5)))*tz*nr2;
           base = mix(base, vec3(0.03), tl*0.3); spec = mix(spec, 0.5, tl); shin = mix(shin, 70.0, tl);
@@ -2364,7 +2364,7 @@ void main(){
     float g = uDetail > 0.5 ? texture2D(uNoise, W.xz*0.4).r : 0.5;
     base *= mix(0.55,1.0,ln)*(0.85+0.3*g); spec = 0.1 + uWet*0.7; shin = 20.0 + uWet*60.0; refl = uWet*0.2;
   }
-  else if (mi == 20) {
+  else if (mi == 20) { base *= 1.12 + 0.55*uWet*(1.0 - uNight);   // V372 — feuillage plus lumineux sous la pluie
     if (m > 20.3 && dist < 75.0 && uDetail > 0.5) {   // V362 — feuille à feuille : cellules de 12 cm, une feuille par cellule, teinte propre à chacune
       vec3 q = W*vec3(8.0,9.5,8.0), id = floor(q), f = fract(q) - 0.5; float h1 = fract(sin(dot(id, vec3(12.9898,78.233,37.719)))*43758.5), h2 = fract(h1*57.31), h3 = fract(h1*131.7);
       f -= (vec3(h1,h2,h3) - 0.5)*0.36; float el = length(f*vec3(1.25 + h2, 1.9, 2.2 - h2)); if (el > 0.52 + dist*0.012) discard;
@@ -2482,7 +2482,7 @@ void main(){
       // vitre teintée : sombre de face, reflet du ciel en incidence rasante (Fresnel)
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
       col = col*0.45 + env(r)*(0.03+0.85*fr)*mix(1.0,0.65,uNight)*mix(1.0,0.4,uStudio);
-      ga = 0.46 + 0.52*fr; // opacité de la vitre : on devine le pilote de face, reflet du ciel en biais
+      col *= 0.7; ga = 0.62 + 0.37*fr; // opacité de la vitre : on devine le pilote de face, reflet du ciel en biais
     } else if (coat > 0.0) {
       // peinture vernie : teinte plus dense de face (effet « flop »), paillettes métalliques, vernis net
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
@@ -3600,7 +3600,7 @@ function carLights(sk, G, styleName) {
   if (!S.round && !S.rect) { const a = idx(hL - 0.44); pair(a, n - 1, 5, 7, [0.035, 0.037, 0.042], 0, 0.006); strip(a, n - 1, 6, 0.62, 0.84, 0.012, head, 15); strip(a, n - 1, 5, 0.04, 0.16, 0.012, head, 15); optics(n); pair(idx(hL - 0.44), n - 1, 7, 8, [0.03, 0.031, 0.035], 0, 0.005); }
   if (S.round || S.rect || S.chrome) pair(0, idx(-hL + G.rrT + 0.08), 5, 8, RED, 5, 0.006);
   else {   // V348 — feux arrière enveloppants : boîtier fumé, deux lames LED, clignotant ambre, filet clair
-    const b = idx(-hL + G.rrT + 0.1); pair(0, b, 5, 8, [0.035, 0.012, 0.014], 0, 0.006); strip(0, b, 5, 0.2, 0.36, 0.012, RED, 5); strip(0, b, 6, 0.35, 0.62, 0.012, [0.75, 0.03, 0.02], 5); strip(0, b, 7, 0.5, 0.68, 0.012, RED, 5); strip(0, Math.max(1, b >> 1), 6, 0.72, 0.98, 0.012, [0.95, 0.42, 0.05], 0);
+    const b = idx(-hL + G.rrT + 0.1), sp5 = /coupe|sport|tuner|gt|muscle|hyper|lmp|proto|spyder/.test(styleName); pair(0, b, sp5 ? 5 : 6, sp5 ? 8 : 7, [0.13, 0.006, 0.01], 5, 0.006); strip(0, b, 6, 0.72, 0.86, 0.012, RED, 5); if (sp5) strip(0, b, 5, 0.2, 0.32, 0.012, RED, 5);   // V372 — cabochon rubis, un filet LED
   }
 }
 
@@ -3695,7 +3695,13 @@ function buildCarModel(styleName, extra = {}) {
     if (sport) { mb.box(0, ly, zT - 0.002, TF.hw * 1.94, 0.125, 0.012, BLKM, 0); mb.box(0, ly + 0.055, zT - 0.008, TF.hw * 1.8, 0.016, 0.01, RED, 5); }
     for (const sx of [-1, 1]) {
       const lw = sport ? 0.4 : 0.42, lx = sx * (TF.hw - lw / 2 - 0.02);
-      if (!sport) mb.box(lx, ly - 0.03, zT - 0.002, lw + 0.02, 0.165, 0.012, BLKM, 0);
+      if (!sport) { // V372 — vrai cabochon : lentille rubis bombée, guide de lumière en C, blocs stop, clignotant ambre et recul en bas
+        const w = lw + 0.03, y = ly - 0.03, hh = 0.17, L3 = [0.13, 0.006, 0.01], bx = (u, v, ww, h2, z, c, m) => mb.box(lx + sx * u, y + v, zT - z, ww, h2, 0.012, c, m);
+        bx(0, 0.012, w - 0.03, hh - 0.024, 0.004, L3, 5); bx(0, 0, w - 0.06, hh, 0.002, L3, 5); bx(0, 0.03, w, hh - 0.06, 0.002, L3, 5);
+        bx(0, hh - 0.036, w - 0.05, 0.014, 0.012, RED, 5); bx(w / 2 - 0.03, 0.036, 0.013, hh - 0.07, 0.012, RED, 5); bx(0.03, 0.03, w - 0.11, 0.012, 0.012, RED, 5);
+        for (let k = 0; k < 9; k++) nd.box(lx + sx * (-w / 2 + 0.07 + k * 0.035), y + 0.062, zT - 0.011, 0.026, 0.05, 0.008, [0.4, 0.014, 0.016], 5);
+        nd.box(lx - sx * (w / 2 - 0.04), y + 0.03, zT - 0.012, 0.035, 0.085, 0.006, [0.78, 0.78, 0.76], 4); nd.box(lx + sx * (w / 2 - 0.09), y + 0.012, zT - 0.012, 0.1, 0.012, 0.006, [0.85, 0.36, 0.04], 0);
+        continue; }
       const y0 = sport ? ly + 0.012 : ly - 0.012, h = sport ? 0.1 : 0.128;
       mb.box(lx, y0 + h - 0.018, zT - 0.01, lw - 0.03, 0.018, 0.01, RED, 5); mb.box(lx, y0, zT - 0.01, lw - 0.03, 0.014, 0.01, RED, 5);   // contour LED
       mb.box(lx + sx * (lw / 2 - 0.028), y0, zT - 0.01, 0.018, h, 0.01, RED, 5);
@@ -3758,8 +3764,8 @@ function buildCarModel(styleName, extra = {}) {
   const exhaust = [];
   if (!S.ev && !S.jets) for (const sx of (S.doors === 4 || styleName === 'muscle' || styleName === 'hyper') ? [-1, 1] : [1]) {
     const ex = sx * Math.min(TF.hw * 0.75, hW * (styleName === 'hyper' ? 0.18 : 0.6)), ey = Math.max(S.bot + 0.1, TF.bot + 0.07);
-    for (let i = 0; i < 12; i++) { const a0 = i / 12 * Math.PI * 2, a1 = (i + 1) / 12 * Math.PI * 2, rr = 0.055; mb.quad([ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL - 0.08], [ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL - 0.08], [0.3, 0.3, 0.33], 4); mb.tri([ex, ey, -hL - 0.04], [ex + Math.cos(a0) * rr * 0.8, ey + Math.sin(a0) * rr * 0.8, -hL - 0.08], [ex + Math.cos(a1) * rr * 0.8, ey + Math.sin(a1) * rr * 0.8, -hL - 0.08], DARK, 0); }
-    if (S.doors !== 4 || styleName === 'sports') { const e2 = ex - sx * 0.135; bar(mb, [e2, ey, -hL + 0.1], [e2, ey, -hL - 0.08], 0.054, [0.3, 0.3, 0.33], 4, 0.054, 12); discZ(mb, e2, ey, -hL - 0.083, 0.043, [0.012, 0.012, 0.014], 0, 12, -1); }
+    for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = (i + 1) / 24 * Math.PI * 2, rr = 0.055; mb.quad([ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL + 0.1], [ex + Math.cos(a1) * rr, ey + Math.sin(a1) * rr, -hL - 0.08], [ex + Math.cos(a0) * rr, ey + Math.sin(a0) * rr, -hL - 0.08], [0.3, 0.3, 0.33], 4); mb.tri([ex, ey, -hL - 0.04], [ex + Math.cos(a0) * rr * 0.8, ey + Math.sin(a0) * rr * 0.8, -hL - 0.08], [ex + Math.cos(a1) * rr * 0.8, ey + Math.sin(a1) * rr * 0.8, -hL - 0.08], DARK, 0); }
+    if (S.doors !== 4 || styleName === 'sports') { const e2 = ex - sx * 0.135; bar(mb, [e2, ey, -hL + 0.1], [e2, ey, -hL - 0.08], 0.054, [0.3, 0.3, 0.33], 4, 0.054, 24); discZ(mb, e2, ey, -hL - 0.083, 0.043, [0.012, 0.012, 0.014], 0, 24, -1); }
     exhaust.push([ex, ey, -hL - 0.13]);
   }
   // néon
@@ -8262,9 +8268,9 @@ function buildTrack(def, quality) {
       for (let k = 0; k < 64; k++) { const h = 1700 + k * 3.7, i = Math.floor(hr(h) * N), sd = hr(h + 0.3) < 0.5 ? -1 : 1, w = 11 + hr(h + 0.6) * 11, p = objAt(i, sd, W + 34 + hr(h + 0.9) * 90); if (T.roadDist(p[0], p[2], w + W + 26) < w + W + 18) continue; const H2 = 45 + Math.pow(hr(h + 1.2), 1.6) * 120, mb = ch(rk(i)), c = NE[k % 4], y = T.groundY(p[0], p[2]) - 1, ya = hd[i] + (hr(h + 2) - 0.5) * 0.6, tw = k % 3; let yy = y, ww = w; const P = localP(p[0], y, p[2], ya); for (let s2 = 0; s2 < 3; s2++) { const hh = H2 * [0.55, 0.3, 0.15][s2]; mb.box(p[0], yy, p[2], ww, hh, ww, [0.05, 0.065, 0.1], 18, ya); for (let f = 4; f < hh; f += 4.2) if (hr(h + f * 1.3 + s2) < 0.62) mb.box(p[0], yy + f, p[2], ww + 0.08, 0.5, ww + 0.08, hr(h + f) < 0.7 ? [0.55, 0.5, 0.36] : V3.sc(c, 0.6), 15, ya); mb.box(p[0], yy + hh - 0.3, p[2], ww + 0.5, 0.45, ww + 0.5, c, 15, ya); for (const ex of [-1, 1]) for (const ez of [-1, 1]) { const q = P(ex * ww / 2, yy - y, ez * ww / 2); bar(mb, q, [q[0], q[1] + hh, q[2]], 0.12, c, 15, 0.12, 4); } yy += hh; ww *= 0.68; } bar(mb, [p[0], yy, p[2]], [p[0], yy + 16, p[2]], 0.25, [0.3, 0.3, 0.35], 4, 0.05, 6); mb.box(p[0], yy + 16, p[2], 0.6, 0.6, 0.6, [1, 0.1, 0.1], 15); }
       T.futur = 1; }
     if (def.grotte) { // V359 — voûte de roche continue, stalactites, cristaux géants lumineux ; départ et arrivée à ciel ouvert
-      const i0 = Math.floor(N * 0.1), i1 = Math.floor(N * 0.95), nk = 14, RC = (i, k) => 1.5 * Math.sin(i * 0.19 + k * 1.7) + 1.1 * Math.sin(i * 0.47 - k * 2.3) + 0.9 * hr(Math.floor(i / 3) * 3.1 + k * 7.7), V = (i, k) => { const a = Math.PI * k / nk, n1 = RC(i, k), R1 = W + 9.5 + n1, y = -2.2 + Math.pow(Math.sin(a), 0.8) * (14.5 + n1 * 1.2); return pos(i, -Math.cos(a) * R1, y); }, RK = [0.34, 0.3, 0.3];
-      for (let i = i0; i < i1; i += 3) { const j = Math.min(i1, i + 3), mb = ch(rk(i)); for (let k = 0; k < nk; k++) { const c = V3.sc(RK, 0.7 + 0.6 * hr(i * 0.7 + k * 3.3)); mb.quad(V(i, k), V(i, k + 1), V(j, k + 1), V(j, k), c, 17); mb.quad(V(j, k), V(j, k + 1), V(i, k + 1), V(i, k), c, 17); } }
-      for (let i = i0; i < i1; i += 2) { const k = 3 + hr(i * 1.9) * 8, a = V(i, Math.floor(k)), L2 = 1 + Math.pow(hr(i * 2.7), 2) * 4.2; bar(ch(rk(i)), [a[0], a[1] + 0.6, a[2]], [a[0], a[1] - L2, a[2]], 0.28 + L2 * 0.1, V3.sc(RK, 0.8 + 0.4 * hr(i)), 17, 0.02, 7); }
+      const i0 = Math.floor(N * 0.1), i1 = Math.floor(N * 0.95), nk = 22, RC = (i, k0) => { const k = k0 * 14 / nk; return 1.5 * Math.sin(i * 0.13 + k * 1.1) + 1.0 * Math.sin(i * 0.31 - k * 1.5) + 0.55 * Math.sin(i * 0.67 + k * 2.6) + 0.4 * hr(i * 3.1 + k0 * 7.7); }, V = (i, k) => { const a = Math.PI * k / nk, n1 = RC(i, k), R1 = W + 9.5 + n1, y = -2.2 + Math.pow(Math.sin(a), 0.8) * (14.5 + n1 * 1.2); return pos(i, -Math.cos(a) * R1, y); }, RK = [0.34, 0.3, 0.3];
+      const CR = (i, k) => V3.sc(RK, 1.05 - 0.11 * RC(i, k) + 0.12 * (hr(i * 0.7 + k * 3.3) - 0.5)); for (let i = i0; i < i1; i += 2) { const j = Math.min(i1, i + 2), mb = ch(rk(i)); for (let k = 0; k < nk; k++) { const A = CR(i, k), B = CR(i, k + 1), C = CR(j, k + 1), D = CR(j, k); mb.quad(V(i, k), V(i, k + 1), V(j, k + 1), V(j, k), A, 17, B, C, D); if (k > 2 && k < nk - 3) mb.quad(V(j, k), V(j, k + 1), V(i, k + 1), V(i, k), D, 17, C, B, A); } }
+      for (let i = i0; i < i1; i += 2) { const k = 5 + hr(i * 1.9) * 12, a = V(i, Math.floor(k)), L2 = 1 + Math.pow(hr(i * 2.7), 2) * 4.2; bar(ch(rk(i)), [a[0], a[1] + 0.6, a[2]], [a[0], a[1] - L2, a[2]], 0.28 + L2 * 0.1, V3.sc(RK, 0.8 + 0.4 * hr(i)), 17, 0.02, 7); }
       const CC = [[0.1, 0.75, 1], [0.8, 0.15, 1], [0.15, 1, 0.6], [1, 0.45, 0.12]]; for (let i = 8, g = 0; i < N; i += 7, g++) for (const sd of [-1, 1]) { if (hr(i * 1.1 + sd) < 0.25) continue; const p = objAt(i, sd, W + 5 + hr(i + sd * 2) * 2.4); if (!placeOK(p[0], p[2], 0.6)) continue; const y = T.groundY(p[0], p[2]) - 0.3, mb = ch(rk(i)), c = CC[(i / 110 | 0) % 4], n = 5 + Math.floor(hr(i * 3) * 5); for (let q = 0; q < n; q++) { const a = q * 2.4 + i, ti = q ? 0.25 + 0.5 * hr(q + i) : 0.06, l = (q ? 0.8 : 1.6) * (0.9 + 1.7 * hr(i * 0.3 + q * 1.7)), u = 0.13 + 0.12 * hr(q * 2 + i), d = [Math.cos(a) * Math.sin(ti), Math.cos(ti), Math.sin(a) * Math.sin(ti)], b0 = [p[0] + Math.cos(a) * 0.3 * (q ? 1 : 0), y, p[2] + Math.sin(a) * 0.3 * (q ? 1 : 0)], m1 = [b0[0] + d[0] * l * 0.8, b0[1] + d[1] * l * 0.8, b0[2] + d[2] * l * 0.8], e1 = [b0[0] + d[0] * l * 1.05, b0[1] + d[1] * l * 1.05, b0[2] + d[2] * l * 1.05], cc = V3.sc(c, 0.35 + 0.5 * hr(q + i * 2)); bar(mb, b0, m1, u, cc, q % 2 ? 4 : 15, u, 6); bar(mb, m1, e1, u, V3.sc(c, 1), 15, 0.01, 6); } mb.dome(p[0], y - 0.1, p[2], 1.3, 0.6, 1.1, 8, 3, RK, 17); if (g % 2 === (sd > 0 ? 1 : 0)) T.lamps.push({ p: [p[0], y + 2.6, p[2]], c, r: 26, k: 2.1 }); } }
     if (def.aqueduc) { // V359 — aqueducs à deux étages qui enjambent la route, rideaux d'eau, vignes rousses
       const ST = [0.7, 0.63, 0.52], span = 9.6, tier = (mb, F, x0, x1, y0, h, t, cr) => { const w = x1 - x0, R1 = w * 0.37, pw = (w - 2 * R1) / 2, n = 10, ys = y0 + h - R1 - 0.9, c = V3.sc(ST, cr), Q = (x, y, e) => F(x, y, e * t / 2); for (const e of [-1, 1]) { const qd = (a, b, c2, d, cc) => { mb.quad(a, b, c2, d, cc, 17); mb.quad(d, c2, b, a, cc, 17); }; for (const [a, b] of [[x0, x0 + pw], [x1 - pw, x1]]) qd(Q(a, y0, e), Q(b, y0, e), Q(b, ys, e), Q(a, ys, e), c); const cx = (x0 + x1) / 2; for (let k = 0; k < n; k++) { const a = Math.PI * k / n, b = Math.PI * (k + 1) / n, xa = cx - Math.cos(a) * R1, xb = cx - Math.cos(b) * R1; qd(Q(xa, ys + Math.sin(a) * R1, e), Q(xb, ys + Math.sin(b) * R1, e), Q(xb, y0 + h, e), Q(xa, y0 + h, e), V3.sc(c, 0.95 + 0.1 * (k % 2))); } qd(Q(x0, ys, e), Q(x0 + pw, ys, e), Q(x0 + pw, y0 + h, e), Q(x0, y0 + h, e), c); qd(Q(x1 - pw, ys, e), Q(x1, ys, e), Q(x1, y0 + h, e), Q(x1 - pw, y0 + h, e), c); } const cx = (x0 + x1) / 2, qd = (a, b, c2, d, cc) => { mb.quad(a, b, c2, d, cc, 17); mb.quad(d, c2, b, a, cc, 17); }; for (let k = 0; k < n; k++) { const a = Math.PI * k / n, b = Math.PI * (k + 1) / n; qd(Q(cx - Math.cos(a) * R1, ys + Math.sin(a) * R1, -1), Q(cx - Math.cos(b) * R1, ys + Math.sin(b) * R1, -1), Q(cx - Math.cos(b) * R1, ys + Math.sin(b) * R1, 1), Q(cx - Math.cos(a) * R1, ys + Math.sin(a) * R1, 1), V3.sc(c, 0.75)); } for (const x of [x0 + pw, x1 - pw, x0, x1]) qd(Q(x, y0, -1), Q(x, ys, -1), Q(x, ys, 1), Q(x, y0, 1), V3.sc(c, 0.8)); qd(Q(x0, y0 + h, -1.15), Q(x1, y0 + h, -1.15), Q(x1, y0 + h, 1.15), Q(x0, y0 + h, 1.15), V3.sc(c, 1.1)); };
@@ -11155,7 +11161,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V371';
+const GAME_VERSION = 'V372';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -16386,7 +16392,7 @@ body.final-lap #h-lap{color:#ffd24a}
     // V339 — on retire les supporters plaqués contre une paroi (le terrain monte fort juste derrière eux)
     const wall = (q) => { try { if (!T.groundY) return false; const l = Math.hypot(q.fx, q.fz) || 1; for (const d of [2.5, 5, 8]) if (T.groundY(q.x - q.fx / l * d, q.z - q.fz / l * d) > q.y + 1.2 + d * 0.25) return true; } catch (e) { } return false; };
     let mx = []; try { mx = mxPeople(T).filter(q => q.kind === 'fan' || q.kind === 'ring' || q.kind === 'crew' || q.kind === 'dancer').map(q => ({ dance: q.kind === 'dancer', crew: q.kind === 'crew', x: q.x, y: q.y, z: q.z, fx: Math.sin(q.yaw), fz: Math.cos(q.yaw) })); } catch (e) { }
-    return mx.concat((T.mspots || []).filter(q => !wall(q))).map((q, k) => { let y = q.y; try { if (T.groundY) { const g = T.groundY(q.x, q.z); if (g > y - 1.5 && g < y + 1.5) y = g; } } catch (e) { }
+    return mx.concat((T.mspots || []).filter(q => !wall(q))).map((q, k0) => { const k = k0 + ((T.def && T.def.seed) || 0) % 53; let y = q.y; try { if (T.groundY) { const g = T.groundY(q.x, q.z); if (g > y - 1.5 && g < y + 1.5) y = g; } } catch (e) { }
       return { x: q.x, y, z: q.z, fx: q.fx, fz: q.fz, c: Math.floor(H(k) * nc) % nc, sc: 0.95 + H(k + 0.5) * 0.12, ph: H(k + 0.25) * 6.28, base: base[k % base.length], look: 0, ex: 0, dance: q.dance, jt: H(k * 3) * 0.6, v: q.crew ? 5 : (R.detail && R.detail < 1 ? [1, 2, 4] : [0, 1, 2, 3, 4])[Math.floor(H(k * 1.7 + 0.9) * (R.detail && R.detail < 1 ? 3 : 5))] || 0, flag: !q.crew && !q.dance && H(k * 2.3 + 0.4) < 0.34, ar: (() => { try { return T.nearest(q.x, q.z, 60); } catch (e) { return k; } })() }; });
   }
   // V345 — grands drapeaux agités à la main, et banderoles de supporters tendues au-dessus des groupes
@@ -16399,7 +16405,7 @@ body.final-lap #h-lap{color:#ffd24a}
   const IDM = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), TXT = ['ALLEZ SEDDIK', 'FORZA JOUD', 'YA TOUNES', 'VIVA TUNISIE', 'ALLEZ JOUD', 'SEDDIK CHAMPION'];
   function banners(L) { const mb = new MB(), used = []; let n = 0;
     for (const q of L) { if (n >= 9) break; if (used.some(u => (u.x - q.x) ** 2 + (u.z - q.z) ** 2 < 60 * 60)) continue; const nb = L.filter(o => (o.x - q.x) ** 2 + (o.z - q.z) ** 2 < 49); if (nb.length < 3) continue; used.push(q);
-      let x = 0, z = 0, y = -1e9; for (const o of nb) { x += o.x / nb.length; z += o.z / nb.length; y = Math.max(y, o.y); } const l = Math.hypot(q.fx, q.fz) || 1, f = [q.fx / l, 0, q.fz / l], rv = [f[2], 0, -f[0]], tx = TXT[n % TXT.length], px = 0.062, w = tx.length * 6 * px + 0.5, inv = n % 2, BG = inv ? [0.95, 0.94, 0.9] : [0.8, 0.05, 0.07], FG = inv ? [0.78, 0.05, 0.07] : [0.97, 0.96, 0.93]; x -= f[0] * 0.7; z -= f[2] * 0.7;
+      let x = 0, z = 0, y = -1e9; for (const o of nb) { x += o.x / nb.length; z += o.z / nb.length; y = Math.max(y, o.y); } const l = Math.hypot(q.fx, q.fz) || 1, f = [q.fx / l, 0, q.fz / l], rv = [f[2], 0, -f[0]], tx = TXT[(n + ((G.T && G.T.def && G.T.def.seed) || 0)) % TXT.length], px = 0.062, w = tx.length * 6 * px + 0.5, inv = n % 2, BG = inv ? [0.95, 0.94, 0.9] : [0.8, 0.05, 0.07], FG = inv ? [0.78, 0.05, 0.07] : [0.97, 0.96, 0.93]; x -= f[0] * 0.7; z -= f[2] * 0.7;
       const y0 = y + 2.35, h = 0.78, Q = (u, v, k) => [x + rv[0] * u + f[0] * (k + 0.05 * Math.sin(u * 2.3)), y0 + v - 0.07 * Math.cos(u / w * 3.1416), z + rv[2] * u + f[2] * (k + 0.05 * Math.sin(u * 2.3))], S = 12;
       for (let k = 0; k < S; k++) { const a = -w / 2 + w * k / S, b = -w / 2 + w * (k + 1) / S; mb.quad(Q(a, 0, 0), Q(b, 0, 0), Q(b, h, 0), Q(a, h, 0), BG, 0); }
       for (const sd of [-1, 1]) bar(mb, [x + rv[0] * w / 2 * sd, y - 0.1, z + rv[2] * w / 2 * sd], [x + rv[0] * w / 2 * sd, y0 + h + 0.12, z + rv[2] * w / 2 * sd], 0.028, [0.5, 0.42, 0.3], 0, 0.028, 6);

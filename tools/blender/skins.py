@@ -23,6 +23,7 @@ C=dict(
  Djinn=dict(cam=[0x4a2a8c,0x3c2074,0x2c1658,0x14a878,0x1c0e3c],gear=[2.2,1.65,.6],add=[34,22,4],mix=.65,glow=1),
  Cheminot=dict(cam=[0x1c2a4a,0x24345a,0x16203a,0x2c3e68,0x10182c],gear=[1.3,.75,.55],add=[14,7,3],mix=.6),
  Nomade=dict(cam=[0xf4dfe0,0xe8b8c0,0xfaf0ec,0xd890a0,0xc8a8a0],gear=[1.7,1.15,1.15],add=[24,14,14],mix=.7),
+ Gladia=dict(cam=[0x6a4a2c,0x5a3c22,0x7c5a38,0x4a3018,0x8a6844],gear=[1.9,1.25,.55],add=[24,13,2],mix=.7),
  Beylik=dict(cam=[0x1c2c54,0x16244a,0x111c3a,0x24386a,0x0c142a],gear=[2.0,1.35,.55],add=[26,15,3],mix=.7),
  Marin=dict(cam=[0xd8a018,0xc48e12,0xa87810,0xe4b23a,0x7a5a10],gear=[.75,.85,1.0],add=[6,10,14],mix=.72),
  Chef=dict(cam=[0xf6f2ea,0xe8e2d6,0xdcd4c6,0xfaf6ee,0xc8bfb0],gear=[2.2,.75,.6],add=[30,6,4],mix=.75),
@@ -111,6 +112,15 @@ if cid=='Circus':
     for s,bn in((1,LA),(-1,RA)):
         blob((s*20.5,149.5,-3),(8.2,2.6,9),gd,.85,bone=bn)
         for q_ in range(5):blob((s*27,146.5,-10+q_*3.6),(1.6,3.6,1.3),gd,.7,bone=bn)
+if cid=='Gladia':# gladiateur d'El Jem : casque de bronze a cimier rouge, epauliere d'ecailles, plastron dore, glaive au dos
+    bz=solid(0xb8782c,.3);gd=solid(0xe6b448,.25);rd=solid(0xb41820,.3,30);cu=solid(0x5a3018,.3);st=solid(0xc4ccd4,.2)
+    blob((0,176,-3),(13.4,11.5,15.2),bz,.55,bone=H);blob((0,170,-3),(14.6,1.7,16.8),gd,.75,bone=H);blob((0,178,10.5),(2.0,8.5,2.2),gd,.8,bone=H)
+    for q_ in range(9):a_=q_/8*3.1-.25;blob((0,178+math.sin(a_)*13.6,-3+math.cos(a_)*17.0),(1.9,4.2,3.9),rd,.8,bone=H,rx=-a_+1.57)
+    for s in(1,-1):blob((s*12.4,167,3),(1.6,6.5,6.0),bz,.7,bone=H)
+    for j_ in range(4):blob((18.5+j_*3.0,150.5-j_*3.8,-3),(5.8,2.6,9.0-j_*.6),bz if j_%2 else gd,.8,bone=LA)
+    blob((0,136,15),(14,11,3.0),bz,.45);blob((0,146,17.0),(9,1.4,1.6),gd,.7);blob((0,127,17.0),(3.4,3.4,1.8),gd,.7)
+    for q_ in range(7):blob((-13.5+q_*4.5,97,11.5),(1.9,8.0,1.6),cu,.7,bone='Spine');blob((-13.5+q_*4.5,91,12.4),(1.2,1.4,1.2),gd,.8,bone='Spine')
+    blob((0,105,1),(18.6,3.4,13.6),gd,.75,bone='Spine');blob((5,132,-22),(2.2,24,1.4),st,.7,rz=.5);blob((-6.5,152,-22),(5.0,1.6,2.2),gd,.8,rz=.5);blob((0,128,-19.5),(13,17,2.6),rd,.45)
 if cid=='Beylik':# garde beylical : chechia rouge a gland, epaulettes dorees, ceinture, sabre courbe
     rd=solid(0xb01c1e,.3,30);gd=solid(0xe0ac3c,.3);bl=solid(0x14224a,.3);wh=solid(0xefe8d8,.25);bk=solid(0x14121a,.2);st=solid(0xc4ccd4,.2)
     blob((0,176,-3),(13.2,8.6,15.0),rd,.55,bone=H);blob((0,184.6,-3),(11.6,1.6,13.2),rd,.7,bone=H);blob((0,186.6,-3),(1.6,1.6,1.6),bk,.9,bone=H);blob((-4,186.2,-11),(1.3,1.1,8.5),bk,.8,bone=H);blob((-6,180,-19),(2.0,5.5,2.0),bk,.9,bone=H);blob((0,168.4,-3),(13.6,1.5,15.6),gd,.75,bone=H)

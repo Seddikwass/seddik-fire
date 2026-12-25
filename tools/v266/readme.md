@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v4.01 — Météo vivante, véhicules qui se cabossent, carte Prestige « El Jem »
+- **Météo** : orage qui arrive, pluie calculée goutte par goutte en perspective, flaques, foudre avec ombres projetées, vapeur après l'averse ; brouillard du matin ; dépôts de sable après le mur de sable. Test : `?meteo=orage` ou `?meteo=brume`.
+- **Véhicules** : tôle déformée selon l'endroit du choc, peinture éraflée, poussière et boue, reflets du ciel, roulis, débris au sol, phare cassé, épaves écrasées et fumantes.
+- **El Jem** (`carte_eljem`) : amphithéâtre, souterrains (trappes), thermes, villas à mosaïques. Gladiateur, char de course, moto, boss « L'Empereur de l'arène », événement « Les jeux de l'arène », dernière zone sur l'arène. Source : `tools/blender/prest11.py`.
+
 ## v4.00 — Végétation vivante, nuit réaliste, carte Prestige « Médina de Tunis »
 - **Végétation** : onze essences refaites feuille par feuille (olivier, oranger, pin, chêne, palmier, ficus, bougainvillier, jasmin, cyprès, jacaranda, buisson). Cime séparée qui suit la perspective et les rafales, buissons qui s'écartent au passage, feuilles emportées par le vent. Sources : `tools/blender/arb.py`, `packa.py`.
 - **Nuit** : lampadaires, lanternes et maisons éclairées ont une lumière arrêtée par les murs (elle sort par les portes), avec pénombre, néons qui grésillent et insectes.

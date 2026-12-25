@@ -8,7 +8,7 @@ const CH=[
 {id:'faris',n:'Faris de Douz',d:'Le vent du Sahara',p:9000},
 {id:'ali',n:'Raïs Ali',d:'Pêcheur du golfe de Gabès',p:14000}
 ];
-const NPC=[{id:'n1'},{id:'n2',op:1},{id:'n3',op:1,f:1},{id:'n4',f:1},{id:'n5',op:1},{id:'n6',op:1,f:1}];
+const NPC=[{id:'n1'},{id:'n2',op:1},{id:'n3',op:1,f:1},{id:'n4',f:1},{id:'n5',op:1},{id:'n6',op:1,f:1},{id:'n7',op:1},{id:'n8',op:1,f:1},{id:'n9',op:1},{id:'n10'}];
 let ANIM=null;async function loadAnims(){const A=await js('anims');for(const k in A)A[k].q=A[k].q.map(s=>un64(s,Int16Array));ANIM=A}
 const RIG={};
 function loadRig(c){return RIG[c.id]||(RIG[c.id]=(async()=>{
@@ -34,7 +34,7 @@ let DT=.016;
 function makeChar(c,data){
  const R=rigOf(data),{root,body,inn}=R,P=R,run=c.f?'runf':'run';
  if(c.chechia){root.updateMatrixWorld(true);const b=new B;b.hi=1;b.cyl('soft','#a30f1a',.098,.112,.105,0,0,0,30).add(new THREE.SphereGeometry(.098,28,6,0,PI*2,0,PI/2).scale(1,.12,1),'soft','#a30f1a',0,.105,0).cyl('soft','#111',.006,.006,.03,0,.115,0,6);for(let i=0;i<14;i++)b.box('soft','#0c0c0c',.004,.13,.004,.106+Math.sin(i)*.008,.0,-.03+Math.cos(i*2)*.012,{rz:-.05});const h=inst(b.tpl());const hd=R.B.Bip01_Head,wp=new V3().setFromMatrixPosition(hd.matrixWorld);h.position.set(wp.x,1.705,wp.z+.012);h.rotation.x=-.12;root.add(h);root.updateMatrixWorld(true);hd.attach(h)}
- const J={root,body,B:R.B};let cur='';const go=(n,T)=>{if(cur!==n){if(cur)R.snap();cur=n}};
+ const J={root,body,B:R.B,m:R.m};let cur='';const go=(n,T)=>{if(cur!==n){if(cur)R.snap();cur=n}};
  const base=()=>{body.position.set(0,0,0);body.rotation.set(0,0,0);inn.position.set(0,0,0)};
  J.setRun=(p,k)=>{go('run');base();R.clip(run,p/(PI*2));if(c.f){P.rot('Bip01_L_UpperArm','x',-.1)}if(J.trip)P.rot('Bip01_Spine','x',.55);R.mix(DT)};
  J.setJump=t=>{go('jump');base();const c0=ANIM[run];R.clip(run,.16+Math.min(.1,t*.12));P.rot('Bip01_L_UpperArm','z',.75);P.rot('Bip01_R_UpperArm','z',-.75);P.rot('Bip01_Spine1','x',.12);R.mix(DT,.1)};
@@ -60,5 +60,5 @@ const RIDE=[];function bakePose(c,data){const o=MEN.length;const R0=rigOf;bakeMa
 B.prototype.rider=function(x,z,i=0,y=.58,helm=1){if(!RIDE.length)return this;this.push(x,y,z,0);for(const[g,m]of RIDE[i%RIDE.length])this.add(g,m,'#fff',0,0,0,{uv:1});return this.pop()};
 /* ---------- Passants ---------- */
 let WALK=[];
-async function loadWalkers(){const L=mob?NPC.slice(0,3):NPC;for(const c of L){try{let r=await loadRig(c);if(mob&&r.lo)r={...r,g:r.lo};for(let k=0;k<(mob?1:2);k++){const J=makeChar(c,r);J.s=(WALK.length%2)?1:-1;J.v=(Math.random()<.5?-1:1)*rnd(1.15,1.45);J.d=G.d+12+WALK.length*15+rnd(6);J.x=J.s*rnd(5.2,5.75);J.u=Math.random();J.c=c;J.kid=c.id=='n4';J.root.scale.setScalar(rnd(.96,1.04));scene.add(J.root);WALK.push(J)}}catch(e){console.warn(e)}await new Promise(r=>setTimeout(r,60))}}
-function stepWalkers(dt){for(const w of WALK){w.d+=w.v*dt;let z=w.d-G.d;if(z<-9)w.d+=WALK.length*15+rnd(10),w.s=-w.s,w.x=w.s*rnd(5.2,5.75);const on=Q>0||WALK.indexOf(w)<3,vis=on&&z<100;w.root.visible=vis;if(!vis)continue;w.root.position.set(w.x,.2,-(w.d-G.d));w.root.rotation.y=w.v>0?PI:0;const k=w.c.f?'walkf':'walk';w.u+=dt*Math.abs(w.v)/1.3;if(z<55)w.walk(w.u,k);w.root.children[0].children[0].children[0].children.at(-1).castShadow=z<28}}
+async function loadWalkers(){const L=mob?NPC.slice(0,3):NPC;for(const c of L){try{let r=await loadRig(c);if(mob&&r.lo)r={...r,g:r.lo};for(let k=0;k<(mob||NPC.indexOf(c)>4?1:2);k++){const J=makeChar(c,r);J.s=(WALK.length%2)?1:-1;J.v=(Math.random()<.5?-1:1)*rnd(1.15,1.45);J.d=G.d+12+WALK.length*15+rnd(6);J.x=J.s*rnd(5.2,5.75);J.u=Math.random();J.c=c;{const m=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95).rotateX(-PI/2),MAT.ao);m.position.y=.02;m.frustumCulled=false;J.root.add(m)}J.root.scale.setScalar(rnd(.96,1.04));scene.add(J.root);WALK.push(J)}}catch(e){console.warn(e)}await new Promise(r=>setTimeout(r,60))}}
+function stepWalkers(dt){for(const w of WALK){w.d+=w.v*dt;let z=w.d-G.d;if(z<-9)w.d+=WALK.length*15+rnd(10),w.s=-w.s,w.x=w.s*rnd(5.2,5.75);const on=Q>0||WALK.indexOf(w)<3,vis=on&&z<100;w.root.visible=vis;if(!vis)continue;w.root.position.set(w.x,.2,-(w.d-G.d));w.root.rotation.y=w.v>0?PI:0;const k=w.c.f?'walkf':'walk';w.u+=dt*Math.abs(w.v)/1.3;if(z<55)w.walk(w.u,k);w.m.castShadow=z<28}}

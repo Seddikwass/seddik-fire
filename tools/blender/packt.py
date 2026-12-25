@@ -1,11 +1,13 @@
 import json,os,sys
-from PIL import Image,ImageFilter,ImageEnhance
+from PIL import Image,ImageFilter,ImageEnhance,ImageChops
 A='assets/mixamo/';C=200
 def grade(a):
-    r,g,b,al=a.split();im=Image.merge('RGB',(r,g,b));im=ImageEnhance.Color(im).enhance(1.42);im=im.point([int(255*min(1,max(0,(v/255)**1.32*1.03))) for v in range(256)]*3);im=ImageEnhance.Contrast(im).enhance(1.06);im.putalpha(al);return im
+    r,g,b,al=a.split();im=Image.merge('RGB',(r,g,b));im=ImageEnhance.Color(im).enhance(1.16);im=im.point([int(255*min(1,max(0,(v/255)**1.2*1.06))) for v in range(256)]*3);im=im.filter(ImageFilter.UnsharpMask(1.6,70,2));im=ImageEnhance.Contrast(im).enhance(1.08)
+    # volume : les bords fuient la lumiere (au lieu d'un contour noir)
+    m=al.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(3)).point(lambda v:int(150+v*.412));im=ImageChops.multiply(im,Image.merge('RGB',(m,m,m)));im.putalpha(al);return im
 def outl(a):
     a=grade(a)
-    al=a.getchannel('A');o=Image.new('RGBA',a.size,(16,12,8,0));o.putalpha(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)).point(lambda v:int(v*.62)));o.alpha_composite(a);return o
+    al=a.getchannel('A');o=Image.new('RGBA',a.size,(14,11,8,0));o.putalpha(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.7)).point(lambda v:int(v*.3)));o.alpha_composite(a);return o
 for c in 'Seddik Swat Ch35 Erika Survivor Heraklios Ch22 Ch24 Ch26 Ch32 Ch42 Punic Neon Snow Corsair Astro Diver Circus Magma Celeste Raptor Djinn Chef Rodeur Cheminot Nomade'.split():
     L=c.lower()
     if not os.path.exists('/tmp/tp/%s.ok'%c):continue

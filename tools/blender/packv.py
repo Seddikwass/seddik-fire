@@ -2,7 +2,7 @@ import json,os,glob
 from PIL import Image,ImageFilter,ImageEnhance
 exec(open('packt.py').read().split("for c in 'Seddik")[0].replace('import json,os,sys','import json,os,sys'))
 def gr(a):
-    r,g,b,al=a.split();im=Image.merge('RGB',(r,g,b));im=ImageEnhance.Color(im).enhance(1.28);im=im.point([int(255*min(1,(v/255)**1.22*1.02)) for v in range(256)]*3);im.putalpha(al);o=Image.new('RGBA',a.size,(14,11,8,0));o.putalpha(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.6)).point(lambda v:int(v*.6)));o.alpha_composite(im);return o
+    r,g,b,al=a.split();im=Image.merge('RGB',(r,g,b));im=ImageEnhance.Color(im).enhance(1.22);im=im.point([int(255*min(1,(v/255)**1.28*1.04)) for v in range(256)]*3);im=im.filter(ImageFilter.UnsharpMask(1.4,60,2));im.putalpha(al);o=Image.new('RGBA',a.size,(12,10,8,0));o.putalpha(al.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(.8)).point(lambda v:int(v*.35)));o.alpha_composite(im);return o
 def atlas(names,out,W):
     M={};L=[]
     for n in names:

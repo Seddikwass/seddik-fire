@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.96 — Toits accessibles, véhicules et soldats réalistes
+- **Toits** : échelles contre les murs sud, bouton « Monter sur le toit » (touche U) ; tir par-dessus les murs, dégâts reçus réduits de 28 %, butin sur un toit sur trois, saut avec roulade.
+- **Véhicules refaits** (28 pièces) : panneaux, chromes, reflets du ciel, poussière, rouille, éraflures, capots remplacés, galeries chargées.
+- **Soldats** : contour noir retiré, volume et textures renforcés sur les 26 tenues.
+
 ## v3.95 — Façades et toits réalistes
 - **Façades** rendues sous Blender (16 travées : persiennes, grilles, balcons avec linge, climatiseurs, briques apparentes), fenêtres allumées au crépuscule et la nuit.
 - **22 toits refaits** : crasse, coulures, paraboles, antennes, fers d'attente, linge, bonbonnes de gaz, chaises.

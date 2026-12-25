@@ -2,18 +2,17 @@
 /* ---------- Personnages : vrais humains numérisés + capture de mouvement ---------- */
 /* Équipe : les mêmes pilotes que SUPER SEDDIK & JOUD. Seddik est le plus fort. pk = bonus permanents */
 const CH=[
-{id:'seddik',n:'Seddik',d:'Champion, le plus fort de tous',p:0,w:100,pk:{all:.6,co:.25,fish:1,har:1}},
-{id:'joud',m:'y_joud',n:'Joud',d:'Stratège, précision et sang-froid',p:0,w:88,op:1,f:1,pk:{magnet:.4,co:.05}},
+{id:'seddik',n:'Seddik',d:'Le plus beau et le plus fort',p:0,w:100,pk:{all:.6,co:.25,fish:1,har:1}},
 {id:'skander',m:'y_skander',n:'Skander',d:'Tacticien, maîtrise technique',p:1500,w:70,op:1,pk:{shoes:.4}},
 {id:'emna',m:'y_emna',n:'Emna',d:'Élite, trajectoires propres',p:2500,w:72,op:1,f:1,pk:{x2:.4}},
-{id:'dali',m:'joud',n:'Dali',d:'Rival agressif, puissance brute',p:4000,w:75,op:1,pk:{fish:1}},
+{id:'dali',m:'y_dali',n:'Dali',d:'Rival agressif, puissance brute',p:4000,w:75,op:1,pk:{fish:1}},
 {id:'nour',m:'n6',vh:'nour',n:'Nour',d:'Vétéran, expérience de course',p:5500,w:76,op:1,f:1,pk:{carpet:.5}},
-{id:'nouh',m:'y_nouh',n:'Nouh',d:'Spécialiste des dépassements',p:7000,w:78,pk:{co:.1}},
+{id:'nouh',m:'y_nouh',n:'Nouh',d:'Spécialiste des dépassements',p:7000,w:78,op:1,pk:{co:.1}},
 {id:'molka',m:'y_molka',n:'Molka',d:'Attaque frontale',p:8500,w:80,op:1,f:1,pk:{co:.15}},
 {id:'mazen',m:'n7',vb:'mazen',vh:'mazen',n:'Mazen',d:'Expert des courses nocturnes',p:10000,w:82,op:1,pk:{magnet:.5}},
 {id:'rayhane',m:'n3',n:'Rayhane',d:'Grande vitesse',p:12000,w:83,op:1,f:1,pk:{shoes:.6}},
 {id:'haroun',m:'y_haroun',n:'Haroun',d:'Spécialiste du contact',p:14000,w:85,pk:{fish:1,co:.05}},
-{id:'yasmine',m:'zohra',vb:'yasmine',n:'Yasmine',d:'Furtive, course précise',p:16000,w:86,op:1,f:1,pk:{har:1}},
+{id:'yasmine',m:'zohra',vb:'yasmine',vh:'yasmine',n:'Yasmine',d:'Furtive, course précise',p:16000,w:86,op:1,f:1,pk:{har:1}},
 {id:'aziz',m:'y_aziz',n:'Aziz',d:'Sprinteur, accélération',p:18000,w:89,pk:{x2:.6}},
 {id:'joseph',m:'y_joseph',n:'Joseph',d:'Tactique et régularité',p:21000,w:90,op:1,pk:{carpet:.7}},
 {id:'yassine',m:'y_yassine',n:'Yassine',d:'Technicien, réglages fins',p:24000,w:92,op:1,pk:{co:.2}},
@@ -24,16 +23,17 @@ let ANIM=null;async function loadAnims(){const A=await js('anims');for(const k i
 const RIG={};
 function loadRig(c0){const id0=c0.m||c0.id,key=c0.vb||c0.vh?c0.id:id0,c={...c0,id:id0};return RIG[key]||(RIG[key]=(async()=>{
  const an=c.id=='sheep',[d,bc,bn,hc,hn,op]=await Promise.all([js(c.id),img((c.vb||c.id)+'_body_c.jpg',1),img(c.id+'_body_n.jpg'),an?null:img((c.vh||c.id)+'_head_c.jpg',1),an?null:img(c.id+'_head_n.jpg'),c.op?img((c.vh=='nour'?c.vh:c.id)+'_op.webp',1):null]);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(un64(d.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(un64(d.n,Int8Array),3,true));g.setAttribute('uv',new THREE.BufferAttribute(un64(d.u,Float32Array),2));g.setAttribute('skinIndex',new THREE.BufferAttribute(un64(d.si,Uint8Array),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(un64(d.sw,Uint8Array),4,true));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(un64(d.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(un64(d.n,Int8Array),3,true));g.setAttribute('uv',new THREE.BufferAttribute(un64(d.u,Float32Array),2));g.setAttribute('skinIndex',new THREE.BufferAttribute(un64(d.si,Uint8Array),4));{const w=un64(d.sw,Uint8Array);for(let i=0;i<w.length;i+=4){let m=i;for(let k=1;k<4;k++)if(w[i+k]>w[m])m=i+k;w[m]+=255-w[i]-w[i+1]-w[i+2]-w[i+3]}g.setAttribute('skinWeight',new THREE.BufferAttribute(w,4,true))}
  const I=un64(d.i,Uint16Array),by=[[],[],[]];for(const[s,n,m]of d.g)for(let k=s;k<s+n;k++)by[m].push(I[k]);g.setIndex(by.flat());let o=0;by.forEach((a,i)=>{if(a.length){g.addGroup(o,a.length,i);o+=a.length}});
- let lo=null;if(d.il){lo=g.clone();lo.clearGroups();lo.setIndex(new THREE.BufferAttribute(un64(d.il,Uint16Array),1));for(const[s,n,m]of d.gl)lo.addGroup(s,n,m)}const M=o=>{const m=new THREE.MeshStandardMaterial(o);m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.2);outgoingLight+=rm*(.10+diffuseColor.rgb*.55)*(.35+.65*saturate(normal.y+.35));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'rim';return m},mats=[M({map:bc,...(an?{bumpMap:bn,bumpScale:3}:{normalMap:bn}),roughness:.86,envMapIntensity:.95}),M({map:hc,normalMap:hn,roughness:.6,envMapIntensity:.9}),M({map:op,alphaTest:.3,side:2,roughness:.75})];
+ let lo=null;if(d.il){lo=g.clone();lo.clearGroups();lo.setIndex(new THREE.BufferAttribute(un64(d.il,Uint16Array),1));for(const[s,n,m]of d.gl)lo.addGroup(s,n,m)}const M=o=>{const m=new THREE.MeshStandardMaterial(o);m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.2);outgoingLight+=diffuseColor.rgb*vec3(.045,.016,.010);outgoingLight+=rm*(.10+diffuseColor.rgb*.55)*(.35+.65*saturate(normal.y+.35));\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'rim';return m},mats=[M({map:bc,...(an?{bumpMap:bn,bumpScale:3}:{normalMap:bn}),roughness:.86,envMapIntensity:.95}),M({map:hc,normalMap:hn,roughness:.6,envMapIntensity:.9}),M({map:op,alphaTest:.3,side:2,roughness:.75})];
  return{d,g,mats,lo}})().catch(e=>{delete RIG[key];throw e}))}
 const Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Q3=new THREE.Quaternion(),AX={x:new V3(1,0,0),y:new V3(0,1,0),z:new V3(0,0,1)};
+const SMILE=[['*MouthCorner',.0012,.0026,-.0006],['*Caninus',.0004,.0004,0],['*Upperlip',0,.0002,0],['*MouthBottom',.0008,.0012,0],['*Cheek',.0008,.0018,.0006],['*OuterEyebrow',0,.0012,0],['*EyeBlinkBottom',0,.0006,0]];
 function rigOf({d,g,mats}){
  const root=new THREE.Group(),body=new THREE.Group(),inn=new THREE.Group(),sc=new THREE.Group(),hold=new THREE.Group();root.add(body);body.add(inn);inn.add(sc);sc.scale.setScalar(.01);sc.add(hold);new THREE.Matrix4().fromArray(d.pm).decompose(hold.position,hold.quaternion,hold.scale);
  const bs=d.b.map(o=>{const b=new THREE.Bone();b.name=o.n;b.position.fromArray(o.t);b.quaternion.fromArray(o.q);b.scale.fromArray(o.s);b.userData.q=b.quaternion.clone();return b});d.b.forEach((o,i)=>(o.p<0?hold:bs[o.p]).add(bs[i]));
  const m=new THREE.SkinnedMesh(g,mats);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;sc.add(m);m.bind(new THREE.Skeleton(d.sk.map(i=>bs[i]),d.inv.map(e=>new THREE.Matrix4().fromArray(e))),new THREE.Matrix4().fromArray(d.bm));
- const B={};bs.forEach(b=>B[b.name]=b);const hip=bs[0].position.y;
+ const B={};bs.forEach(b=>B[b.name]=b);if(B.Bip01_LMouthCorner){root.updateMatrixWorld(true);const v=new V3();for(const[n,out,up,fw]of SMILE)for(const s of n[0]=='*'?['L','R']:['M']){const b=B['Bip01_'+(n[0]=='*'?s+n.slice(1):n)];if(!b)continue;v.setFromMatrixPosition(b.matrixWorld);v.x+=Math.sign(v.x)*out*(n[0]=='*'?1:0);v.y+=up;v.z+=fw;b.parent.worldToLocal(v);b.position.copy(v)}}const hip=bs[0].position.y;
  const R={root,body,inn,m,B,bs,hip,
   rest(){for(const b of bs)b.quaternion.copy(b.userData.q);bs[0].position.y=hip},
   clip(k,u){const c=ANIM[k],f=((u%1)+1)%1*(c.n-1),i=Math.floor(f),t=f-i;c.b.forEach((n,j)=>{const b=B[n];if(!b)return;const q=c.q[j];Q1.set(q[i*4],q[i*4+1],q[i*4+2],q[i*4+3]).normalize();const e=Math.min(i+1,c.n-1)*4;Q2.set(q[e],q[e+1],q[e+2],q[e+3]).normalize();b.quaternion.copy(Q1.slerp(Q2,t))});const y=lerp(c.pos[i][1],c.pos[Math.min(i+1,c.n-1)][1],t);bs[0].position.y=y*hip/(k.endsWith('f')?92.3:89.5)},

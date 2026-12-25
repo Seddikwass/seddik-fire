@@ -4,6 +4,8 @@ for d in('assets','src'):
   for f in os.listdir(A+d):shutil.copy(A+d+'/'+f,S+d+'/'+f)
 shutil.copy(A+'build.sh',S);shutil.copy(A+'site.py',S)
 for n in(512,192,180):subprocess.run(['convert',A+'ic.png','-resize',f'{n}x{n}',S+f'icon-{n}.png'],check=True)
+for f in os.listdir(S+'assets'):
+  if not os.path.exists(A+'assets/'+f):os.remove(S+'assets/'+f)
 H={f:hashlib.md5(open(S+'assets/'+f,'rb').read()).hexdigest()[:8] for f in sorted(os.listdir(S+'assets'))}
 a=open(S+'src/a.html').read()
 a=a.replace('https://cdn.jsdelivr.net/npm/three@0.170.0/build/','./lib/').replace('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/','./lib/jsm/')

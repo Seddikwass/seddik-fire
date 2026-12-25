@@ -42,6 +42,7 @@ function makeChar(c,data){
  J.setIdle=t=>{base();const w=t%13;if(w<2.75){go('wave');R.clip('wave',Math.min(.999,w/2.8))}else{go('idle');const k=c.f?'idlef':'idle';R.clip(k,(t/ANIM[k].d)%1)}R.mix(DT,.35)};
  J.setFly=t=>{go('fly');base();R.rest();for(const s of'LR'){const q=s=='L'?1:-1;P.rot(`Bip01_${s}_Thigh`,'x',-1.42);P.rot(`Bip01_${s}_Thigh`,'y',q*.72);P.rot(`Bip01_${s}_Calf`,'y',-q*(s=='L'?2.05:2.2));P.rot(`Bip01_${s}_UpperArm`,'z',-q*(.15+Math.sin(t*2.4+q)*.05));P.rot(`Bip01_${s}_UpperArm`,'x',-.55);P.rot(`Bip01_${s}_Forearm`,'x',-.5)}P.rot('Bip01_Spine','x',.06+Math.sin(t*2)*.03);inn.position.y=-.79;R.mix(DT,.25)};
  J.setFall=t=>{go('fall');base();R.rest();const q=Math.min(1,t*2.4);for(const s of'LR'){const d=s=='L'?1:-1;P.rot(`Bip01_${s}_Thigh`,'x',-.5*(1.3-q)-.25*(d>0?1:0));P.rot(`Bip01_${s}_Thigh`,'z',d*.22);P.rot(`Bip01_${s}_Calf`,'x',.55+.3*d);P.rot(`Bip01_${s}_UpperArm`,'z',d*(.45+.4*Math.sin(q*PI)));P.rot(`Bip01_${s}_UpperArm`,'x',-.7*(1-q));P.rot(`Bip01_${s}_Forearm`,'x',-.7)}P.rot('Bip01_Neck','x',.25*Math.cos(t*5)*(t<2?1:0));body.rotation.set(-q*q*1.5,0,0);body.position.set(0,lerp(0,.16,q)+Math.sin(q*PI)*.3,-.3*q);R.mix(DT,.1)};
+ J.setCheer=t=>{go('cheer',.3);base();R.clip('cheer',((t*.9+2)%ANIM.cheer.d)/ANIM.cheer.d);R.mix(DT,.3)};
  J.walk=(u,k)=>{R.clip(k,u)};
  return J}
 /* Bélier : vrai mouton + cornes */

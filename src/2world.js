@@ -35,7 +35,7 @@ function fSidi(b,w){const h=rnd(4.6,7.2),B1='#0d5fc9',two=h>5.8,W='#fdfdfa';b.bo
  if(Math.random()<.55)b.box('plaster',W,w*.5,.7,4,w*.1,h,-3).dome('plaster','#fff',w*.2,w*.1,h+.6,-3,1);else for(let i=0;i<5;i++)b.box('plaster',W,.4,.35,.25,-w*.4+i*w*.2,h+.5,-.13);
  if(Math.random()<.75){const s=pick([-1,1])*w*.44;b.cyl('bark','#8a7560',.03,.06,3.4,s,0,.18,6);for(let k=0;k<6;k++)b.leaves(k>1?1:[1,3],15,.62,s*(1-k*.12)+rnd(-.2,.2),.9+k*.72,.3,{sz:.5,s:.8})}
  pot(b,w*.42,.6);if(Math.random()<.5)pot(b,-w*.24+1.3,.55,3);roofs(b,w,h);for(let i=0;i<w/1.7;i++)if(Math.random()<.7)b.decal(0,rnd(.7,1.8),rnd(1,2.4),rnd(-w*.45,w*.45),h-1.3,.022);b.decal(1,w,1.5,0,.75,.021);if(Math.random()<.45)b.decal(6,rnd(.8,1.5),rnd(.7,1.2),rnd(-w*.4,w*.4),rnd(.7,h*.6),.024);if(Math.random()<.6)b.decal(8,2.4,2.4,rnd(-w*.35,w*.35),rnd(1.5,h-1),.023);if(Math.random()<.4)b.decal(5,.6,.8,rnd(-w*.45,w*.45),1.7,.026);if(Math.random()<.3)b.man(rnd(-w*.1,w*.4),1.2,rnd(-1,1));if(Math.random()<.35)clim(b,w*.02,h>5.8?3.6:3);b.shade(w,1.3,0,.012,.25)}
-let shopI=0;const SHOPS=['Pâtisserie','Café','Publinet','Librairie','Bambalouni','Fricassé','Chapatti','Hanout'];
+let shopI=0;const SHOPS=['Pâtisserie','Café','Publinet','Librairie','Bambalouni','Fricassé','Chapatti','Hanout','Mercerie','Boulangerie','Bijouterie','Harissa','Zitouna','Coiffeur'];
 function fTunis(b,w){const fl=pick([3,4,4]),h=3.6+fl*3,c=pick(['#f3e6cb','#f7efdf','#eed9b8','#f1e2d6']),sh=pick(['#2d6aa8','#3f7f6a','#5b7f9b','#7a4a34']);
  b.box('plaster',c,w,h,9,0,0,-4.5,{ao:.8,aoh:4});b.box('stone','#d8ccb4',w+.06,3.3,.12,0,0,.02);b.box('plaster','#fffaf0',w+.3,.3,.5,0,h-.3,.12).box('plaster','#fffaf0',w+.16,.16,.3,0,3.4,.1);
  for(let i=0;i<w/.55;i++)b.box('plaster','#fffaf0',.2,.22,.3,-w/2+.3+i*.55,h-.55,.15);
@@ -113,8 +113,14 @@ const Z=[
 function horloge(b){for(const s of[-1,1]){b.push(s*4.9,.2,-18,0);b.box('stone','#e8dcc4',1.1,.5,1.1,0,0,0).box('paint','#20353c',.5,5.2,.5,0,.5,0).box('chrome','#c9a24a',.75,.12,.75,0,5.7,0).box('paint','#20353c',.9,.9,.9,0,5.8,0).cyl('glow','#fff7e0',.36,.36,.94,0,6.25,-.47,20,{rx:PI/2}).cyl('chrome','#c9a24a',0,.5,.9,0,6.7,0,4,{ry:PI/4});b.pop()}}
 function minaret(b,x,z){b.box('stone','#e6cc98',4.4,17,4.4,x,0,z).box('stone','#f3dfb4',4.8,.4,4.8,x,17,z).box('stone','#e6cc98',2.2,3.6,2.2,x,17.4,z).cyl('paint','#1d7a55',.1,1.7,2,x,21,z,4,{ry:PI/4}).sph('chrome','#e8b840',.22,x,23.2,z);for(let t=0;t<3;t++)for(const q of[-1,1])b.box('glow','#ffb54a',.05,1.5,.6,x+2.23,8+t*3,z+q*.9,{i:1.6});for(let k=0;k<5;k++)b.box('zel','#fff',.06,1.2,.8,x+2.23,15.4,z-1.8+k*.9)}
 
+/* Mêmes villes, autre heure et autre météo */
+const vz=(g,o)=>Z.push({...Z[g],...o,geo:g});
+vz(0,{id:'marsa',name:'La Marsa',sky:['#38508f','#ef9a6a','#ffd9a0'],sun:'#ffad66',si:4.6,dir:[-.8,.36,.3],hemi:['#ffd2b0','#a8785a',1.1],fog:'#f6c79c',pic:'d',rot:.6,tint:'#ffd2ae',lum:1.12,ei:.75});
+vz(1,{id:'pluie',name:'Tunis sous la pluie',sg:'Tunis',sky:['#3b4654','#6f7c8a','#a9b3bc'],sun:'#c9d6e6',si:1.1,dir:[-.4,.9,.3],hemi:['#aebccb','#5a5f66',1.6],fog:'#98a4b0',hill:.1,pic:'b',rot:.3,tint:'#aebccd',lum:.62,ei:.85,wet:1});
+vz(2,{id:'kairouan',name:'Kairouan',night:0,sky:['#5b8fd0','#f3cfa0','#fff0d2'],sun:'#ffd49a',si:5,dir:[.75,.55,.35],hemi:['#dbe8f7','#c9a070',1.2],fog:'#f2dfc2',hill:.12,pic:'a',rot:.18,tint:'#fff0dd',lum:1.1,ei:.75});
+vz(5,{id:'douz',name:'Douz',night:1,sky:['#050a22','#15224f','#3d3a6e'],sun:'#a9bcff',si:3,dir:[.4,.85,.4],hemi:['#6f7fc4','#8a6a4a',1.2],fog:'#262b52',dune:1,hill:.2});
 /* Porte (bab) entre deux régions */
-function gateB(zi){const b=new B,n=Z[zi].name;const c=['#fdfdfa','#f3e6cb','#e9d3aa','#e6b273','#e3b57a','#e8b878'][zi],m=['plaster','stone','stone','stone','plaster','brick'][zi];
+function gateB(zi){const b=new B,n=Z[zi].sg||Z[zi].name;zi=Z[zi].geo??zi;const c=['#fdfdfa','#f3e6cb','#e9d3aa','#e6b273','#e3b57a','#e8b878'][zi],m=['plaster','stone','stone','stone','plaster','brick'][zi];
  b.add(archGeo(15,11,9,8.7,2.4,1),m,c,0,0,-1.2);for(const s of[-1,1]){b.box(m,c,2,11.4,3,s*7.4,0,0,{ao:.7});b.box('plaster','#fff',2.3,.35,3.3,s*7.4,11.4,0);zi%2?b.box(m,c,1.4,1,2,s*7.4,11.7,0):b.dome('plaster',zi==0?'#0d5fc9':'#fff',.95,s*7.4,11.7,0,1.1);b.box('zel','#fff',1.2,2.4,.06,s*7.4,7.6,1.53)}
  for(let i=0;i<9;i++)b.box(m,c,.7,.7,1.4,-5.4+i*1.35,11,0);b.sign(n,7.6,1.8,0,9.82,1.24);return b.tpl()}
 

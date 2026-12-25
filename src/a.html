@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>EJRI ! La course tunisienne</title>
-<meta name="claude:search" content="Jeu de course sans fin en 3D réaliste (endless runner, dans le genre de Subway Surfers) 100 % tunisien. Le joueur court sur trois voies, saute, glisse et évite métros légers, louages et taxis, poursuivi par un mouton, de Sidi Bou Saïd à Tozeur. Humains animés, ciels et textures photo. Dinars, bonus, missions, boutique de personnages. Tactile et clavier.">
+<meta name="claude:search" content="Jeu de course sans fin en 3D réaliste (endless runner, dans le genre de Subway Surfers) 100 % tunisien. Le joueur court sur trois voies, saute, glisse et évite métros légers, louages et taxis, poursuivi par un mouton, dans 100 étapes à trois étoiles ou en course libre, de Sidi Bou Saïd à Tozeur. Humains animés, ciels et textures photo. Dinars, bonus, missions, boutique de personnages. Tactile et clavier.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&display=swap" rel="stylesheet">
@@ -51,11 +51,12 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 </style>
 <section id="menu" class="scr" hidden>
  <div class="top"><h1 class="logo">EJRI !<small>La course 100 % tunisienne</small></h1>
-  <div style="display:grid;gap:8px;justify-items:end"><div class="pill"><i class="dt"></i><span id="mdt">0</span></div><div class="pill" id="mbest"></div>
+  <div style="display:grid;gap:8px;justify-items:end"><div class="pill"><i class="dt"></i><span id="mdt">0</span></div><div class="pill" id="mbest"></div><div class="pill" id="mstar"></div>
   <div class="col"><button class="ico" id="bq" aria-label="Qualité graphique"><b id="bqt" style="font-size:15px">Auto</b></button><button class="ico" data-mute aria-label="Son"></button></div></div></div>
  <div class="bot">
   <div class="pick"><button class="ico" id="prev" aria-label="Personnage précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><div class="nm"><b id="cn"></b><span id="cd"></span></div><button class="ico" id="next" aria-label="Personnage suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button></div>
-  <button class="btn go" id="play">Ejri !</button>
+  <button class="btn go" id="play">Étape 1</button>
+  <div class="row" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="btn w" id="bmap">100 étapes</button><button class="btn w" id="bfree">Course libre</button></div>
   <div class="row"><button class="btn" id="bmis">Missions</button><button class="btn" id="bshop">Boutique</button><button class="btn" id="bgift">Cadeau</button></div>
  </div>
 </section>
@@ -76,10 +77,28 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #har svg{width:44px;height:44px}#har b{position:absolute;right:-6px;top:-8px;background:#fff;color:var(--red);border-radius:10px;padding:3px 9px 0;font:400 19px/1.1 Lalezar}
 #tip{position:absolute;left:0;right:0;bottom:120px;text-align:center;color:#fff;font:400 26px/1.1 Lalezar;text-shadow:0 2px 0 #05244e,0 0 14px #05244e}
 </style>
+<style>
+#map{background:#e9f2fb;display:flex;flex-direction:column;z-index:7}
+#map header{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--blue);color:#fff}#map header h2{font-size:30px;flex:1;padding-top:5px}#map header b{font:400 22px/1 Lalezar;color:#ffd75e;padding-top:4px}
+#mapb{flex:1;min-height:0;grid-auto-rows:max-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:14px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));align-content:start}
+.ch{background:#fff;border-radius:22px;overflow:hidden;scroll-margin-top:14px}.ch.lk .hd{filter:grayscale(.9) brightness(.8)}
+.ch .hd{height:150px;background-size:cover;background-position:center 60%;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px}.ch h3{font:400 30px/1 Lalezar;margin:0}.ch .hd span{font-size:15px}.ch .hd b{font:400 21px/1 Lalezar;color:#ffd75e;white-space:nowrap}
+.gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding:14px}.ch p{margin:0;padding:0 16px 14px;font-size:15px}
+.nd{height:62px;border-radius:16px;background:var(--blue);color:#fff;font:400 25px/1 Lalezar;display:grid;align-content:center;justify-items:center;gap:2px;box-shadow:0 4px 0 var(--deep)}.nd.bs{background:var(--red);box-shadow:0 4px 0 #8f0716}.nd:disabled{background:#c9d6e4;box-shadow:none;color:#6b7f96;cursor:default}.nd.cur{outline:4px solid var(--sun);outline-offset:1px}
+.s3{display:block;white-space:nowrap}.s3 i{font:400 13px/1 system-ui,sans-serif;color:#ffffff59;margin:0 .5px}.s3 i.on{color:#ffd34d}.nd:disabled .s3{visibility:hidden}
+.bigs{text-align:center}.s3.xl i{font-size:62px;color:#d5e1ee}.s3.xl i.on{color:#f2ac00;animation:pop .5s backwards}.s3.xl i:nth-child(2){animation-delay:.18s}.s3.xl i:nth-child(3){animation-delay:.36s}@keyframes pop{from{transform:scale(0) rotate(-50deg);opacity:0}70%{transform:scale(1.25)}}.s3.xl i{display:inline-block}
+.gl{display:flex;gap:10px;align-items:center;padding:8px 0;font-weight:700;border-top:2px solid var(--sky)}.gl i{font:400 24px/1 system-ui;color:#c4d3e3}.gl.on i{color:#f2ac00}
+.kk{font-weight:800;color:var(--red);margin:0 0 2px!important}.pz{background:#fff2c9;border-radius:14px;padding:12px 14px}
+#prog,#obj{display:none}.stg #prog{display:block;position:absolute;left:14px;right:14px;top:8px;height:9px;border-radius:6px;background:#05244e88;overflow:hidden}#pgi{height:100%;width:0;background:var(--sun);border-radius:6px}
+.stg #bpause{margin-top:14px}.stg #lets{top:32px}.stg .hr{top:26px!important}.stg #toast{top:84px}.stg #obj{display:grid;gap:3px;font:700 15px/1.2 "Baloo Bhaijaan 2",sans-serif;margin-top:6px}#obj span{opacity:.85}#obj span.on{color:#ffd34d;opacity:1}
+@media(max-width:380px){.nd{height:56px;font-size:22px}}
+</style>
+<section id="map" class="scr" hidden><header><button class="ico" id="mapx" aria-label="Retour au menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><h2>100 étapes</h2><b id="mst"></b></header><div id="mapb"></div></section>
+
 <section id="hud" class="scr" hidden>
  <button class="ico" id="bpause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
  <div id="lets"></div>
- <div class="hr" style="position:absolute;right:14px;top:12px"><div class="d" id="sc">0</div><div class="d c"><i class="dt"></i><span id="co">0</span> <span id="mul">x1</span></div></div>
+ <div class="hr" style="position:absolute;right:14px;top:12px"><div class="d" id="sc">0</div><div class="d c"><i class="dt"></i><span id="co">0</span> <span id="mul">x1</span></div><div id="obj"></div></div><div id="prog"><div id="pgi"></div></div>
  <div id="toast" class="d" role="status"></div><div id="pows"></div><div id="tip"></div>
  <button id="har" aria-label="Turbo harissa"><svg viewBox="0 0 48 48"><path d="M30 13c8 3 9 14 2 22-6 7-16 9-24 7 8-3 11-8 12-15 1-8 4-13 10-14z" fill="#fff"/><path d="M29 13c1-5 4-8 9-9" stroke="#8fe06a" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b id="hn">3</b></button>
 </section>

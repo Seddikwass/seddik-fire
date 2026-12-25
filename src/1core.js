@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {Pass,FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 const $=i=>document.getElementById(i), PI=Math.PI, V3=THREE.Vector3;
@@ -59,10 +60,11 @@ const SIGNS=[['Pâtisserie','حلويات','#b3122a','#fff'],['Café','مقهى'
 ['LOUAGE','لواج','#fff','#e3172d'],['TAXI','تاكسي','#111','#ffd400'],['Tunis Marine','تونس البحرية','#111','#ffb000'],['Gabès','قابس','#e3172d','#fff'],
 ['Sidi Bou Saïd','سيدي بوسعيد','#0b5cc4','#fff'],['Avenue Bourguiba','شارع بورقيبة','#0b5cc4','#fff'],['Médina de Tunis','المدينة العربي','#0b5cc4','#fff'],['El Jem','الجم','#0b5cc4','#fff'],
 ['Oasis de Gabès','واحة قابس','#0b5cc4','#fff'],['Tozeur','توزر','#0b5cc4','#fff'],['Chapatti','شباطي','#e3172d','#ffe45c'],['Hanout','حانوت','#0e7a3b','#fff'],
-['T','','#ffc21a','#0a2347'],['O','','#ffc21a','#0a2347'],['U','','#ffc21a','#0a2347'],['N','','#ffc21a','#0a2347'],['E','','#ffc21a','#0a2347'],['S','','#ffc21a','#0a2347'],['1','','#e8a200','#fff2b8'],['','','#fff','#fff']];
+['T','','#ffc21a','#0a2347'],['O','','#ffc21a','#0a2347'],['U','','#ffc21a','#0a2347'],['N','','#ffc21a','#0a2347'],['E','','#ffc21a','#0a2347'],['S','','#ffc21a','#0a2347'],['1','','#e8a200','#fff2b8'],['','','#fff','#fff'],['La Marsa','المرسى','#0b5cc4','#fff'],['Tunis','تونس','#0b5cc4','#fff'],['Kairouan','القيروان','#0b5cc4','#fff'],['Douz','دوز','#0b5cc4','#fff'],
+['Arrivée','الوصول','#b3101f','#fff'],['Mercerie','خياط','#4a2a6a','#fff'],['Boulangerie','مخبزة','#c98a2b','#2a1405'],['Bijouterie','صائغ','#1b1b1b','#e8c766'],['Harissa','هريسة','#a30f1a','#ffe45c'],['Zitouna','زيت زيتونة','#4c5a1e','#f5efd6'],['Coiffeur','حلاق','#fff','#0b5cc4'],['Tabac','تبغ','#123c2b','#fff']];
 const SI=n=>Math.max(0,SIGNS.findIndex(s=>s[0]===n));
 function makeSigns(){
- const c=cv(2048,1024,(g)=>{SIGNS.forEach(([f,a,bg,fg],i)=>{const x=(i%4)*512,y=(i>>2)*128;g.save();g.beginPath();g.rect(x,y,512,128);g.clip();g.fillStyle=bg;g.fillRect(x,y,512,128);g.fillStyle=fg;g.textBaseline='middle';g.textAlign='center';
+ const c=cv(2048,2048,(g)=>{SIGNS.forEach(([f,a,bg,fg],i)=>{const x=(i%4)*512,y=(i>>2)*128;g.save();g.beginPath();g.rect(x,y,512,128);g.clip();g.fillStyle=bg;g.fillRect(x,y,512,128);g.fillStyle=fg;g.textBaseline='middle';g.textAlign='center';
   if(!a){g.font='118px Lalezar,sans-serif';g.fillText(f,x+256,y+72);g.restore();return}
   g.lineWidth=5;g.strokeStyle=fg;g.globalAlpha=.7;g.strokeRect(x+9,y+9,494,110);g.globalAlpha=1;
   let s=52;do{g.font=`${s}px Lalezar,sans-serif`;s-=2}while(g.measureText(f).width+g.measureText(a).width>430);
@@ -94,7 +96,7 @@ class B{
  tor(mat,col,R,r,x,y,z,o={}){return this.add(geo(`t${R},${r},${o.arc||0}`,()=>new THREE.TorusGeometry(R,r,8,22,o.arc||PI*2)),mat,col,x,y,z,o)}
  plane(mat,col,w,d,x,y,z,sz=1,o){return this.add(new THREE.PlaneGeometry(w,d,1,sz).rotateX(-PI/2),mat,col,x,y,z,o)}
  quad(mat,col,w,h,x,y,z,o){return this.add(new THREE.PlaneGeometry(w,h),mat,col,x,y,z,o)}
- sign(name,w,h,x,y,z,o){const i=typeof name==='number'?name:SI(name),g=new THREE.PlaneGeometry(w,h),U=g.attributes.uv;const u0=(i%4)/4,v1=1-(i>>2)/8,n=SIGNS[i][1]?0:.09;for(let k=0;k<4;k++)U.setXY(k,u0+(n+U.getX(k)*(1-2*n)+(0))*.25,v1-.125+U.getY(k)*.125);return this.add(g,'sign','#fff',x,y,z,o)}
+ sign(name,w,h,x,y,z,o){const i=typeof name==='number'?name:SI(name),g=new THREE.PlaneGeometry(w,h),U=g.attributes.uv;const u0=(i%4)/4,v1=1-(i>>2)/16,n=SIGNS[i][1]?0:.09;for(let k=0;k<4;k++)U.setXY(k,u0+(n+U.getX(k)*(1-2*n)+(0))*.25,v1-.0625+U.getY(k)*.0625);return this.add(g,'sign','#fff',x,y,z,o)}
  leaves(ty,n,r,x,y,z,o={}){const g0=geo('q',()=>new THREE.PlaneGeometry(1,1));for(let i=0;i<n;i++){const T=Array.isArray(ty)?pick(ty):ty,a=rnd(PI*2),b=Math.acos(rnd(-.75,1)),q=Math.cbrt(rnd(.3,1));const dx=Math.sin(b)*Math.cos(a),dy=Math.cos(b),dz=Math.sin(b)*Math.sin(a);const g=g0.clone();const s=rnd(.8,1.3)*(o.s||.62)*1.55*Math.max(r,.4);
    const U=g.attributes.uv;for(let k=0;k<4;k++)U.setXY(k,(T%2)*.5+U.getX(k)*.5,(T<2?.5:0)+U.getY(k)*.5);
    g.applyMatrix4(_m.compose(_p.set(0,0,0),_q.setFromEuler(_e.set(rnd(6),rnd(6),rnd(6))),_s.set(s,s,s)));const N=g.attributes.normal;for(let k=0;k<4;k++)N.setXYZ(k,dx,dy*.8+.35,dz);

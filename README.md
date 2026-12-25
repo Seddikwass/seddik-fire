@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V366 — Sable réel, supporters aux vrais tissus, rendu allégé
+
+- Sable et pistes : rides de vent, grains et creux d'ombre (Douz, Ksar Ghilane, Semmama).
+- Ciel du désert en plein jour : horizon blanc chaud au lieu du mauve.
+- Supporters : tissus aux teintes réelles, à la place des jaunes, verts et bleus vifs.
+- Allègement : ce qui est hors du champ n'est plus dessiné, tri du proche au lointain, détails fins jusqu'à 125 m sur téléphone.
+
 ## V365 — Carrosseries et vitrines réalistes
 
 - Peinture : reflet de la rue (ligne d'horizon qui défile, bitume sombre), vitres plus teintées, montants et plastiques vraiment noirs.

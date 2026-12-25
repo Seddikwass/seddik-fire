@@ -1751,7 +1751,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V365</span>
+    <span id="build-tag" aria-label="Version">V366</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2295,8 +2295,12 @@ void main(){
       n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.35);
       // V240 — rides de sable : ondulations régulières, déformées par le bruit, visibles de près sur le sable
       float sand = step(base.g*1.12, base.r)*step(0.5, n.y)*clamp(1.0 - dist/90.0, 0.0, 1.0);
-      if (sand > 0.0) { float ph = dot(W.xz, vec2(0.81,0.59))*2.6 + texture2D(uNoise, W.xz*0.045).r*7.0, rp = sin(ph);
-        n = normalize(n + vec3(0.81,0.0,0.59)*cos(ph)*0.22*sand); base *= 1.0 + rp*0.06*sand; } }
+      if (sand > 0.0) { float wn = texture2D(uNoise, W.xz*0.045).r, ph = dot(W.xz, vec2(0.81,0.59))*2.6 + wn*7.0, rp = sin(ph), nr3 = clamp(1.0 - dist/32.0, 0.0, 1.0);
+        n = normalize(n + vec3(0.81,0.0,0.59)*cos(ph)*0.3*sand);
+        float p2 = dot(W.xz, vec2(0.69,0.72))*13.0 + texture2D(uNoise, W.xz*0.012).r*16.0 + texture2D(uNoise, W.xz*0.06).g*2.2, r2 = 1.0 - abs(sin(p2*0.5));   // V366 — rides fines du vent, crêtes claires et creux sombres, grains qui brillent
+        base *= (1.0 + rp*0.08*sand)*(1.0 + (r2 - 0.42)*0.34*nr3); n = normalize(n + vec3(0.69,0.0,0.72)*cos(p2*0.5)*0.35*nr3);
+        float gn = fract(sin(dot(floor(W.xz*46.0), vec2(12.99,78.23)))*43758.5); base *= 1.0 + (gn - 0.5)*0.34*nr3*nr3; spec += step(0.985, gn)*0.25*nr3; }
+      }
     if (uDetail > 0.5 && base.r > base.g*3.0) {   // V363 — champ de fleurs : pétales par milliers sur l'herbe
       vec2 q = W.xz*4.2, id = floor(q), f = fract(q) - 0.5; float h = fract(sin(dot(id, vec2(12.9898,78.233)))*43758.5), h2 = fract(h*91.7), dn = texture2D(uNoise, W.xz*0.045).g, fw = smoothstep(18.0, 70.0, dist);
       f -= (vec2(h, h2) - 0.5)*0.5; float fl = step(length(f), 0.2 + 0.16*h2)*step(0.62 - dn*0.7, h); vec3 gr2 = vec3(0.05,0.085,0.025)*(0.7 + 0.7*dn);
@@ -2533,7 +2537,7 @@ void main(){
   }
   if (t > 0.0 && uNight < 0.5) c *= mix(vec3(1.0), vec3(0.8,0.88,1.06), smoothstep(0.1,0.75,t)*0.8);   // zénith plus profond
   c = mix(c, lin(uFogCol), smoothstep(0.12,0.0,t)*0.8);
-  if (uNight < 0.5) { float mv = min(c.r, c.b)*1.04 - c.g; if (mv > 0.0) c.g += mv*smoothstep(0.22, 0.42, uSunDir.y); }   // V362 — un ciel de jour n'est jamais mauve
+  if (uNight < 0.5) { float mv = min(c.r, c.b)*1.09 - c.g; if (mv > 0.0) c.g += mv*smoothstep(0.22, 0.42, uSunDir.y); }   // V362 — un ciel de jour n'est jamais mauve
   gl_FragColor = vec4(photo(outc(c, uExpo)),1.0);
 }`;
 
@@ -2919,6 +2923,12 @@ const R = {
       this.lastBuf = mesh.buf;
     }
     gl.drawArrays(gl.TRIANGLES, 0, mesh.n); this.stats.calls++; this.stats.tris += mesh.n / 3;
+  },
+  // V366 — vrai champ de vision : les blocs entièrement à gauche ou à droite de l'écran ne sont plus envoyés à la carte graphique
+  inView(mesh) {
+    const c = this.cam, f = c.fwd, h = Math.hypot(f[0], f[2]); if (h < 0.75 || !(c.fov > 0)) return true;
+    const dx = mesh.c[0] - c.eye[0], dz = mesh.c[2] - c.eye[2], fx = f[0] / h, fz = f[2] / h, a = Math.atan(Math.tan(c.fov * Math.PI / 360) * this.W / this.H / h) + 0.12; if (a > 1.45) return true;
+    return Math.abs(dx * fz - dz * fx) * Math.cos(a) - (dx * fx + dz * fz) * Math.sin(a) <= mesh.r;
   },
   visible(mesh, maxD) {
     const c = this.cam, e = c.eye, m = mesh.c;
@@ -5902,7 +5912,7 @@ const FONT = {
 /* ---------- constructeurs de décors ---------- */
 // V239 — niveaux de détail : les détails fins (palmes, feuillages, spectateurs) ne sont dessinés que de près ;
 // au loin, une version simplifiée les remplace. Gros gain de triangles sur téléphone.
-const MBKEY = new WeakMap(); let LODCH = null; const LOD_D = 170;
+const MBKEY = new WeakMap(); let LODCH = null; const LOD_D = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && matchMedia('(pointer: coarse)').matches ? 125 : 170;   // V366 — téléphone : détails fins jusqu'à 125 m
 function lodD(mb) { const k = LODCH && MBKEY.get(mb); return k && k[0] === 'r' ? LODCH('D' + k) : mb; }
 function lodF(mb) { const k = LODCH && MBKEY.get(mb); return k && k[0] === 'r' ? LODCH('F' + k) : null; }
 function addPalm(mb, x, y, z, h, r) {
@@ -6426,7 +6436,7 @@ function buildTrack(def, quality) {
     const crowdStep = theme === 'circuit' ? 30 : 56;   // V242 : foule allégée (chargement et mémoire), toujours présente à chaque tribune
     const crowdSides = [-1, 1];
     const skin = [[0.68,0.43,0.29],[0.82,0.61,0.43],[0.48,0.29,0.2],[0.9,0.72,0.55],[0.72,0.52,0.37],[0.34,0.22,0.16],[0.76,0.57,0.42]];
-    const shirts = [[0.78,0.12,0.1],[0.08,0.22,0.48],[0.9,0.82,0.65],[0.12,0.42,0.28],[0.88,0.48,0.08],[0.22,0.2,0.24],[0.04,0.55,0.62],[0.58,0.12,0.62],[0.92,0.76,0.12]];
+    const shirts = [[0.56,0.13,0.12],[0.13,0.2,0.34],[0.78,0.71,0.58],[0.24,0.34,0.27],[0.62,0.38,0.2],[0.22,0.2,0.24],[0.3,0.45,0.5],[0.4,0.24,0.36],[0.66,0.56,0.32]];
     const hair = [[0.09,0.055,0.035],[0.22,0.12,0.065],[0.38,0.22,0.1],[0.055,0.045,0.04],[0.62,0.42,0.2]];
     // V227 — un spectateur (fonction partagée par les tribunes et la foule du départ) ; un supporter sur deux agite un petit drapeau tunisien
     T.fanF = fan;
@@ -6499,7 +6509,7 @@ function buildTrack(def, quality) {
   // V227 — foule du départ : deux tribunes pleines de supporters et de drapeaux de part et d'autre de la ligne
   { const crowdStep = 22, crowdSides = [-1, 1]; void crowdSides;
     const skin = [[0.68,0.43,0.29],[0.82,0.61,0.43],[0.48,0.29,0.2],[0.9,0.72,0.55],[0.72,0.52,0.37],[0.34,0.22,0.16],[0.76,0.57,0.42]];
-    const shirts = [[0.86,0.06,0.08],[0.95,0.94,0.92],[0.08,0.22,0.48],[0.86,0.06,0.08],[0.12,0.42,0.28],[0.95,0.94,0.92],[0.92,0.76,0.12]];
+    const shirts = [[0.66,0.07,0.09],[0.82,0.8,0.76],[0.13,0.2,0.34],[0.62,0.08,0.1],[0.24,0.34,0.27],[0.8,0.79,0.76],[0.66,0.56,0.32]];
     const hair = [[0.09,0.055,0.035],[0.22,0.12,0.065],[0.38,0.22,0.1],[0.055,0.045,0.04],[0.62,0.42,0.2]];
     void crowdStep;
     for (const side of [-1, 1]) for (const i of [N - 9, 9]) { if ((theme === 'coast' || theme === 'port') && side === -T.inSide) continue;
@@ -10615,7 +10625,7 @@ function lookOfDriver(i, helmet) { const d = DRIVERS[i] || DRIVERS[0]; return { 
 function mxPeople(T) {
   if (T.people) return T.people; const ppl = []; const N = T.N || (T.px ? T.px.length : 0); if (!T.at) return (T.people = ppl);
   const crew = { suit: [0.82, 0.05, 0.08], pants: [0.08, 0.08, 0.1], skin: [0.72, 0.5, 0.36], hairC: [0.08, 0.05, 0.04], cap: [0.95, 0.95, 0.95], stripe: [0.95, 0.95, 0.95] };
-  const skins = [[0.68, 0.43, 0.29], [0.82, 0.61, 0.43], [0.48, 0.29, 0.2], [0.9, 0.72, 0.55]], shirts = [[0.86, 0.06, 0.08], [0.95, 0.94, 0.92], [0.08, 0.22, 0.48], [0.12, 0.42, 0.28], [0.92, 0.76, 0.12]];
+  const skins = [[0.68, 0.43, 0.29], [0.82, 0.61, 0.43], [0.48, 0.29, 0.2], [0.9, 0.72, 0.55]], shirts = [[0.6, 0.08, 0.1], [0.8, 0.78, 0.73], [0.14, 0.2, 0.32], [0.27, 0.33, 0.26], [0.62, 0.52, 0.36]];   // V366 — vêtements aux teintes réelles
   const coast = T.def && (T.def.theme === 'coast' || T.def.theme === 'port') && T.inSide;
   const place = (s, d, yawOff, look, kind, ph) => { if (coast && Math.sign(d) === -T.inSide) d = -d;   // V277 — jamais de supporters côté mer (ils se tenaient sur l'eau)
     const a = T.at(((s % T.L) + T.L) % T.L, {}), h = a.h, nx = a.rx, nz = a.rz;
@@ -10721,7 +10731,7 @@ function makeEnv(b, weather) {
     const wb = (c, k) => { const mx = Math.max(c[0], c[1], c[2]); const o = c.map(v => Math.max(v, mx * k + v * (1 - k) * 0.55)); o[1] = Math.max(o[1], (o[0] + o[2]) * 0.5 * 0.985); return o; };
     e.hor = wb(b.hor, 0.62); e.fog = wb(b.fog, 0.62); e.sunCol = wb(b.sunCol, 0.6); e.gnd = wb(b.gnd, 0.42);
     const hs = b.sunDir ? b.sunDir[1] : 0.5; if (!b.rain && hs > 0.32 && !(b.sky[0] > b.sky[2]) && b.fogDen < 0.005) {   // V362 — vrai ciel de jour : bleu profond au zénith, brume pâle à l'horizon (fini le ciel gris-mauve)
-      const k = Math.min(1, (hs - 0.32) / 0.12), mix3 = (c, q, u) => c.map((v, i) => v + (q[i] - v) * u); e.sky = mix3(b.sky, [0.13, 0.35, 0.72], 0.7 * k); e.hor = mix3(e.hor, [0.76, 0.84, 0.91], 0.55 * k); e.fog = mix3(e.fog, [0.74, 0.81, 0.87], 0.4 * k); if (b.clouds > 0.55 && b.clouds < 0.9) e.clouds = 0.5; }
+      const k = Math.min(1, (hs - 0.32) / 0.12), mix3 = (c, q, u) => c.map((v, i) => v + (q[i] - v) * u); e.sky = mix3(b.sky, [0.13, 0.35, 0.72], 0.7 * k); e.hor = mix3(e.hor, [0.76, 0.84, 0.91], 0.55 * k); e.fog = mix3(e.fog, [0.74, 0.81, 0.87], 0.4 * k); if (b.haze) { e.hor = mix3(e.hor, [0.9, 0.88, 0.82], 0.6 * k); e.fog = mix3(e.fog, [0.88, 0.83, 0.74], 0.5 * k); } if (b.clouds > 0.55 && b.clouds < 0.9) e.clouds = 0.5; }
     const g = b.grade; if (g) e.grade = GR(g.lift.map(v => v * 0.6), g.gain.map(v => 1 + (v - 1) * 0.45), g.con * 0.9);
   }
   e.shadows = !b.night && !b.rain;
@@ -10778,7 +10788,9 @@ function renderWorld(dtv) {
   R.begin(e, G.cam);
   R.setDyn(0);
   const rl = !!SAVE.settings.rline;
-  for (const m of T.meshes) if ((!m.rline || rl) && (m.always || R.visible(m, m.maxD ? Math.min(maxD, m.maxD) : maxD)) && !(m.minD && (m.sib ? R.visible(m.sib, m.minD) : R.visible(m, m.minD)))) R.draw(m);
+  { const VL = T.vl || (T.vl = []), e0 = G.cam.eye; VL.length = 0;
+    for (const m of T.meshes) if ((!m.rline || rl) && (m.always || (R.inView(m) && R.visible(m, m.maxD ? Math.min(maxD, m.maxD) : maxD))) && !(m.minD && (m.sib ? R.visible(m.sib, m.minD) : R.visible(m, m.minD)))) { m.vd = m.always ? 1e9 : Math.hypot(m.c[0] - e0[0], m.c[2] - e0[2]) - m.r; VL.push(m); }
+    VL.sort((a, b) => a.vd - b.vd); for (const m of VL) R.draw(m); }   // V366 — les façades proches cachent le lointain avant qu'il soit calculé
   if (G.skids) G.skids.draw();
   R.setDyn(1);
   try { drawPeople(T, G.cam.eye); } catch (e) { if (!drawPeople.err) { drawPeople.err = 1; console.error(e); } }
@@ -11119,7 +11131,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V365';
+const GAME_VERSION = 'V366';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -16265,7 +16277,7 @@ body.final-lap #h-lap{color:#ffd24a}
   try { setTimeout(() => fetch('models/fans.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.chars) F.d = d; }).catch(() => { }), 3000); } catch (e) { }
   const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
   // V345 — garde-robe : 5 tenues par personnage, écharpe rouge et blanche, chéchia ou casquette
-  const TINT = [null, [0.8, 0.07, 0.08], [0.93, 0.93, 0.9], [0.1, 0.3, 0.6], [0.12, 0.42, 0.3]], PANT = [null, [0.13, 0.17, 0.27], null, [0.16, 0.15, 0.14], [0.44, 0.37, 0.27]];
+  const TINT = [[0.46, 0.5, 0.52], [0.6, 0.07, 0.09], [0.8, 0.78, 0.72], [0.13, 0.22, 0.36], [0.2, 0.29, 0.23]], PANT = [[0.2, 0.24, 0.32], [0.12, 0.15, 0.22], [0.3, 0.27, 0.22], [0.14, 0.13, 0.13], [0.4, 0.34, 0.25]];   // V366 — tissus aux teintes réelles
   function dress(d, P, C, v, S0) {
     const n = d.n, o = new Uint8Array(C), t = TINT[v], pn = PANT[v];
     for (let i = 0; i < n; i++) { const k = i * 3, y = S0[k + 1], r = C[k], g = C[k + 1], b = C[k + 2], skin = r > 70 && r > g * 1.1 && g > b * 1.04 && r < g * 1.95 && r - b > 26 && !(r > 190 && g > 160 && b < 110); if (skin) continue;
@@ -16276,7 +16288,7 @@ body.final-lap #h-lap{color:#ffd24a}
     let hx = 0, hy = -1e9, hz = 0, hn = 0, nx = 0, ny = 0, nz = 0, nn = 0, top = 0; for (let i = 0; i < d.n; i++) top = Math.max(top, S0[i * 3 + 1]);
     for (let i = 0; i < d.n; i++) { const k = i * 3, y = S0[k + 1]; if (y > top - 130 && Math.abs(S0[k]) < 140) { hx += P[k]; hz += P[k + 2]; hy = Math.max(hy, P[k + 1]); hn++; } else if (y > top - 345 && y < top - 265 && Math.abs(S0[k]) < 110) { nx += P[k]; ny += P[k + 1]; nz += P[k + 2]; nn++; } }
     if (hn) { hx /= hn * 1000; hz /= hn * 1000; hy /= 1000; if (v === 1) { mb.cyl(hx, hy - 0.075, hz - 0.012, 0.104, 0.1, 14, [0.62, 0.05, 0.06], 0, 0.094); mb.box(hx - 0.06, hy - 0.03, hz - 0.11, 0.02, 0.08, 0.02, [0.06, 0.06, 0.07], 0); }   // chéchia et sa houppe
-      else if (v === 3) { mb.dome(hx, hy - 0.075, hz - 0.01, 0.112, 0.1, 0.122, 12, 4, [0.86, 0.1, 0.1], 0); mb.box(hx, hy - 0.075, hz + 0.135, 0.15, 0.012, 0.11, [0.86, 0.1, 0.1], 0); } }
+      else if (v === 3) { mb.dome(hx, hy - 0.075, hz - 0.01, 0.112, 0.1, 0.122, 12, 4, [0.5, 0.07, 0.08], 31); mb.box(hx, hy - 0.075, hz + 0.135, 0.15, 0.012, 0.11, [0.44, 0.06, 0.07], 31); } }
     if (nn && (v === 1 || v === 2 || v === 4)) { nx /= nn * 1000; ny /= nn * 1000; nz /= nn * 1000; const RD = [0.8, 0.05, 0.07], WT = [0.95, 0.94, 0.9];
       for (let a = 0; a < 14; a++) { const q0 = a / 14 * 6.2832, q1 = (a + 1) / 14 * 6.2832, P3 = (q, r, y) => [nx + Math.sin(q) * r * 1.12, ny + y, nz + Math.cos(q) * r], c = a % 2 ? RD : WT; mb.quad(P3(q0, 0.108, -0.045), P3(q1, 0.108, -0.045), P3(q1, 0.104, 0.035), P3(q0, 0.104, 0.035), c, 0); mb.quad(P3(q0, 0.104, 0.035), P3(q1, 0.104, 0.035), P3(q1, 0.07, 0.04), P3(q0, 0.07, 0.04), c, 0); }
       for (let k = 0; k < 6; k++) mb.box(nx + 0.06, ny - 0.1 - k * 0.055, nz + 0.125 + k * 0.004, 0.085, 0.055, 0.016, k % 2 ? RD : WT, 0); }
@@ -16290,7 +16302,7 @@ body.final-lap #h-lap{color:#ffd24a}
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const k of [a, b, c]) { N[k] += nx; N[k + 1] += ny; N[k + 2] += nz; } }
     const mb = new MB(), A = mb.a;
     for (let t = 0; t < I.length; t++) { const k = I[t] * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1;
-      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, C[k] / 255, C[k + 1] / 255, C[k + 2] / 255, 0, 0); }
+      A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, C[k] / 255, C[k + 1] / 255, C[k + 2] / 255, 31, 0); }
     if (pose === 'wave' && (v === 2 || v === 4)) { const hx = P[hm * 3] / 1000, hy = P[hm * 3 + 1] / 1000, hz = P[hm * 3 + 2] / 1000; mb.box(hx, hy - 0.03, hz + 0.02, 0.085, 0.17, 0.012, [0.05, 0.05, 0.06], 0); mb.box(hx, hy - 0.02, hz + 0.0125, 0.074, 0.15, 0.003, [0.45, 0.7, 0.95], 15); mb.box(hx + 0.022, hy + 0.105, hz + 0.0275, 0.018, 0.018, 0.004, [1, 1, 0.95], 15); }   // V351 — téléphone levé pour filmer
     extras(mb, d, P, S0, v); F.hand[key] = [P[hm * 3] / 1000, P[hm * 3 + 1] / 1000, P[hm * 3 + 2] / 1000];
     return (F.m[key] = R.upload(mb));

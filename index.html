@@ -1751,7 +1751,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V363</span>
+    <span id="build-tag" aria-label="Version">V364</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -6295,6 +6295,7 @@ function buildTrack(def, quality) {
         const swc = jit((i >> 1) % 2 ? [0.46, 0.44, 0.4] : [0.42, 0.4, 0.37], r, 0.03), cc = (i >> 1) % 2 ? [0.8, 0.1, 0.08] : [0.9, 0.9, 0.88];   // bordure peinte rouge / blanc
         mb.quad(pos(i, side * W, 0), pos(j, side * W, 0), pos(j, side * W, 0.18), pos(i, side * W, 0.18), cc, 28);
         mb.quad(pos(i, side * W, 0.18), pos(j, side * W, 0.18), pos(j, side * (W + 4), 0.18), pos(i, side * (W + 4), 0.18), swc, 19);
+        if (R.detail && theme === 'city') mb.quad(pos(i, side * (W + 4), 0.176), pos(j, side * (W + 4), 0.176), pos(j, side * (W + 6.6), 0.176), pos(i, side * (W + 6.6), 0.176), V3.sc(swc, 0.88), 19);   // V364 — trottoir jusqu'au pied des immeubles
         mb.quad(pos(i, side * (W + 4), 0.18), pos(j, side * (W + 4), 0.18), pos(j, side * (W + 4), 0.06), pos(i, side * (W + 4), 0.06), cc, 28);
       } else {
         const curb = !piste && Math.abs(kk[i]) > 0.007;
@@ -7143,6 +7144,8 @@ function buildTrack(def, quality) {
     const pal = TP ? TP.walls : [[0.24, 0.23, 0.22], [0.3, 0.28, 0.26], [0.19, 0.21, 0.25], [0.34, 0.31, 0.27], [0.42, 0.37, 0.31], [0.16, 0.17, 0.2]];
     const c = jit(pal[Math.floor(r() * pal.length)], r, TP ? 0.045 : 0.08);
     if (TP) h = Math.min(h, TP.maxH || 26);
+    const hB = (k) => { const v = Math.sin(k * 12.9898 + x * 0.173 + z * 0.291) * 43758.5453; return v - Math.floor(v); };   // V364 — chaque immeuble a sa teinte d'enduit (tirage déterministe)
+    if (TP && R.detail && theme === 'city') { const t = [[1, 1, 1], [1, 0.95, 0.84], [1, 0.9, 0.82], [0.9, 0.95, 1], [1, 0.97, 0.9], [0.88, 0.86, 0.82], [0.98, 0.88, 0.7]][Math.floor(hB(1) * 7)]; for (let e = 0; e < 3; e++) c[e] *= t[e]; }
     if (def.futur && R.detail) {   // V359 — tour de verre du futur : bandeaux lumineux, arêtes de néon, enseigne holographique
       const NE = [[0.05, 0.85, 1], [1, 0.08, 0.6], [0.55, 0.2, 1], [0.1, 1, 0.55]], q = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453), f = q - Math.floor(q), n1 = NE[Math.floor(f * 4)], n2 = NE[Math.floor(f * 16) % 4], D = [0.035, 0.045, 0.075], hh = (k) => { const v = Math.sin(k * 12.9898 + x * 0.137 + z * 0.311) * 43758.5453; return v - Math.floor(v); };
       mb.box(x, y0, z, wLat, h, dAl, D, 18, yaw); for (let y = 4.6, k = 0; y < h - 1; y += 3.1, k++) { if (hh(k) < 0.22) continue; mb.box(x, y0 + y, z, wLat + 0.05, 1.25, dAl + 0.05, hh(k + 9) < 0.16 ? V3.sc(n2, 0.55) : V3.sc([0.34, 0.36, 0.4], 0.35 + 0.75 * hh(k + 3)), hh(k + 5) < 0.6 ? 15 : 30, yaw); for (let b = -dAl / 2 + 1.2; b < dAl / 2; b += 1.9) { const w = P((front || 1) * (wLat / 2 + 0.035), y, b); mb.box(w[0], w[1], w[2], 0.05, 1.25, 0.09, D, 0, yaw); } }
@@ -7166,7 +7169,7 @@ function buildTrack(def, quality) {
     let tnDoor = false;
     if (TP) {
       // façade tunisienne : fenêtres à volets ouverts de la couleur de la ville, moucharabiehs, corniche de terrasse, coupoles
-      const sh = TP.shut[Math.floor(r() * TP.shut.length)], GL = [0.07, 0.09, 0.11], nfl = Math.floor((h - 1.2) / 3.3);
+      let sh = TP.shut[Math.floor(r() * TP.shut.length)]; if (theme === 'city' && R.detail && hB(2) < 0.45) sh = [[0.16, 0.34, 0.25], [0.36, 0.22, 0.13], [0.4, 0.5, 0.56], [0.72, 0.68, 0.6]][Math.floor(hB(3) * 4)]; const GL = [0.07, 0.09, 0.11], nfl = Math.floor((h - 1.2) / 3.3);
       // V246 — style tunisien : fenêtres cintrées à grilles bleues bombées, porte cloutée en arc, encadrement en pierre, bougainvilliers
       const FQ = (isX, sg, du, dy, dd) => isX ? P(sg * (hx + dd), dy, du) : P(du, dy, sg * (hz + dd));
       const arch = (isX, sg, u, yb, rad, dd, col, m = 0) => { const S = 8; for (let k = 0; k < S; k++) { const a0 = k / S * Math.PI, a1 = (k + 1) / S * Math.PI;
@@ -7179,6 +7182,11 @@ function buildTrack(def, quality) {
           const u = -along / 2 + 1.6 + k * 3.2 + (along - 2 - nc * 3.2) / 2 + 1.6 - 1.6, yy = fy * 3.3 + 1.0;
           const Q = (du, dd) => isX ? P(sg * (hx + dd), yy, u + du) : P(u + du, yy, sg * (hz + dd));
           mb.quad(FQ(isX, sg, u - 0.5, yy, 0.062), FQ(isX, sg, u + 0.5, yy, 0.062), FQ(isX, sg, u + 0.5, yy + 1.6, 0.062), FQ(isX, sg, u - 0.5, yy + 1.6, 0.062), GL, 30);   // V327 — vitre : un seul quadrilatère (au lieu d'une boîte de 5 faces)   // V297/V308 — vitre qui reflète le ciel (modérément)
+          if (R.detail && !(IS_TOUCH && fy > (heavy ? 3 : 2))) {   // V364 — vraie fenêtre : ombre du linteau et du tableau, dormant, croisillons, appui saillant
+            const wm = lodD(mb), qd = (a, b, y0q, y1q, dd, col, m = 0) => wm.quad(FQ(isX, sg, u + a, yy + y0q, dd), FQ(isX, sg, u + b, yy + y0q, dd), FQ(isX, sg, u + b, yy + y1q, dd), FQ(isX, sg, u + a, yy + y1q, dd), col, m), FC = hB(4) < 0.6 ? [0.86, 0.85, 0.81] : V3.sc(sh, 0.8);
+            const lt = IS_TOUCH && !heavy; qd(-0.5, 0.5, 1.4, 1.6, 0.066, [0.025, 0.028, 0.032]); if (!lt) qd(-0.5, -0.4, 0, 1.42, 0.066, [0.03, 0.033, 0.038]);
+            for (const [a, b] of lt ? [[-0.035, 0.035]] : [[-0.5, -0.45], [0.45, 0.5], [-0.028, 0.028]]) qd(a, b, 0, 1.6, 0.072, FC); for (const [a, b] of lt || IS_TOUCH ? [[1.05, 1.1]] : [[0, 0.055], [1.545, 1.6], [1.06, 1.1]]) qd(-0.5, 0.5, a, b, 0.072, FC);
+            if (!heavy) { const lc2 = V3.sc(c, 1.1); qd(-0.62, 0.62, -0.13, 0, 0.09, lc2, 18); if (!lt) qd(-0.6, 0.6, -0.2, -0.13, 0.064, V3.sc(c, 0.55), 18); if (!lt) for (const e of [-1, 1]) qd(e > 0 ? 0.5 : -0.62, e > 0 ? 0.62 : -0.5, 0, 1.6, 0.068, lc2, 18); qd(-0.62, 0.62, 1.6, 1.74, 0.068, lc2, 18); } }
           if (R.detail && heavy) { arch(isX, sg, u, yy + 1.6, 0.5, 0.06, GL); arch(isX, sg, u, yy + 1.6, 0.62, 0.035, V3.sc(c, 0.86), 18);
             if ((fy === 0 || r() < 0.35) && !(TP.mouch && fy > 0 && r() < TP.mouch)) {   // grille bombée (kafess)
               for (let b = -2; b <= 2; b++) bar(mb, FQ(isX, sg, u + b * 0.2, yy - 0.05, 0.08), FQ(isX, sg, u + b * 0.2, yy + 1.65, 0.08 + (2 - Math.abs(b)) * 0.06), 0.018, sh, 4, 0.018, 4);
@@ -7196,6 +7204,11 @@ function buildTrack(def, quality) {
               for (let c2 = 0; c2 < 4; c2++) { if (hh(10 + c2) < 0.25) continue; const cu = u - 0.6 + c2 * 0.4, w2 = 0.15 + hh(20 + c2) * 0.05, l2 = 0.5 + hh(30 + c2) * 0.4, cc = CL[Math.floor(hh(40 + c2) * CL.length)];
                 mb.quad(FQ(isX, sg, cu - w2, y2, 0.45), FQ(isX, sg, cu + w2, y2, 0.45), FQ(isX, sg, cu + w2, y2 - l2, 0.47), FQ(isX, sg, cu - w2, y2 - l2, 0.47), cc, 24);
                 { const A2 = mb.a, yb = FQ(isX, sg, cu, y2 - l2 * 0.5, 0)[1]; for (let o = A2.length - 6 * STRIDE; o < A2.length; o += STRIDE) A2[o + 10] = A2[o + 1] < yb ? 0.9 : 0.15; } }   // V336 — le linge flotte au vent
+            } else if (hh(7) < (IS_TOUCH ? (fy > 3 ? 0 : 0.24) : 0.34) && u - 1.05 > -along / 2 && u + 1.05 < along / 2) {   // V364 — balcon : dalle, garde-corps en fer forgé, pots de fleurs
+              const wm = lodD(mb), IR = hB(5) < 0.5 ? [0.05, 0.055, 0.06] : V3.sc(sh, 0.75), sl = FQ(isX, sg, u, yy - 0.17, 0.42); mb.box(sl[0], sl[1], sl[2], isX ? 0.84 : 2.1, 0.13, isX ? 2.1 : 0.84, V3.sc(c, 0.95), 18, yaw, 1, 1, null, false);
+              for (const y3 of [0.02, 0.86]) { bar(wm, FQ(isX, sg, u - 1.02, yy + y3, 0.8), FQ(isX, sg, u + 1.02, yy + y3, 0.8), 0.022, IR, 4, 0.022, 4); for (const e of [-1, 1]) bar(wm, FQ(isX, sg, u + e * 1.02, yy + y3, 0.06), FQ(isX, sg, u + e * 1.02, yy + y3, 0.8), 0.022, IR, 4, 0.022, 4); }
+              const nb = IS_TOUCH ? 8 : 12; for (let b = 0; b <= nb; b++) bar(wm, FQ(isX, sg, u - 1.02 + b * 2.04 / nb, yy, 0.8), FQ(isX, sg, u - 1.02 + b * 2.04 / nb, yy + 0.86, 0.8 + (b % 2 ? 0.05 : 0)), 0.009, IR, 4, 0.009, 3);
+              if (hh(8) < 0.6) for (const e of [-0.7, 0.62]) { const g = FQ(isX, sg, u + e, yy - 0.03, 0.62); wm.cyl(g[0], g[1], g[2], 0.1, 0.22, 8, [0.62, 0.32, 0.19], 0, 0.14); leafTuft(wm, g[0], g[1] + 0.38, g[2], 0.24, 0.24, hh(9 + e) < 0.5 ? [0.85, 0.12, 0.14] : [0.26, 0.42, 0.15], IS_TOUCH ? 8 : 14, k + fy * 3 + e, 0.1); }
             } else if (hh(5) < 0.05) {   // parabole accrochée au garde-corps
               const sp = FQ(isX, sg, u + 0.7, yy + 0.2, 0.35); sphere(mb, sp[0], sp[1], sp[2], 0.32, [0.86, 0.86, 0.87], 4, -Math.PI / 2, Math.PI / 2, 8, 1, 0.35, 4);
             }
@@ -7305,7 +7318,7 @@ function buildTrack(def, quality) {
       if (h > 18) {
         mb.box(x, y0 + h - 0.42, z, wLat + 0.42, 0.48, dAl + 0.42, edge, 18, yaw);
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-          const p = P(sx * (hx - 0.28), h * 0.52, sz * (hz - 0.28));
+          const p = P(sx * (hx - 0.28), h * 0.05, sz * (hz - 0.28));   // V364 — le pilier d'angle ne dépasse plus du toit
           mb.box(p[0], p[1], p[2], 0.22, h * 0.88, 0.22, trim, 18, yaw);
         }
       }
@@ -11091,7 +11104,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V363';
+const GAME_VERSION = 'V364';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -16348,17 +16361,19 @@ body.final-lap #h-lap{color:#ffd24a}
   try { fetch('models/fans_lod.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.chars) window.FAN_LOD = d; }).catch(() => { }); } catch (e) { }
   const TPL = new Map();
   const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-  function tpl(ci, pose, shirt, lo) {
-    const key = (lo ? 'l' : '') + ci + pose + (shirt ? shirt.join() : ''); let t = TPL.get(key); if (t) return t;
+  // V364 — garde-robe : chaque triangle appartient à une pièce (chaussure, pantalon, haut, manche, peau, cheveux), donc des vêtements nets au lieu de couleurs fondues
+  const HAUT = [[0.8, 0.05, 0.07], [0.93, 0.92, 0.88], [0.1, 0.2, 0.42], [0.13, 0.13, 0.14], [0.2, 0.36, 0.26], [0.84, 0.62, 0.2], [0.5, 0.62, 0.74], [0.42, 0.12, 0.16], [0.62, 0.56, 0.46], [0.78, 0.78, 0.76]], BAS = [[0.1, 0.15, 0.27], [0.16, 0.22, 0.36], [0.08, 0.08, 0.09], [0.45, 0.37, 0.26], [0.28, 0.29, 0.3], [0.3, 0.24, 0.17]], PEAU = [[0.7, 0.47, 0.34], [0.6, 0.38, 0.26], [0.78, 0.56, 0.42], [0.46, 0.28, 0.19], [0.66, 0.44, 0.31]], CHEV = [[0.035, 0.026, 0.02], [0.06, 0.04, 0.028], [0.13, 0.08, 0.05], [0.03, 0.03, 0.032]], CHAU = [[0.85, 0.85, 0.83], [0.06, 0.06, 0.065], [0.3, 0.2, 0.13]];
+  function tpl(ci, pose, shirt, lo, v = 0) {
+    const key = (lo ? 'l' : '') + ci + pose + v + (shirt ? shirt.join() : ''); let t = TPL.get(key); if (t) return t;
     const d = (lo ? window.FAN_LOD.lo : window.FAN_LOD.chars)[ci], P = new Int16Array(b64(d.poses[pose])), I = new Uint16Array(b64(d.idx)), C = new Uint8Array(b64(d.col)), n = d.n;
-    const out = new Float32Array(I.length * 9);   // x y z nx ny nz r g b (normales plates : facettes nettes)
-    for (let t3 = 0; t3 < I.length; t3 += 3) {
-      const a = I[t3] * 3, b = I[t3 + 1] * 3, c = I[t3 + 2] * 3;
-      const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
-      for (let k = 0; k < 3; k++) { const v = I[t3 + k] * 3, o = (t3 + k) * 9; let r = C[v] / 255, g = C[v + 1] / 255, bb = C[v + 2] / 255;
-        if (shirt && P[v + 1] > 1010 && P[v + 1] < 1450 && Math.abs(P[v]) < 230 && Math.abs(r - g) < 0.12 && Math.abs(g - bb) < 0.12) { const f = 0.75 + (r + g + bb) * 0.35; r = shirt[0] * f; g = shirt[1] * f; bb = shirt[2] * f; }
-        out[o] = P[v] / 1000; out[o + 1] = P[v + 1] / 1000; out[o + 2] = P[v + 2] / 1000; out[o + 3] = nx; out[o + 4] = ny; out[o + 5] = nz; out[o + 6] = Math.min(1, r); out[o + 7] = Math.min(1, g); out[o + 8] = Math.min(1, bb); } }
+    const out = new Float32Array(I.length * 9), NR = new Float32Array(n * 3), P0 = new Int16Array(b64(d.poses.stand)), hq = q => H(v * 7.3 + ci * 3.1 + q); let top = 0; for (let k = 0; k < n; k++) top = Math.max(top, P0[k * 3 + 1]);
+    for (let t3 = 0; t3 < I.length; t3 += 3) { const a = I[t3] * 3, b = I[t3 + 1] * 3, c = I[t3 + 2] * 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const q of [a, b, c]) { NR[q] += nx; NR[q + 1] += ny; NR[q + 2] += nz; } }
+    const hau = shirt || HAUT[Math.floor(hq(1) * HAUT.length)], bas = BAS[Math.floor(hq(2) * BAS.length)], sk = PEAU[Math.floor(hq(3) * PEAU.length)], ch = CHEV[Math.floor(hq(4) * CHEV.length)], cu = CHAU[Math.floor(hq(5) * CHAU.length)], chechia = hq(6) < 0.12, court = ci < 2 && hq(7) < 0.5, long = hq(8) < 0.4;
+    for (let t3 = 0; t3 < I.length; t3 += 3) { let X = 0, Y = 0, Z = 0; for (let k = 0; k < 3; k++) { const q = I[t3 + k] * 3; X += P0[q] / 3000; Y += P0[q + 1] / 3 / top; Z += P0[q + 2] / 3000; } X = Math.abs(X);
+      const q0 = I[t3] * 3, q1 = I[t3 + 1] * 3, q2 = I[t3 + 2] * 3, av = (P0[q1] - P0[q0]) * (P0[q2 + 1] - P0[q0 + 1]) - (P0[q1 + 1] - P0[q0 + 1]) * (P0[q2] - P0[q0]), face = Z > 0.035 || (av > 1200 && Z > -0.02);   // visage : tourné vers l'avant
+      let c; if (Y > (face ? 0.955 : 0.915)) c = chechia ? [0.55, 0.03, 0.04] : ch; else if (Y > 0.845) c = face ? sk : ch; else if (Y > 0.815) c = sk; else if (Y < 0.05) c = cu; else if (X > 0.2 && Y > 0.4) c = Y > 0.66 || (long && Y > 0.5) ? hau : sk; else if (Y > 0.53) c = hau; else if (court && Y < 0.3) c = sk; else c = bas;
+      const f = Y > 0.525 && Y < 0.55 && X < 0.2 ? 0.45 : 0.94 + 0.12 * H(t3 * 0.37 + v);   // ceinture, puis légers plis
+      for (let k = 0; k < 3; k++) { const q = I[t3 + k] * 3, o = (t3 + k) * 9, l = Math.hypot(NR[q], NR[q + 1], NR[q + 2]) || 1; out[o] = P[q] / 1000; out[o + 1] = P[q + 1] / 1000; out[o + 2] = P[q + 2] / 1000; out[o + 3] = NR[q] / l; out[o + 4] = NR[q + 1] / l; out[o + 5] = NR[q + 2] / l; out[o + 6] = c[0] * f; out[o + 7] = c[1] * f; out[o + 8] = c[2] * f; } }
     TPL.set(key, out); return out;
   }
   const H = (k) => { const v = Math.sin(k * 78.233 + 1.7) * 43758.5453; return v - Math.floor(v); };
@@ -16367,8 +16382,8 @@ body.final-lap #h-lap{color:#ffd24a}
     const D = window.FAN_LOD; if (!D || (window.SAVE && SAVE.settings && SAVE.settings.pjModel === false)) return null;
     const nc = D.chars.length, ci = Math.floor(H(k) * nc) % nc, h2 = H(k + 0.37);
     const pose = up ? (h2 < 0.75 ? 'wave' : 'cheer') : (h2 < 0.55 ? 'stand' : 'clap');
-    const recol = ci === 0 && shirt && H(k + 0.71) < 0.7 ? shirt : null;   // le t-shirt sombre de Remy prend la couleur du supporter
-    const T = tpl(ci, pose, recol, lo && D.lo), sc = 0.93 + H(k + 0.13) * 0.1, l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
+    const recol = shirt && H(k + 0.71) < 0.45 ? shirt : null;   // le t-shirt sombre de Remy prend la couleur du supporter
+    const T = tpl(ci, pose, recol, lo && D.lo, Math.floor(H(k + 0.53) * (IS_TOUCH ? 7 : 12))), sc = 0.93 + H(k + 0.13) * 0.1, l = Math.hypot(fx, fz) || 1; fx /= l; fz /= l;
     const Xx = fz, Xz = -fx, A = mb.a;   // axe local X = haut × avant
     for (let o = 0; o < T.length; o += 9) {
       const lx = T[o] * sc, ly = T[o + 1] * sc, lz = T[o + 2] * sc;

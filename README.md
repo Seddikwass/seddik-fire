@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V364 — Immeubles et public réalistes
+
+- Façades : une teinte d'enduit par immeuble en ville, volets variés, vraies fenêtres (dormant, croisillons, ombre du linteau, appui), balcons en fer forgé fleuris, trottoir jusqu'au pied des murs.
+- Correctif : les piliers d'angle des immeubles hauts dépassaient du toit d'environ 40 %.
+- Public (`mixFan`) : normales lissées, vêtements nets par pièce, 12 tenues (7 sur téléphone), teints et cheveux variés, chéchias.
+- Téléphone : détails de fenêtre limités aux étages visibles depuis la route.
+
 ## V363 — Arbres, public et champs réalistes
 
 - Public : hors stade, les rangs de supporters flottaient au-dessus du sol ou traversaient les façades. En ville ils sont sur le trottoir, ailleurs sur un gradin de bois posé au sol ; gradins des circuits orientés le long de la piste.

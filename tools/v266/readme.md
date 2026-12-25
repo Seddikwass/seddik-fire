@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v3.97 — Kerkouane engloutie, explosions volumétriques
+- **Carte Prestige** *Kerkouane engloutie* (`carte_kerkouane`, 16 au total) : cité punique du Cap Bon sous la tempête, sols rouges, baignoires de pierre, signe de Tanit, tenue *Marin de Kerkouane*, Zodiac à roues et moto des mers.
+- **Événement** : une vague géante balaie la carte ; on est à l'abri sur les toits, à moitié protégé à l'intérieur.
+- **Explosions** calculées en volume (2 × 30 images), fumées, poussières et fumigènes refaits, cratères, impacts de balles selon la matière (pierre, bois, métal, terre). Sources dans `tools/fx`.
+
 ## v3.96 — Toits accessibles, véhicules et soldats réalistes
 - **Toits** : échelles contre les murs sud, bouton « Monter sur le toit » (touche U) ; tir par-dessus les murs, dégâts reçus réduits de 28 %, butin sur un toit sur trois, saut avec roulade.
 - **Véhicules refaits** (28 pièces) : panneaux, chromes, reflets du ciel, poussière, rouille, éraflures, capots remplacés, galeries chargées.

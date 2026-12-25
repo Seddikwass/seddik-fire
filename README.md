@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V368 — De vraies personnes partout
+
+- Familles, pick-up de supporters, tribune « Yalla Joud », méharistes, équipe du stand : personnages réels au lieu de corps en blocs.
+- Clients assis aux terrasses de café.
+- Grande tribune du circuit : spectateurs assis au lieu de carrés de couleur.
+- Gradins : silhouettes refaites (modèles allégés sur 4 poses, mains et vêtements nets).
+
 ## V367 — Supporters humains, citadine aux vraies proportions, port plus lisible
 
 - Bord de piste : les mannequins articulés sont remplacés par les personnages réels (visage, cheveux, cols, ourlets, mains).

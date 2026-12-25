@@ -1751,7 +1751,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V364</span>
+    <span id="build-tag" aria-label="Version">V365</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2402,6 +2402,7 @@ void main(){
   if (uDyn > 0.5 && (mi == 0 || mi == 1 || mi == 4 || mi == 23)) {
     float nz = uDetail > 0.5 ? texture2D(uNoise, W.xz*1.9 + vec2(W.y*1.4, W.y*0.7)).g : 0.5;
     if (mi == 0 && uDetail > 0.5 && dist < 25.0) base *= 0.93 + 0.14*texture2D(uNoise, W.xz*11.0 + vec2(W.y*9.0)).r;   // grain du tissu, plastiques mats
+    if (mi == 0 && base.g < 0.004) spec *= 0.12;   // V365 — plastiques noirs vraiment noirs au soleil
     if (uDirt > 0.0) {   // V240 — poussière et boue : dense au ras du sol, en traînées irrégulières vers le haut
       float h = vW.y - uDirtY, d = uDirt*(1.0 - smoothstep(0.08, 0.55 + nz*0.55, h))*(0.55 + 0.9*nz);
       d = clamp(d, 0.0, 0.92); base = mix(base, lin(uDirtCol)*(0.8 + 0.4*nz), d*0.8); coat *= 1.0 - d; spec *= 1.0 - d*0.85; refl *= 1.0 - d; shin = mix(shin, 8.0, d);
@@ -2451,7 +2452,7 @@ void main(){
       // vitre teintée : sombre de face, reflet du ciel en incidence rasante (Fresnel)
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
       col = col*0.45 + env(r)*(0.03+0.85*fr)*mix(1.0,0.65,uNight)*mix(1.0,0.4,uStudio);
-      ga = 0.36 + 0.6*fr; // opacité de la vitre : on devine le pilote de face, reflet du ciel en biais
+      ga = 0.46 + 0.52*fr; // opacité de la vitre : on devine le pilote de face, reflet du ciel en biais
     } else if (coat > 0.0) {
       // peinture vernie : teinte plus dense de face (effet « flop »), paillettes métalliques, vernis net
       vec3 r = reflect(-v,n); float fr = 0.04+0.96*pow(1.0-ndv,5.0);
@@ -2460,7 +2461,12 @@ void main(){
 #ifndef LITE
       if (uDetail > 0.5 && r.y > 0.0) ck = 0.7 + 0.75*smoothstep(0.3, 0.75, texture2D(uNoise, r.xz/(r.y + 0.45)*0.05 + 0.13).b);   // V361 — les nuages glissent dans le vernis
 #endif
-      col = col*(1.0-fr*0.6) + env(r)*ck*mix(0.35, 1.0, occ)*(fr*0.46+0.03)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
+      vec3 er = env(r)*ck;
+#ifndef LITE
+      if (uDetail > 0.5 && uStudio < 0.5) {   // V365 — la carrosserie reflète la rue : ligne d'horizon découpée qui défile, bitume sombre en dessous
+        float hs = texture2D(uNoise, r.xz*0.31 + W.xz*0.006).r, h2 = 0.015 + 0.2*hs*hs; er *= mix(vec3(0.24,0.25,0.27) + 0.22*texture2D(uNoise, r.xz*0.9 + W.xz*0.02).g, vec3(1.0), smoothstep(h2 - 0.012, h2 + 0.03, r.y)); }
+#endif
+      col = col*(1.0-fr*0.6) + er*mix(0.35, 1.0, occ)*(fr*0.46+0.058)*mix(1.0,0.75,uNight)*mix(1.0,0.6,uStudio);
       // reflet net du soleil dans le vernis (petit éclat, pas une tache)
       sc += lin(uSunCol)*pow(max(dot(n, normalize(uSunDir+v)),0.0), 2600.0)*4.0*sh;
     } else if (refl > 0.0) {
@@ -3477,7 +3483,7 @@ function carRing(s) {
   for (let k = 15; k >= 1; k--) R.push([-R[k][0], R[k][1]]);
   return R;
 }
-const SK_UNDER = [DARK, 0], SK_SILL = [[0.05, 0.05, 0.055], 0], SK_PAINT = [null, 1], SK_PILL = [TRIM, 4], SK_GLASS = [[0.04, 0.05, 0.065], 3];
+const SK_UNDER = [DARK, 0], SK_SILL = [[0.05, 0.05, 0.055], 0], SK_PAINT = [null, 1], SK_PILL = [[0.02, 0.02, 0.022], 0], SK_GLASS = [[0.04, 0.05, 0.065], 3];
 const SK_NONE = [null, -1], SK_TWO = [[0.07, 0.07, 0.08], 1];
 function skinMat(G, zm, pm, ee, isEnd, dense) { const m = skinMat0(G, zm, pm, ee, isEnd, dense); return m === SK_PAINT && G.S.two && ee >= 8 ? SK_TWO : m; }   // V353 — carrosserie deux tons
 function skinMat0(G, zm, pm, ee, isEnd, dense) {
@@ -7069,7 +7075,7 @@ function buildTrack(def, quality) {
         // V298 — ficus d'alignement naturel : tronc incliné et effilé, houppier irrégulier fait de 12 touffes réparties sur un dôme,
         // plus claires au soleil en haut, plus sombres dessous, quelques trous qui laissent voir les branches
         const lx = (r() - 0.5) * 0.35, lz = (r() - 0.5) * 0.35, top = [p[0] + lx, y + 2.35, p[2] + lz];
-        bar(mb, [p[0], y, p[2]], top, 0.19, [0.42, 0.36, 0.29], 0, 0.13, 7); mb.cyl(p[0], y - 0.02, p[2], 0.215, 1.0, 7, [0.93, 0.93, 0.9], 0, 0.2, null, false);
+        bar(mb, [p[0], y, p[2]], top, 0.19, [0.42, 0.36, 0.29], 0, 0.13, 7); bar(mb, [p[0], y - 0.02, p[2]], [p[0] + lx * 0.42, y + 0.99, p[2] + lz * 0.42], 0.205, [0.93, 0.93, 0.9], 0, 0.182, 7);
         const g = jit([0.155, 0.255, 0.105], r, 0.1), cx = top[0], cz = top[2], hv = (() => { const v = Math.sin(i * 7.13 + sd * 3.7 + def.seed) * 43758.5453; return v - Math.floor(v); })(), kd = hv < 0.4 ? 0 : hv < 0.68 ? 1 : hv < 0.86 ? 2 : 3;   // V361 — quatre essences : ficus, oranger, bougainvillier en arbre, ficus haut
         let cy = y + 3.35, RH = 1.45 + r() * 0.3, RV = 0.95 + r() * 0.2; if (kd === 1) { RH *= 0.82; RV *= 1.12; } else if (kd === 2) { RH *= 1.08; RV *= 0.95; const q = hv < 0.77 ? [0.42, 0.09, 0.26] : [0.3, 0.17, 0.42]; for (let e = 0; e < 3; e++) g[e] = lerp(g[e], q[e], 0.8); } else if (kd === 3) { RV *= 1.6; cy += 0.75; } else RV *= 1.18;
         { const fm = lodF(mb); if (fm) sphere(fm, cx, cy + 0.1, cz, RH + 0.3, g, 20, -Math.PI / 2, Math.PI / 2, 6, 0.72); }
@@ -7258,10 +7264,19 @@ function buildTrack(def, quality) {
             if (hs(1) < 0.24) { const q0 = P(fo(0.03), 0.5, (z0 + z1) / 2); mb.box(q0[0], q0[1], q0[2], 0.04, 2.6, zw, [[0.42, 0.45, 0.48], [0.2, 0.36, 0.52], [0.3, 0.42, 0.34]][Math.floor(hs(2) * 3)], 21, yaw); }
             else { const wl = [[0.62, 0.5, 0.34], [0.55, 0.56, 0.55], [0.66, 0.56, 0.42]][Math.floor(hs(3) * 3)];
               mb.quad(P(fo(0.012), 0.55, z0), P(fo(0.012), 0.55, z1), P(fo(0.012), 3.1, z1), P(fo(0.012), 3.1, z0), V3.sc(wl, 0.42 * nk), 15, V3.sc(wl, 0.42 * nk), V3.sc(wl, 0.8 * nk), V3.sc(wl, 0.8 * nk));
-              const GD = [[0.62, 0.12, 0.1], [0.75, 0.55, 0.12], [0.14, 0.38, 0.55], [0.2, 0.45, 0.2], [0.7, 0.68, 0.62], [0.55, 0.3, 0.14], [0.5, 0.2, 0.42]], n = Math.max(3, Math.floor(zw / 0.42));
-              for (let sh = 0; sh < 3; sh++) { const y0 = 0.72 + sh * 0.66; mb.quad(P(fo(0.018), y0 - 0.05, z0 + 0.06), P(fo(0.018), y0 - 0.05, z1 - 0.06), P(fo(0.018), y0, z1 - 0.06), P(fo(0.018), y0, z0 + 0.06), [0.2, 0.15, 0.1], 15);
-                for (let g = 0; g < n; g++) { if (hs(20 + sh * 11 + g) < 0.16) continue; const za = z0 + 0.1 + (zw - 0.2) * g / n, zb = za + (zw - 0.2) / n * (0.55 + 0.35 * hs(50 + g + sh)), hg = 0.2 + 0.3 * hs(70 + g * 3 + sh), cg = V3.lerp(V3.sc(GD[Math.floor(hs(90 + g + sh * 5) * 7)], 0.68), [0.34, 0.28, 0.2], 0.28).map(v => v * (nk + (1 - nk) * 0.12));
-                  mb.quad(P(fo(0.022), y0, za), P(fo(0.022), y0, zb), P(fo(0.022), y0 + hg, zb), P(fo(0.022), y0 + hg, za), cg, 15); } } } }
+              // V365 — cinq vrais commerces : épicerie, céramiques de Nabeul, friperie, pâtisserie, librairie
+              const st = Math.floor((Math.abs(Math.sin(x * 2.17 + z * 1.71) * 43758.5453) % 1) * 5), zw2 = zw - 0.24, zA = z0 + 0.12, K = nk * 0.95, S1 = c => V3.sc(c, K), qd = (a, b, y0, y1, d, c, c2) => mb.quad(P(fo(d), y0, a), P(fo(d), y0, b), P(fo(d), y1, b), P(fo(d), y1, a), S1(c), 15, S1(c), S1(c2 || c), S1(c2 || c));
+              const el = (zc, yc, rz2, ry2, d, c, seg, a0 = 0, a1 = 6.2832) => { for (let q = 0; q < seg; q++) { const u = a0 + (a1 - a0) * q / seg, v = a0 + (a1 - a0) * (q + 1) / seg; mb.tri(P(fo(d), yc, zc), P(fo(d), yc + Math.sin(u) * ry2, zc + Math.cos(u) * rz2), P(fo(d), yc + Math.sin(v) * ry2, zc + Math.cos(v) * rz2), S1(c), 15); } };
+              if (st === 2) {   // vêtements sur cintres, deux rangées
+                const GC = [[0.55, 0.1, 0.12], [0.12, 0.2, 0.38], [0.7, 0.67, 0.6], [0.2, 0.3, 0.22], [0.66, 0.48, 0.2], [0.12, 0.12, 0.13], [0.45, 0.3, 0.42]];
+                for (let sh = 0; sh < 2; sh++) { const yt = 1.72 + sh * 1.12, n = Math.max(3, Math.floor(zw2 / 0.4)); qd(zA, zA + zw2, yt + 0.06, yt + 0.085, 0.02, [0.5, 0.5, 0.52]); for (let g = 0; g < n; g++) { const zc = zA + zw2 * (g + 0.5) / n, c = GC[Math.floor(hs(90 + g + sh * 5) * 7)], l = 0.55 + 0.3 * hs(70 + g + sh * 9), dk = V3.sc(c, 0.55), w = 0.15; mb.quad(P(fo(0.024), yt - l, zc - w * 1.15), P(fo(0.024), yt - l, zc + w * 1.15), P(fo(0.024), yt, zc + w), P(fo(0.024), yt, zc - w), S1(dk), 15, S1(dk), S1(c), S1(c)); for (const e of [-1, 1]) mb.quad(...(e > 0 ? [P(fo(0.026), yt - 0.3, zc + w * 1.02), P(fo(0.026), yt - 0.26, zc + w * 1.4), P(fo(0.026), yt - 0.02, zc + w), P(fo(0.026), yt - 0.1, zc + w * 0.8)] : [P(fo(0.026), yt - 0.26, zc - w * 1.4), P(fo(0.026), yt - 0.3, zc - w * 1.02), P(fo(0.026), yt - 0.1, zc - w * 0.8), P(fo(0.026), yt - 0.02, zc - w)]), S1(V3.sc(c, 0.8)), 15); el(zc, yt, 0.05, 0.05, 0.028, [0.1, 0.09, 0.08], 5, 3.1416, 6.2832); } }
+              } else for (let sh = 0; sh < 3; sh++) { const y0 = 0.72 + sh * 0.72; qd(z0 + 0.06, z1 - 0.06, y0 - 0.05, y0, 0.03, [0.3, 0.2, 0.12], [0.42, 0.29, 0.17]); qd(z0 + 0.06, z1 - 0.06, y0 - 0.2, y0 - 0.05, 0.016, V3.sc(wl, 0.55), V3.sc(wl, 0.18));
+                const n = Math.max(4, Math.floor(zw2 / (st === 4 ? 0.13 : st === 1 ? 0.36 : 0.23)));
+                for (let g = 0; g < n; g++) { const h1 = hs(20 + sh * 11 + g), h2 = hs(50 + g * 1.7 + sh * 5), h3 = hs(90 + g * 2.3 + sh * 7), cw = zw2 / n, za = zA + cw * g, zc = za + cw / 2; if (h1 < 0.08) continue;
+                  if (st === 0) { const c = [[0.42, 0.12, 0.08], [0.16, 0.26, 0.1], [0.55, 0.42, 0.16], [0.6, 0.57, 0.5], [0.14, 0.2, 0.34], [0.32, 0.18, 0.1]][Math.floor(h3 * 6)], hg = 0.2 + 0.16 * h2; if (h2 < 0.55) { const w = cw * 0.24; qd(zc - w, zc + w, y0, y0 + hg * 0.72, 0.024, V3.sc(c, 0.6), c); qd(zc - w * 0.4, zc + w * 0.4, y0 + hg * 0.72, y0 + hg * 1.15, 0.024, c); qd(zc - w, zc + w, y0 + hg * 0.22, y0 + hg * 0.5, 0.027, [0.62, 0.58, 0.48]); } else { const w = cw * 0.4; qd(zc - w, zc + w, y0, y0 + hg * 0.85, 0.024, V3.sc(c, 0.65), c); qd(zc - w, zc + w, y0 + hg * 0.5, y0 + hg * 0.68, 0.027, [0.66, 0.63, 0.55]); } }
+                  else if (st === 1) { const PC = [[0.07, 0.2, 0.46], [0.66, 0.48, 0.1], [0.1, 0.34, 0.22], [0.5, 0.2, 0.09]], c = PC[Math.floor(h3 * 4)], c2 = PC[Math.floor(h2 * 4)], rr = 0.15; if (h1 < 0.7) { el(zc, y0 + rr, rr, rr, 0.024, c, 10); el(zc, y0 + rr, rr * 0.78, rr * 0.78, 0.027, [0.72, 0.7, 0.64], 10); el(zc, y0 + rr, rr * 0.42, rr * 0.42, 0.03, c2, 8); } else { el(zc, y0 + 0.13, 0.1, 0.13, 0.024, c, 9); qd(zc - 0.04, zc + 0.04, y0 + 0.23, y0 + 0.34, 0.026, c, V3.sc(c, 1.3)); qd(zc - 0.095, zc + 0.095, y0 + 0.1, y0 + 0.16, 0.028, [0.72, 0.7, 0.64]); } }
+                  else if (st === 3) { const c = [[0.6, 0.36, 0.13], [0.5, 0.27, 0.09], [0.68, 0.5, 0.24], [0.62, 0.56, 0.46]][Math.floor(h3 * 4)]; el(zc, y0, cw * 0.44, 0.1 + 0.05 * h2, 0.024, c, 6, 0, 3.1416); el(zc, y0 + 0.02, cw * 0.28, 0.07 + 0.04 * h2, 0.027, V3.sc(c, 1.3), 5, 0.3, 2.84); }
+                  else { const c = V3.sc([[0.4, 0.1, 0.1], [0.1, 0.18, 0.34], [0.14, 0.26, 0.16], [0.56, 0.5, 0.38], [0.3, 0.2, 0.13], [0.5, 0.36, 0.12]][Math.floor(h3 * 6)], 0.9), hg = 0.28 + 0.16 * h2; qd(za, za + cw * 0.93, y0, y0 + hg, 0.024, V3.sc(c, 0.7), c); qd(za + cw * 0.2, za + cw * 0.72, y0 + hg * 0.68, y0 + hg * 0.8, 0.027, [0.62, 0.54, 0.3]); } } } } }
           const lp = P(fx + front * 0.005, 2.9, (z0 + z1) / 2); mb.box(lp[0], lp[1], lp[2], 0.02, 0.08, (z1 - z0) * 0.8, V3.sc(sc, 0.5 * nk), 2, yaw);
           const kb = P(fx + front * 0.03, 0.0, (z0 + z1) / 2); mb.box(kb[0], kb[1], kb[2], 0.08, 0.55, z1 - z0, [0.3, 0.3, 0.31], 18, yaw);
         }
@@ -11104,7 +11119,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V364';
+const GAME_VERSION = 'V365';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),

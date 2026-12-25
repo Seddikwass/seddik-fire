@@ -485,6 +485,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V365 — Carrosseries et vitrines réalistes
+
+- Peinture : reflet de la rue (ligne d'horizon qui défile, bitume sombre), vitres plus teintées, montants et plastiques vraiment noirs.
+- Vitrines : cinq commerces (épicerie, céramiques de Nabeul, friperie, pâtisserie, librairie) au lieu de boîtes de couleur.
+- Arbres de rue : la chaux du tronc suit son inclinaison.
+
 ## V364 — Immeubles et public réalistes
 
 - Façades : une teinte d'enduit par immeuble en ville, volets variés, vraies fenêtres (dormant, croisillons, ombre du linteau, appui), balcons en fer forgé fleuris, trottoir jusqu'au pied des murs.

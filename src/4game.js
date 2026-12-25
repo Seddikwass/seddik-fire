@@ -26,7 +26,15 @@ function noise(t,d,v,type,f,q=1,out=master,f1){const s=AC.createBufferSource(),g
 // phrase originale en mode hijaz (ré), 64 doubles-croches
 const HZ=[0,1,4,5,7,8,10,12,13],MEL=[4,-1,4,5,4,3,2,-1, 3,-1,2,1,2,-1,0,-1, 0,1,2,3,4,-1,5,4, 3,2,3,-1,2,-1,-1,-1, 7,-1,7,6,5,4,5,-1, 4,-1,3,2,3,-1,4,-1, 2,3,2,1,0,-1,1,2, 1,-1,0,-1,0,-1,-1,-1];
 const DRB='D.TkT.DkD.T.TkTk'; const BS=[0,0,0,5,0,0,-2,-4];
-function sched(){if(!AC||AC.state!=='running'||G.st=='pause')return;const bpm=G.st=='run'?(G.sprint?146:112+Math.min(28,(G.sp-13)*1.7)):96,st=60/bpm/4;if(mt0<AC.currentTime-.3)mt0=AC.currentTime+.05;
+/* Musique originale enregistrée (assets/zik_*.mp3) : tempo, filtre et volume suivent la course */
+const ZR={},ZB={},ZL_T={course:58.1818,menu:40};let zN=null,zK='',zF,zDec=0;
+function loadZik(){for(const k of['course','menu'])fetch(AU('zik_'+k+'.mp3')).then(r=>r.ok?r.arrayBuffer():0).then(b=>{if(b)ZR[k]=b}).catch(()=>0)}
+function zikTick(){if(!AC||AC.state!=='running')return false;for(const k in ZR)if(!(zDec&(k=='menu'?2:1))){zDec|=k=='menu'?2:1;const b=ZR[k];AC.decodeAudioData(b.slice(0)).then(x=>{ZB[k]=x;delete ZR[k]}).catch(()=>0)}
+ const inR=G.st=='run'||G.st=='qte'||G.st=='pause'||G.st=='dead'||G.st=='win',w=inR?'course':'menu';if(!ZB[w])return!!zN;const t=AC.currentTime;
+ if(!zF){zF=AC.createBiquadFilter();zF.type='lowpass';zF.frequency.value=18000;zF.connect(master)}
+ if(zK!=w){if(zN){const o=zN;o.g.gain.cancelScheduledValues(t);o.g.gain.setTargetAtTime(0,t,.16);o.s.stop(t+1.2)}const s=AC.createBufferSource(),a=AC.createGain();s.buffer=ZB[w];s.loop=true;s.loopStart=.25;s.loopEnd=.25+ZL_T[w];a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(w=='course'?.62:.5,t+(w=='course'?.12:.9));s.connect(a).connect(zF);s.start(t,.25);zN={s,g:a};zK=w}
+ const low=G.st=='pause'||G.st=='qte'?420:G.st=='dead'?900:G.dn?5200:18000,rt=w=='menu'?1:G.st=='qte'?.72:G.st=='dead'?.86:(G.slow>0?.9:1)*(1+clamp((G.sp-14)/19,0,1)*.075+(G.sprint&&G.st=='run'?.05:0));zF.frequency.setTargetAtTime(low,t,.09);zN.s.playbackRate.setTargetAtTime(rt,t,.18);return true}
+function sched(){if(zikTick())return;if(!AC||AC.state!=='running'||G.st=='pause')return;const bpm=G.st=='run'?(G.sprint?146:112+Math.min(28,(G.sp-13)*1.7)):96,st=60/bpm/4;if(mt0<AC.currentTime-.3)mt0=AC.currentTime+.05;
  while(mt0<AC.currentTime+.16){const i=mstep%16,bar=(mstep/16|0),t=mt0;const h=DRB[i];
   if(h=='D')osc('sine',150,62,t,.2,.75,mus),noise(t,.03,.2,'lowpass',900,1,mus);if(h=='T')noise(t,.07,.42,'bandpass',2300,2.2,mus),osc('triangle',420,300,t,.06,.2,mus);if(h=='k')noise(t,.035,.2,'bandpass',3400,3,mus);
   if(i%2==0)noise(t,.03,.06,'highpass',8000,1,mus);if(i%4==2&&bar%2)noise(t,.09,.09,'highpass',6500,1,mus);
@@ -232,7 +240,7 @@ function dropO(r){const i=obs.indexOf(r);if(i>=0){freeO(r);obs.splice(i,1)}}
 function trip(){G.tr++;G.cb=0;G.cbT=0;G.shake=.3;sfx('bump');navigator.vibrate?.(40);if(G.har>0||G.inv>0)return;if(G.trip>0||G.stg?.boss){G.st='dead';G.deadT=0;sfx('hit');return}G.trip=5;sfx('baa')}
 function frame(dt){const n=Math.max(1,Math.ceil(dt/.0185));for(let i=1;i<n;i++)step(dt/n,1);step(dt/n,0,dt)}
 function step(dt,lite,full=dt){DT=full;
- G.t+=dt;SKYU.t.value+=dt;charT+=dt;windT.value=G.t%600;
+ G.t+=dt;SKYU.t.value+=dt;charT+=dt;windT.value=G.t%600;cloudK.value=lerp(cloudK.value,Z[zoneAt(G.d)].night||Z[zoneAt(G.d)].wet?0:.2,.05);
  if(G.st=='run'){
   G.tea-=dt;G.cbT-=dt;if(G.stg?.boss&&G.bt&&!G.rm&&G.d>G.stg.L*.7){G.rm=1;G.bt=0;G.gap=6+G.stg.n*.07;RV.g=Math.max(-6,Math.min(RV.g,-3));riv&&cri(riv.n+' !');sfx('horn')}if(G.stg?.boss&&!G.bt){G.gap-=dt*G.sp*(.007+(G.har>0?.05:0));if(G.gap<=0&&G.d>60){G.bt=1;G.co+=50;cri(riv?riv.n+' ✓':'✓','+50');sfx('win')}}if(G.stg&&!G.sprint&&G.d>G.stg.L-150){G.sprint=1;cri('Yalla !','x2');sfx('win')}const boost=(G.har>0?1.22:1)*(G.tea>0?.7:1);G.sp=lerp(G.sp,G.sp0(G.d)*boost,.04);const v=(G.fly>0?1.25:1)*G.sp,od=G.d;G.d+=v*dt;const zi=Math.floor(G.d/ZL);
   G.score+=v*dt*mult()*(G.pow.x2>0?2:1)*1.5;if(!G.stg&&zi!=G.z){G.z=zi;toast(Z[zi%Z.length].name);track_('zones',1);sfx('win')}
@@ -362,7 +370,7 @@ async function boot(){setLang(S.lang||guessLang());
  // précompile les matériaux
  ren.compile(scene,cam);
  if('serviceWorker'in navigator&&/onrender\.com$|^localhost$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>0);
- loadWalkers();window.EJRI={ch:()=>G.ch,chestUI,qteStart,qteEnd,RV,riv:()=>riv,stageOf,CHAP,mapUI,introUI,winUI,cl:()=>coins.length,W:WALK,setHero,Z_:()=>hero,G,S,step,draw,act,start,gen,obs:()=>obs,Z,Q:q=>{Q=q;applyQ()},ZL,ren,over,ui,cri,combo,frame,setLv};
+ loadWalkers();loadZik();window.EJRI={zik:()=>({ZB,zK,rate:zN?.s.playbackRate.value,dur:zN?.s.buffer.duration}),ch:()=>G.ch,chestUI,qteStart,qteEnd,RV,riv:()=>riv,stageOf,CHAP,mapUI,introUI,winUI,cl:()=>coins.length,W:WALK,setHero,Z_:()=>hero,G,S,step,draw,act,start,gen,obs:()=>obs,Z,Q:q=>{Q=q;applyQ()},ZL,ren,over,ui,cri,combo,frame,setLv};
  await pr(100);requestAnimationFrame(loop);$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500)}
 boot().catch(e=>{console.error(e);$('lmsg').textContent='Ton navigateur n’a pas pu lancer la 3D. Essaie avec Chrome à jour.'});
 </script></body></html>

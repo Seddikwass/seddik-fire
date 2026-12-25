@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V369 — Tribunes pleines, phares sur la route, supporters face à la piste
+
+- Foule des grandes tribunes dessinée par le shader (matériau 31.4) : rangées pleines et animées, tifo au croissant au stade de Radès.
+- Nuit et pluie : les phares éclairent vraiment le bitume.
+- Supporters du bord de piste tournés vers la route, banderoles lisibles ; danseurs en personnages réels ; robes à plis.
+- Allègement : détails fins jusqu'à 95 m sur téléphone, tribunes à 2 triangles par rangée.
+
 ## V368 — De vraies personnes partout
 
 - Familles, pick-up de supporters, tribune « Yalla Joud », méharistes, équipe du stand : personnages réels au lieu de corps en blocs.

@@ -2,7 +2,8 @@
 const LW=2.3,RW=4.1,GR=26,JV=9.6; // largeur de voie, demi-toit, gravité, impulsion
 const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 /* premier stage où chaque mouvement apparaît */
-const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34};
+const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:19,corde:22};
+const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const stageV=n=>9.4+n*.046,stageL=n=>300+n*5.2;
 function makeCourse(n){
  const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n),L=stageL(n),df=(n-1)/99;
@@ -13,17 +14,20 @@ function makeCourse(n){
  const coinsL=(l,a,b,y)=>{for(let q=a;q<=b;q+=1.7)C.coins.push({l,z:q,y:y+.8})};
  const arc=(z0,len,l,y0,h,y1=y0)=>{const m=Math.max(4,Math.round(len/1.6));for(let i=0;i<=m;i++){const u=i/m;C.coins.push({l,z:z0+u*len,y:y0+(y1-y0)*u+h*4*u*(1-u)+.95})}};
  const have=k=>n>=LEARN[k];
- const force=[];for(const k of['climb','beam','wall','roll','tramp','swing','zip'])if(LEARN[k]===n)force.push(k,'gap',k);
+ const force=[];for(const k of['climb','beam','wall','roll','tramp','swing','zip','couloir','pente','corde'])if(LEARN[k]===n)force.push(k,'gap',k);
  /* un toit avec ses obstacles */
  const rowGap=()=>v*(1.35-.52*df)*r(.95,1.12);
- function roof(len,first){
-  const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
+ function roof(len,first,inn){
+  const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};if(inn)f.inn=z1-v*.72;C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=inn?z1-v*1.75:z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
   while(q<end){const L0=[],n0=lane;
    const T=[];T.push(['mur',3]);if(have('slide'))T.push(['tuyau',3]);if(n>2)T.push(['clim',2],['verriere',1.6]);if(have('dodge'))T.push(['citerne',3],['deux',1.5+df*3]);if(have('fen'))T.push(['fen',2.6]);if(n>9)T.push(['linge',2]);if(n>22)T.push(['mix',1+df*4]);if(have('mob'))T.push(['chariot',1+df*2.5]);
+   if(have('garde'))T.push(['garde',1.6+df*2]);if(inn)for(let i=T.length;i--;)if(!/mur|tuyau|clim|citerne|deux|garde/.test(T[i][0]))T.splice(i,1);
    let s=0;for(const t of T)if(t[0]!=last)s+=t[1];let u=R()*s,k='mur';for(const t of T){if(t[0]==last)continue;u-=t[1];if(u<=0){k=t[0];break}}
    if(n==1)k=rows%2||C.roofs.length<3?'mur':'clim';if(LEARN.slide==n&&C.roofs.length<3&&rows%2==0)k='tuyau';if(LEARN.fen==n&&rows%2==0&&C.roofs.length<4)k='fen';if(LEARN.dodge==n&&C.roofs.length<4&&rows%2==0)k=P(['citerne','deux']);if(LEARN.mob==n&&rows%2==0&&C.roofs.length<5)k='chariot';
    last=k;const O=(ty,ls,o)=>{const e={ty,ls,z:q,l:.5,h:1,y0:0,y,...o};C.obs.push(e);return e};
-   if(k=='mur'){const o=O('mur',[-1,0,1],{l:.45,h:.95});tip('vault',q);way(q,lane,'v',o)}
+   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<5)k='garde';
+   if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9});tip('garde',q);const t=lane?0:P([-1,1]);lane=t;way(q,t,'',o)}
+   else if(k=='mur'){const o=O('mur',[-1,0,1],{l:.45,h:.95});tip('vault',q);way(q,lane,'v',o)}
    else if(k=='fen'){const o=O('fen',[-1,0,1],{l:.35,h:.95});tip('fen',q);way(q,lane,'v',o)}
    else if(k=='tuyau'){const o=O('tuyau',[-1,0,1],{l:.5,h:2.1,y0:1.05,v:P([0,1])});tip('slide',q);way(q,lane,'s',o)}
    else if(k=='verriere'){const l=P([-1,0,1]),ls=R()<.4+.4*df?[-1,0,1]:[l,l==1?0:l+1],o=O('verriere',ls,{l:1.9,h:.42});way(q,lane,ls.includes(lane)?'j':'',o)}
@@ -35,12 +39,13 @@ function makeCourse(n){
    else if(k=='chariot'){const s=P([-1,1]),o=O('chariot',[s,0],{l:1.1,h:1.9,mv:s});tip('mob',q);lane=-s;way(q,-s,'',o)}
    if(q-q0>5)free.push([n0,q0,q-v*.33,lane]);q0=q+v*.32;q+=rowGap();rows++}
   if(z1-q0>5)free.push([lane,q0,z1-2,lane]);
+  if(inn){for(const o of C.obs)if(o.z>z0&&o.y==y&&o.ty!='garde')o.inn=1;q=f.inn;const o={ty:'fen',ls:[-1,0,1],z:q,l:.35,h:.95,y0:0,y,inn:1};C.obs.push(o);way(q,lane,'v',o)}
   for(const[a,s,e,b]of free){if(R()<.82){const m=(s+e)/2;if(a==b)coinsL(a,s,e,y);else{coinsL(a,s,m-1,y);coinsL(b,m+1,e,y)}}}
   z=z1;return f}
  let guard=0;const bal=()=>y>4?-1:y<-3?1:0;
  roof(Math.max(40,v*4.4),1);
  while(z<L-v*3&&guard++<200){
-  const T=[['gap',4]];if(have('climb'))T.push(['climb',bal()>=0?2.6:.3]);if(n>1)T.push(['drop',bal()<=0?2:.3]);if(have('beam'))T.push(['beam',1.8]);if(have('wall'))T.push(['wall',2.2+df]);if(have('roll'))T.push(['roll',bal()<=0?2.2:.2]);if(have('tramp'))T.push(['tramp',bal()>=0?1.8:.2]);if(have('swing'))T.push(['swing',2]);if(have('zip'))T.push(['zip',bal()<=0?1.4:.2]);if(n>45)T.push(['wall2',2]);if(n>38)T.push(['swing2',1.6]);if(n>28)T.push(['iles',1.6+df]);
+  const T=[['gap',4]];if(have('climb'))T.push(['climb',bal()>=0?2.6:.3]);if(n>1)T.push(['drop',bal()<=0?2:.3]);if(have('beam'))T.push(['beam',1.8]);if(have('wall'))T.push(['wall',2.2+df]);if(have('roll'))T.push(['roll',bal()<=0?2.2:.2]);if(have('tramp'))T.push(['tramp',bal()>=0?1.8:.2]);if(have('swing'))T.push(['swing',2]);if(have('zip'))T.push(['zip',bal()<=0?1.4:.2]);if(n>45)T.push(['wall2',2]);if(n>38)T.push(['swing2',1.6]);if(have('couloir'))T.push(['couloir',2.4]);if(have('pente'))T.push(['pente',bal()<=0?2.2:.2]);if(have('corde'))T.push(['corde',2]);if(n>28)T.push(['iles',1.6+df]);
   let k;if(force.length&&C.roofs.length>1)k=force.shift();else{let s=0;for(const t of T)if(t[0]!=lc)s+=t[1];let u=R()*s;k='gap';for(const t of T){if(t[0]==lc)continue;u-=t[1];if(u<=0){k=t[0];break}}}
   if(n==1)k='gap';lc=k;const e=z;C.roofs[C.roofs.length-1].out=k;
   if(k=='gap'){const g=v*r(.34+.1*df,.44+.18*df);tip('jump',e);way(e,lane,'J',{g});arc(e-v*.1,g+v*.25,lane,y,1.5);z+=g;y+=r(-.3,.3)*(n>1?1:0)}
@@ -51,6 +56,9 @@ function makeCourse(n){
   else if(k=='wall'||k=='wall2'){let s=lane||P([-1,1]),a=e;for(let i=0;i<(k=='wall2'?2:1);i++){const len=v*r(.95,1.25+.3*df),g0=v*.26;tip('wall',a);if(i)a+=v*.34;C.walls.push({z0:a+g0*.5,z1:a+g0+len,s,y});way(a,s,i?'W2':'W',{});for(let q=a+g0+1;q<a+g0+len;q+=1.7)C.coins.push({l:s*1.12,z:q,y:y+1.7});a+=g0+len;s=-s}lane=0;z=a+v*.36;C.roofs[C.roofs.length-1].wl=1}
   else if(k=='swing'||k=='swing2'){let a=e;for(let i=0;i<(k=='swing2'?2:1);i++){const b=a+(i?v*.5:v*.4);C.bars.push({z:b,y:y+2.95});if(!i){tip('swing',a);way(a,lane,'S',{})}a=b+1.2}arc(a,v*.5,lane,y+.8,.8,y);z=a+v*.5}
   else if(k=='zip'){const len=v*r(2.2,3.2),dy=r(2,3.4),l=lane;tip('zip',e);C.zips.push({z0:e-1.2,z1:e+len,y0:y+2.75,y1:y-dy+3.1,l});way(e,l,'Z',{});for(let q=e+3;q<e+len-1;q+=1.9)C.coins.push({l,z:q,y:y+.7-(dy-.35)*(q-e)/len+.7});z+=len-1;y-=dy}
+  else if(k=='couloir'){const g=v*r(.32,.42);tip('couloir',e);way(e,lane,'J',{g});arc(e-v*.05,g+v*.2,lane,y,1.2);z+=g;roof(v*r(3.7,4.6),0,1);const g2=v*r(.34,.44);way(z,lane,'J',{g:g2});arc(z-v*.1,g2+v*.25,lane,y,1.4);C.roofs[C.roofs.length-1].out='gap';z+=g2}
+  else if(k=='pente'){const len=v*r(1.5,2.1),dy=r(2.4,3.4);tip('pente',e);C.roofs.push({z0:z-.05,z1:z+len,y,y1:y-dy,k:'pente',i:C.roofs.length});for(let q=2;q<len-1;q+=1.7)C.coins.push({l:lane,z:z+q,y:y-dy*q/len+.6});z+=len;y-=dy;const g=v*r(.36,.48);way(z,lane,'J',{g});arc(z-v*.05,g+v*.2,lane,y,1.4);z+=g}
+  else if(k=='corde'){tip('corde',e);const b={z:e+v*.4,y:y+2.95,r:1,L:v*.85,ry:y};C.bars.push(b);way(e,lane,'S',{});for(let q=0;q<6;q++)C.coins.push({l:0,z:b.z+v*.14*q,y:y+1-Math.sin(q/5*Math.PI)*.8+.8});lane=0;z=e+v*.4+v*.85+v*.48}
   else if(k=='tramp'){const s=v*.35,w=v*.62;tip('tramp',e);C.roofs.push({z0:e+s,z1:e+s+w,y:y-1.2,k:'tramp',i:C.roofs.length});way(e,lane,'J',{g:v*.5});arc(e+s+w*.6,v*.85,lane,y-1.2,3.2,y+2.1);z=e+s+v*.8;y+=2.1}
   else if(k=='iles'){const m=2+(R()*2|0);for(let i=0;i<m;i++){const g=v*r(.32,.42);way(z,lane,'J',{g});arc(z-v*.05,g+v*.15,lane,y,1.4);z+=g;const len=v*r(.62,.8);C.roofs.push({z0:z,z1:z+len,y,k:'ilot',i:C.roofs.length,out:'gap'});z+=len}const g=v*.36;way(z,lane,'J',{g});z+=g}
   roof(v*r(1.7,3.3+.5*df))}
@@ -62,18 +70,18 @@ function makeCourse(n){
 /* ---------- Coureur : la même physique pour le joueur, le rival et le testeur automatique ---------- */
 class Runner{
  constructor(C,o={}){this.C=C;this.o=o;this.ev=o.ev||(()=>{});this.k=o.k||1;Object.assign(this,{d:0,x:0,y:0,vy:0,lane:0,pl:0,st:'run',t:0,sl:0,ro:0,cn:0,lnd:0,buf:0,rb:0,coy:0,pk:0,slow:0,inv:0,flow:0,fire:0,ph:0,an:'jump',vk:0,sp:C.v*.55,safe:0,lt:9,dead:0,T:0,ri:0,wi:0})}
- roofAt(d,x,y){let b=null;for(const f of this.C.roofs){if(f.z0>d+.02||f.z1<d)continue;if(f.k=='beam'?Math.abs(x-f.l*LW)>1.0:Math.abs(x)>RW)continue;if(f.y<=y+.36&&(!b||f.y>b.y))b=f}return b}
- face(d,y,x){for(const f of this.C.roofs)if(f.k!='tramp'&&f.k!='beam'&&f.z0>d-.6&&f.z0<=d+.42&&f.y>y+.36)return f;return null}
+ roofAt(d,x,y){let b=null;for(const f of this.C.roofs){if(f.z0>d+.02||f.z1<d)continue;if(f.k=='beam'?Math.abs(x-f.l*LW)>1.0:Math.abs(x)>RW)continue;const h=fy(f,d);if(h<=y+.36&&(!b||h>fy(b,d)))b=f}return b}
+ face(d,y,x){for(const f of this.C.roofs)if(f.k!='tramp'&&f.k!='beam'&&f.k!='pente'&&f.z0>d-.6&&f.z0<=d+.42&&f.y>y+.36)return f;return null}
  obAt(l,a,b){for(const o of this.C.obs){if(o.z>b)break;if(o.z+o.l<a||o.gone)continue;if(o.ls.includes(l)&&Math.abs(o.y-this.base())<1.2)return o}return null}
- base(){return this.fl?this.fl.y:this.y}
+ base(){return this.fl?fy(this.fl,this.d):this.y}
  mvx(o){return o.mv?Math.sin((o.z-this.d)*.16)*o.mv*LW*.5*Math.min(1,Math.max(0,(o.z-this.d-this.sp*.55)/12)):0}
  input(a){const s=this.st;if(s=='dead'||s=='done')return;
-  if(a=='l'||a=='r'){if(s=='zip'||s=='swing'||s=='climb')return;const t=a=='l'?-1:1;if(s=='wall'){if(t==-this.w.s){this.kick(1)}return}const n=Math.max(-1,Math.min(1,this.lane+t));if(n!=this.lane){this.pl=this.lane;this.lane=n;this.lt=0;this.ev('lane')}return}
+  if(a=='l'||a=='r'){if(s=='zip'||s=='swing'||s=='climb'||s=='corde')return;const t=a=='l'?-1:1;if(s=='wall'){if(t==-this.w.s){this.kick(1)}return}const n=Math.max(-1,Math.min(1,this.lane+t));if(n!=this.lane){this.pl=this.lane;this.lane=n;this.lt=0;this.ev('lane')}return}
   if(a=='u'){if(s=='run'){this.sl=0;this.leap()}else if(s=='wall')this.kick(0);else this.buf=.17;return}
   if(a=='d'){if(s=='run'){if(this.sl<=0)this.ev('slide');this.sl=.62}else if(s=='air'){this.rb=.75;this.ev('ready')}else this.db=.2}}
  leap(){const v=this.sp,o=this.obAt(Math.round(this.x/LW),this.d,this.d+v*.42);this.ro=0;
   if(o&&o.h<=1.1&&!o.y0){const e=o.z-this.d;this.st='vault';this.t=0;this.o_=o;this.T=(Math.max(e,.25)+o.l+.75)/v;this.T=Math.max(this.T,.34);this.y0=this.y;{const c=++this.cn,K=o.ty=='fen'?['dive']:o.ls.length>2?['kong','dash','speed','rev','dkong','lazy','thief']:['speed','kong','lazy','dkong','thief','dash'];this.vn=K[(c*3+(this.C.n||0))%K.length];this.vm=c%2}this.perf=e<v*.24;this.ev('vault',this.perf);return}
-  const f=this.fl,g=f?f.z1-this.d:9;this.perf=g<v*.17;this.st='air';this.vy=JV;this.t=0;this.pk=this.y;this.jy=this.y;this.fromEdge=g<v*.6&&f&&f.out;const out=this.fromEdge;{const c=++this.cn,F=['flip','side','web','twist','cork','gainer'],hot=this.fire>0||this.perf;this.vm=c%2;this.an=out=='roll'?(c%2?'ange':hot?F[c%6]:'split'):out=='drop'?(hot?F[c%6]:'tuck'):out=='tramp'?'tuck':out=='gap'&&hot?F[c%6]:/swing|zip|wall/.test(out)?'jump':['split','jump','grab','tuck'][c%4]}this.ev('jump',out?this.perf:false,out)}
+  const f=this.fl,g=f?f.z1-this.d:9;this.perf=g<v*.17;this.st='air';this.vy=JV;this.t=0;this.pk=this.y;this.jy=this.y;this.fromEdge=g<v*.6&&f&&f.out;const out=this.fromEdge;{const c=++this.cn,F=['flip','side','web','twist','cork','gainer','papillon'],hot=this.fire>0||this.perf;this.vm=c%2;this.an=out=='roll'?(c%2?'ange':hot?'double':'split'):out=='drop'?(hot?F[c%7]:'tuck'):out=='tramp'?'tuck':/gap|corde/.test(out)&&hot?F[c%7]:/swing|zip|wall/.test(out)?'jump':['split','jump','grab','tuck'][c%4]}this.ev('jump',out?this.perf:false,out)}
  kick(s){this.st='air';this.vy=s?6.6:7;this.t=0;this.cn++;this.vm=this.w.s>0?0:1;this.an=s?'wflip':this.cn%2?'split':'side';this.pk=this.y;this.jy=this.y;const nw=this.C.walls.find(w=>w!==this.lw&&w.z0>this.d-1&&w.z0<this.d+this.sp*.6);this.lane=nw?nw.s:0;this.pl=0;this.ev('kick',s)}
  stumble(w){if(this.inv>0)return;this.slow=.75;this.flow=Math.max(0,this.flow-.45);this.fire=0;this.inv=.55;this.ev('stumble',w)}
  die(w){if(this.st=='dead')return;if(this.inv>0&&w=='choc')return;this.st='dead';this.t=0;this.why=w;this.ev('die',w)}
@@ -85,31 +93,32 @@ class Runner{
   this.ph+=dt*(9.2+v*.24);
   this.lnd-=dt;if(this.st=='run'){this.d+=v*dt;const f=this.roofAt(this.d,this.x,this.y);
    if(this.sl>0){this.sl-=dt}if(this.ro>0)this.ro-=dt;
-   if(f){this.fl=f;this.y=f.y;this.coy=.09;if(f.k=='tramp')return this.bounce(f);if(f.k=='roof'||f.k=='ilot')this.safe=f}
+   if(f){this.fl=f;this.y=fy(f,this.d);this.coy=.09;if(f.k=='pente'){if(this.sl<=0)this.ev('pente');this.sl=.25;this.d+=v*.14*dt}if(f.k=='tramp')return this.bounce(f);if(f.k=='roof'||f.k=='ilot')this.safe=f}
    else{this.coy-=dt;if(this.coy<=0){this.st='air';this.vy=0;this.t=0;this.an='fall';this.pk=this.y;this.jy=this.y;this.fromEdge=0}}
    const w=this.face(this.d,this.y);if(w)this.grab(w,1);
   }
   else if(this.st=='air'){this.d+=v*dt;this.vy-=GR*dt;this.y+=this.vy*dt;this.pk=Math.max(this.pk,this.y);
    for(const w of C.walls)if(this.d>w.z0&&this.d<w.z1-1.5&&this.lane==w.s&&Math.abs(this.x-w.s*LW)<1.1&&this.y>w.y-1.4&&w!==this.lw){this.st='wall';this.w=this.lw=w;this.t=0;this.y0=this.y;this.wz=this.d;this.x=w.s*LW;this.ev('wall');return}
-   for(const b of C.bars)if(b!==this.lb&&Math.abs(b.z-1-this.d)<.6+v*dt&&this.y<b.y-.9&&this.y>b.y-3.5){this.st='swing';this.b=this.lb=b;this.t=0;this.y0=this.y;this.d0=this.d;this.ev('swing');return}
+   for(const b of C.bars)if(b!==this.lb&&Math.abs(b.z-1-this.d)<.6+v*dt&&this.y<b.y-.9&&this.y>b.y-3.5){this.st=b.r?'corde':'swing';this.b=this.lb=b;if(b.r){this.lane=this.pl=0}this.t=0;this.y0=this.y;this.d0=this.d;this.ev('swing');return}
    for(const q of C.zips)if(q!==this.lz&&this.d>q.z0&&this.d<q.z0+v*.6&&Math.abs(this.x-q.l*LW)<1&&this.vy<JV-1){this.st='zip';this.z=this.lz=q;this.t=0;this.y0=this.y;this.lane=q.l;this.ev('zip');return}
    const w=this.face(this.d,this.y);if(w){if(w.y-this.y<(this.an=='fall'?1.1:2.75))this.grab(w,0);else{this.die('choc2');this.why='vide';this.vy=Math.min(this.vy,-2);this.sp=0}return}
-   if(this.vy<=0){const f=this.roofAt(this.d,this.x,this.y-this.vy*dt);if(f&&this.y<=f.y)this.land(f)}
+   if(this.vy<=0){const f=this.roofAt(this.d,this.x,this.y-this.vy*dt);if(f&&this.y<=fy(f,this.d))this.land(f)}
    if(this.y<(this.safe?this.safe.y:0)-9)this.die('vide')}
   else if(this.st=='vault'){this.d+=v*dt;const u=Math.min(1,this.t/this.T),o=this.o_;this.y=this.y0+Math.sin(Math.min(1,u*1.02)*Math.PI)**.8*(o.h-.12);if(u>=1){this.y=this.y0;this.st='run';this.coy=.09;if(this.buf>0){this.buf=0;this.leap()}else if(this.db>0)this.sl=.62}}
   else if(this.st=='climb'){const u=Math.min(1,this.t/this.T);this.y=this.y0+(this.w.y-this.y0)*(u*u*(3-2*u));this.d=this.d0+u*u*.9+Math.max(0,u-.6)*.6;if(u>=1){this.st='run';this.y=this.w.y;this.coy=.1;this.fl=this.w;this.sp=Math.max(this.sp*.86,C.v*.7);this.ev('up');if(this.buf>0){this.buf=0;this.leap()}}}
   else if(this.st=='wall'){const w=this.w;this.d+=v*1.03*dt;const u=(this.d-this.wz)/(w.z1-this.wz),hy=w.y+.85;this.y=this.y0+(hy-this.y0)*Math.min(1,this.t/.22)+Math.sin(Math.min(1,u)*Math.PI)*.35;if(this.d>=w.z1){this.kick(0)}}
   else if(this.st=='swing'){const T=.56,u=Math.min(1,this.t/T),b=this.b;const e=Math.min(1,this.t/.1);this.y=this.y0+(b.y-2.12-this.y0)*e;this.d=this.d0+(b.z+.05-this.d0)*Math.min(1,this.t/.1);if(u>=1){this.d=b.z+.5;this.st='air';this.vy=7.4;this.t=0;this.an=['tuck','gainer','flip'][++this.cn%3];this.pk=this.y;this.jy=this.y;this.ev('release')}}
+  else if(this.st=='corde'){const T=.88,u=Math.min(1,this.t/T),b=this.b,e=Math.min(1,this.t/.12),k=.5-.5*Math.cos(u*Math.PI),yy=b.ry+.85-Math.sin(u*Math.PI)*.95+u*.55;this.y=this.y0+(yy-this.y0)*e;const dd=b.z+k*b.L;this.d=this.d0+(dd-this.d0)*e;if(u>=1){this.st='air';this.vy=7;this.t=0;this.an=['gainer','flip','papillon'][++this.cn%3];this.pk=this.y;this.jy=this.y;this.sp=this.C.v*1.02;this.ev('release')}}
   else if(this.st=='zip'){const q=this.z;this.d+=Math.max(v,C.v)*1.4*dt;const u=Math.min(1,(this.d-q.z0)/(q.z1-q.z0)),e=Math.min(1,this.t/.14),yy=q.y0+(q.y1-q.y0)*u-Math.sin(u*Math.PI)*.8-2.16;this.y=this.y0+(yy-this.y0)*e;this.x+=(q.l*LW-this.x)*Math.min(1,dt*14);if(u>=1){this.st='air';this.vy=1.5;this.t=0;this.an='jump';this.pk=this.y;this.ev('release')}}
   if(this.st!='dead')this.hit();
   if(this.d>=C.L&&this.st=='run'){this.st='done';this.t=0;this.ev('done')}}
  settle(){const f=this.roofAt(this.d,this.x,this.y);if(f)this.y=f.y}
  bounce(f){this.st='air';this.vy=15.6;this.t=0;this.an=['flip','cork','gainer','side','twist'][++this.cn%5];this.vm=0;this.pk=this.y;this.jy=this.y;this.fl=f;this.sl=0;this.ev('bounce',f)}
  grab(f,run){if(f.y-this.y>2.75){this.die('choc');if(this.st!='dead'){this.st='dead';this.ev('die','choc')}return}const h=f.y-this.y;this.sl=0;if(run)this.stumble('mur');this.st='climb';this.w=f;this.t=0;this.y0=this.y;this.d0=Math.min(this.d,f.z0-.3);this.d=this.d0;this.T=(h<.9?.16+.1*h:.22+.13*h)*(run?1.5:1);this.ev('grab',h>1)}
- land(f){this.y=f.y;const H=this.pk-f.y;this.fl=f;if(f.k=='tramp')return this.bounce(f);this.st='run';this.vy=0;this.coy=.09;this.t=0;
+ land(f){this.y=fy(f,this.d);const H=this.pk-this.y;this.fl=f;if(f.k=='tramp')return this.bounce(f);this.st='run';this.vy=0;this.coy=.09;this.t=0;
   if(H>3.35){if(this.rb>0){this.ro=.5;this.ev('roll',1)}else{this.ev('hard');this.stumble('dur')}}else if(this.rb>0&&this.rb<.75){this.ro=.45;this.ev('roll',0)}else{this.lnd=.17;this.ev('land',H)}
   this.rb=0;if(this.buf>0){this.buf=0;this.leap()}}
- hit(){const h=this.sl>0||this.ro>0?.9:1.68;if(this.st=='vault'||this.st=='climb'||this.st=='zip'||this.st=='swing')return;
+ hit(){const h=this.sl>0||this.ro>0?.9:1.68;if(this.st=='vault'||this.st=='climb'||this.st=='zip'||this.st=='swing'||this.st=='corde')return;
   for(const o of this.C.obs){if(o.z>this.d+3)break;if(o.z+o.l<this.d-.1||o.gone||o.ok)continue;if(this.d+.28<o.z)continue;const rel=this.y-o.y;if(rel<-1.5||rel>4)continue;
    const mx=this.mvx(o);let on=0;for(const l of o.ls)if(Math.abs(this.x-l*LW-mx)<(o.ls.length>2?2:1.0))on=1;if(!on)continue;
    if(o.y0?rel+h<=o.y0||rel>o.h:rel>=o.h-.14)continue;

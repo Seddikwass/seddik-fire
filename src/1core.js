@@ -68,6 +68,7 @@ const MAT={
  orn:SM({alphaTest:.4,side:2,roughness:.62,envMapIntensity:.8}),
  veh:SM({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,roughness:.16,metalness:.15,envMapIntensity:1.4,emissive:0xffffff,emissiveIntensity:1.5}),
  decal:SM({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,roughness:.9}), pane:SM({roughness:.07,metalness:.12,envMapIntensity:1.5,emissive:0xffffff,emissiveIntensity:.25}), tole:SM({roughness:.45,metalness:.45}),
+ shaft:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:2,fog:false}),
  ao:new THREE.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,map:tx(cv(128,128,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=v=>{const q=Math.min(v,127-v)/34;return q>=1?1:q*q*(3-2*q)};d.data[(y*w+x)*4+3]=235*f(x)*f(y)}g.putImageData(d,0,0)}),false,false)})
 };
 const MODEL={};// vitrines en volume : la pièce derrière la vitre bouge avec la caméra
@@ -158,7 +159,7 @@ class B{
  geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=/^(man_|veh|orn|grass|decal|leaf|frond|pane|ao|clear)/.test(k)?g:mergeVertices(g,1e-3)}return o}
  tpl(){const g=this.geos();return Object.entries(g).map(([k,v])=>[v,k])}
 }
-function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;g.add(m)}return g}
+function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;g.add(m)}return g}
 
 /* Panneau percé d'une arche */
 function archGeo(w,h,aw,ah,d,horse=0){return geo(`a${[w,h,aw,ah,d,horse]}`,()=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);

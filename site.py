@@ -25,6 +25,6 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.
 const put=async(q,r)=>{if(r.status===200)(await caches.open(C)).put(q,r.clone()).catch(()=>0);return r};
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin)return;
  if(/\\/assets\\/[^?]+\\?/.test(u.href)||/\\/(lib|assets\\/fonts)\\//.test(u.pathname))e.respondWith(caches.match(q).then(r=>r||fetch(q).then(r=>put(q,r))));
- else e.respondWith(fetch(q).then(r=>put(q,r)).catch(()=>caches.match(q,{ignoreSearch:q.mode==='navigate'}).then(r=>r||Response.error())))});
+ else e.respondWith(fetch(q.mode==='navigate'?new Request(q.url,{cache:'no-cache',credentials:'same-origin'}):q).then(r=>put(q,r)).catch(()=>caches.match(q,{ignoreSearch:q.mode==='navigate'}).then(r=>r||Response.error())))});
 ''')
 open(S+'README.md','w').write('# Seddik B13\n\nJeu de parkour 3D (three.js), 100 stages. Site statique : ouvrir `index.html` via un serveur web.\n\nLe code est dans `src/`. Crédits des modèles et textures : `assets/CREDITS.txt`.\n')

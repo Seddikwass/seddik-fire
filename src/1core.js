@@ -159,7 +159,7 @@ class B{
  geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=/^(man_|veh|orn|grass|decal|leaf|frond|pane|ao|clear)/.test(k)?g:mergeVertices(g,1e-3)}return o}
  tpl(){const g=this.geos();return Object.entries(g).map(([k,v])=>[v,k])}
 }
-function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;g.add(m)}return g}
+function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=!!inst.cull;g.add(m)}return g}
 
 /* Panneau percé d'une arche */
 function archGeo(w,h,aw,ah,d,horse=0){return geo(`a${[w,h,aw,ah,d,horse]}`,()=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);

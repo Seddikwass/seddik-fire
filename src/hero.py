@@ -21,10 +21,17 @@ mb=np.zeros(len(a['p']),int);mb[vb]=np.arange(len(vb));mh=np.zeros(len(s['p']),i
 na=[A['b'][j]['n'] for j in A['sk']];ns=[S['b'][j]['n'] for j in S['sk']];mp=np.array([na.index(x) if x in na else na.index('Bip01_Head') for x in ns]);print('manquants',[x for x in ns if x not in na])
 # bras et épaules plus musclés
 P=a['p'].astype('f8');N=a['n']/127.;w=np.zeros(len(P))
-for k,v in{'UpperArm':.62,'Clavicle':.35,'Forearm':.34,'Spine2':.22}.items():
+for k,v in{'UpperArm':.86,'Clavicle':.5,'Forearm':.5,'Spine2':.26,'Thigh':.3,'Calf':.42}.items():
     ix=[i for i,x in enumerate(na) if k in x and 'Finger' not in x]
     for c in range(4):w+=np.isin(a['si'][:,c],ix)*a['sw'][:,c]/255*v
 P=P+N*w[:,None]*1.15
+# silhouette en V : epaules larges, taille fine
+def wt(k):
+    ix=[i for i,x in enumerate(na) if any(q in x for q in k) and 'Finger' not in x];o=np.zeros(len(P))
+    for c in range(4):o+=np.isin(a['si'][:,c],ix)*a['sw'][:,c]/255
+    return o
+sh0=wt(['Clavicle','UpperArm','Forearm','Hand','Finger']);P[:,0]+=np.sign(P[:,0])*sh0*1.05
+z=P[:,2];tw=np.exp(-((z-106)/11)**2)*(wt(['Spine','Pelvis'])>.4);P[:,0]*=1-.055*tw;P[:,1]*=1-.03*tw
 q0=np.unique(ncL);zz=a['p'][q0][:,2];P[q0]=a['p'][q0]-N[q0]*(.35*np.clip((zz-151)/4,0,1))[:,None]
 ph=s['p'][vh]+dn
 print('cou corps',P[vb][:, :].max(0).round(1),'tete',ph.min(0).round(1),ph.max(0).round(1))
@@ -81,6 +88,12 @@ def text(t,cx,cy,sz,f,rot):
     im=Image.new('L',(H,H),0);ImageDraw.Draw(im).text((H/2,H/2),t,font=ImageFont.truetype(f,int(sz*k)),fill=255,anchor='mm');im=im.rotate(rot);img.paste(255,(int((cx-310)*k),int((cy-310)*k)),im)
 text('B13',310,92,50,fs,180);text('SEDDIK',310,134,24,fl,180);text('B13',310,430,52,fs,0)
 tm=np.array(img).astype('f4')[...,None]/255*.95;out=out*(1-tm)+np.array([240,240,242.])*f[...,None]*tm
+# mitaines de parkour et genouilleres
+for x0,x1 in((0,205),(415,620)):
+    q0=(X>x0)&(X<x1)&~((X>150)&(X<470));m=soft((Y>=520)&(Y<566)&q0,1.0);out=out*(1-m)+(np.array([34,30,30.])*np.clip(l0,.5,1.2)[...,None]+6)*m
+    m=soft((Y>=563)&(Y<568)&q0,.8);out=out*(1-m)+np.array([40,22,206.])*m
+for cx in(40,150,470,585):
+    m=soft((((X-cx)/26)**2+((Y-196)/22)**2<1),1.4);pad=(58+16*np.sin(Y*1.5))[...,None]*np.array([1.05,1,1]);out=out*(1-m)+pad*m
 # mitaines / bandages rouges au poignet
 for x0,x1 in((0,205),(415,620)):
     m=soft((Y>498)&(Y<520)&(X>x0)&(X<x1)&~((X>150)&(X<470)));out=out*(1-m)+(np.array([40,22,196.])*(.75+.25*np.sin(Y*2.2))[...,None])*m

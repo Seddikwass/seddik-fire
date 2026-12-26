@@ -60,7 +60,7 @@ function bindUI(){
 async function boot(){lang();const pr=async(p,m)=>{$('lbar').style.width=p+'%';await new Promise(r=>setTimeout(r))};
  await Promise.race([Promise.all([document.fonts.load('40px Lalezar','Aa ب'),document.fonts.load('40px "Rubik Spray Paint"')]),new Promise(r=>setTimeout(r,3500))]).catch(()=>0);initGL();await pr(8);const h=loadRig(CH.find(c=>c.id==S.sel));await Promise.all([loadMats(),loadAnims(),loadSkies()]);await pr(55);makeSigns();makeMarks();initP();initRain();MAT.coin.map&&(MAT.coin.map.center?.set(0,0));await h;await pr(68);
  blob=aoM();rblob=aoM();{const b=new B;b.cyl('gloss',RED,.035,.035,.62,.31,0,0,10,{rz:PI/2}).cyl('chrome','#dfe6ea',.02,.02,.24,0,0,0,6);handle=inst(b.tpl());handle.visible=false;scene.add(handle)}
- bindUI();window.B13={G,S,LV,CH,Z,start,act,frame,draw,toMenu,mapUI,teamUI,goalUI,shopUI,setUI,winUI,onEv,show,P:()=>P,RR:()=>RR,Bot,shad,setHero,hero:()=>hero,Q:q=>{Q=q;applyQ()},ren,cam};
+ bindUI();window.B13={scene:scene_,G,S,LV,CH,Z,start,act,frame,draw,toMenu,mapUI,teamUI,goalUI,shopUI,setUI,winUI,onEv,show,P:()=>P,RR:()=>RR,Bot,shad,setHero,hero:()=>hero,Q:q=>{Q=q;applyQ()},ren,cam};
  initLife();await toMenu();await pr(95);loadZik();for(const k in T_){const t=await T_[k];if(t&&/seddik|plaster|stone|pave/.test(k))ren.initTexture(t)}ren.compile(scene,cam);draw();await pr(100);
  if('serviceWorker'in navigator&&/onrender\.com$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>0);
  loadShadows().catch(e=>console.warn(e));requestAnimationFrame(loop);$('load').classList.add('off');setTimeout(()=>$('load').remove(),600);document.title='Seddik B13';window.B13.ready=1}

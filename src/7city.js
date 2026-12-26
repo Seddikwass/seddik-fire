@@ -107,7 +107,7 @@ const SIDET={};function sideT(g){return SIDET[g]||(SIDET[g]=[0,1,2].map(k=>{cons
 const LV={C:null,g:null,parts:[],sides:[],coins:null,items:[],mv:[]};
 const coinT=()=>LV.ct||(LV.ct=(()=>{const g=new THREE.CylinderGeometry(.34,.34,.075,mob?14:22).rotateX(PI/2),U=g.attributes.uv,P=g.attributes.position;for(let i=0;i<U.count;i++)U.setXY(i,.5+P.getX(i)/.72,.5+P.getY(i)/.72);g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(P.count*3).fill(1),3));return g})());
 const pathY=(C,z)=>{let a=0,w=0;for(const f of C.roofs){if(f.k!='roof')continue;const m=(f.z0+f.z1)/2,q=1/(1+((m-z)/14)**4);a+=f.y*q;w+=q}return w?a/w:0};
-async function buildLevel(C,zi,pr){
+async function buildLevel(C,zi,pr){inst.cull=1;
  if(LV.g){scene.remove(LV.g);for(const p of LV.parts)p.g.children.forEach(m=>m.geometry.dispose());LV.coins?.dispose?.()}
  const g=LV.g=new THREE.Group();LV.C=C;LV.parts=[];LV.sides=[];LV.items=[];LV.mv=[];LV.birds=[];LV.vit=[];LV.zi=zi;scene.add(g);
  const wait=()=>new Promise(r=>setTimeout(r));const had=!!SIDET[geoOf(zi)];if(!had){await wait();sideT(geoOf(zi));await wait()}
@@ -118,7 +118,7 @@ async function buildLevel(C,zi,pr){
  for(const o of C.obs)if(o.ty=='chariot'){const h=add(chariotB(),o.z+o.l/2,o.z+1,o.y);LV.mv.push({o,h})}
  {let t0=null;for(const o of C.obs)if(o.ty=='fen')for(const l of[-1,0,1]){const h=add(t0||(t0=vitreB()),o.z+o.l/2,o.z+1,o.y+.96,l*LW);LV.vit.push({o,l,h,p:LV.parts[LV.parts.length-1]})}}
  for(const i of C.items){const h=add(itemB(i.t),i.z,i.z+1,i.y,i.l*LW);h.scale.setScalar(1.5);LV.items.push({...i,h})}
- LV.coins=new THREE.InstancedMesh(coinT(),MAT.coin,mob?90:150);LV.coins.frustumCulled=false;LV.coins.castShadow=false;g.add(LV.coins);LV.cs=C.coins.map(c=>({x:c.l*LW,y:c.y,z:c.z,g:0}));LV.nC=LV.cs.length}
+ LV.coins=new THREE.InstancedMesh(coinT(),MAT.coin,mob?90:150);LV.coins.frustumCulled=false;LV.coins.castShadow=false;g.add(LV.coins);LV.cs=C.coins.map(c=>({x:c.l*LW,y:c.y,z:c.z,g:0}));LV.nC=LV.cs.length;inst.cull=0}
 const _m4=new THREE.Matrix4(),_qq=new THREE.Quaternion(),_v1=new V3(1,1,1),_v2=new V3(),_yA=new V3(0,1,0);
 function stepLevel(d,t){for(const L of[LV.parts,LV.sides])for(const p of L)p.g.visible=p.z1>d-(L==LV.sides?16:14)&&p.z0<d+VD&&!p.off;
  for(const m of LV.mv)if(m.h.visible)m.h.position.x=m.o.ls.reduce((a,b)=>a+b,0)/m.o.ls.length*LW+P.mvx(m.o)+(m.o.mv*0);
@@ -136,7 +136,7 @@ function stepLife(dt){let n=0;const d=P.d;for(const b of LV.birds){if(b.z<d-14||
  for(const p of LV.parts){if(p.f?.k!='ilot')continue;if(P.fl===p.f&&P.st=='run'&&!p.h)p.h=.01,sfx('crack');if(p.h){p.h+=dt;if(d>p.z1+.2&&!p.v){p.v=.1;sfx('boom');for(let i=0;i<3;i++)puff(rnd(-3,3),p.y-.3,-lerp(p.z0,p.z1,Math.random()),12,['#d9c9ae','#a9977c','#fff'],2.6,{l:.9,g:4});if(!RM)G.shake=Math.max(G.shake,.16)}if(p.v){p.v+=dt*17;p.g.position.y-=p.v*dt;p.g.rotation.x-=dt*.12;p.g.rotation.z+=dt*.07}else p.g.position.x=rnd(-.03,.03)}}
  for(const r of LV.ropes){const b=r.b;r.m.visible=b.z<d+75&&b.z+b.L>d-14;if(!r.m.visible)continue;_h1.set(0,b.ry+9.1,-(b.z+b.L/2));if(P.st=='corde'&&P.b===b){_h2.set(P.x,P.y+2.0,-P.d);r.u=1}else if(r.u&&P.d>b.z){r.u+=dt;const k=Math.cos((r.u-1)*1.5)*Math.exp(-(r.u-1)*.3);_h2.set(0,b.ry+2.2,-(b.z+b.L/2+k*b.L/2))}else{r.u=0;_h2.set(0,b.ry+2.9,-(b.z+Math.sin(G.t*1.3)*.12))}const[c,k]=r.m.children;c.position.copy(_h1);k.position.copy(_h2);_h2.sub(_h1);const l=_h2.length();c.scale.set(1,l+.35,1);c.quaternion.setFromUnitVectors(_dn,_h2.normalize())}
  /* les hommes du Baron barrent une voie */
- {let gi=0;for(const o of LV.C.obs){if(o.ty!='garde'||gi>=guards.length)continue;if(o.z<d-2.5)continue;if(o.z>d+46)break;const J=guards[gi++],e=o.z-d;J.root.visible=true;J.root.position.set(o.ls[0]*LW,o.y,-o.z-.3);J.root.rotation.set(0,clamp((P.x-o.ls[0]*LW)*.25,-.5,.5),0);if(!J.bl){J.bl=aoM()}J.bl.visible=true;J.bl.position.set(J.root.position.x,o.y+.03,-o.z-.3);if(e>17)J.clipP('idle',(G.t*.3+o.z)%1);else J.mv('barre',clamp((17-e)/9,0,1)*(.85+.15*Math.sin(G.t*9)),.25);if(!o.yl&&e<15){o.yl=1;sfx('hey')}}for(;gi<guards.length;gi++){guards[gi].root.visible=false;if(guards[gi].bl)guards[gi].bl.visible=false}}
+ {let gi=0;if(G.st!='cine')for(const o of LV.C.obs){if(o.ty!='garde'||gi>=guards.length)continue;if(o.z<d-2.5)continue;if(o.z>d+46)break;const J=guards[gi++],e=o.z-d;J.root.visible=true;J.root.position.set(o.ls[0]*LW,o.y,-o.z-.3);J.root.rotation.set(0,clamp((P.x-o.ls[0]*LW)*.25,-.5,.5),0);if(!J.bl){J.bl=aoM()}J.bl.visible=true;J.bl.position.set(J.root.position.x,o.y+.03,-o.z-.3);if(e>17)J.clipP('idle',(G.t*.3+o.z)%1);else J.mv('barre',clamp((17-e)/9,0,1)*(.85+.15*Math.sin(G.t*9)),.25);if(!o.yl&&e<15){o.yl=1;sfx('hey')}}if(G.st!='cine')for(;gi<guards.length;gi++){guards[gi].root.visible=false;if(guards[gi].bl)guards[gi].bl.visible=false}}
  for(const v of LV.vit)if(!v.p.off&&Math.abs(v.o.z-P.d)<.75&&Math.abs(v.l*LW-P.x)<1.1&&Math.abs(P.y-v.o.y-.8)<1.2&&P.st!='run'){v.p.off=1;v.h.visible=false;sfx('glass');puff(P.x,v.o.y+1.45,-v.o.z,46,['#fff','#cfeaff','#9fd4ff'],4.2,{l:.85,vz:-5});G.shake=Math.max(G.shake,.14)}
  /* hélicoptère du Baron : projecteur braqué sur le joueur */
  const L=LV.C.L,on=G.heli&&G.st=='run'&&d>L*.16&&d<L*.72;const H=heli;G.hk=lerp(G.hk||0,on?1:0,1-Math.exp(-dt*.9));const vis=G.hk>.03&&G.st!='menu';H.g.visible=H.cone.visible=H.spot.visible=vis;if(!vis){H.p.set(26,(P.y||0)+22,-d-60);return}

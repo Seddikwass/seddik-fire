@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v4.04 — Gestes et mouvements, finition photo, terrasse de Sidi Bou Saïd
+
+- 15 nouveaux gestes pour les 31 personnages (248 images chacun) : arme basse au repos, en marchant et en courant, roulade, changement d'arme, ramassage, bandage et boisson en marchant, main à la radio, deux nouvelles chutes, et cinq gestes à choisir (salam, salut militaire, danse mezoued, bravo, baroud).
+- Inertie du corps, recul par arme, tête qui regarde autour ; soldats éclairés par le soleil ou le lampadaire le plus proche.
+- Finition photo (WebGL 2) : relief des matières, netteté, halo, courbe de film ; se coupe toute seule si le téléphone peine, bouton au lobby.
+- Lobby : terrasse de Sidi Bou Saïd, jour et nuit (Blender). Dromadaires en 3D. Vignettes des 23 cartes gratuites refaites.
+- Sources : `tools/blender/gest.py`, `scene5.py`, `chameau.py`.
+
 ## v4.03 — Identité tunisienne, Conquête des 24 gouvernorats, Aïn Draham
 
 - Identité 100 % tunisienne : rouge du drapeau, ivoire et bleu, motif de zellige, annonces en derja, darbouka et youyous ; butin signalé par une rosace au sol ; petits chiffres de dégâts.

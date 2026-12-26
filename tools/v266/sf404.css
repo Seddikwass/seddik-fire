@@ -1,0 +1,18 @@
+/* ===== v4.04 — Gestes et finition photo ===== */
+#sfGL{position:fixed;inset:0;width:100%;height:100%;display:none;pointer-events:none;z-index:0}
+#sfEmo svg{width:24px;height:24px}
+#sfEmP{position:fixed;right:calc(70px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));z-index:34;display:flex;flex-direction:column;gap:5px;font-family:system-ui,sans-serif}#sfEmP[hidden]{display:none}
+#sfEmP button{display:flex;align-items:center;gap:9px;min-height:42px;padding:5px 13px 5px 9px;border:0;border-left:4px solid #cf1c2c;border-radius:8px;background:rgba(14,28,48,.93);color:#f6ecd6;font:700 14px/1.2 system-ui,sans-serif;cursor:pointer;text-align:start}#sfEmP i{font-style:normal;font-size:20px;width:26px;text-align:center}#sfEmP u{margin-inline-start:auto;text-decoration:none;opacity:.55;font-size:12px;padding-inline-start:12px;display:none}body.desk #sfEmP u{display:block}#sfEmP button:active,#sfEmP button:hover{background:#96101e}
+#sfPhB{display:block;margin:6px auto 0;padding:6px 14px;min-height:30px;border-radius:999px;background:rgba(14,28,48,.75);border:1px solid rgba(246,236,214,.25);color:#cfd2d8;font:800 12px/1.2 system-ui,sans-serif;cursor:pointer}#sfPhB.on{background:rgba(31,79,134,.8);color:#fff8e8}
+@media(max-height:520px){#sfEmP{top:calc(8px + env(safe-area-inset-top));right:calc(150px + env(safe-area-inset-right))}#sfEmP button{min-height:38px}}
+.sfScn .im{filter:brightness(1.05) saturate(1.05)!important}body.sfL3 #lobby .logo b,body.sfL3 #lobby .logo{color:#fff}
+#sfEmo[hidden]{display:none!important}
+/* interface en jeu : bleu nuit, ivoire et rouge du drapeau */
+#hud .count,#hud .zone,#hud .slot,#hud .pist,#hud .vit,#hud .med,#hud .iconbtn,#hud .tresc,#hud .act{background:linear-gradient(165deg,rgba(18,36,60,.80),rgba(9,18,32,.74))!important;border-color:rgba(246,236,214,.20)!important}
+#hud .slot.on{border:1.5px solid #f6ecd6!important;box-shadow:0 8px 20px rgba(0,0,0,.34)!important}
+#hud .slot.on::before{left:0;right:auto;top:8px;bottom:8px;width:4px;height:auto;border-radius:0 3px 3px 0;background:#cf1c2c}
+#hud .count.kills,#hud .count:nth-of-type(2){border-color:rgba(207,28,44,.6)!important}
+#sfTiles>#sfTileT{border-color:rgba(246,236,214,.35);background:linear-gradient(150deg,rgba(207,28,44,.32),rgba(14,28,48,.85))}
+#sfIntro .it{border-color:rgba(246,236,214,.5)}
+body.sfL3 #lobby .ltop .ghost,body.sfL3 #lobby .ltop-r .ghost{background:rgba(12,24,42,.72)!important;border:1px solid rgba(246,236,214,.28)!important}
+#sfImR{display:flex;flex-wrap:wrap;gap:8px}#sfImR button{margin:0!important;min-height:44px}

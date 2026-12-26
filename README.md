@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V374 — Squelettes animés, vraies lettres, tissus
+
+- `models/rig.json` : 16 os, poids de peau et articulations de repos des 7 modèles 3D (module `SJRig`).
+- Supporters, mécaniciens, commissaire et pilote de l'accueil : gestes issus des captures de mouvement, enchaînés en fondu ; regard vers la voiture ; ombres animées.
+- Pilotes : cinématique inverse (déhanché et genou sorti à moto, pied à terre au départ, mains sur le volant, changement de vitesse, bras levés à l'arrivée).
+- Textes du décor en vraies lettres (latin accentué, arabe) à la place des caractères en pixels.
+- Vêtements mats avec plis ; commissaire en tenue d'officiel ; combinaison du pilote de l'accueil.
+
 ## V373 — Nouvel accueil, prochain objectif, départ et becquet
 
 - Accueil sur téléphone : véhicule visible au centre, tous les boutons à l'écran, gros bouton JOUER.

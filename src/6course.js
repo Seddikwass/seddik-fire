@@ -4,7 +4,7 @@ const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.
 /* premier stage où chaque mouvement apparaît */
 const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:19,corde:22};
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
-const stageV=n=>9.4+n*.046,stageL=n=>300+n*5.2;
+const stageV=n=>9.6+n*.062,stageL=n=>300+n*6;
 function makeCourse(n){
  const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n),L=stageL(n),df=(n-1)/99;
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
@@ -16,17 +16,17 @@ function makeCourse(n){
  const have=k=>n>=LEARN[k];
  const force=[];for(const k of['climb','beam','wall','roll','tramp','swing','zip','couloir','pente','corde'])if(LEARN[k]===n)force.push(k,'gap',k);
  /* un toit avec ses obstacles */
- const rowGap=()=>v*(1.35-.52*df)*r(.95,1.12);
+ const rowGap=()=>v*(1.33-.60*df)*r(.95,1.1);
  function roof(len,first,inn){
   const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};if(inn)f.inn=z1-v*.72;C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=inn?z1-v*1.75:z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
   while(q<end){const L0=[],n0=lane;
-   const T=[];T.push(['mur',3]);if(have('slide'))T.push(['tuyau',3]);if(n>2)T.push(['clim',2],['verriere',1.6]);if(have('dodge'))T.push(['citerne',3],['deux',1.5+df*3]);if(have('fen'))T.push(['fen',2.6]);if(n>9)T.push(['linge',2]);if(n>22)T.push(['mix',1+df*4]);if(have('mob'))T.push(['chariot',1+df*2.5]);
+   const T=[];T.push(['mur',3]);if(have('slide'))T.push(['tuyau',3]);if(n>2)T.push(['clim',2],['verriere',1.6]);if(have('dodge'))T.push(['citerne',3],['deux',1.5+df*4]);if(have('fen'))T.push(['fen',2.6]);if(n>9)T.push(['linge',2]);if(n>22)T.push(['mix',1+df*5.5]);if(have('mob'))T.push(['chariot',1+df*3.4]);
    if(have('garde'))T.push(['garde',1.6+df*2]);if(inn)for(let i=T.length;i--;)if(!/mur|tuyau|clim|citerne|deux|garde/.test(T[i][0]))T.splice(i,1);
    let s=0;for(const t of T)if(t[0]!=last)s+=t[1];let u=R()*s,k='mur';for(const t of T){if(t[0]==last)continue;u-=t[1];if(u<=0){k=t[0];break}}
    if(n==1)k=rows%2||C.roofs.length<3?'mur':'clim';if(LEARN.slide==n&&C.roofs.length<3&&rows%2==0)k='tuyau';if(LEARN.fen==n&&rows%2==0&&C.roofs.length<4)k='fen';if(LEARN.dodge==n&&C.roofs.length<4&&rows%2==0)k=P(['citerne','deux']);if(LEARN.mob==n&&rows%2==0&&C.roofs.length<5)k='chariot';
    last=k;const O=(ty,ls,o)=>{const e={ty,ls,z:q,l:.5,h:1,y0:0,y,...o};C.obs.push(e);return e};
    if(LEARN.garde==n&&rows%2==0&&C.roofs.length<5)k='garde';
-   if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9});tip('garde',q);const t=lane?0:P([-1,1]);lane=t;way(q,t,'',o)}
+   if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9,mv:n>42&&R()<.35+.4*df?P([-1,1])*1.6:0});tip('garde',q);const t=lane?0:P([-1,1]);lane=t;way(q,t,'',o)}
    else if(k=='mur'){const o=O('mur',[-1,0,1],{l:.45,h:.95});tip('vault',q);way(q,lane,'v',o)}
    else if(k=='fen'){const o=O('fen',[-1,0,1],{l:.35,h:.95});tip('fen',q);way(q,lane,'v',o)}
    else if(k=='tuyau'){const o=O('tuyau',[-1,0,1],{l:.5,h:2.1,y0:1.05,v:P([0,1])});tip('slide',q);way(q,lane,'s',o)}
@@ -48,7 +48,7 @@ function makeCourse(n){
   const T=[['gap',4]];if(have('climb'))T.push(['climb',bal()>=0?2.6:.3]);if(n>1)T.push(['drop',bal()<=0?2:.3]);if(have('beam'))T.push(['beam',1.8]);if(have('wall'))T.push(['wall',2.2+df]);if(have('roll'))T.push(['roll',bal()<=0?2.2:.2]);if(have('tramp'))T.push(['tramp',bal()>=0?1.8:.2]);if(have('swing'))T.push(['swing',2]);if(have('zip'))T.push(['zip',bal()<=0?1.4:.2]);if(n>45)T.push(['wall2',2]);if(n>38)T.push(['swing2',1.6]);if(have('couloir'))T.push(['couloir',2.4]);if(have('pente'))T.push(['pente',bal()<=0?2.2:.2]);if(have('corde'))T.push(['corde',2]);if(n>28)T.push(['iles',1.6+df]);
   let k;if(force.length&&C.roofs.length>1)k=force.shift();else{let s=0;for(const t of T)if(t[0]!=lc)s+=t[1];let u=R()*s;k='gap';for(const t of T){if(t[0]==lc)continue;u-=t[1];if(u<=0){k=t[0];break}}}
   if(n==1)k='gap';lc=k;const e=z;C.roofs[C.roofs.length-1].out=k;
-  if(k=='gap'){const g=v*r(.34+.1*df,.44+.18*df);tip('jump',e);way(e,lane,'J',{g});arc(e-v*.1,g+v*.25,lane,y,1.5);z+=g;y+=r(-.3,.3)*(n>1?1:0)}
+  if(k=='gap'){const g=v*r(.35+.12*df,.45+.2*df);tip('jump',e);way(e,lane,'J',{g});arc(e-v*.1,g+v*.25,lane,y,1.5);z+=g;y+=r(-.3,.3)*(n>1?1:0)}
   else if(k=='drop'){const g=v*r(.36,.5+.12*df),dy=r(1,1.6);way(e,lane,'J',{g});arc(e-v*.1,g+v*.3,lane,y,1.4,y-dy);z+=g;y-=dy}
   else if(k=='climb'){const g=n<6?0:v*r(0,.3),dy=r(1.9,2.4+.3*df);tip('climb',e+g);way(e+g,lane,'C',{g});z+=g;y+=dy}
   else if(k=='roll'){const g=v*r(.4,.55+.1*df),dy=r(2.6,3.6);tip('roll',e);C.roofs[C.roofs.length-1].hard=1;way(e,lane,'R',{g});arc(e-v*.1,g+v*.35,lane,y,1.3,y-dy);z+=g;y-=dy}

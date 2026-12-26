@@ -4,6 +4,7 @@ const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.
 /* premier stage où chaque mouvement apparaît */
 const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:19,corde:22};
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
+const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
 const stageV=n=>9.6+n*.062,stageL=n=>300+n*6;
 function makeCourse(n){
  const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n),L=stageL(n),df=(n-1)/99;
@@ -80,7 +81,7 @@ class Runner{
   if(a=='u'){if(s=='run'){this.sl=0;this.leap()}else if(s=='wall')this.kick(0);else this.buf=.17;return}
   if(a=='d'){if(s=='run'){if(this.sl<=0)this.ev('slide');this.sl=.62;const o=this.obAt(Math.round(this.x/LW),this.d,this.d+this.sp*.5);this.sn=this.fl?.k=='beam'?'quadru':o&&o.ty=='tuyau'&&this.cn%4!=3?'sousbar':['slide','genoux','ventre'][this.cn%3]}else if(s=='air'){this.rb=.75;this.ev('ready')}else this.db=.2}}
  leap(){const v=this.sp,o=this.obAt(Math.round(this.x/LW),this.d,this.d+v*.42);this.ro=0;
-  if(o&&o.h<=1.1&&!o.y0){const e=o.z-this.d;this.st='vault';this.t=0;this.o_=o;this.T=(Math.max(e,.25)+o.l+.75)/v;this.T=Math.max(this.T,.34);this.y0=this.y;{const c=++this.cn,K=o.ty=='fen'?['dive']:o.ls.length>2?['kong','dash','speed','rev','dkong','lazy','thief','kash','mouton','turn']:['speed','kong','lazy','dkong','thief','dash','palm','kash','turn','mouton','rev'];this.vn=K[(c*3+(this.C.n||0))%K.length];this.vm=c%2}this.perf=e<v*.24;this.ev('vault',this.perf);return}
+  if(o&&o.h<=1.1&&!o.y0){const e=o.z-this.d;this.st='vault';this.t=0;this.o_=o;this.T=(Math.max(e,.25)+o.l+.75)/v;this.T=Math.max(this.T,.34);this.uc=Math.max(.3,Math.min(.7,(Math.max(e,0)+o.l*.5+.1)/(v*this.T)));this.y0=this.y;{const c=++this.cn,K=o.ty=='fen'?['dive']:o.ls.length>2?['kong','dash','speed','rev','dkong','lazy','thief','kash','mouton','turn']:['speed','kong','lazy','dkong','thief','dash','palm','kash','turn','mouton','rev'];this.vn=K[(c*3+(this.C.n||0))%K.length];this.vm=c%2}this.perf=e<v*.24;this.ev('vault',this.perf);return}
   const f=this.fl,g=f?f.z1-this.d:9;this.perf=g<v*.17;this.st='air';this.vy=JV;this.t=0;this.pk=this.y;this.jy=this.y;this.fromEdge=g<v*.6&&f&&f.out;const out=this.fromEdge;{const c=++this.cn,F=['flip','side','web','twist','cork','gainer','papillon','layout','raiz','btwist','aerial','full'],hot=this.fire>0||this.perf;this.vm=c%2;this.an=out=='roll'?(c%2?'ange':hot?'double':'split'):out=='drop'?(hot?F[c%12]:c%2?'etoile':'tuck'):out=='tramp'?'tuck':/gap|corde/.test(out)&&hot?F[c%12]:/swing|zip|wall/.test(out)?'jump':['split','jump','grab','tuck','etoile','detente'][c%6]}this.ev('jump',out?this.perf:false,out)}
  kick(s){this.st='air';this.vy=s?6.6:7;this.t=0;this.cn++;this.vm=this.w.s>0?0:1;this.an=s?'wflip':['tictac','side','split'][this.cn%3];this.pk=this.y;this.jy=this.y;const nw=this.C.walls.find(w=>w!==this.lw&&w.z0>this.d-1&&w.z0<this.d+this.sp*.6);this.lane=nw?nw.s:0;this.pl=0;this.ev('kick',s)}
  stumble(w){if(this.inv>0)return;this.slow=.75;this.flow=Math.max(0,this.flow-.45);this.fire=0;this.inv=.55;this.ev('stumble',w)}
@@ -90,7 +91,7 @@ class Runner{
   if(this.st=='done'){this.sp=Math.max(0,this.sp-dt*this.C.v*.8);this.d+=this.sp*dt;this.ph+=dt*(4+this.sp*.7);this.x+=(0-this.x)*Math.min(1,dt*3);if(this.y>0)this.settle(dt);return}
   const vt=C.v*this.k*(1+.08*Math.min(1,this.d/C.L))*(this.fire>0?1.13:1+.05*this.flow)*(this.slow>0?.72:1)*(this.sl>0?1.04:1);this.sp+=(vt-this.sp)*Math.min(1,dt*(this.slow>0?9:3));const v=this.sp;
   const m=LW/.16*dt,tx=this.lane*LW;if(this.st!='wall')this.x=Math.abs(tx-this.x)<m?tx:this.x+Math.sign(tx-this.x)*m;
-  this.ph+=dt*(9.2+v*.24);
+  this.ph+=dt*(7.6+v*.62);
   this.lnd-=dt;if(this.st=='run'){this.d+=v*dt;const f=this.roofAt(this.d,this.x,this.y);
    if(this.sl>0){this.sl-=dt}if(this.ro>0)this.ro-=dt;
    if(f){this.fl=f;this.y=fy(f,this.d);this.coy=.09;if(f.k=='pente'){if(this.sl<=0)this.ev('pente');this.sl=.25;this.d+=v*.14*dt}if(f.k=='tramp')return this.bounce(f);if(f.k=='roof'||f.k=='ilot')this.safe=f}
@@ -104,7 +105,7 @@ class Runner{
    const w=this.face(this.d,this.y);if(w){if(w.y-this.y<(this.an=='fall'?1.1:2.75))this.grab(w,0);else{this.die('choc2');this.why='vide';this.vy=Math.min(this.vy,-2);this.sp=0}return}
    if(this.vy<=0){const f=this.roofAt(this.d,this.x,this.y-this.vy*dt);if(f&&this.y<=fy(f,this.d))this.land(f)}
    if(this.y<(this.safe?this.safe.y:0)-9)this.die('vide')}
-  else if(this.st=='vault'){this.d+=v*dt;const u=Math.min(1,this.t/this.T),o=this.o_;this.y=this.y0+Math.sin(Math.min(1,u*1.02)*Math.PI)**.8*(o.h-.12);if(u>=1){this.y=this.y0;this.st='run';this.coy=.09;if(this.buf>0){this.buf=0;this.leap()}else if(this.db>0)this.sl=.62}}
+  else if(this.st=='vault'){this.d+=v*dt;const u0=Math.min(1,this.t/this.T),o=this.o_,u=warp(u0,this.uc);this.y=this.y0+Math.sin(Math.min(1,u*1.02)*Math.PI)**.8*(o.h-.12);if(u>=1){this.y=this.y0;this.st='run';this.coy=.09;if(this.buf>0){this.buf=0;this.leap()}else if(this.db>0)this.sl=.62}}
   else if(this.st=='climb'){const u=Math.min(1,this.t/this.T);this.y=this.y0+(this.w.y-this.y0)*(u*u*(3-2*u));this.d=this.d0+u*u*.9+Math.max(0,u-.6)*.6;if(u>=1){this.st='run';this.y=this.w.y;this.coy=.1;this.fl=this.w;this.sp=Math.max(this.sp*.86,C.v*.7);this.ev('up');if(this.buf>0){this.buf=0;this.leap()}}}
   else if(this.st=='wall'){const w=this.w;this.d+=v*1.03*dt;const u=(this.d-this.wz)/(w.z1-this.wz),hy=w.y+.85;this.y=this.y0+(hy-this.y0)*Math.min(1,this.t/.22)+Math.sin(Math.min(1,u)*Math.PI)*.35;if(this.d>=w.z1){this.kick(0)}}
   else if(this.st=='swing'){const T=.56,u=Math.min(1,this.t/T),b=this.b;const e=Math.min(1,this.t/.1);this.y=this.y0+(b.y-2.12-this.y0)*e;this.d=this.d0+(b.z+.05-this.d0)*Math.min(1,this.t/.1);if(u>=1){this.d=b.z+.5;this.st='air';this.vy=7.4;this.t=0;this.an=['tuck','gainer','flip'][++this.cn%3];this.pk=this.y;this.jy=this.y;this.ev('release')}}
@@ -114,7 +115,7 @@ class Runner{
   if(this.d>=C.L&&this.st=='run'){this.st='done';this.t=0;this.ev('done')}}
  settle(){const f=this.roofAt(this.d,this.x,this.y);if(f)this.y=f.y}
  bounce(f){this.st='air';this.vy=15.6;this.t=0;this.an=['flip','cork','gainer','side','twist'][++this.cn%5];this.vm=0;this.pk=this.y;this.jy=this.y;this.fl=f;this.sl=0;this.ev('bounce',f)}
- grab(f,run){if(f.y-this.y>2.75){this.die('choc');if(this.st!='dead'){this.st='dead';this.ev('die','choc')}return}const h=f.y-this.y;this.sl=0;if(run)this.stumble('mur');this.st='climb';this.w=f;this.t=0;this.y0=this.y;this.d0=Math.min(this.d,f.z0-.3);this.d=this.d0;this.gn=h<1.3?'climb':['muraille','climb','muscle'][this.cn++%3];this.T=(h<.9?.16+.1*h:.22+.13*h)*(run?1.5:1);this.ev('grab',h>1)}
+ grab(f,run){if(f.y-this.y>2.75){this.die('choc');if(this.st!='dead'){this.st='dead';this.ev('die','choc')}return}const h=f.y-this.y;this.sl=0;if(run)this.stumble('mur');this.st='climb';this.w=f;this.t=0;this.y0=this.y;this.d0=Math.min(this.d,f.z0-.3);this.d=this.d0;this.gn=h<.55?'climb':['muraille','climb','muscle'][this.cn++%3];this.T=(h<.55?.18:.3+.13*h)*(run?1.5:1);this.ev('grab',h>1)}
  land(f){this.y=fy(f,this.d);const H=this.pk-this.y;this.fl=f;if(f.k=='tramp')return this.bounce(f);this.st='run';this.vy=0;this.coy=.09;this.t=0;
   if(H>3.35){if(this.rb>0){this.ro=.5;this.ev('roll',1)}else{this.ev('hard');this.stumble('dur')}}else if(this.rb>0&&this.rb<.75){this.ro=.45;this.ev('roll',0)}else{this.ln=f.k=='ilot'||f.k=='beam'?'precis':this.cn%4==1?'grue':'absorb';this.lnd=.17;this.ev('land',H)}
   this.rb=0;if(this.buf>0){this.buf=0;this.leap()}}

@@ -41,7 +41,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_f
 class AOPass extends Pass{constructor(s,c){super();this.s=s;this.c=c;this.rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});this.rt.depthTexture=new THREE.DepthTexture(4,4);this.q=new FullScreenQuad(this.m=new THREE.ShaderMaterial({uniforms:{c:{value:this.rt.texture},d:{value:this.rt.depthTexture},px:{value:new THREE.Vector2()},nf:{value:new THREE.Vector2(.1,400)},pr:{value:1},as:{value:1}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`varying vec2 v;uniform sampler2D c,d;uniform vec2 px,nf;uniform float pr,as;float Z(vec2 u){float z=texture2D(d,u).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
  vec3 P(vec2 u){float z=Z(u);return vec3((u*2.-1.)*vec2(as,1.)*z/pr,-z);}
- void main(){vec4 k=texture2D(c,v);float z=Z(v);float ao=0.;if(z<70.){vec3 p=P(v),a=P(v+vec2(px.x,0.))-p,a2=p-P(v-vec2(px.x,0.)),b=P(v+vec2(0.,px.y))-p,b2=p-P(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(a2.z)?a:a2,abs(b.z)<abs(b2.z)?b:b2));
+ void main(){vec4 k=texture2D(c,v);if(isnan(k.r+k.g+k.b))k.rgb=vec3(.2);float z=Z(v);float ao=0.;if(z<70.){vec3 p=P(v),a=P(v+vec2(px.x,0.))-p,a2=p-P(v-vec2(px.x,0.)),b=P(v+vec2(0.,px.y))-p,b2=p-P(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(a2.z)?a:a2,abs(b.z)<abs(b2.z)?b:b2));
   float r0=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))))*6.283;float R=.55*pr/z*.5;R=clamp(R,px.y*3.,.09);for(int i=0;i<12;i++){float f=(float(i)+.5)/12.;float an=r0+float(i)*2.4;vec2 o=vec2(cos(an)/as,sin(an))*R*sqrt(f);vec3 q=P(v+o)-p;float l=length(q);ao+=max(0.,dot(n,q)/(l+1e-3)-.12)*smoothstep(1.1,.15,l);}ao=clamp(ao/12.*2.1,0.,.8)*smoothstep(70.,35.,z);}
   gl_FragColor=vec4(k.rgb*mix(vec3(1.),vec3(.32,.30,.34),ao),k.a);}`}))}
  setSize(w,h){this.rt.setSize(w,h);this.m.uniforms.px.value.set(1/w,1/h)}
@@ -53,6 +53,7 @@ c.r=mix(c.r,texture2D(tDiffuse,v+q*r*.0007).r,.7*(1.-min(1.,bl*6.)));c.b=mix(c.b
  vec3 b=(texture2D(tDiffuse,v+vec2(px.x,0.)).rgb+texture2D(tDiffuse,v-vec2(px.x,0.)).rgb+texture2D(tDiffuse,v+vec2(0.,px.y)).rgb+texture2D(tDiffuse,v-vec2(0.,px.y)).rgb)*.25;c+=clamp((c-b)*.85,-.12,.12)*(1.-min(1.,bl*6.))*step(su.z,9.);
  float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.09);c=mix(c,1.-(1.-clamp(c,0.,1.))*(1.-clamp(c,0.,1.)),.13);c=mix(c,c*c*(3.-2.*c),.14);c+=mix(vec3(-.008,.0,.014),vec3(.014,.006,-.012),smoothstep(.15,.8,l));c+=(fract(sin(dot(gl_FragCoord.xy+t*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.008;gl_FragColor=vec4(c,1.);}`};let grade;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+THREE.ShaderChunk.opaque_fragment+='\n{vec3 o_=gl_FragColor.rgb;if(isnan(o_.r+o_.g+o_.b)||isinf(o_.r+o_.g+o_.b))o_=vec3(.2);gl_FragColor.rgb=clamp(o_,0.,40.);}\n';
 let flare,hlM=null,fol,ft=16,fc=0;let lampL,ren,scene,cam,sun,hemi,sky,comp,bloom,world,Q=2,envT;
 const SKYU={top:{value:new THREE.Color()},mid:{value:new THREE.Color()},low:{value:new THREE.Color()},fogc:{value:new THREE.Color()},sc:{value:new THREE.Color()},sd:{value:new V3()},t:{value:0},hill:{value:.5},sea:{value:0},pA:{value:null},pB:{value:null},pm:{value:0},ra:{value:0},rb:{value:0},ta:{value:new THREE.Color(1,1,1)},tb:{value:new THREE.Color(1,1,1)},night:{value:0},dune:{value:0}};
 function initGL(){

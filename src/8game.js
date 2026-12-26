@@ -15,12 +15,12 @@ async function setRival(id){if(riv?.id==id)return;if(riv){scene.remove(riv.root)
 /* Les Ombres : deux poursuivants, silhouettes noires */
 async function loadShadows(){for(const c of[{id:'n9',op:1},{id:'n2',op:1}]){let r=await loadRig(c);const mats=r.mats.map((m,i)=>{const q=m.clone();q.onBeforeCompile=m.onBeforeCompile;q.customProgramCacheKey=m.customProgramCacheKey;if(i!=1)q.color.set('#3a3d46');return q});r={...r,mats,g:r.lo||r.g};const J=makeTraceur(c,r);J.root.visible=false;scene.add(J.root);shad.push(J);const K=makeTraceur(c,r);K.root.visible=false;scene.add(K.root);guards.push(K)}}
 /* affiche l'état d'un coureur sur un corps */
-function snapS(r){return{st:r.st,t:r.t,T:r.T,an:r.an,sl:r.sl,ro:r.ro,ph:r.ph,vn:r.vn,vm:r.vm,cn:r.cn,lnd:r.lnd,ln:r.ln,sn:r.sn,gn:r.gn,x:r.x,y:r.y,d:r.d,lx:r.lane*LW,vy:r.vy,bm:r.fl?.k=='beam',s:r.w?.s||0,sw:r.slow,why:r.why,ot:r.o_?.ty,sp:r.sp}}
+function snapS(r){return{st:r.st,t:r.t,T:r.T,an:r.an,sl:r.sl,ro:r.ro,ph:r.ph,vn:r.vn,uc:r.uc,wy:r.w?.y,vm:r.vm,cn:r.cn,lnd:r.lnd,ln:r.ln,sn:r.sn,cy0:r.y0,gn:r.gn,x:r.x,y:r.y,d:r.d,lx:r.lane*LW,vy:r.vy,bm:r.fl?.k=='beam',s:r.w?.s||0,sw:r.slow,why:r.why,ot:r.o_?.ty,sp:r.sp}}
 function show(J,q,o={}){const R=J.root;R.position.set(q.x+(o.ox||0),q.y,-q.d);const turn=clamp((q.lx-q.x)*.32,-.6,.6);R.rotation.set(0,PI-turn,0);
  if(q.st=='run'){if(q.ro>0)J.rollP(1-clamp(q.ro/.5,0,1));else if(q.sl>0)q.sn=='quadru'?J.mv('quadru',(q.ph/(2*PI))%1,.12):J.mv(q.sn||'slide',1-clamp(q.sl/.62,0,1),.09,{m:q.cn%4>1&&q.sn!='sousbar'});else if(q.lnd>0)J.mv(q.ln||'absorb',1-q.lnd/.17,.06);else J.run(q.ph,{k:q.bm?'beam':'run',lean:.07+clamp((q.sp-10)*.014,0,.13),tilt:-turn*.35,trip:q.sw>0?Math.sin(clamp(q.sw/.75,0,1)*PI):0})}
  else if(q.st=='air'){const a=q.an=='fall'?'jump':q.an,T={jump:.76,tuck:.85,flip:.74,twist:.74,split:.8,grab:.82,side:.76,gainer:.78,web:.78,papillon:.8,double:1.0,layout:.8,raiz:.78,aerial:.76,full:.8,detente:.8,tictac:.7,btwist:.82,etoile:.8,cork:.8,ange:1.02,wflip:.72}[a]||.8;q.vy<-15.5?J.mv('fall',(q.t*1.3)%1,.25):J.mv(a,q.t/T,.09,{m:q.vm})}
- else if(q.st=='vault')J.mv(q.vn,q.t/q.T,.08,{m:q.vm&&!/kong|dash|dive/.test(q.vn)});
- else if(q.st=='climb'){const u=q.t/q.T;u<.22?J.mv('bras',.5+u*2,.07):J.mv(q.gn||'climb',(u-.22)/.78,.09)}
+ else if(q.st=='vault')J.mv(q.vn,warp(Math.min(1,q.t/q.T),q.uc||.47),.08,{m:q.vm&&!/kong|dash|dive/.test(q.vn)});
+ else if(q.st=='climb'){const u=q.t/q.T,h=q.wy-q.cy0;h<.55?J.mv('grue',.1+u*.7,.08):u<.3?J.mv('bras',.5+u*1.6,.07):J.mv(q.gn||'climb',(u-.3)/.7,.09)}
  else if(q.st=='wall')J.run(q.ph*1.12,{k:'wall',side:q.s,tilt:-.42*q.s,T:.1});
  else if(q.st=='swing')J.mv('swing',q.t/.56,.07);
  else if(q.st=='corde')J.mv('corde',q.t/.88,.08);
@@ -115,11 +115,11 @@ function visual(dt){const q=snapS(P);
  if(G.st=='menu'){hero.root.visible=true;hero.root.position.set(q.x,P.y,-P.d);hero.root.rotation.set(0,.25,0);menuPose()}
  else if(G.st=='intro'){hero.root.position.set(q.x,q.y,-q.d);hero.root.rotation.set(0,PI,0);hero.clipP(G.it<1.2?'idle':'run',G.it<1.2?(G.it/ANIM.idle.d)%1:((G.it-1.2)/.6)%1,.2)}
  else if(G.st=='cine');
- else if(!(G.st=='pause')){hero.lk=0;show(hero,q,{face:PI,hero:1});if(G.st=='run'&&hero.lk&&hero.lk!=G.lk){G.lk=hero.lk;learn(hero.lk)}}
+ else if(!(G.st=='pause')){hero.lk=0;show(hero,q,{face:PI,hero:1});if(G.st=='run'&&P.st!='done'&&P.st!='dead'){inertia(hero,q,dt*G.ts);if(P.st!='run'&&P.st!='air')contacts(hero,q,P)}if(G.st=='run'&&hero.lk&&hero.lk!=G.lk){G.lk=hero.lk;learn(hero.lk)}}
  hero.root.visible=!(P.inv>.6&&G.st=='run'&&(P.t+P.inv)*12%2<.7&&P.slow<=0);
  const f=P.st=='air'||P.st=='vault'||P.st=='wall'||P.st=='zip'||P.st=='swing'||P.st=='corde'?P.roofAt(P.d,P.x,P.y+.2):P.fl;blob.visible=!!f&&P.st!='dead';if(f){const fh=fy(f,P.d),h=P.y-fh;blob.position.set(P.x,fh+.03,-P.d);blob.scale.setScalar(1+h*.15);blob.material.opacity=clamp(.62-h*.13,.1,.62)}
  handle.visible=P.st=='zip';if(handle.visible)handle.position.set(P.x,P.y+2.13,-P.d);
- if(RR?.thief&&shad[0]&&G.st!='cine'){const J=shad[0];J.root.visible=Math.abs(RR.d-P.d)<70;if(J.root.visible&&G.st!='pause'){G.st=='intro'?(J.root.position.set(RR.x,RR.y,-RR.d),J.root.rotation.set(0,PI,0),J.run(G.it*11)):show(J,snapS(RR),{face:0})}rblob.visible=J.root.visible&&RR.st=='run';rblob.position.set(RR.x,RR.y+.03,-RR.d)}else if(RR&&riv){const rq=snapS(RR);riv.root.visible=Math.abs(RR.d-P.d)<70;if(riv.root.visible&&G.st!='pause'){G.st=='cine'?0:G.st=='intro'?(riv.root.position.set(RR.x,RR.y,-RR.d),riv.root.rotation.set(0,PI,0),riv.clipP('idle',(G.it/ANIM.idle.d+.4)%1)):show(riv,rq,{face:PI})}rblob.visible=riv.root.visible&&RR.st=='run';rblob.position.set(RR.x,RR.y+.03,-RR.d)}else rblob.visible=false;
+ if(RR?.thief&&shad[0]&&G.st!='cine'){const J=shad[0];J.root.visible=Math.abs(RR.d-P.d)<70;if(J.root.visible&&G.st!='pause'){G.st=='intro'?(J.root.position.set(RR.x,RR.y,-RR.d),J.root.rotation.set(0,PI,0),J.run(G.it*11)):show(J,snapS(RR),{face:0})}rblob.visible=J.root.visible&&RR.st=='run';rblob.position.set(RR.x,RR.y+.03,-RR.d)}else if(RR&&riv){const rq=snapS(RR);riv.root.visible=Math.abs(RR.d-P.d)<70;if(riv.root.visible&&G.st!='pause'){G.st=='cine'?0:G.st=='intro'?(riv.root.position.set(RR.x,RR.y,-RR.d),riv.root.rotation.set(0,PI,0),riv.clipP('idle',(G.it/ANIM.idle.d+.4)%1)):(show(riv,rq,{face:PI}),RR.st!='run'&&RR.st!='air'&&RR.st!='done'&&RR.st!='dead'&&Math.abs(RR.d-P.d)<22&&contacts(riv,rq,RR))}rblob.visible=riv.root.visible&&RR.st=='run';rblob.position.set(RR.x,RR.y+.03,-RR.d)}else rblob.visible=false;
  /* Les Ombres rejouent la trace du joueur avec du retard */
  const vis=!G.stg?.rid&&!RR?.thief&&(G.st=='run'||G.st=='over'||G.st=='intro')&&P.st!='done';shad.forEach((J,i)=>{if(!vis){if(!(i==0&&RR?.thief))J.root.visible=false;return}const back=G.st=='intro'?9-G.it*1.6+i*1.4:Math.max(P.st=='dead'&&P.why!='vide'?1.1+i*.5:1.6,G.near*.62+i*1.5);
   if(G.st=='intro'){J.root.visible=true;J.root.position.set(i?1.7:-1.5,P.y,-P.d+back);J.root.rotation.set(0,PI,0);J.run(G.it*10+i*2);return}

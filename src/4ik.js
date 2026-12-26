@@ -30,4 +30,5 @@ function contacts(J,q,r){J.root.updateMatrixWorld(true);const z=-q.d;
 function inertia(J,q,dt){const k=J.kn||(J.kn={x:0,v:0,y:0,w:0,ly:q.y,vy:0,lx:q.x,vx:0});if(dt<=0)return;const vy=clamp((q.y-k.ly)/dt,-20,20),vx=clamp((q.x-k.lx)/dt,-16,16);k.ly=q.y;k.lx=q.x;const ay=clamp(vy-k.vy,-6,6),ax=clamp(vx-k.vx,-6,6);k.vy=vy;k.vx=vx;
  k.v+=(-k.x*190-k.v*17)*dt-ay*.055;k.x=clamp(k.x+k.v*dt,-.3,.3);k.w+=(-k.y*170-k.w*15)*dt+ax*.05;k.y=clamp(k.y+k.w*dt,-.28,.28);const R=J.R;
  if(q.st=='run'||q.st=='air'){R.rot('Bip01_Spine1','x',-k.x*.7);R.rot('Bip01_Neck','x',k.x*.55);R.rot('Bip01_Spine1','z',-k.y*.8);R.rot('Bip01_Head','z',k.y*.6);for(const s of'LR')R.rot(`Bip01_${s}_UpperArm`,'x',k.x*1.1)}
+ if(q.st=='air'){const t=clamp(-(q.vy??vy)*.05,-.1,.42);R.rot('Bip01_Neck','x',-t*.5);R.rot('Bip01_Head','x',-t*.4)}
  if(q.st=='run'&&q.ro<=0&&q.sl<=0){const tn=clamp((q.lx-q.x)*.3,-.5,.5);R.rot('Bip01_Head','y',-tn*.8)}}

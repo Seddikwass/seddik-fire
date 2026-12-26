@@ -73,7 +73,7 @@ function initGL(){
   vec3 m=normalize(vec3(-.10,.40,-1.));vec3 mx=normalize(cross(m,vec3(0.,1.,0.))),my=cross(mx,m);vec2 mp=vec2(dot(v,mx),dot(v,my))/.040;float dm=length(mp);if(dot(v,m)>0.){float z=sqrt(max(0.,1.-dm*dm));float cr=.62*fb(mp*1.7+4.)+.38*fb(mp*5.+9.);float lit=smoothstep(-.12,.5,dot(vec3(mp,z),normalize(vec3(-.55,.35,.75))));vec3 mc=vec3(1.,.96,.86)*(.42+.85*smoothstep(.25,.62,cr))*lit;c=mix(c,mc*1.25,smoothstep(1.,.965,dm));c+=vec3(.75,.82,1.)*(.22*exp(-max(dm-1.,0.)*1.6)+.10*exp(-dm*.28));}}
  float a=atan(v.x,-v.z);float hh=hill*(.13*exp(-pow((a+.33)*5.5,2.))+.17*exp(-pow((a+.13)*7.,2.))+.05*fb(vec2(a*6.,3.))+.035*fb(vec2(a*21.,1.)));hh+=dune*.05*abs(sin(a*5.+sin(a*3.)));
  float m=smoothstep(hh+.003,hh-.003,e);c=mix(c,mix(fogc,mid*.55+fogc*.3,.62),m*smoothstep(-.02,.06,e+.03));
- c=mix(fogc,c,smoothstep(-.015,.06,e));gl_FragColor=vec4(c,1.);
+ c=e<-.012?fogc:mix(fogc,c,smoothstep(-.015,.06,e));gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`}));sky.frustumCulled=false;sky.renderOrder=10;scene.add(sky);
@@ -118,8 +118,8 @@ let zCur=null;function skySwap(z){if(zCur===z)return;const U=SKYU,p=SKY[z.pic||'
 
 /* ---------- Particules ---------- */
 const PN=260;let pts,pd=[],pi=0;
-function initP(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(PN*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(PN*3),3));const t=tx(cv(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.35,'rgba(255,255,255,.85)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}),true,false);
- pts=new THREE.Points(g,new THREE.PointsMaterial({size:.2,map:t,vertexColors:true,transparent:true,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);for(let i=0;i<PN;i++)pd.push({l:0,p:new V3(0,-99,0),v:new V3,c:new THREE.Color,g:0,m:1})}
+function initP(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(PN*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(PN*3),3));const t=tx(cv(64,64,g=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.35,'rgba(255,255,255,.45)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}),true,false);
+ pts=new THREE.Points(g,new THREE.PointsMaterial({size:.15,opacity:.62,map:t,vertexColors:true,transparent:true,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);for(let i=0;i<PN;i++)pd.push({l:0,p:new V3(0,-99,0),v:new V3,c:new THREE.Color,g:0,m:1})}
 function puff(x,y,z,n,col,sp,o={}){for(let i=0;i<n;i++){const p=pd[pi++%PN];p.p.set(x+rnd(-.2,.2),y+rnd(-.1,.2),z+rnd(-.2,.2));p.v.set(rnd(-1,1)*sp,rnd(.1,1)*sp*(o.up||1),rnd(-1,1)*sp+(o.vz||0));p.c.set(Array.isArray(col)?pick(col):col);p.l=p.m=o.l||.5;p.g=o.g??9}}
 function stepP(dt){const P=pts.geometry.attributes.position,C=pts.geometry.attributes.color;for(let i=0;i<PN;i++){const p=pd[i];if(p.l>0){p.l-=dt;p.v.y-=p.g*dt;p.p.addScaledVector(p.v,dt);const k=Math.max(0,p.l/p.m);C.setXYZ(i,p.c.r*k+ (1-k)*p.c.r*.6,p.c.g*k+(1-k)*p.c.g*.6,p.c.b*k+(1-k)*p.c.b*.6)}if(p.l<=0)p.p.y=-99;P.setXYZ(i,p.p.x,p.p.y,p.p.z)}P.needsUpdate=C.needsUpdate=true}
 

@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V375 — Fluidité sur téléphone
+
+- Décor découpé en cases de 45 m (`splitUp`) : seul ce qui est devant et proche est dessiné ; petites pièces masquées quand elles font moins de 2 pixels.
+- Niveaux de fluidité automatiques sur téléphone (`PERF`, 1 à 4) : mesure chaque seconde, niveau mémorisé, écrans bridés à 30 images/s reconnus.
+- Interface : plus de flous ni de filtres recalculés au-dessus du jeu ; compteur et mini-carte redessinés moins souvent.
+- Ombres limitées à ce qui est visible ; supporters hors champ ignorés ; pilote allégé sur téléphone (884 Ko de moins à télécharger).
+- Corrigé : conflit de nom `mesh.sk` introduit en V374 (arbres lointains).
+
 ## V374 — Squelettes animés, vraies lettres, tissus
 
 - `models/rig.json` : 16 os, poids de peau et articulations de repos des 7 modèles 3D (module `SJRig`).

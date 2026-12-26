@@ -1794,7 +1794,13 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
 @keyframes sjPlay{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 @media (prefers-reduced-motion:reduce){#scr-main .mainnav #m-play{animation:none!important}}
 </style>
-<style>@media (orientation:landscape) and (max-height:560px){html body #scr-main .hero .tag{display:none!important}}</style>\n</head>
+<style>@media (orientation:landscape) and (max-height:560px){html body #scr-main .hero .tag{display:none!important}}</style>\n<style>/* V375 — téléphone : aucun filtre recalculé à chaque image au-dessus du jeu */
+@media (hover:none) and (pointer:coarse){#gl{filter:none!important}
+#hud,#hud *,#touch,#touch *,#radio-team,#radio-team *,#tags *,#goal-rib,#intro-card,#ui *,#topbar *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#hud,#hud *,#touch *{filter:none!important}#hud .hbtn,#radio-team,#hud .hud-tl{background-color:rgba(8,13,22,.72)}
+#hud *,#touch *{text-shadow:none}#hud{contain:layout style}}
+</style>
+</head>
 <body>
 <canvas id="gl"></canvas>
 
@@ -1807,7 +1813,7 @@ em.chp{font-style:normal;font-weight:800;color:var(--acc2,#ffd27a);margin-inline
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V374</span>
+    <span id="build-tag" aria-label="Version">V375</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2062,7 +2068,7 @@ class MB {
     const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz);
     if (l < 1e-10) return; nx /= l; ny /= l; nz /= l;
-    this.v(p0, nx, ny, nz, c0, m); this.v(p1, nx, ny, nz, c1 || c0, m); this.v(p2, nx, ny, nz, c2 || c0, m);
+    c1 = c1 || c0; c2 = c2 || c0; this.a.push(p0[0], p0[1], p0[2], nx, ny, nz, c0[0], c0[1], c0[2], m, 0, p1[0], p1[1], p1[2], nx, ny, nz, c1[0], c1[1], c1[2], m, 0, p2[0], p2[1], p2[2], nx, ny, nz, c2[0], c2[1], c2[2], m, 0);
   }
   // quadrilatère avec normales imposées par sommet (terrain lissé)
   quadN(p0, p1, p2, p3, n0, n1, n2, n3, c0, m, c1, c2, c3) {
@@ -3005,7 +3011,7 @@ const R = {
   setAlpha(a) { this.gl.uniform1f(this.P.u.uAlpha, a); },
   drawSkin(mesh, model, B) { if (!mesh) return; const gl = this.gl, u = this.P.u; gl.uniform1f(u.uSk, 1); gl.uniform4fv(u.uBone, B || BONE0); this.skn = true; try { this.draw(mesh, model); } finally { this.skn = false; gl.uniform1f(u.uSk, 0); } },
   draw(mesh, model) {
-    if (!mesh) return; if (mesh.sk && !this.skn) return this.drawSkin(mesh, model, null);
+    if (!mesh) return; if (mesh.skd && !this.skn) return this.drawSkin(mesh, model, null);
     const gl = this.gl, A = this.P.a;
     gl.uniformMatrix4fv(this.P.u.uModel, false, model || this.ident);
     if (this.lastBuf !== mesh.buf) {
@@ -6276,6 +6282,16 @@ function bakeChunk(a, LG, key2) {
         sum += (1 / (1 + d2 * ls[j + 4]) - ls[j + 5]) * (0.35 + 0.65 * Math.abs(dx * nx + dy * ny + dz * nz) * il) * ls[j + 6] * (0.15 + 0.85 * Math.pow(h, 1.6)); } }
     const m = a[v + 9]; a[v + 10] = Math.min(1.6, m > 19.5 && m < 20.5 ? Math.max(sum, 0.34) : sum); }
 }
+// V375 — range les triangles par cases (grille du monde) et envoie une petite pièce par case
+function splitUp(mb, S, fin) { const a = mb.a, T3 = STRIDE * 3, S2 = STRIDE * 2, nt = a.length / T3 | 0; if (!nt) return []; const cel = new Int32Array(nt), cnt = new Map();
+  for (let t = 0, o = 0; t < nt; t++, o += T3) { const x0 = a[o], x1 = a[o + STRIDE], x2 = a[o + S2], z0 = a[o + 2], z1 = a[o + STRIDE + 2], z2 = a[o + S2 + 2], cx = (x0 + x1 + x2) / 3, cz = (z0 + z1 + z2) / 3; if (!(cx > -4e4 && cx < 4e4 && cz > -4e4 && cz < 4e4)) { cel[t] = -1; continue; }   // triangle aberrant : jamais visible, il empêchait le tri
+    let c = 0; if (fin && !(a[o + 9] > 19.5 && a[o + 9] < 20.5)) { const y0 = a[o + 1], y1 = a[o + STRIDE + 1], y2 = a[o + S2 + 1], e = Math.max((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2, (x2 - x1) ** 2 + (y2 - y1) ** 2 + (z2 - z1) ** 2, (x0 - x2) ** 2 + (y0 - y2) ** 2 + (z0 - z2) ** 2); c = e < 0.25 ? 1 : e < 1.3 ? 2 : 0; }   // petites pièces (< 50 cm, < 1,1 m) : inutiles quand elles font moins de 2 pixels
+    const k = ((Math.floor(cx / S) + 2048) * 4096 + Math.floor(cz / S) + 2048) * 3 + c; cel[t] = k; cnt.set(k, (cnt.get(k) || 0) + 1); }
+  // une case presque vide rejoint sa voisine la plus fournie : pas de multiplication inutile des appels
+  const to = new Map(), kept = new Set(); for (const [k, c] of cnt) if (c < 120 && !kept.has(k)) { let b = k, bc = c; for (const d of [3, -3, 12288, -12288, 12291, 12285, -12291, -12285]) { const q = to.has(k + d) ? 0 : cnt.get(k + d) || 0; if (q > bc) { bc = q; b = k + d; } } if (b !== k) { to.set(k, b); kept.add(b); } }
+  const buf = new Map(); for (const [k, c] of cnt) { const b = to.get(k) || k; buf.set(b, (buf.get(b) || 0) + c); } for (const [k, c] of buf) buf.set(k, { f: new Float32Array(c * T3), i: 0 });
+  let lk = -2, lb = null; for (let t = 0, o = 0; t < nt; t++, o = t * T3) { const k = cel[t]; if (k < 0) continue; if (k !== lk) { lk = k; lb = buf.get(to.get(k) || k); } const f = lb.f; let i = lb.i; for (const e = o + T3; o < e; o++) f[i++] = a[o]; lb.i = i; }
+  const out = []; for (const [k, q] of buf) { const m = R.upload(q.f); if (m) { m.cel = k; m.fin = k % 3; out.push(m); } } return out; }
 function buildTrack(def, quality) {
   const rng = mulberry(def.seed), r = rng;
   const W = W_HALF, theme = def.theme;
@@ -8397,8 +8413,8 @@ function buildTrack(def, quality) {
   // V356 — neige : elle se pose sur tout ce qui regarde le ciel (toits, branches, rochers, murets), jamais sur la chaussée
   const poudre = def.hiver ? mb => { const a = mb.a, S3 = STRIDE * 3; for (let o = 0; o < a.length; o += S3) { const m = Math.round(a[o + 9]), fo = m === 20; if (!fo && m !== 0 && m !== 4 && m !== 16 && m !== 17 && m !== 18) continue; let kk = 0; for (let e = 0; e < 3; e++) { const q = o + e * STRIDE, k = clamp((a[q + 4] - (fo ? -0.05 : 0.38)) / (fo ? 0.45 : 0.4), 0, 1) * 0.9; kk += k / 3; if (k <= 0) continue; a[q + 6] += (0.9 - a[q + 6]) * k; a[q + 7] += (0.895 - a[q + 7]) * k; a[q + 8] += (0.94 - a[q + 8]) * k; } if (fo && kk > 0.3) for (let e = 0; e < 3; e++) a[o + e * STRIDE + 9] = 0; } } : null;
   if (def.hiver) for (const k of [...chunks.keys()]) if (k[0] === 'G') chunks.delete(k);
-  for (const [key, mb] of chunks) { if (key[0] !== 'L' && key[0] !== 'D' && key[0] !== 'F' && mb.n) mb.smoothFast(38); else if ((key[0] === 'D' || key[0] === 'F') && mb.n) mb.smoothFast(38, true); if (poudre) poudre(mb); const m = R.upload(mb); if (m) { m.always = key === 'always'; if (key[0] === 'D') m.maxD = LOD_D; if (key[0] === 'F') { m.minD = LOD_D; m.nosh = true; m.sk = 'D' + key.slice(1); } if (key[0] === 'P') m.nosh = true; if (key[0] === 'D') m.dk = key; if (key[0] === 'G') { m.nosh = true; m.maxD = 110; } if (key[0] === 'L') { m.nosh = true; m.rline = true; m.maxD = 140; } T.meshes.push(m); } mb.a = []; }
-  for (const m of T.meshes) if (m.sk) m.sib = T.meshes.find(q => q.dk === m.sk);   // V360 — le lointain ne s'efface que si le proche est vraiment affiché (sécurité)
+  for (const [key, mb] of chunks) { if (key[0] !== 'L' && key[0] !== 'D' && key[0] !== 'F' && mb.n) mb.smoothFast(38); else if ((key[0] === 'D' || key[0] === 'F') && mb.n) mb.smoothFast(38, true); if (poudre) poudre(mb); const parts = key === 'always' ? [R.upload(mb)] : splitUp(mb, key[0] === 'L' ? 90 : 45, key[0] === 'r'); mb.a = []; for (const m of parts) if (m) { const cel = m.cel === undefined ? '' : '#' + m.cel; m.always = key === 'always'; if (key[0] === 'D') m.maxD = LOD_D; if (key[0] === 'F') { m.minD = LOD_D; m.nosh = true; m.sk = 'D' + key.slice(1) + cel; } if (key[0] === 'P') m.nosh = true; if (key[0] === 'D') m.dk = key + cel; if (m.fin && key[0] === 'r') { m.fd = m.fin === 1 ? 210 : 420; } if (key[0] === 'G') { m.nosh = true; m.maxD = 110; } if (key[0] === 'L') { m.nosh = true; m.rline = true; m.maxD = 140; } T.meshes.push(m); } mb.a = []; }
+  { const DK = new Map(); for (const m of T.meshes) if (m.dk) DK.set(m.dk, m); for (const m of T.meshes) if (m.sk) m.sib = DK.get(m.sk); }   // V360 — le lointain ne s'efface que si le proche est vraiment affiché (sécurité)
   chunks.clear();   // V358 — les données sont dans la carte graphique : on rend la mémoire (moitié moins utilisée sur téléphone)
   T.verts = T.meshes.reduce((s, m) => s + m.n, 0);
   // fonctions d'accès
@@ -10789,7 +10805,7 @@ const HDM = new Float32Array(16), HDW = new Float32Array(16);
 const DRSH = new Float32Array(16), DRSM = new Float32Array(16); DRSH[0] = DRSH[5] = DRSH[10] = DRSH[15] = 1;
 function drawDrv(c, ms, M, cop) {
   // V359 — le corps vit : il penche vers l'intérieur à moto, il est tiré vers l'extérieur en voiture, il plonge au freinage
-  let HB = null; if (ms.sk && ms.rj && window.SJRig) { const B = cop ? SJRig.pilot(c.cop || (c.cop = { model: {}, uid: (c.uid || 0) + 3, v: 0 }), ms) : SJRig.pilot(c, ms); R.drawSkin(ms, M, B); if (!ms.head) return; HB = M4.mul(M, SJRig.headM(B), DRSM); if (!cop && c.model && (c.model.bike || c.model.rider) && c.camD < 30 && c.M) SJRig.addCast(ms.shm || ms, M, B); }
+  let HB = null; if (ms.skd && ms.rj && window.SJRig) { const B = cop ? SJRig.pilot(c.cop || (c.cop = { model: {}, uid: (c.uid || 0) + 3, v: 0 }), ms) : SJRig.pilot(c, ms); R.drawSkin(ms, M, B); if (!ms.head) return; HB = M4.mul(M, SJRig.headM(B), DRSM); if (!cop && c.model && (c.model.bike || c.model.rider) && c.camD < 30 && c.M) SJRig.addCast(ms.shm || ms, M, B); }
   else if (c.v !== undefined && c.model && !c.model.cyc) { const m = c.model, bk = m.bike || m.rider, t = G.time || 0; if (c.lnT !== t) { const dt = clamp(t - (c.lnT === undefined ? t : c.lnT), 0, 0.1); c.lnT = t; const gl = clamp((c.roll || 0) * (bk ? 0.34 : 1.3), -0.16, 0.16), gf = c.brake && c.v > 6 ? 0.075 : clamp((c.acc2 || 0), 0, 0.03) - (c.nitroOn ? 0.03 : 0), k = Math.min(1, dt * 6); c.lnX = (c.lnX || 0) + (gl - (c.lnX || 0)) * k; c.lnZ = (c.lnZ || 0) + (gf - (c.lnZ || 0)) * k; }
     if (Math.abs(c.lnX || 0) + Math.abs(c.lnZ || 0) > 0.003) { const y0 = bk ? 0.45 : 0, sx = bk ? -c.lnX : c.lnX; DRSH[4] = sx; DRSH[6] = c.lnZ; DRSH[12] = -sx * y0; DRSH[14] = -c.lnZ * y0; M = M4.mul(M, DRSH, DRSM); } }
   if (HB) M = HB; else R.draw(ms, M); if (!ms.head) return; const p = ms.hp, m = c.model, t = G.time || 0; let yw = 0, pt = 0, rl = 0;
@@ -10809,7 +10825,7 @@ function drawCar(c, M, far) {
   if (m.bike) { const rl = m.cyc ? 0 : clamp(c.roll || 0, -0.8, 0.8); drawDrv(c, driverMesh(c.drv, m.bike), rl && !(window.SJRig && SJRig.ok()) ? M4.mul(M, leanM(rl * 0.17, 0, Math.sin(rl * 0.17) * 0.86, 0), DRM2) : M); if (m.cyc) R.draw(cycLegs(c.drv, m.bike, cycPh(c)), M); } // pilote de moto / cycliste : toujours visible
   if (far) { R.draw(m.far, M); return; }
   // de près : habitacle, pilote au volant et vitres transparentes
-  const inside = m.shell && R.detail && !(c.camD > 45);
+  const inside = m.shell && R.detail && !(c.camD > PERF.ins);
   R.draw(inside ? m.shell : m.body, M);
   if (R.detail && !(c.camD > 70)) drawLivery(c, M);
   if (inside) { M4.mul(M, m.seatM, DRM);   // V345 — le pilote vit : il se penche dans les virages, plonge au freinage, vibre avec la route
@@ -10876,7 +10892,7 @@ function renderWorld(dtv) {
   const Fx = Math.sin(p.h), Fz = Math.cos(p.h);
   for (const c of G.cars) { c.spin += c.v * dtv / c.model.wr * (c.kind === 'player' && c.vfw < 0 ? -1 : 1); c.M = carMatrix(c);
     if (c.model.cyc && (c.kind === 'player' ? (G.inpO && G.inpO.gas > 0.05 && c.vfw > 0.3) : c.v > 0.4)) c.crank = (c.crank || 0) + c.v * dtv / c.model.wr / c.model.cyc.ratio; }   // le cycliste pédale (roue libre quand le joueur lâche l'accélérateur)
-  const maxD = 2.25 / env.fogDen * G.drawMul * 0.9 * (env.night || env.rain ? 1 : 0.85);   // V346 — air plus limpide, même distance d'affichage
+  const maxD0 = 2.25 / env.fogDen * G.drawMul * 0.9 * (env.night || env.rain ? 1 : 0.85), maxD = Math.min(maxD0, PERF.far);   // V346 — air plus limpide, même distance d'affichage
   { const th = T.def.theme, pst = !!T.def.piste, base = pst ? 0.42 : th === 'desert' ? 0.24 : th === 'mountain' ? 0.18 : 0.1;   // V240 — salissures
     G.dirtCol = th === 'desert' ? [0.74, 0.58, 0.4] : th === 'mountain' ? [0.44, 0.37, 0.29] : DIRT0;
     for (const c of G.cars) { if (c.dirt === undefined) c.dirt = base * (0.6 + Math.random() * 0.5);
@@ -10884,9 +10900,9 @@ function renderWorld(dtv) {
       if (c.v > 4) c.dirt = Math.min(0.95, c.dirt + dtv * (pst ? 0.012 : 0.002) + (off ? dtv * 0.05 : 0));
       if (env.rain) c.dirt = Math.max(0.05, c.dirt - dtv * 0.004); } }
   if (env.shadows && R.shadows) {
-    const rad = R.shadowSize >= 2048 ? 80 : 60; SHC[0] = p.x + Fx * rad * 0.45; SHC[1] = p.y; SHC[2] = p.z + Fz * rad * 0.45;
+    const rad = PERF.rad || (R.shadowSize >= 2048 ? 80 : 60); SHC[0] = p.x + Fx * rad * 0.45; SHC[1] = p.y; SHC[2] = p.z + Fz * rad * 0.45;
     let n = 0;
-    for (const m of T.meshes) if (!m.always && !m.nosh && !m.rline && Math.hypot(m.c[0] - SHC[0], m.c[2] - SHC[2]) < rad * 1.5 + m.r) { CAS_M[n] = m; CAS_X[n] = null; n++; }
+    for (const m of T.meshes) if (!m.always && !m.nosh && !m.rline && Math.hypot(m.c[0] - SHC[0], m.c[2] - SHC[2]) < rad * 1.3 + m.r && (!(m.maxD || m.fd) || Math.hypot(m.c[0] - p.x, m.c[2] - p.z) < PERF.shD + m.r) && (m.c[0] - p.x) * Fx + (m.c[2] - p.z) * Fz > -26 - m.r) { CAS_M[n] = m; CAS_X[n] = null; n++; }
     for (const c of G.cars) if (Math.hypot(c.x - SHC[0], c.z - SHC[2]) < rad + 8) { CAS_M[n] = c.model.far || c.model.body; CAS_X[n] = c.M; n++; }
     R.shadowPass(SHC, env.sunDir, rad, CAS_M, CAS_X, n, window.SJRig ? SJRig.casters() : null); if (window.SJRig) SJRig.cast.length = 0;
   } else R.shOn = false;
@@ -10898,8 +10914,8 @@ function renderWorld(dtv) {
   R.begin(e, G.cam);
   R.setDyn(0);
   const rl = !!SAVE.settings.rline;
-  { const VL = T.vl || (T.vl = []), e0 = G.cam.eye; VL.length = 0;
-    for (const m of T.meshes) if ((!m.rline || rl) && (m.always || (R.inView(m) && R.visible(m, m.maxD ? Math.min(maxD, m.maxD) : maxD))) && !(m.minD && (m.sib ? R.visible(m.sib, m.minD) : R.visible(m, m.minD)))) { m.vd = m.always ? 1e9 : Math.hypot(m.c[0] - e0[0], m.c[2] - e0[2]) - m.r; VL.push(m); }
+  { const VL = T.vl || (T.vl = []), e0 = G.cam.eye, lk = PERF.lod, lr = Math.sqrt(lk); VL.length = 0;
+    for (const m of T.meshes) if ((!m.rline || rl) && (m.always || (R.inView(m) && R.visible(m, m.maxD ? Math.min(maxD, m.maxD * lk) : m.fd ? Math.min(maxD, m.fd * lr) : maxD))) && !(m.minD && (m.sib ? R.visible(m.sib, m.minD * lk) : R.visible(m, m.minD * lk)))) { m.vd = m.always ? 1e9 : Math.hypot(m.c[0] - e0[0], m.c[2] - e0[2]) - m.r; VL.push(m); }
     VL.sort((a, b) => a.vd - b.vd); for (const m of VL) R.draw(m); }   // V366 — les façades proches cachent le lointain avant qu'il soit calculé
   if (G.skids) G.skids.draw();
   R.setDyn(1);
@@ -10922,13 +10938,13 @@ function renderWorld(dtv) {
     }
     R.wetEnd();
   }
-  for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c.camD > (G.lodNear || 30)); }
+  for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (inCarCam() && c === p) continue; drawCar(c, c.M, c !== p && c.camD > (G.lodNear || 30)); }
   if (window.SJMarshal) try { SJMarshal.draw(); } catch (e) { }
   if (window.SJHeli) try { if (!G.T.def.abysse) { SJHeli.draw(); if (window.SJJets) SJJets.draw(); } if (window.SJTifo) SJTifo.draw(); if (window.SJTrain) SJTrain.draw(); if (window.SJBits) SJBits.draw(); if (window.SJFlag) SJFlag.draw(); if (window.SJFete) SJFete.draw(); if (window.SJVie) SJVie.draw(); if (window.SJChoc) SJChoc.draw(); if (window.SJAmb) SJAmb.draw(); if (window.SJCiel) SJCiel.draw(); if (window.SJOr) SJOr.draw(); if (window.SJVol) SJVol.draw(); if (window.SJReve) SJReve.draw(); } catch (e) { }
   if (window.SJCrew) try { SJCrew.draw(); } catch (e) { }
   if (window.SJFans) try { SJFans.draw(); } catch (e) { }
-  R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows ? 0.55 : 0.9);
-  for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (c.camD < 90) R.draw(c.model.shadow, c.M); }
+  R.blendAlpha(); R.setAlpha(env.night ? 0.75 : env.shadows && R.shadows ? 0.55 : 0.9);
+  for (let k = 0; k < nVis; k++) { const c = VIS[k]; if (c.camD < 90) { R.draw(c.model.shadow, c.M); if (env.shadows && !R.shadows) { R.draw(c.model.shadow, c.M); R.draw(c.model.shadow, c.M); } } }
   R.blendAdd();
   const glow = env.night || env.rain;
   for (let k = 0; k < nVis; k++) { const c = VIS[k];
@@ -11246,7 +11262,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V374';
+const GAME_VERSION = 'V375';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11544,7 +11560,7 @@ const UI = {
         $('loadtxt').textContent = LEN()?'Building track and vehicles…':(LANG==='ar'||LANG==='tn'?'جارٍ تجهيز الحلبة والسيارات…':'Construction du circuit et des véhicules…');
         const def = TRACKS[cfg.track];
         if (G.trackId !== def.id) { if (G.T) for (const m of G.T.meshes) R.free(m); G.T = null; G.T = buildTrack(def); G.trackId = def.id; makeMinimap(G.T); }
-        G.camMode = SAVE.settings.cam; G.resultsShown = false;
+        G.camMode = SAVE.settings.cam; G.resultsShown = false; PERF.skip = 2; if (PERF.stop > 1e8) PERF.stop = 0; if (IS_TOUCH) R.setLite(SAVE.settings.quality === 'low' || PERF.t >= 4); PERF.lo = PERF.hi = 0;
         setupRace(cfg);
         G.radioNext = 7; G.crowdNext = 8;
       } catch (e) { console.error(e); showErr(e.message); return; }
@@ -11604,7 +11620,7 @@ const UI = {
   hud(dt) {
     const p = G.player, cfg = G.cfg, T = G.T;
     this.bar('h-nos', p.nitro); const full = p.nitro > 0.99; if (this.hudCache.nf !== full) { this.hudCache.nf = full; $('h-nosbox').classList.toggle('full', full); }
-    drawSpeedo(p); drawMinimap(); drawTags(); coachTick();
+    { const f = G.hudF = (G.hudF || 0) + 1, e = IS_TOUCH ? PERF.hud : 1; if (f % e === 0) drawSpeedo(p); if (f % (e * 2) === (IS_TOUCH ? 1 : 0) || e === 1) drawMinimap(); } drawTags(); coachTick();
     if ((this.hudTick = (this.hudTick + 1) % 4) !== 0) return;
     if (cfg.mode === 'race') { let n = 0; for (const c of G.cars) if (c.kind === 'ai' || c.kind === 'player') n++; this.set('h-pos', String(rankOf(p))); this.set('h-postot', '/' + n); }
     if (cfg.mode !== 'chase') { const lap = clamp(Math.floor(p.progress / T.L) + 1, 1, cfg.laps); this.set('h-lap', t('lapHud', lap, cfg.laps)); this.set('h-time', fmtT(G.raceT)); this.set('h-best', G.best < Infinity ? t('bestLap', fmtT(G.best)) : '');
@@ -12075,6 +12091,22 @@ function watchContext(cv) {
 /* ---------- réglages ---------- */
 let PR = 1, DYN = 1;
 const FPS = { v: 60, acc: 0, n: 0 };
+// V375 — niveaux de fluidité : 0 = tout, 4 = le plus léger. Le jeu mesure et choisit seul ; le niveau trouvé est gardé pour les prochaines parties.
+const PERF_T = [ { lod: 1, far: 1e9, rad: 0, shD: 999, ins: 45, fans: 60, fan: 30, cast: 16, hud: 1 },
+  { pr: 1.8, far: 750, sh: 1536, rad: 60, shD: 30, lod: 0.72, near: 34, ins: 24, fans: 32, fan: 12, cast: 9, dm: 1.1, post: 1, hud: 2 },
+  { pr: 1.45, far: 540, sh: 1024, rad: 38, shD: 16, lod: 0.5, near: 18, ins: 13, fans: 20, fan: 8, cast: 5, dm: 0.92, post: 1, hud: 2 },
+  { pr: 1.2, far: 400, sh: 0, rad: 46, shD: 0, lod: 0.32, near: 11, ins: 9, fans: 12, fan: 5, cast: 0, dm: 0.74, post: 1, hud: 3 },
+  { pr: 0.95, far: 280, sh: 0, rad: 46, shD: 0, lod: 0.14, near: 7, ins: 8, fans: 6, fan: 3, cast: 0, dm: 0.55, post: 1, hud: 4 } ];
+const PERF = Object.assign({ t: 0, lo: 0, hi: 0, bad: 9, f0: 0, test: 0, stop: 0 }, PERF_T[0]);
+function perfGuess() { let g = ''; try { const e = R.gl.getExtension('WEBGL_debug_renderer_info'); g = String(R.gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : R.gl.RENDERER)); } catch (e) { } const cores = Number(navigator.hardwareConcurrency) || 0, mem = Number(navigator.deviceMemory) || 0;
+  if ((mem > 0 && mem <= 2) || (cores > 0 && cores <= 4) || /Mali-(T|4|G3|G5[12])|Adreno[^0-9]*([345]\d\d|6[01]\d)|PowerVR/i.test(g)) return 3; if (/Apple|Adreno[^0-9]*(7[3-9]\d|8\d\d)|Mali-G(71[05]|72\d|6[12]5|92\d)|Immortalis|Xclipse 9/i.test(g)) return 1; return 2; }
+function perfSet(t, keep) { if (!IS_TOUCH) return; t = clamp(t, 1, 4); const q = PERF_T[t], dpr = window.devicePixelRatio || 1; Object.assign(PERF, q); PERF.t = t; PR = Math.min(dpr, q.pr); R.shadows = !!q.sh; if (q.sh) R.shadowSize = q.sh; G.lodNear = q.near; G.drawMul = G.drawMulMax = q.dm; const po = !!q.post; if (R.post !== po) { R.post = po; if (po && !R.fbo) R.makeFBOs(); if (!R.fbo) R.post = false; } R.bloom = R.rays = R.ao = false;
+  if (!keep) { SAVE.settings.perf = t; } }
+// une mesure par seconde. On allège vite, on remonte rarement, et on n'insiste pas si alléger n'accélère pas (écran bridé à 30, batterie faible)
+function perfTick(v) { if (!IS_TOUCH || (G.state !== 'race' && G.state !== 'countdown') || document.hidden) return; const cap = !!SAVE.settings.fpscap, lo = cap ? 26 : 44, hi = cap ? 28.5 : 57; if (PERF.skip > 0) { PERF.skip--; return; }
+  if (PERF.test > 0) { if (--PERF.test === 0 && v < PERF.f0 * 1.07 && !cap && v > 27.5 && v < 31.5) { PERF.stop = 1e9; perfSet(PERF.t0); saveGame(); } return; } if (PERF.stop > 0) { PERF.stop--; return; }
+  if (v < lo) { PERF.hi = 0; if (++PERF.lo >= (v < lo * 0.7 ? 1 : 2)) { PERF.lo = 0; if (PERF.t < 4) { PERF.bad = Math.min(PERF.bad, PERF.t); PERF.f0 = v; PERF.t0 = PERF.t; PERF.test = 2; perfSet(PERF.t + (v < lo * 0.5 ? 2 : 1)); DYN = 1; saveGame(); } else if (DYN > 0.75) DYN -= 0.08; } }
+  else { PERF.lo = 0; if (v > hi) { if (DYN < 1) DYN = Math.min(1, DYN + 0.04); else if (++PERF.hi > 25 && PERF.t > 1 && PERF.t - 1 > (PERF.bad < 9 ? PERF.bad : 0)) { PERF.hi = 0; perfSet(PERF.t - 1); } } else PERF.hi = 0; } }
 function applySettings() {
   document.body.classList.toggle('lefty', !!SAVE.settings.lefty);
   try { applyLook(); } catch (e) { }
@@ -12325,7 +12357,7 @@ function frame(now) {
   FPS.acc += raw; FPS.n++;
   if (FPS.acc >= 1) {
     FPS.v = FPS.n / FPS.acc; FPS.acc = 0; FPS.n = 0;
-    if (SAVE.settings.dyn && (G.state === 'race' || G.state === 'countdown')) { dynRes(FPS.v);
+    if (IS_TOUCH && SAVE.settings.dyn) perfTick(FPS.v); else if (SAVE.settings.dyn && (G.state === 'race' || G.state === 'countdown')) { dynRes(FPS.v);
       if (IS_TOUCH) { if (FPS.v < 28 && G.drawMul > 0.6) G.drawMul = Math.max(0.6, G.drawMul - 0.08); else if (FPS.v > 52 && G.drawMulMax && G.drawMul < G.drawMulMax) G.drawMul = Math.min(G.drawMulMax, G.drawMul + 0.03); } }   // V239 : distance d'affichage adaptative
   }
   try {
@@ -14590,6 +14622,7 @@ body:has(#results.show) #confetti{z-index:49}   /* V290 — les confettis passen
       if (lvl > 0) { R.post = true; R.aa = true; if (!R.fbo) R.makeFBOs(); if (!R.fbo) { R.post = false; lvl = 0; } }
       else if (IS_TOUCH) R.post = false;
       R.bloom = lvl >= 2 && R.post; R.bloomScale = lvl >= 2 ? 0.55 : 0; R.rays = R.bloom && !modest;   // V282 — rayons de soleil
+      if (IS_TOUCH) { const q = s.quality, g = PERF.g || (PERF.g = perfGuess()); perfSet(q === 'low' ? 4 : q === 'medium' ? Math.max(2, s.perf || g) : q === 'ultra' && !s.dyn ? 1 : s.perf || g, true); if (s.quality !== 'low') lvl = R.post ? 1 : 0; }
       if (lvl === 1) R.sharp = Math.max(0.28, Math.min(R.sharp || 0, 0.32));   // V291 — image plus piquée sur téléphone
     } catch (e) { console.warn(e); }
   };
@@ -14601,7 +14634,7 @@ body:has(#results.show) #confetti{z-index:49}   /* V290 — les confettis passen
       if (fx && G.env) fx.bloom = Math.min(fx.bloom || 0, G.env.night ? 0.42 : G.env.rain ? 0.4 : 0.3);
       if (lvl === 1 && fx) { fx.blur = (fx.blur || 0) * 0.6; fx.vig = Math.min(fx.vig === undefined ? 0.6 : fx.vig, 0.5); }
       const now = performance.now(), d = now - W.last; W.last = now;
-      if (IS_TOUCH && lvl > 0 && G.state === 'race' && d > 0 && d < 250) {
+      if (IS_TOUCH && !window.PERF && !PERF && lvl > 0 && G.state === 'race' && d > 0 && d < 250) {
         W.sum += d; W.n++;
         if (W.n >= 150) {
           const avg = W.sum / W.n; W.sum = 0; W.n = 0;
@@ -16250,7 +16283,7 @@ body.final-lap #h-lap{color:#ffd24a}
     return rider(j, g.B, s, !cyc && !car); }
 
   window.SJRig = { done: () => !!X.done, cast: CS, casters: () => CS,
-    addCast(m, M, B, q) { if (CS.length > 15 || !R.shadows || !m) return; let e = CP[CS.length]; if (!e) e = CP[CS.length] = { M: new Float32Array(16) }; e.m = m; e.B = B; e.M.set(M); CS.push(e); },
+    addCast(m, M, B, q) { if (CS.length >= PERF.cast || !R.shadows || !m) return; let e = CP[CS.length]; if (!e) e = CP[CS.length] = { M: new Float32Array(16) }; e.m = m; e.B = B; e.M.set(M); CS.push(e); },
     headM(B) { for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) HM[c * 4 + r] = B[36 + r * 4 + c]; return HM; }, ok: () => !!X.d, d: () => X.d, w: k => { const c = X.w; if (c[k]) return c[k]; const [a, b] = k.split('.'), s = a === 'fans' ? X.d.fans[b].w : a === 'mid' ? X.d.mid[b] : X.d[a].w; return s ? (c[k] = dec(s)) : null; }, rest, person, clip, pilot, ik, P: Pb, joints: (k, p) => X.d[k].j[p], arms: cp, X };
 })();
 </script>
@@ -16276,7 +16309,7 @@ body.final-lap #h-lap{color:#ffd24a}
       const grey = Math.abs(r - g) < 0.1 && Math.abs(g - b) < 0.1;
       if (grey && py > 900 && py < 1470 && Math.abs(P[k]) < 260) { const band = Math.abs(py - 1130) < 35 || Math.abs(py - 1250) < 30; if (band) { r = 0.82; g = 0.84; b = 0.86; } else { r = 1.0; g = 0.42; b = 0.04; } }   // gilet orange à bandes réfléchissantes
       A.push(P[k] / 1000, P[k + 1] / 1000, P[k + 2] / 1000, N[k] / l, N[k + 1] / l, N[k + 2] / l, r, g, b, 0, RW ? RW[I[t]] : 0); }
-    const m = R.upload(mb); if (RW) m.sk = true; return (S.mx[pose + (RW ? 'R' : '')] = m);
+    const m = R.upload(mb); if (RW) m.skd = true; return (S.mx[pose + (RW ? 'R' : '')] = m);
   }
   function build() {
     const mb = new MB(), fb = new MB();
@@ -16351,7 +16384,7 @@ body.final-lap #h-lap{color:#ffd24a}
    ===================================================================== */
 (() => {
   const PJ = { data: null, mesh: {}, on: true };
-  try { fetch('models/joueur.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.data = d; }).catch(() => { }); } catch (e) { }
+  try { if (!IS_TOUCH) fetch('models/joueur.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.poses) PJ.data = d; }).catch(() => { }); } catch (e) { }
   const b64 = (s) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
   function build(pose, dd, drv) {
     const RK = !dd ? 'joueur' : dd === PJ.lod ? 'lod' : PJ.x && dd === PJ.x.quad ? 'quad' : 'cyc', RW = window.SJRig && SJRig.ok() ? SJRig.w(RK) : null;
@@ -16409,11 +16442,11 @@ body.final-lap #h-lap{color:#ffd24a}
       const RB = [0.85, 0.06, 0.08], y0 = Q.hip[1] + 0.12, y1 = Q.sh[1] - 0.02; for (const e of [-1, 1]) { let a = null; for (let q = 0; q <= 8; q++) { const u = q / 8, y = y0 + (y1 - y0) * u, x = e * (0.028 + 0.075 * u), z = FZ(x, y); if (z === null) { a = null; continue; } const w = 0.021, b = [[x - w, y, z], [x + w, y, z]]; if (a) { mb.quad(a[0], a[1], b[1], b[0], RB, 0); mb.quad([a[0][0], a[0][1], a[0][2] + 0.001], [a[0][0] + 0.005, a[0][1], a[0][2] + 0.001], [b[0][0] + 0.005, b[0][1], b[0][2] + 0.001], [b[0][0], b[0][1], b[0][2] + 0.001], [0.95, 0.95, 0.93], 0); } a = b; } }
       const zb = FZ(0, y0); if (zb !== null) { bar(mb, [0, y0, zb - 0.01], [0, y0, zb + 0.014], 0.034, [0.7, 0.71, 0.74], 4, 0.03, 12); mb.box(0, y0 - 0.006, zb + 0.014, 0.03, 0.012, 0.004, RB, 0); } } catch (e) { }
     if (RW) for (let q = nTail; q < mb.a.length; q += 11) { let b = 1e9, w = 32; const x = mb.a[q] * 1000, y = mb.a[q + 1] * 1000, z = mb.a[q + 2] * 1000; for (let i = 0; i < n; i++) { const e = (P[i * 3] - x) ** 2 + (P[i * 3 + 1] - y) ** 2 + (P[i * 3 + 2] - z) ** 2; if (e < b && !HD[i]) { b = e; w = RW[i]; } } mb.a[q + 10] = w; }
-    const ms = R.upload(mb); if (RW) { ms.sk = true; ms.pose = pose; ms.rj = SJRig.joints(RK, pose); } if (HP && hb.a.length) { ms.head = R.upload(hb); ms.hp = HP; } return ms;
+    const ms = R.upload(mb); if (RW) { ms.skd = true; ms.pose = pose; ms.rj = SJRig.joints(RK, pose); } if (HP && hb.a.length) { ms.head = R.upload(hb); ms.hp = HP; } return ms;
   }
-  window.SJPilot = { ready: () => !!PJ.data, get: (pose) => { if (window.SJRig && !SJRig.done()) return null; if (!PJ.data || !PJ.data.poses[pose]) return null; return PJ.mesh[pose] || (PJ.mesh[pose] = build(pose)); },
+  window.SJPilot = { ready: () => !!PJ.data, get: (pose) => { if (IS_TOUCH || (window.SJRig && !SJRig.done())) return null; if (!PJ.data || !PJ.data.poses[pose]) return null; return PJ.mesh[pose] || (PJ.mesh[pose] = build(pose)); },
     // V319 — pilotes adversaires : même modèle (version allégée ~7 700 triangles), combinaison et casque aux couleurs de chaque pilote
-    getAI: (pose, idx) => { if (window.SJRig && !SJRig.done()) return null; if (pose === 'cyc_gravel') pose = 'cyc_route'; const src = PJ.x && typeof pose === 'string' && pose.startsWith('cyc_') ? PJ.x.cyc : PJ.x && typeof pose === 'string' && pose.startsWith('quad_') ? PJ.x.quad : PJ.lod;   // V322 — quads et vélos (buste seul pour les cyclistes : leurs jambes pédalent à part)
+    PJ: PJ, getAI: (pose, idx) => { if (window.SJRig && !SJRig.done()) return null; if (pose === 'cyc_gravel') pose = 'cyc_route'; const src = PJ.x && typeof pose === 'string' && pose.startsWith('cyc_') ? PJ.x.cyc : PJ.x && typeof pose === 'string' && pose.startsWith('quad_') ? PJ.x.quad : PJ.lod;   // V322 — quads et vélos (buste seul pour les cyclistes : leurs jambes pédalent à part)
       if (!src || !src.poses[pose]) return null; const k = pose + '_' + idx; return PJ.ai[k] || (PJ.ai[k] = build(pose, src, DRIVERS[idx])); } };
   PJ.ai = {};
   try { setTimeout(() => fetch('models/joueur_x.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.quad && d.cyc) PJ.x = d; }).catch(() => { }), 2200); } catch (e) { }
@@ -16469,7 +16502,7 @@ body.final-lap #h-lap{color:#ffd24a}
     return L;
   }
   window.SJCrew = {
-    rig(suit) { if (!K.d || !window.SJRig || !SJRig.ok()) return null; const k = 'rig' + suit; if (!K.m[k]) { const F = window.SJFans; window.SJFans = null; try { delete K.m['stand' + suit + 'p']; K.rw = SJRig.w('crew'); K.m[k] = mesh('stand', suit, -1, 1); K.m[k].sk = true; } finally { window.SJFans = F; K.rw = null; delete K.m['stand' + suit + 'p']; } } return K.m[k]; },
+    rig(suit) { if (!K.d || !window.SJRig || !SJRig.ok()) return null; const k = 'rig' + suit; if (!K.m[k]) { const F = window.SJFans; window.SJFans = null; try { delete K.m['stand' + suit + 'p']; K.rw = SJRig.w('crew'); K.m[k] = mesh('stand', suit, -1, 1); K.m[k].skd = true; } finally { window.SJFans = F; K.rw = null; delete K.m['stand' + suit + 'p']; } } return K.m[k]; },
     pilot(pose, suit) { if (!K.d) return null; const k = 'pil' + pose + suit; if (!K.m[k]) { const F = window.SJFans; window.SJFans = null; try { K.m[k] = mesh(pose, suit, -1); } finally { window.SJFans = F; } } return K.m[k]; },   // V357 — vrai pilote en combinaison, pour le garage et le menu
     draw() {
       if (!K.d || !G.T || !G.cfg || G.cfg.online || (G.state !== 'race' && G.state !== 'countdown' && G.state !== 'finish')) return;
@@ -16480,7 +16513,7 @@ body.final-lap #h-lap{color:#ffd24a}
         if (e && (q.x - e[0]) ** 2 + (q.z - e[2]) ** 2 > 200 * 200) continue;
         let near = G.state === 'finish'; const mc = q.car; if (!near && mc && (mc.x - q.x) ** 2 + (mc.z - q.z) ** 2 < 30 * 30) near = true;   // V325 — chaque équipe n'exulte que pour SA voiture
         if (window.SJRig && SJRig.ok() && window.SJFans && SJFans.data()) { const c = q.ci % SJFans.data().chars.length, su = hexToRgb(q.suit).map(u => u * 0.85), id = q.ci % 5, d2 = e ? (q.x - e[0]) ** 2 + (q.z - e[2]) ** 2 : 0, lost = G.state === 'finish' && mc && (mc.finishPos || 1) > 3; let lk = 0; const tg = mc && (mc.x - q.x) ** 2 + (mc.z - q.z) ** 2 < 70 * 70 ? mc : null; if (tg) { const cx = tg.x - q.x, cz = tg.z - q.z; lk = clamp(Math.atan2(q.fx * cz - q.fz * cx, q.fx * cx + q.fz * cz), -1.1, 1.1); } q.lk = (q.lk || 0) + (lk - (q.lk || 0)) * 0.06;   // V374
-          const an = lost ? 'sad' : near ? ['cheer', 'victory', 'clap', 'wave1', 'cheer'][id] : G.state === 'countdown' ? ['idle', 'clap', 'wave2', 'idle', 'clap'][id] : ['idle', 'clap', 'idle'][Math.floor(t / 6 + q.ph) % 3], M = q.M || (q.M = new Float32Array(16)), ov = { hau: su, bas: [0.07, 0.07, 0.085], cu: [0.06, 0.06, 0.065], long: c % 2 === 0, hat: c % 2 ? 2 : 0, capC: su, scarf: false }, md = d2 > 28 * 28 ? 1 : 0;
+          const an = lost ? 'sad' : near ? ['cheer', 'victory', 'clap', 'wave1', 'cheer'][id] : G.state === 'countdown' ? ['idle', 'clap', 'wave2', 'idle', 'clap'][id] : ['idle', 'clap', 'idle'][Math.floor(t / 6 + q.ph) % 3], M = q.M || (q.M = new Float32Array(16)), ov = { hau: su, bas: [0.07, 0.07, 0.085], cu: [0.06, 0.06, 0.065], long: c % 2 === 0, hat: c % 2 ? 2 : 0, capC: su, scarf: false }, md = d2 > PERF.fan * PERF.fan ? 1 : 0;
           const a = q.lk * 0.4, cs = Math.cos(a), sn = Math.sin(a); M4.basisTo(M, q.x, q.y, q.z, q.fx * cs - q.fz * sn, 0, q.fz * cs + q.fx * sn, 0, 1, 0); SJRig.person(SJFans.rigJ(c), q, an, t * (0.95 + id * 0.02) + q.ph, -q.lk * 0.6, 0); R.drawSkin(SJFans.rigMesh(c, 5, md, ov, q.suit), M, q.B); if (d2 < 45 * 45) SJRig.addCast(SJFans.rigMesh(c, 5, 1, ov, q.suit), M, q.B, q); continue; }
         const pose = near ? (Math.sin(t * 7 + q.ph) > -0.3 ? 'cheer' : 'clap') : (Math.sin(t * 9 + q.ph) > 0.2 ? 'clap' : 'stand');
         M4.basisTo(K.M, q.x, q.y + (near ? Math.max(0, Math.sin(t * 8 + q.ph)) * 0.08 : 0), q.z, q.fx, 0, q.fz, 0, 1, 0);   // face à la piste, petits sauts de joie
@@ -16576,7 +16609,7 @@ body.final-lap #h-lap{color:#ffd24a}
   // V374 — version à squelette : un seul maillage par personnage, tous les gestes
   function rigMesh(ci, v, mid, ov, k2 = '') { const key = 'R' + ci + '_' + v + (mid ? 'm' : '') + k2; if (F.m[key]) return F.m[key]; const L = window.FAN_LOD, dm = mid && L && L.mid && L.mid[ci], o = Object.assign(look(ci, v), ov || {}); if (dm) o.face = false; o.rw = SJRig.w((dm ? 'mid.' : 'fans.') + ci);
     const { mb } = build(dm || F.d.chars[ci], 'stand', o); if (o.phone) { const h = SJRig.d().fans[ci].j[11], n0 = mb.a.length; mb.box(h[0], h[1] - 0.17, h[2] + 0.035, 0.08, 0.16, 0.012, [0.04, 0.04, 0.05], 0); mb.box(h[0], h[1] - 0.162, h[2] + 0.028, 0.07, 0.144, 0.003, [0.42, 0.62, 0.85], 15); for (let q = n0 + 10; q < mb.a.length; q += 11) mb.a[q] = 144; }
-    const m = R.upload(mb); m.sk = true; return (F.m[key] = m); }
+    const m = R.upload(mb); m.skd = true; return (F.m[key] = m); }
   const rigJ = ci => SJRig.d().fans[ci].j;
   // V368 — le même personnage, version 900 triangles, posé dans un décor : familles, pick-up, tribunes, cafés
   const PT = new Map();
@@ -16619,8 +16652,8 @@ body.final-lap #h-lap{color:#ffd24a}
     let an = q.dance ? 'uprock' : lost ? 'sad' : ola ? 'cheer' : ex ? HOT[id % 5][Math.floor(t / 3.5 + q.ph) % 2] : CALM[q.base][seg]; if (q.flag && an === 'clap') an = ex ? 'cheer' : 'wave2';
     const lk = q.dance ? 0 : q.look, by = lk * 0.4, cs = Math.cos(by), sn = Math.sin(by), fx = q.fx * cs - q.fz * sn, fz = q.fz * cs + q.fx * sn, M = q.M || (q.M = new Float32Array(16)), J = rigJ(q.c);
     M4.basisTo(M, q.x, q.y, q.z, fx, 0, fz, 0, 1, 0); for (const k of [0, 1, 2, 4, 5, 6, 8, 9, 10]) M[k] *= q.sc;
-    if (!q.B || d2 < 30 * 30 || (F.fr = (F.fr || 0) + 1) % 3 === 0) { SJRig.person(J, q, an, tt, -lk * 0.6, 0); if (q.flag) { const P = SJRig.P, h = q.hd || (q.hd = [0, 0, 0, 0, 0, 0]); for (let k = 0; k < 3; k++) { h[k] = P[33 + k] + (P[33 + k] - P[30 + k]) * 0.3; h[3 + k] = P[33 + k] - P[30 + k]; } } }
-    const vv = R.detail ? q.v : 0, md = d2 > 30 * 30, m = F.m['R' + q.c + '_' + vv + (md ? 'm' : '')] || rigMesh(q.c, vv, md ? 1 : 0); R.drawSkin(m, M, q.B); if (d2 < 45 * 45) SJRig.addCast(rigMesh(q.c, vv, 1), M, q.B, q);
+    if (!q.B || d2 < PERF.fan * PERF.fan || (F.fr = (F.fr || 0) + 1) % 3 === 0) { SJRig.person(J, q, an, tt, -lk * 0.6, 0); if (q.flag) { const P = SJRig.P, h = q.hd || (q.hd = [0, 0, 0, 0, 0, 0]); for (let k = 0; k < 3; k++) { h[k] = P[33 + k] + (P[33 + k] - P[30 + k]) * 0.3; h[3 + k] = P[33 + k] - P[30 + k]; } } }
+    const vv = R.detail ? q.v : 0, md = d2 > PERF.fan * PERF.fan, m = F.m['R' + q.c + '_' + vv + (md ? 'm' : '')] || rigMesh(q.c, vv, md ? 1 : 0); R.drawSkin(m, M, q.B); if (d2 < 45 * 45) SJRig.addCast(rigMesh(q.c, vv, 1), M, q.B, q);
     if (q.flag && R.detail && d2 < 80 * 80 && q.hd) { const h = q.hd, X = (a, b, c) => [M[0] * a + M[4] * b + M[8] * c, M[1] * a + M[5] * b + M[9] * c, M[2] * a + M[6] * b + M[10] * c], p = X(h[0], h[1], h[2]), u = X(h[3] * 1.7, h[4] * 1.7 + 0.62, h[5] * 1.7), l = Math.hypot(u[0], u[1], u[2]) || 1; M4.basisTo(F.M2 || (F.M2 = new Float32Array(16)), M[12] + p[0], M[13] + p[1], M[14] + p[2], fx, 0, fz, u[0] / l, u[1] / l, u[2] / l); flagB(F.M2, u, fx, fz); R.draw(flagMesh(Math.floor(t * 7 + q.ph) & 3), F.M2); }
     if (night && ex && Math.random() < dt * 0.35 && G.glow) G.glow.emit(q.x + fx * 0.35, q.y + 1.55 * q.sc, q.z + fz * 0.35, 0, 0, 0, 0.07, 0.45, 0, 1, 1, 1, 1, 1, 0); }
   // base dont l'axe vertical est exactement la hampe
@@ -16652,7 +16685,7 @@ body.final-lap #h-lap{color:#ffd24a}
         if (best) { const cx = best.x - q.x, cz = best.z - q.z, l = Math.sqrt(bd) || 1, cr = q.fx * cz - q.fz * cx, dt2 = (q.fx * cx + q.fz * cz) / l;
           tl = Math.max(-1.05, Math.min(1.05, Math.atan2(cr / l, dt2))); if (bd < 30 * 30) q.ex = 2.2 + q.jt; if (best === pl && bd < 22 * 22) plNear++; }
         q.look += (tl - q.look) * Math.min(1, dt * (best ? 3.5 : 1.2));
-        if (RG) { q.ex = Math.max(0, q.ex - dt); drawn++; rigFan(q, t, d2, fin, night, dt, drawn); continue; }
+        if (RG) { q.ex = Math.max(0, q.ex - dt); const vs = q.vs || (q.vs = { c: [q.x, q.y + 1, q.z], r: 1.6 }); if (d2 > 9 && (!R.inView(vs) || dx * G.cam.fwd[0] + dz * G.cam.fwd[2] < -1)) continue; if (drawn >= PERF.fans) continue; drawn++; rigFan(q, t, d2, fin, night, dt, drawn); continue; }
         q.ex = Math.max(0, q.ex - dt); const ex = q.ex > 0 || fin || q.dance; if (q.dance) q.look = t * 1.7 + q.ph;
         let pose = q.base;
         if (ex) { const k = Math.sin(t * 6.5 + q.ph); pose = q.base === 'wave' ? (k > -0.4 ? 'wave' : 'cheer') : q.base === 'clap' ? (k > 0 ? 'clap' : 'cheer') : (k > -0.2 ? 'cheer' : 'clap'); }

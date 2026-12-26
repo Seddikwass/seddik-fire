@@ -5,7 +5,7 @@ grp={}
 for f in U:
     if f.startswith(('fonts/','zik_','p_','CREDITS')) or f[0]=='b' and f[1:2].isdigit(): shutil.copy('assets/'+f,D+'assets/'+f);continue
     b=f.split('.')[0].split('_')
-    k=b[1] if b[0]=='y' else b[0] if b[0] in('seddik','mazen','nour','n3','n5','n6','n7','n10') else 'ville'
+    k=b[1] if b[0]=='y' else b[0] if b[0] in('seddik','mazen','nour','n3','n2','n9','n6','n7') else 'ville'
     k={'n6':'nour','n7':'mazen','n3':'rayhane'}.get(k,k)
     grp.setdefault(k,[]).append(f)
 PK={}

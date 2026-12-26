@@ -73,6 +73,14 @@ h1,h2,h3{font:400 40px/1 Lalezar,Rubik,sans-serif;margin:0}button{font:inherit;c
 #note{position:fixed;top:20px;left:50%;transform:translate(-50%,-80px);background:#fff;color:#150e0d;font-weight:700;padding:12px 18px;z-index:40;transition:transform .2s}#note.on{transform:translate(-50%,0)}
 .rtl .card,.rtl .ch header,.rtl #cur,.rtl #tip,.rtl .bot,.rtl .logo+p{direction:rtl}.rtl .who{direction:ltr}
 </style>
+<style>
+#cur em{display:inline-block;font:400 24px/1 Lalezar;background:var(--red);padding:8px 13px 5px;margin-bottom:14px}.pz small{display:block;font:700 14px/1.3 Rubik;margin-top:3px}
+#cine{z-index:18;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}#cine::before,#cine::after{content:"";height:9vh;background:#000;flex:none}
+#csk{position:absolute;top:calc(9vh + 12px);inset-inline-end:14px;background:#150e0dc9;padding:11px 16px;font-weight:700}
+#cbx{position:absolute;left:50%;bottom:calc(9vh + 18px);width:min(720px,calc(100% - 28px));transform:translateX(-50%);display:grid;grid-template-columns:104px minmax(0,1fr);background:#150e0df0;border-inline-start:6px solid var(--red);animation:cb .22s ease-out;min-height:136px}@keyframes cb{from{opacity:0;transform:translate(-50%,16px)}}#cbx.rt{border-inline-start-color:#fff}
+#cpi{width:104px;height:100%;min-height:136px;object-fit:cover;display:block}#cpi.bad{filter:contrast(1.15) saturate(.7)}#cbx>div{padding:13px 16px 12px}#cnm{font:400 25px/1 Lalezar;display:block;margin-bottom:5px}#ctx{margin:0;font-size:17px;line-height:1.4;min-height:4.2em}.rtl #cbx{direction:rtl}
+</style>
+<div id="cine" class="scr" hidden><button id="csk" data-t="skip"></button><div id="cbx" role="dialog" aria-live="polite"><img id="cpi" alt=""><div><b id="cnm"></b><p id="ctx"></p></div></div></div>
 <div id="ov" class="scr" hidden></div><div id="note" role="status"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">

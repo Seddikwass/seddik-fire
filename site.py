@@ -1,7 +1,11 @@
 import os,json,shutil,hashlib
 S='/home/claude/b13-site/'
-shutil.rmtree(S,ignore_errors=True);shutil.copytree('dist',S);shutil.copytree('lib',S+'lib');shutil.copytree('src',S+'src')
-for f in('build.sh','dist.py','site.py','used.json','test.mjs','icon-180.png','icon-192.png','icon-512.png'):shutil.copy(f,S)
+os.makedirs(S,exist_ok=True)
+for f in os.listdir(S):
+    if f!='.git':
+        p=S+f;shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+shutil.copytree('dist',S,dirs_exist_ok=True);shutil.copytree('lib',S+'lib');shutil.copytree('src',S+'src')
+for f in('build.sh','dist.py','site.py','used.json','test.mjs','tools/hero.py','icon-180.png','icon-192.png','icon-512.png'):shutil.copy(f,S)
 H={}
 for r,_,F in os.walk(S+'assets'):
     for f in F:

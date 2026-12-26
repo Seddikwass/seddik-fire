@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V373 — Nouvel accueil, prochain objectif, départ et becquet
+
+- Accueil sur téléphone : véhicule visible au centre, tous les boutons à l'écran, gros bouton JOUER.
+- Carte « Prochain objectif » : prochain véhicule achetable avec l'argent du jeu, avec barre de progression.
+- Sous-menus : la barre du haut ne recouvre plus les titres.
+- Départ : la caméra ne traverse plus les arbres, la fiche du circuit passe en bas (centre libre).
+- Podium : numéros 2 et 3 entiers. Bonus de connexion : vrai bouton OK.
+- Becquet de toit sculpté (petites voitures et SUV), feuillage plus clair sous la pluie, drapeau du commissaire en tissu.
+
 ## V372 — Feux et vitres réalistes, grotte en vraie roche, supporters variés
 
 - Véhicules : cabochons arrière rubis à blocs et filet LED, vitres teintées, échappements ronds.

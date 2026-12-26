@@ -23,6 +23,7 @@ C=dict(
  Djinn=dict(cam=[0x4a2a8c,0x3c2074,0x2c1658,0x14a878,0x1c0e3c],gear=[2.2,1.65,.6],add=[34,22,4],mix=.65,glow=1),
  Cheminot=dict(cam=[0x1c2a4a,0x24345a,0x16203a,0x2c3e68,0x10182c],gear=[1.3,.75,.55],add=[14,7,3],mix=.6),
  Nomade=dict(cam=[0xf4dfe0,0xe8b8c0,0xfaf0ec,0xd890a0,0xc8a8a0],gear=[1.7,1.15,1.15],add=[24,14,14],mix=.7),
+ Forest=dict(cam=[0x34462a,0x2a3a22,0x44583a,0x1e2a1a,0x5a5038],gear=[1.45,1.10,.62],add=[12,12,4],mix=.72),
  Matmat=dict(cam=[0x6e5236,0x5c4228,0x82643f,0x4a3420,0xa08258],gear=[1.55,1.15,.70],add=[20,13,4],mix=.75),
  Gladia=dict(cam=[0x6a4a2c,0x5a3c22,0x7c5a38,0x4a3018,0x8a6844],gear=[1.9,1.25,.55],add=[24,13,2],mix=.7),
  Beylik=dict(cam=[0x1c2c54,0x16244a,0x111c3a,0x24386a,0x0c142a],gear=[2.0,1.35,.55],add=[26,15,3],mix=.7),
@@ -113,6 +114,13 @@ if cid=='Circus':
     for s,bn in((1,LA),(-1,RA)):
         blob((s*20.5,149.5,-3),(8.2,2.6,9),gd,.85,bone=bn)
         for q_ in range(5):blob((s*27,146.5,-10+q_*3.6),(1.6,3.6,1.3),gd,.7,bone=bn)
+if cid=='Forest':# garde forestier d'Ain Draham : bonnet de laine a motif, echarpe rouge, veste verte doublee, corde et hachette
+    g1_=solid(0x274430,.35,28);g2_=solid(0x3c6040,.35,28);ln=solid(0x7c2a24,.35,28);iv=solid(0xd8cba8,.3);vt=solid(0x2e4a2c,.35,30);co=solid(0xc89a5c,.35);br=solid(0x5e3c20,.35,30);st=solid(0xc4ccd4,.2)
+    for j_,c_ in enumerate((g1_,g1_,iv,g2_,g1_)):blob((0,170+j_*3.5,-3),(14.0-j_*.9,2.9,15.8-j_*1.0),c_,.6,bone=H)
+    blob((0,188.5,-3),(3.4,3.2,3.4),g2_,.7,bone=H);blob((0,158.5,1),(13.0,4.6,12.6),ln,.6,bone='Neck');blob((7,142,15.5),(3.4,13,2.4),ln,.6,rz=-.12);blob((7,130,16),(3.4,1.6,2.4),br,.7)
+    blob((0,151,-12),(15,4.6,6.5),iv,.45);blob((0,128,-21),(13.5,17,4.2),vt,.45)
+    for q_ in range(10):a_=q_/10*6.283;blob((math.cos(a_)*8.5,130+math.sin(a_)*10,-25.5),(2.4,2.4,1.6),co,.75)
+    blob((0,104,1),(18.6,3.6,13.6),br,.85,bone='Spine');blob((-14.5,98,4),(2.0,10,2.2),br,.7,bone='Spine');blob((-14.5,107.5,7),(2.0,3.2,5.0),st,.7,bone='Spine');blob((13.5,99,9),(4.4,5.4,3.4),br,.6,bone='Spine')
 if cid=='Matmat':# guerrier de Matmata : cheche clair, kachabia rayee a capuche, ceinture tissee, amulette
     ch=solid(0xe6d6b0,.35,28);c2=solid(0xcdb88c,.35,28);bl=solid(0x24508a,.3);br=solid(0x5a3c22,.35,30);st=solid(0xd8c49a,.3);rd=solid(0xa8281e,.3);sv=solid(0xc8ccd0,.2)
     for j_ in range(5):blob((0,170+j_*3.3,-3+(j_%2)*.8),(14.4-j_*.55,2.7,16.4-j_*.6),ch if j_%2 else c2,.55,bone=H,rz=(-1)**j_*.13)

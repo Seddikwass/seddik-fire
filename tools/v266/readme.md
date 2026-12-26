@@ -1,5 +1,14 @@
 # Seddik Fire
 
+## v4.03 — Identité tunisienne, Conquête des 24 gouvernorats, Aïn Draham
+
+- Identité 100 % tunisienne : rouge du drapeau, ivoire et bleu, motif de zellige, annonces en derja, darbouka et youyous ; butin signalé par une rosace au sol ; petits chiffres de dégâts.
+- Conquête de la Tunisie : 24 gouvernorats, 5 drapeaux chacun, titres du Nord, du Centre et du Sud.
+- Contrats : un défi au choix dans l'avion, avec progression à l'écran.
+- Armes : flamme propre à chaque famille, canon qui fume quand il chauffe, chargeurs vides au sol, vitres étoilées.
+- Rues : fanions, linge et lanternes tendus entre les maisons.
+- Carte Prestige « Aïn Draham, forêt de Kroumirie » (`carte_kroumirie`) : cascade, lac, chalets, garde forestier, 4x4 forestier, moto de montagne, grande brume.
+
 ## v4.02 — Soldats sales et mouillés, bateaux et plongée, carte Prestige « Matmata »
 - **Soldats** : poussière, boue, eau et blessures appliquées sur chaque image d'animation ; chute selon l'impact (gros calibre, souffle d'explosion, eau).
 - **Mer** : flouka, zodiac et jet-ski pilotables avec inertie et sillage ; patrouille ennemie en zodiac ; plongée (touche N) avec oxygène ; trésors engloutis.

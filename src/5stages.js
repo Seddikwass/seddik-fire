@@ -4,7 +4,7 @@ const CHAP=[
  {z:0,n:'Sidi Bou Saïd',s:'Les ruelles bleues et blanches'},{z:1,n:'Avenue Bourguiba',s:'Le cœur de Tunis'},{z:2,n:'Médina de Tunis',s:'La nuit des lanternes'},{z:3,n:'El Jem',s:'L’amphithéâtre des lions'},{z:4,n:'Oasis de Gabès',s:'Palmiers, henné et mer'},
  {z:5,n:'Tozeur',s:'Les dunes au couchant'},{z:6,n:'La Marsa',s:'Coucher de soleil sur la mer'},{z:7,n:'Tunis sous la pluie',s:'Attention, ça glisse'},{z:8,n:'Kairouan',s:'Le matin dans la vieille ville'},{z:9,n:'Douz',s:'Nuit étoilée au Sahara'}];
 const KIND=['classic','coins','clean','roofs','pows','rolls','clean','letters','fast','boss'];
-const KNAME=new Proxy({},{get:(_,k)=>tr('k_'+k)});
+const KNAME=new Proxy({},{get:(_,k)=>k=='boss'?'VS':tr('k_'+k)});
 const PRIZE={10:'skander',20:'emna',30:'dali',40:'nour',50:'nouh',60:'molka',70:'mazen',80:'rayhane',90:'haroun',100:'yasmine'};
 const STC={};
 /* Difficulté : 5 paliers de 20 étapes ; vitesse, densité et nouveaux dangers augmentent à chaque étape */

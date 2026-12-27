@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V376 — Ouverture rapide
+
+- « Course rapide » et « Carrière » : vignettes dessinées seulement à l'écran ; plus de carte aérienne calculée pour rien avant l'arrivée des photos.
+- `buildTrackG` : construction du circuit par tranches (points `YT()` ajoutés par outil), préparée en arrière-plan dans les menus (`PRE`), avec une vraie barre de progression au lancement.
+- `CMB` : blocs du décor écrits directement en mémoire compacte ; lissage limité aux sommets concernés.
+- Véhicules, pilotes et supporters de la prochaine course préparés à l'avance.
+- Sous-menus en paysage : l'argent et le plein écran ne recouvrent plus le bouton Retour.
+
 ## V375 — Fluidité sur téléphone
 
 - Décor découpé en cases de 45 m (`splitUp`) : seul ce qui est devant et proche est dessiné ; petites pièces masquées quand elles font moins de 2 pixels.

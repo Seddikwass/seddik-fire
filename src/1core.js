@@ -59,7 +59,7 @@ const MAT={
  zel:SM({map:tx(TX.zel),roughness:.2}), soft:SM({roughness:.78}), paint:SM({roughness:.4,metalness:.15}),
  gloss:mob?SM({roughness:.24,metalness:.18,envMapIntensity:1.5}):new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.42,metalness:.1,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.3}), chrome:SM({roughness:.2,metalness:.95,envMapIntensity:1.4}), glass:SM({color:new THREE.Color(4,3.3,2.9),roughness:.04,metalness:.85,envMapIntensity:1.5}),
  leaf:wind(SM({alphaTest:.42,side:2,roughness:.62}),.05,.3), frond:wind(SM({alphaTest:.5,side:2,roughness:.55}),.16,2),grass:wind(SM({alphaTest:.38,side:2,roughness:.9}),.07,-1.2), camel:SM({roughness:.9}), bete:SM({roughness:.88}),
- cloth:wind(SM({map:tx(TX.foutas),side:2,roughness:.95}),.05,-.6), glow:new THREE.MeshBasicMaterial({vertexColors:true}), sea:SM({roughness:.09,metalness:.35,envMapIntensity:1.3}), sign:null,
+ cloth:wind(SM({map:tx(TX.foutas),side:2,roughness:.95}),.05,-.6), glow:new THREE.MeshBasicMaterial({vertexColors:true}), sea:SM({roughness:.16,metalness:0,envMapIntensity:.75}), sign:null,
  clear:new THREE.MeshPhysicalMaterial({vertexColors:true,transparent:true,opacity:.5,roughness:.02,metalness:0,envMapIntensity:2.4,depthWrite:false,specularIntensity:1,ior:1.7}), inner:SM({side:1,roughness:.9}), pot:SM({metalness:1,roughness:1,envMapIntensity:1.5}), lant:SM({metalness:1,roughness:1,emissive:0xffffff,emissiveIntensity:1.6}), fishm:SM({metalness:.5,roughness:.55,envMapIntensity:1.4}),
  rail:SM({roughness:.34,metalness:.8,envMapIntensity:1.05}), ballast:macro(SM({roughness:.93}),.11,.82,1.16), kilim:SM({roughness:.95,side:2}),
  coin:SM({roughness:.3,metalness:.72,envMapIntensity:1.7,emissive:0x7a4800,emissiveIntensity:.6}),
@@ -69,6 +69,13 @@ const MAT={
  ao:new THREE.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,map:tx(cv(128,128,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=v=>{const q=Math.min(v,127-v)/34;return q>=1?1:q*q*(3-2*q)};d.data[(y*w+x)*4+3]=235*f(x)*f(y)}g.putImageData(d,0,0)}),false,false)})
 };
 const MODEL={};// vitrines en volume : la pièce derrière la vitre bouge avec la caméra
+MAT.sea.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.wT=windT;
+ s.vertexShader='varying vec3 sP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsP=(modelMatrix*vec4(position,1.)).xyz;');
+ s.fragmentShader='varying vec3 sP;uniform float wT;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {float q=abs(sP.x)-6.;float sh=smoothstep(26.,0.,q);diffuseColor.rgb=mix(diffuseColor.rgb*.62,diffuseColor.rgb*vec3(1.1,1.5,1.25)+vec3(.0,.10,.09),sh);
+ float w=sin(sP.x*.55+sin(sP.x*.21+wT*.4)*1.7+wT*.9)*.5+.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.98,1.),smoothstep(.93,1.,w)*smoothstep(34.,4.,q)*.55);}`).replace('#include <fog_fragment>',`#ifdef USE_FOG
+ float fF=smoothstep(fogNear,fogFar,vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fF*fF*.72);
+ #endif`)};
 MAT.pane.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  vec2 pnUv;float pnK=1.;{${TBN}vec2 cs=vec2(4.,3.),ce=floor(vMapUv*cs),f=fract(vMapUv*cs);float shop=step(ce.y,1.5);vec2 o=slope*mix(.16,.85,shop)*cs;f=.5+(f-.5)*mix(.96,.86,shop)+clamp(o,-1.2,1.2);vec2 w=max(abs(f-.5)-.485,0.);float q=max(w.x,w.y);pnK=1.-.82*smoothstep(0.,.3,q);if(w.x>0.)f.x=.5+sign(f.x-.5)*(.485-fract(w.x*.6)*.25);f.y=clamp(f.y,.02,.98);pnUv=(ce+clamp(f,.02,.98))/cs;}
  #define vMapUv pnUv

@@ -4,7 +4,7 @@ const LOW=[['Bip01_Pelvis',.14],['Bip01_L_Calf',.1],['Bip01_R_Calf',.1],['Bip01_
 const _ia=new V3(),_ib=new V3(),_ic=new V3(),_it=new V3(),_n1=new V3(),_n2=new V3(),_n3=new V3(),_dq=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_pi=new THREE.Quaternion();
 function turnW(b,q){b.parent.getWorldQuaternion(_pq);_pi.copy(_pq).invert();b.quaternion.premultiply(_pq).premultiply(q).premultiply(_pi);b.updateMatrixWorld(true)}
 /* bras s ('L'|'R') vers un point du monde, poids w */
-function reach(J,s,tx,ty,tz,w){const B=J.B,A=B[`Bip01_${s}_UpperArm`],F=B[`Bip01_${s}_Forearm`],H=B[`Bip01_${s}_Hand`];if(!A||w<=.01)return;w=Math.min(1,w);
+function reach(J,s,tx,ty,tz,w,g){const B=J.B,A=B[`Bip01_${s}_${g?'Thigh':'UpperArm'}`],F=B[`Bip01_${s}_${g?'Calf':'Forearm'}`],H=B[`Bip01_${s}_${g?'Foot':'Hand'}`];if(!A||w<=.01)return;w=Math.min(1,w);
  A.getWorldPosition(_ia);F.getWorldPosition(_ib);H.getWorldPosition(_ic);_it.set(tx,ty,tz).sub(_ic).multiplyScalar(w).add(_ic);
  const l1=_ia.distanceTo(_ib),l2=_ib.distanceTo(_ic);let d=_ia.distanceTo(_it);if(d>(l1+l2)*1.35)return;d=clamp(d,.12,(l1+l2)*.995);
  _n1.copy(_ia).sub(_ib).normalize();_n2.copy(_ic).sub(_ib).normalize();const cur=Math.acos(clamp(_n1.dot(_n2),-1,1)),want=Math.acos(clamp((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1));
@@ -26,6 +26,13 @@ function contacts(J,q,r){J.root.updateMatrixWorld(true);const z=-q.d;
  else if(q.st=='zip')for(const s of'LR')reach(J,s,q.x+(s=='L'?-1:1)*.26,q.y+2.12,z,1);
  else if(q.st=='corde')for(const s of'LR')reach(J,s,q.x+(s=='L'?-.03:.03),q.y+(s=='L'?2.02:1.84),z,1);
  else if(q.st=='wall'){const s=q.s>0?'R':'L',p=.5+.5*Math.sin(q.ph*1.12);reach(J,s,q.s*(LW+.55),q.y+1.25+p*.35,z-.45+p*.5,.55+.35*p)}}
+/* contact au sol : le point le plus bas du corps touche, sans flotter ni s'enfoncer */
+const PIEDS=[['L_Toe0',.028],['R_Toe0',.028],['L_Foot',.082],['R_Foot',.082]],CORPS=[...PIEDS,['Pelvis',.135],['Spine2',.15],['Head',.12],['L_Calf',.07],['R_Calf',.07],['L_Hand',.035],['R_Hand',.035],['L_Forearm',.05],['R_Forearm',.05],['L_UpperArm',.09],['R_UpperArm',.09]];
+function sol(J,q,dt){if(J.so===undefined)J.so=0;if(q.st!='run'){J.so*=Math.exp(-dt*14);if(Math.abs(J.so)>.002)J.root.position.y+=J.so;return}
+ J.root.updateMatrixWorld(true);const full=q.ro>0||q.sl>0||q.lnd>0;let lo=9;for(const[k,r]of full?CORPS:PIEDS){const b=J.B['Bip01_'+k]||J.B['Bip01_'+k.replace('Toe0','Toe')];if(b){b.getWorldPosition(_ic);if(k=='Head')_ic.y+=0;lo=Math.min(lo,_ic.y-r)}}if(lo>5)return;const d=q.y-lo;
+ J.so=d>J.so?lerp(J.so,d,1-Math.exp(-dt*60)):lerp(J.so,d,1-Math.exp(-dt*(full?32:7)));J.root.position.y+=clamp(J.so,-.9,.9);
+ /* pied d'appui planté : il ne patine plus */
+ if(full){J.pl=null;return}const K=J.pl||(J.pl={L:{o:0},R:{o:0}});J.root.updateMatrixWorld(true);for(const s of'LR'){const k=K[s],t=J.B[`Bip01_${s}_Toe0`],f=J.B[`Bip01_${s}_Foot`];if(!t)return;t.getWorldPosition(_ic);const bas=_ic.y-q.y<.075,z=_ic.z;if(bas&&k.z!==undefined&&dt>0)k.o=clamp(k.o-(z-k.z)*.82,-.02,.34);else if(!bas)k.o*=Math.exp(-dt*16);k.z=z;if(k.o>.004){f.getWorldPosition(_it);const x=_it.x,y=_it.y;reach(J,s,x,y,_it.z+k.o,1,1)}}}
 /* poids du corps : le buste et la tête suivent avec un léger retard */
 function inertia(J,q,dt){const k=J.kn||(J.kn={x:0,v:0,y:0,w:0,ly:q.y,vy:0,lx:q.x,vx:0});if(dt<=0)return;const vy=clamp((q.y-k.ly)/dt,-20,20),vx=clamp((q.x-k.lx)/dt,-16,16);k.ly=q.y;k.lx=q.x;const ay=clamp(vy-k.vy,-6,6),ax=clamp(vx-k.vx,-6,6);k.vy=vy;k.vx=vx;
  k.v+=(-k.x*190-k.v*17)*dt-ay*.055;k.x=clamp(k.x+k.v*dt,-.3,.3);k.w+=(-k.y*170-k.w*15)*dt+ax*.05;k.y=clamp(k.y+k.w*dt,-.28,.28);const R=J.R;

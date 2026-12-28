@@ -23,11 +23,11 @@ C=dict(
  Djinn=dict(cam=[0x4a2a8c,0x3c2074,0x2c1658,0x14a878,0x1c0e3c],gear=[2.2,1.65,.6],add=[34,22,4],mix=.65,glow=1),
  Cheminot=dict(cam=[0x1c2a4a,0x24345a,0x16203a,0x2c3e68,0x10182c],gear=[1.3,.75,.55],add=[14,7,3],mix=.6),
  Nomade=dict(cam=[0xf4dfe0,0xe8b8c0,0xfaf0ec,0xd890a0,0xc8a8a0],gear=[1.7,1.15,1.15],add=[24,14,14],mix=.7),
- Jebba=dict(cam=[0xe6dcc4,0xdccfb2,0xcfc0a0,0xf0e8d6,0xb8a684],gear=[1.9,1.05,.80],add=[30,8,8],mix=.75),
- Kachab=dict(cam=[0x6e4c30,0x7c5838,0x5a3c26,0x8a6844,0x3c2818],gear=[1.35,.95,.62],add=[16,9,3],mix=.72),
- Kerkni=dict(cam=[0x2c5a94,0x244c80,0x3a6ca8,0x1c3c68,0xd8e0e8],gear=[1.7,1.4,.85],add=[20,14,6],mix=.70),
- Douz=dict(cam=[0xf2ece0,0xe6dcc8,0xd6c8ac,0xfbf8f0,0x2a5a9a],gear=[1.6,1.05,.55],add=[22,11,2],mix=.75),
- Houli=dict(cam=[0xa01c28,0x86141e,0xb82c34,0x6a0e18,0xd8a040],gear=[1.9,1.25,.60],add=[26,12,4],mix=.70),
+ Jebba=dict(cam=[0xf0ead8,0xece4d0,0xf0ead8,0xf2ecdc,0xe8e0cc],gear=[1.9,1.05,.80],add=[30,8,8],mix=.75),
+ Kachab=dict(cam=[0x8a8f86,0x80867e,0x767c74,0x949a90,0x6c726a],gear=[1.35,.95,.62],add=[16,9,3],mix=.72),
+ Kerkni=dict(cam=[0xd8cdb0,0xcfc4a6,0xc6ba9a,0xe0d6bc,0xbcb090],gear=[1.7,1.4,.85],add=[20,14,6],mix=.70),
+ Douz=dict(cam=[0xe8dec8,0xe2d8c0,0xdcd0b6,0xeee6d4,0xd8ccb2],gear=[1.6,1.05,.55],add=[22,11,2],mix=.75),
+ Houli=dict(cam=[0x24303f,0x202b38,0x2a3848,0x1c2632,0x30404f],gear=[1.9,1.25,.60],add=[26,12,4],mix=.70),
  Forest=dict(cam=[0x34462a,0x2a3a22,0x44583a,0x1e2a1a,0x5a5038],gear=[1.45,1.10,.62],add=[12,12,4],mix=.72),
  Matmat=dict(cam=[0x6e5236,0x5c4228,0x82643f,0x4a3420,0xa08258],gear=[1.55,1.15,.70],add=[20,13,4],mix=.75),
  Gladia=dict(cam=[0x6a4a2c,0x5a3c22,0x7c5a38,0x4a3018,0x8a6844],gear=[1.9,1.25,.55],add=[24,13,2],mix=.7),
@@ -206,13 +206,22 @@ if cid=='Cheminot':
         blob((s*20.6,150,-3),(8.8,4.0,9.4),ny_,.7,bone=bn);blob((s*20.8,153.4,-3),(7.4,1.4,8),gd,.55,bone=bn)
         for q_ in range(5):blob((s*(27.0),150.4,-9+q_*3),(1.3,3.0,1.1),gd,.95,bone=bn)
 TUN=('Jebba','Kachab','Kerkni','Douz','Houli')
-if cid in TUN:# le casque disparait : on garde le visage
-    V0=R['V'];f0=np.asarray(R['tri_cp']).reshape(-1,3);u0=np.asarray(R['UV'])[np.asarray(R['UVI']).reshape(-1,3)].mean(1);dom=np.asarray(R['I'])[np.arange(len(V0)),np.argmax(np.asarray(R['W']),1)];hd=(dom[f0]==BN('Head')).all(1);c0=V0[f0].mean(1)
-    face=(c0[:,2]>1.5)&(c0[:,1]<176.5)&(np.abs(c0[:,0])<8.6);px=np.clip((u0[:,0]%1*1023).astype(int),0,1023);py=np.clip(((1-u0[:,1]%1)*1023).astype(int),0,1023);SK=((r>95)&(r-b>14));sk0=SK[py,px]
-    keep=~hd|((sk0&(c0[:,1]<170.5)&(np.abs(c0[:,0])<9.6))|(face&(c0[:,1]<169)&(c0[:,1]>153)&(c0[:,2]>6)&(np.abs(c0[:,0])<7.6)))&hd
-    if cid!='Kerkni':
-        hide=[BN(x) for x in nm if x in('Hips','Spine','Spine1','Spine2','LeftUpLeg','RightUpLeg')];tr_=np.isin(dom[f0],hide).all(1)&(c0[:,1]<147);keep&=~tr_
-    print('casque',hd.sum(),(~keep).sum(),V0[f0[hd]].reshape(-1,3).min(0),V0[f0[hd]].reshape(-1,3).max(0));cp[0]=cp[0].reshape(-1,3)[keep];uvi[0]=uvi[0].reshape(-1,3)[keep];ni[0]=ni[0].reshape(-1,3)[keep];tm[0]=tm[0].reshape(-1)[keep]
+if cid in TUN:# casque, lunettes et sangles enleves : il reste la vraie tete
+    V0=R['V'];f0=np.asarray(R['tri_cp']).reshape(-1,3);dom=np.asarray(R['I'])[np.arange(len(V0)),np.argmax(np.asarray(R['W']),1)];c0=V0[f0].mean(1);pp_=np.arange(len(V0));kk={}
+    for i_,v_ in enumerate(np.round(V0,2)):t_=tuple(v_);pp_[i_]=kk.setdefault(t_,i_)
+    def fd(a):
+        while pp_[a]!=a:pp_[a]=pp_[pp_[a]];a=pp_[a]
+        return a
+    for a_,b_,c_ in f0:a_,b_,c_=fd(a_),fd(b_),fd(c_);pp_[b_]=a_;pp_[fd(c_)]=a_
+    rt=np.array([fd(i_) for i_ in range(len(V0))])[f0[:,0]];keep=np.ones(len(f0),bool)
+    for g_ in np.unique(rt):
+        m_=rt==g_;q_=V0[f0[m_]].reshape(-1,3);lo,hi=q_.min(0),q_.max(0)
+        if lo[1]<150:continue
+        eye=hi[1]<169 and lo[1]>165 and lo[2]>3.5 and hi[2]>7;den=lo[1]>158.2 and hi[1]<162.4 and hi[2]<9 and abs(lo[0]+hi[0])<9 and m_.sum()!=100 and m_.sum()!=44
+        if not(eye or den):keep&=~m_
+    hide=[BN(x) for x in nm if x in('Hips','Spine','Spine1','Spine2','LeftUpLeg','RightUpLeg')];keep&=~(np.isin(dom[f0],hide).all(1)&(c0[:,1]<147))
+    tet_=np.isin(dom[f0],[BN('Head'),BN('Neck')]).all(1);tet_|=np.isin(dom[f0],[BN(x) for x in nm if x in('Head','Neck','Neck1','Jaw') or 'Eye' in x]).all(1);keep&=~((np.abs(c0[:,0])<39)&(c0[:,1]>120)&~tet_&~((np.abs(c0[:,0])<7.4)&(np.asarray(R['tri_m']).reshape(-1)==1)))
+    cp[0]=cp[0].reshape(-1,3)[keep];uvi[0]=uvi[0].reshape(-1,3)[keep];ni[0]=ni[0].reshape(-1,3)[keep];tm[0]=tm[0].reshape(-1)[keep]
 def tissu(c,v=.18,ray=(),bas=(),plastron=None,n=90):# etoffe tissee : ray=(periode,largeur,couleur) en u ; bas=(v0,v1,couleur)
     a_=np.zeros((1024,1024,3),np.float32)+hx(c);xx=np.arange(1024)[None,:]*np.ones((1024,1));yy=np.arange(1024)[:,None]*np.ones((1,1024))
     for p_,w_,c_ in ray:a_[(xx%p_)<w_]=hx(c_)
@@ -276,32 +285,191 @@ def manches(m,b=None,L=1.0,g=1.0):# manches larges
         if b is not None:blob((s*(24+12.4*L),146,-3),(1.3,8.3*g,10.1*g),b,.8,bone=bn)
 ROB=[(151,11,12.5,-1),(146,17.5,16.5,-1),(136,21,21.5,-1),(118,20.5,21.5,-1),(100,20,19,-1),(74,22,20,-1),(46,25,22.5,-1),(27,27.5,25,-1)]
 def tete(c=None):blob((0,170.5,-3.4),(9.9,10.6,11.2),c or solid(0x17120e,.5,70),.98,bone=H);[blob((s*8.9,164,-.5),(1.5,3.2,2.2),solid(0xb98660,.1),.95,bone=H) for s in(1,-1)]
-if cid=='Jebba':# jebba brodee, chechia, sacoche de cuir
-    je=tissu(0xeee4cc,.16,bas=((.965,1,0xc8963a),),plastron=(0xc8963a,0xf4ead2));gd=solid(0xc8963a,.4,60);rd=solid(0xb01824,.22,60);dk=solid(0x7c0f18,.3);bk=solid(0x14100d,.4,60);le=solid(0x7a4a28,.4);gr=solid(0x1f6b4a,.35,40)
-    tete();blob((0,177.6,-3.6),(10.5,6.2,11.7),rd,.66,bone=H);blob((0,183.4,-3.6),(9.0,.8,10.0),dk,.8,bone=H);blob((0,184.8,-3.4),(1.2,1.6,1.2),bk,.95,bone=H);blob((-6.5,184,-13.5),(1.5,6.4,1.5),bk,.9,bone=H,rx=.2);tore((0,151.4,-1),8.6,1.5,gd,'Spine2')
-    nappe(ROB,je,11,.05);manches(je,gd,1.0,1.05);blob((-19,100,8),(3.6,10,9),le,.5,bone='Hips');blob((-21.6,103,8),(1.4,5,8.6),gr,.6,bone='Hips');blob((-23,100,8),(.9,1.6,1.6),gd,.95,bone='Hips');nappe([(152,9,19,0),(149,12,20,0)],le,1,0,0,24,0) if 0 else None
-if cid=='Kachab':# kachabia de laine rayee, capuche
-    br=tissu(0x6a482c,.45,ray=((64,9,0xe2d6bc),(64,4,0x3a2416),(128,3,0x9a2420)),bas=((.97,1,0x3a2416),),n=120);b2=tissu(0x6a482c,.45,ray=((86,10,0xe2d6bc),),n=120);dk=solid(0x33200f,.3);rd=solid(0x9a2420,.4,60);wh=solid(0xe6dac0,.3)
-    tete();coque((0,171,-4),(12.8,14.8,15.0),b2,.60,-1,rx=.0);blob((0,184,-17),(4.6,4.8,7.4),b2,.9,bone=H,rx=.75);coque((0,150,-3),(17,10,15),b2,.9,-.35,bone='Spine2',ov=lambda d:d[1]>.72)
-    nappe([(y,rx*1.07,rz*1.07,dz) for y,rx,rz,dz in ROB],br,9,.06);manches(b2,wh,1.08,1.18);[blob((0,147-q*4.2,16.6+min(q,2)*2.6),(1.2,1.0,1.0),rd,.95) for q in range(6)]
-if cid=='Kerkni':# pecheur de Kerkennah
-    pa=solid(0xdcc078,.6,90);p2=solid(0xa8843e,.6,80);rd=solid(0xb8242c,.3,40);wh=solid(0xf0e8d6,.3);nt_=solid(0x2f7a70,.7,120);tc_=solid(0xb8643a,.35);co=solid(0xc89a5c,.5,90);or_=solid(0xf08a1c,.25)
-    tete(solid(0x5c554e,.5,70));nappe([(180.5,10.2,11.4,-3),(178.6,15,16,-3),(176.8,20.5,21.8,-3),(174.4,24.2,25.6,-3)],pa,5,.05,0,56,0,.9) if 0 else None
-    blob((0,178.2,-3),(23.5,1.1,25),pa,.98,bone=H);blob((0,179.1,-3),(18,1.0,19.4),p2,.98,bone=H);blob((0,179.8,-3),(16.4,1.0,17.6),pa,.98,bone=H);blob((0,183,-3),(10.7,5.8,11.9),pa,.8,bone=H);tore((0,180.6,-3),10.9,1.1,rd);blob((0,158,10.6),(5.6,3.6,3.0),solid(0x6a625a,.4,80),.95,bone=H)
-    tore((0,151.6,0),9.4,2.6,rd,'Spine2',rx=.12);blob((-5,130,-23),(12.5,13.5,6.0),nt_,.85);[blob((-5+11*math.cos(a),130+12*math.sin(a),-26.4),(1.9,1.9,1.9),or_,.95) for a in np.arange(0,6.2,.79)]
-    blob((11,122,-25),(6.2,8.4,6.0),tc_,.95);blob((11,132,-25),(2.6,3.6,2.6),tc_,.9);blob((11,136,-25),(3.4,1.0,3.4),co,.95)
-    for s,bn in((1,LA),(-1,RA)):blob((s*22,148.4,-3),(9.6,6.0,8.8),wh,.85,bone=bn);blob((s*31,147.4,-3),(1.4,6.4,8.8),rd,.8,bone=bn)
-if cid=='Douz':# cavalier de Douz : cheche, burnous, sabre
-    wh=solid(0xf4eddc,.2,24);cr=solid(0xdccba4,.3,30);je=tissu(0x2a5492,.2,bas=((.95,.965,0xe2aa3c),(.98,1,0xe2aa3c)));bu=tissu(0xf2ead8,.2,bas=((.95,1,0xd8a238),));gd=solid(0xd8a238,.35);le=solid(0x6e3c1c,.45);rd=solid(0xa81e28,.3,50)
-    tete();[tore((0,175.4+q*2.3,-3.2),(11.0,10.6,9.4,7.6)[q],(2.9,2.8,2.6,2.5)[q],(wh,cr,wh,wh)[q],H,rx=(-1)**q*.14,rz=(-1)**(q//2)*.13) for q in range(4)];blob((0,184,-3.2),(6.8,3.0,7.6),wh,.95,bone=H);blob((0,158.6,3.4),(10.2,6.2,9.6),wh,.92,bone=H);tore((0,153,-1),10.6,3.6,wh,'Spine2',rx=.10);blob((8,158,-13),(2.8,14,2.0),wh,.8,bone=H,rz=.10)
-    nappe(ROB,je,10,.05);nappe([(153,15,14,-2),(148,24,18.5,-3),(134,27,24,-5),(100,28,27,-7),(62,31,31,-9),(34,34,35,-11)],bu,8,.07,.95,64,.5);manches(wh,gd,.9,1.0);tore((0,104,-1),20.4,2.0,rd,'Hips',ov=1.02);blob((0,104,20.6),(4.4,3.2,1.2),gd,.5,bone='Hips')
-    blob((23.5,92,-4),(1.6,2.6,27),le,.7,bone='Hips',rx=.42);blob((23.5,104,21),(1.6,4.6,2.0),gd,.9,bone='Hips',rx=.42)
-if cid=='Houli':# combattante du Sud : houli raye, fibules
-    ho=tissu(0xa41a28,.24,bas=((.70,.715,0xe2aa3c),(.73,.755,0xf0e6d0),(.77,.785,0xe2aa3c),(.86,.875,0xd8641c),(.89,.93,0x4a0a12),(.945,1,0xe2aa3c)));fo=tissu(0xa41a28,.24,bas=((.30,.315,0xe2aa3c),(.34,.355,0xf0e6d0),(.38,.395,0xe2aa3c)));gd=solid(0xe2aa3c,.35,50);si=solid(0xdcdfe2,.2);bl=solid(0x24508e,.3,50);r2=solid(0x7c1420,.3,50);rd_=solid(0xc81e2c,.2)
-    tete();coque((0,170,-4),(12.6,14.6,14.8),fo,.66,-1);[blob((10.0*math.sin(q*.16),176.2-q*q*.05,-3.4+12.2*math.cos(q*.16)),(.62,.95,.5),si,.95,bone=H) for q in range(-5,6)];blob((0,159.6,6.2),(8.8,5.4,7.6),r2,.85,bone=H)
-    coque((0,149,-3),(20,13,17.5),fo,.9,-.55,bone='Spine2',ov=lambda d:d[1]>.70);nappe(ROB,ho,12,.055);tore((0,104,-1),20.2,1.9,gd,'Hips',ov=1.03);manches(ho,gd,1.0,1.08)
-    for s in(1,-1):blob((s*13.4,145.5,14.6),(2.7,2.7,.9),si,.35,rz=.785);blob((s*13.4,145.5,15.6),(1.0,1.0,.8),rd_,.95)
-    for rw,(y0,n_,sp) in enumerate(((150.0,4,2.3),(147.0,5,2.5),(143.6,6,2.7))):[blob((q*sp,y0-4.6+.11*q*q*sp*.6,14.6+rw*2.0-.035*q*q),(1.0,1.0,.8),(si,gd,si)[rw],.95) for q in range(-n_,n_+1)]
+if len(sys.argv)>2:solid(0xffffff)
+# ---------- v4.08 : tenues tunisiennes refaites, vraie tete, vrais tissus ----------
+if cid in TUN:
+    fT=np.asarray(R['tri_cp']).reshape(-1,3);uT=np.asarray(R['UV'])[np.asarray(R['UVI']).reshape(-1,3)];VT=R['V']
+    from PIL import ImageDraw
+    TJ=[BN(x) for x in nm if x in('Head','Neck','Neck1','Jaw') or 'Eye' in x];hdm=np.isin(dom[fT],TJ).all(1)&(c0[:,1]>150)&(np.asarray(R['tri_m']).reshape(-1)==1)&keep;HT=np.where(hdm)[0]
+    def poil(fn,col,fo=1.,grain=(3,1)):# cheveux ou barbe peints dans la peau, dans le sens du poil
+        im=Image.new('F',(1024,1024),0);d_=ImageDraw.Draw(im)
+        for i_ in HT:
+            v_=fn(VT[fT[i_]].mean(0))
+            if v_>.01:
+                p_=[(float(u_[0]%1*1023),float((1-u_[1]%1)*1023)) for u_ in uT[i_]]
+                if max(q[0] for q in p_)-min(q[0] for q in p_)<300:d_.polygon(p_,fill=float(v_)*255,outline=float(v_)*255)
+        a_=np.asarray(im.convert('L').filter(ImageFilter.GaussianBlur(3))).astype(np.float32)/255
+        g_=rs.rand(1024,1024).astype(np.float32);g_=np.asarray(Image.fromarray((g_*255).astype(np.uint8)).resize((1024//grain[1],1024//grain[0])).resize((1024,1024),Image.BICUBIC)).astype(np.float32)/255
+        k_=np.clip(a_*fo*(.62+.85*g_),0,1)[...,None]*(a_>.02)[...,None];T[1]=(T[1]*(1-k_)+hx(col)*(.7+.6*g_[...,None])*k_).clip(0,255).astype(np.uint8)
+    st_=lambda a,b,x:min(1,max(0,(x-a)/(b-a)))
+    chev=lambda c:st_(-.5,.8,c[1]-np.interp(c[2],[-11,-5,-1,3,6,9],[155,160,165.2,167.6,171.2,173.6]))*(0 if abs(c[0])>7.35 and -5<c[2]<3 and c[1]<169 else 1)
+    def barbe(c,mo=1.,jo=1.):
+        x,y,z=abs(c[0]),c[1],c[2]
+        if z<-3.5 or y<153.6 or(x>7.35 and z<3):return 0
+        lv=st_(3.3,3.9,x) if 158.6<y<161 else 1
+        j_=st_(153.8,155,y)*st_(160.5,158.8,y-.5*max(0,x-3))*lv*st_(-3.5,-2,z);f_=st_(5.0,6.3,x)*st_(168,165,y)*st_(156,158,y);m_=st_(3.9,3.0,x)*st_(160.9,161.4,y)*st_(162.6,162.0,y);p_=st_(4.6,3.9,x)*st_(3.0,3.4,x)*st_(162.2,161.4,y)*st_(156,157,y)
+        return max(jo*max(j_,.9*f_),mo*max(m_,p_))
+    # peau plus chaude
+    im_=Image.new('L',(1024,1024),0);d_=ImageDraw.Draw(im_)
+    for i_ in HT:
+        p_=[(float(u_[0]%1*1023),float((1-u_[1]%1)*1023)) for u_ in uT[i_]]
+        if max(q[0] for q in p_)-min(q[0] for q in p_)<300 and VT[fT[i_]].mean(0)[1]>152:d_.polygon(p_,fill=255,outline=255)
+    ms_=np.asarray(im_.filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32)[...,None]/255;tn=np.array(dict(Jebba=(1.0,.90,.80),Kachab=(.93,.80,.67),Kerkni=(.90,.74,.60),Douz=(.88,.73,.58),Houli=(.99,.88,.77))[cid],np.float32)
+    T[1]=(T[1]*(1-ms_)+T[1]*tn*ms_).clip(0,255).astype(np.uint8)
+    def wtete(v):w=np.zeros((len(v),4));i=np.zeros((len(v),4),int);w[:,0]=1;i[:,0]=BN('Head');return w,i
+    def wcou(v):# du cou aux epaules
+        w=np.zeros((len(v),4));i=np.zeros((len(v),4),int);t=np.clip((v[:,1]-151)/7,0,1);i[:,0]=BN('Head');i[:,1]=BN('Spine2');i[:,2]=BN('Neck');w[:,0]=t*t;w[:,2]=2*t*(1-t);w[:,1]=(1-t)**2;return w,i
+    def wrobe(v):
+        w=np.zeros((len(v),4));ii=np.zeros((len(v),4),int);y=v[:,1];x=v[:,0];lg=np.clip((98-y)/34,0,1)*.86;sL=np.clip(x/16+.5,0,1);sL=sL*sL*(3-2*sL);tp=np.clip((y-108)/22,0,1);tp=tp*tp*(3-2*tp)
+        ii[:,0]=BN('LeftUpLeg');ii[:,1]=BN('RightUpLeg');ii[:,2]=BN('Hips');ii[:,3]=BN('Spine2');w[:,0]=lg*sL;w[:,1]=lg*(1-sL);w[:,3]=(1-lg)*tp;w[:,2]=(1-lg)*(1-tp);return w,ii
+    def wmanche(v):
+        x=np.abs(v[:,0]);L_=v[:,0]>0;w=np.zeros((len(v),4));ii=np.zeros((len(v),4),int);ss=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1));f=ss((x-39)/15);s=1-ss((x-13)/9)
+        ii[:,0]=np.where(L_,BN(LA),BN(RA));ii[:,1]=np.where(L_,BN('LeftForeArm'),BN('RightForeArm'));ii[:,2]=np.where(L_,BN('LeftShoulder'),BN('RightShoulder'));w[:,1]=f;w[:,2]=(1-f)*s;w[:,0]=(1-f)*(1-s);return w,ii
+    def surf(P_,U_,m,wf,ep=.8,deh=None):# nappe parametree a deux faces ; deh(point) = decalage vers l'exterieur
+        global nv,nu,nn
+        P_=np.asarray(P_,float);A_=P_[1:-1,1:-1]
+        du=np.gradient(P_,axis=1);dv=np.gradient(P_,axis=0)
+        if np.linalg.norm(P_[:,0]-P_[:,-1],axis=1).max()<.05:du[:,0]=du[:,-1]=(P_[:,1]-P_[:,-2])/2
+        Nn=np.cross(dv,du);Nn/=np.linalg.norm(Nn,axis=2,keepdims=True)+1e-9;K,N1=P_.shape[:2];ce=P_-(deh if deh is not None else P_.mean((0,1)))
+        if (Nn*ce).sum()<0:Nn=-Nn
+        for sd in((1,-1) if ep else (1,)):
+            pp=(P_ if sd>0 else P_-Nn*ep).reshape(-1,3);a1=(np.arange(K-1)[:,None]*N1+np.arange(N1-1)[None]).reshape(-1);F=np.concatenate([np.stack([a1,a1+N1,a1+1],1),np.stack([a1+1,a1+N1,a1+N1+1],1)]);n0=np.cross(pp[F[:,1]]-pp[F[:,0]],pp[F[:,2]]-pp[F[:,0]]);ar=np.linalg.norm(n0,axis=1)>1e-6;F=F[ar];n0=n0[ar]
+            if (n0*(Nn.reshape(-1,3)*sd)[F[:,0]]).sum()<0:F=F[:,[0,2,1]]
+            w,i=wf(pp);V.append(pp.copy());NR.append((Nn*sd).reshape(-1,3));UV.append(np.asarray(U_,float).reshape(-1,2));cp.append(F+nv);uvi.append(F+nu);ni.append(F+nn);tm.append(np.full(len(F),m));W.append(w);I.append(i);nv+=len(pp);nu+=len(pp);nn+=len(pp)
+    pli=lambda an,n,s:.55*np.sin(n*an+1.7*np.sin(an*2+s))+.30*np.sin(n*1.7*an+s*2.1+np.sin(an*3))+.15*np.sin(n*3.1*an+s)
+    def tour(ring,m,amp=0,n=9,t0=0,N=110,K=60,wf=wtete,ep=.8,tr=None,s=1.,q0=.12,cx=0,dep=None):# solide de revolution elliptique : (y,rx,rz,dz) + plis
+        ys=np.array([r_[0] for r_ in ring],float);ln=np.r_[0,np.cumsum(np.hypot(np.diff(ys),np.diff([r_[1] for r_ in ring])))];ln/=ln[-1];qq=np.linspace(0,1,K);Y,rx,rz,dz=(np.interp(qq,ln,[r_[i_] for r_ in ring]) for i_ in range(4))
+        k3=np.array([.25,.5,.25])
+        for _ in range(2):
+            for a_ in(Y,rx,rz,dz):a_[1:-1]=(a_[:-2]*.25+a_[1:-1]*.5+a_[2:]*.25)
+        u=np.linspace(0,1,N+1);an=t0+(math.tau-2*t0)*u;Q_=qq[:,None];fo=1+amp*np.clip((Q_-q0)/(1-q0),0,1)**1.1*pli(an[None],n,s)
+        if dep is not None:fo=fo+dep(Q_,an[None])
+        P_=np.stack([np.sin(an)[None]*rx[:,None]*fo+cx,Y[:,None]+0*fo,np.cos(an)[None]*rz[:,None]*fo+dz[:,None]],2);ax=np.stack([np.full(K,cx),Y,dz],1)[:,None]*np.ones((1,N+1,1))
+        if tr is not None:P_=tr(P_);ax=tr(ax)
+        surf(P_,np.stack([np.broadcast_to((u+.5)%1.0001 if not t0 else u,(K,N+1)),np.broadcast_to(1-Q_,(K,N+1))],2),m,wf,ep,ax)
+    def inc(rx=0,rz=0,c=(0,172,-2)):# inclinaison autour d'un point
+        cr,sr,cz,sz=math.cos(rx),math.sin(rx),math.cos(rz),math.sin(rz);M=np.array([[cz,-sz,0],[sz,cz,0],[0,0,1]])@np.array([[1,0,0],[0,cr,-sr],[0,sr,cr]]);c=np.array(c,float);return lambda P_:(P_-c)@M.T+c
+    def manche(m,x1=66,r0=8.2,r1=9.5,amp=.05,n=5,K=64,N=48,ep=.7):# vraie manche, froissee au coude
+        for s in(1,-1):
+            q=np.linspace(0,1,K)[:,None];x=11.5+(x1-11.5)*q;an=np.linspace(0,math.tau,N+1)[None];r_=np.interp(q,[0,.12,.45,1],[r0*.78,r0,(r0*.55+r1*.45)*.93,r1]);co_=np.exp(-((x-45)/9)**2);ep_=np.exp(-((x-20)/7)**2)
+            fo=1+amp*q**1.3*pli(an,n,2.+s)+.045*co_*np.sin(x*1.05+1.4*np.sin(an+.6))+.022*np.sin(x*.52+an*2+s)+.03*ep_*np.sin(x*.9+2*an)
+            P_=np.stack([s*(x+0*an),146.4-.6*q+np.sin(an)*r_*fo*.96,-5.2+np.cos(an)*r_*fo],2);ax=np.stack([s*(x+0*an),146.4+0*x*an,-5.2+0*x*an],2);surf(P_,np.stack([np.broadcast_to(an/math.tau,P_.shape[:2]),np.broadcast_to(1-q,P_.shape[:2])],2),m,wmanche,ep,ax)
+    def voile(sel,d,m,am=.0,fq=1.2,haut=None):# tissu plaque : double les faces choisies, un peu au-dessus de la peau
+        global nv,nu,nn
+        key={};mp=np.zeros(len(VT),int);co=[]
+        for i_ in np.unique(fT[HT]):
+            k_=tuple(np.round(VT[i_],2))
+            if k_ not in key:key[k_]=len(co);co.append(i_)
+            mp[i_]=key[k_]
+        co=np.array(co);F=mp[fT[HT]];pv=VT[co].astype(float);fn=np.cross(pv[F[:,1]]-pv[F[:,0]],pv[F[:,2]]-pv[F[:,0]]);nr=np.zeros_like(pv)
+        for j in range(3):np.add.at(nr,F[:,j],fn)
+        nr/=np.linalg.norm(nr,axis=1,keepdims=True)+1e-9;ok=np.array([sel(v_) for v_ in pv]);F=F[ok[F].all(1)];p2=pv+nr*(d+am*np.sin(pv[:,1:2]*fq+1.4*np.sin(pv[:,:1]*.5)))
+        # lissage : le tissu ne colle pas a chaque relief
+        ed=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);ed=np.concatenate([ed,ed[:,::-1]])
+        for _ in range(3):
+            if haut:o_=p2[:,1]>haut;p2[o_,2]+=.10*(p2[o_,1]-haut);p2[o_,1]=haut
+            s_=np.zeros_like(p2);c_=np.zeros(len(p2));np.add.at(s_,ed[:,0],p2[ed[:,1]]);np.add.at(c_,ed[:,0],1);g_=c_>0;p2[g_]=.5*p2[g_]+.5*s_[g_]/c_[g_,None]
+        if haut:p2[:,1]=np.minimum(p2[:,1],haut);p2[p2[:,1]>haut-.05,2]+=.25
+        w,i=np.asarray(R['W'])[co],np.asarray(R['I'])[co];V.append(p2);NR.append(nr);UV.append(np.stack([pv[:,0]/20+.5,(pv[:,1]-150)/30],1));cp.append(F+nv);uvi.append(F+nu);ni.append(F+nn);tm.append(np.full(len(F),m));W.append(w);I.append(i);nv+=len(p2);nu+=len(p2);nn+=len(p2)
+    def dessin(c,fn,v=.16,n=90):# etoffe dessinee : fn(ImageDraw 2x)
+        im=Image.new('RGB',(2048,2048),tuple(int(q) for q in hx(c)));fn(ImageDraw.Draw(im));a_=np.asarray(im.resize((1024,1024),Image.LANCZOS)).astype(np.float32);yy,xx=np.mgrid[0:1024,0:1024];f_=(1-v/2+v*noise(n,3))*(.95+.05*np.sin(yy*1.6))*(.96+.04*np.sin(xx*1.3));TX.append(np.clip(a_*f_[...,None],0,255).astype(np.uint8));return len(T)+len(TX)-1
+    def galon(d,y,c1,c2,h=26,p=32,x0=0,x1=2048):# galon brode a losanges
+        c1,c2=('#%06x'%c1,'#%06x'%c2);d.rectangle((x0,y,x1,y+h),fill=c1);d.line((x0,y-7,x1,y-7),fill=c1,width=3);d.line((x0,y+h+7,x1,y+h+7),fill=c1,width=3)
+        for x in range(x0,x1,p):d.polygon([(x+p/2,y+4),(x+p-6,y+h/2),(x+p/2,y+h-4),(x+6,y+h/2)],fill=c2)
+    def galonv(d,x,y0,y1,c1,c2,h=26,p=32):
+        c1,c2=('#%06x'%c1,'#%06x'%c2);d.rectangle((x-h/2,y0,x+h/2,y1),fill=c1);d.line((x-h/2-7,y0,x-h/2-7,y1),fill=c1,width=3);d.line((x+h/2+7,y0,x+h/2+7,y1),fill=c1,width=3)
+        for y in range(int(y0),int(y1),p):d.polygon([(x,y+4),(x+h/2-4,y+p/2),(x,y+p-4),(x-h/2+4,y+p/2)],fill=c2)
+    ROB2=[(155.6,8.0,8.6,-3.4),(153.6,11.5,10.4,-4.0),(151.2,16.5,12.0,-3.8),(147.5,19.4,14.2,-2.8),(140,19.8,16.6,-1.5),(128,19.4,17.2,-.8),(112,18.6,16.6,-.6),(98,19.4,17.0,-.8),(74,21.6,18.6,-1),(48,24.0,20.8,-1),(27,26.4,23,-1)]
+    def devant(h=6.):# l'encolure descend devant, sous le menton
+        def f(P_):Q=np.array(P_,float);t=np.clip((Q[...,2]+4)/11,0,1);t=t*t*(3-2*t);Q[...,1]=Q[...,1]-h*t*np.clip((Q[...,1]-141)/15,0,1);return Q
+        return f
+    COL=lambda m,h=3.2,g=1.:tour([(156.6+h*.4,7.6*g,8.4*g,-3.2),(156.9,8.3*g,9.2*g,-3.4),(154.2,9.4*g,10.2*g,-3.6),(152.8,10.6*g,10.8*g,-3.9)],m,0,K=14,wf=wcou,ep=.5)
+    def ceinture(m,y=104,h=3.4,g=1.0,am=.02):tour([(y+h,19.0*g,17.0*g,-.6),(y+h*.6,19.9*g,17.9*g,-.6),(y,20.2*g,18.2*g,-.6),(y-h*.6,19.9*g,17.9*g,-.6),(y-h,19.1*g,17.1*g,-.6)],m,0,K=26,wf=wrobe,ep=0,dep=lambda q,a:am*np.sin(q*22+1.2*np.sin(a*2)))
+    def pose(x_,y_,f_,g=1.0):# point du devant (f_=1) ou du dos (-1) de la robe
+        Yr=[-q[0] for q in ROB2];rx,rz,dz=(np.interp(-y_,Yr,[q[i_] for q in ROB2]) for i_ in(1,2,3));return dz+f_*g*rz*np.sqrt(np.clip(1-(x_/(rx*1.02))**2,0,1))
+    def besace(m,mr,md,s=-1):# sacoche de cuir a rabat
+        blob((s*21.5,95,5),(2.6,8.6,8.6),m,.34,bone='Hips');blob((s*22.6,98.4,5),(2.3,5.6,8.9),mr,.34,bone='Hips');blob((s*25,94.4,5),(.5,1.5,1.3),md,.6,bone='Hips')
+        n_=60;a_=np.linspace(0,1,n_)[:,None];x_=s*(19.5-33.5*a_);y_=101+51.6*np.sin(a_*math.pi*.5)**1.05;b_=np.linspace(-1,1,5)[None]
+        for f_ in(1,-1):xx=x_+b_*1.0;yy=np.minimum(y_+b_*1.0*s,153.2);P_=np.stack([xx,yy+(.7*a_**6),pose(xx,yy,f_,1.03)+f_*.5],2);ax=np.zeros_like(P_);ax[...,1]=P_[...,1];ax[...,2]=-2;surf(P_,np.stack([np.broadcast_to(a_*6,P_.shape[:2]),np.broadcast_to(b_/2+.5,P_.shape[:2])],2),m,wrobe,.5,ax)
+if cid=='Jebba' and len(sys.argv)<3:# jebba de fete : brodee, chechia de Tunis, sacoche
+    G,Cm=0xb8862c,0xf4e8c8
+    def dj(d):
+        for y,h in((1930,30),(1990,40)):galon(d,y,G,Cm,h,h+6)
+        for x in range(0,2048,64):d.arc((x,1862,x+64,1926),180,360,fill='#b8862c',width=4);d.ellipse((x+26,1884,x+38,1896),fill='#8a1a22')
+        galonv(d,1024,0,1150,G,Cm,56,56)
+        for s in(1,-1):
+            galonv(d,1024+s*120,60,820,G,Cm,20,26)
+            for y in range(90,1120,70):d.arc((1024+s*66-30,y,1024+s*66+30,y+60),0,360,fill='#b8862c',width=4);d.ellipse((1024+s*66-7,y+23,1024+s*66+7,y+37),fill='#8a1a22')
+            for r in(70,56,40,22):d.ellipse((1024+s*120-r,860-r,1024+s*120+r,860+r),outline='#b8862c',width=6)
+        d.polygon([(1024-64,1150),(1024+64,1150),(1024,1260)],fill='#b8862c')
+        for x in(300,1748):galonv(d,x,1200,1880,G,Cm,14,22)
+    je=dessin(0xeadfc6,dj);jm=dessin(0xeadfc6,lambda d:[galon(d,y,G,Cm,h,h+8) for y,h in((1700,36),(1800,60),(1920,90))]);gi=tissu(0xf6f2e8,.10,n=60);rd=solid(0xa81420,.30,200);bk=solid(0x120f0e,.5,60);le=solid(0x6e4022,.45,60);lr=solid(0x8a5530,.4,60);gd=solid(0xc89a3a,.35,60)
+    poil(chev,0x1a1410,1.1);poil(lambda c:barbe(c,.9,.62),0x1c1512,.8)
+    i_=inc(-.10,.03);tour([(180.9,.1,.1,-1.4),(181.1,3.5,4.4,-1.4),(181.0,5.6,7.3,-1.4),(180.0,6.7,8.8,-1.4),(177.6,7.15,9.4,-1.3),(173.6,7.45,9.8,-1.1),(170.6,7.5,9.95,-1.0),(170.3,7.2,9.6,-1.0)],rd,0,K=60,ep=0,tr=i_,dep=lambda q,a:.012*np.sin(a*2+1)*np.sin(q*5)+.010*np.sin(a*5+q*9)*np.sin(q*3.1))
+    tour([(182.3,.3,.3,-1.4),(180.8,.55,.55,-1.4)],bk,0,K=6,N=14,ep=0,tr=i_)
+    cx_=np.array([(0,181.6,-1.4),(3.2,181.7,-3.2),(6.4,180.6,-4.6),(8.1,178.0,-5.4),(8.6,175.4,-5.6),(8.9,174.2,-5.7),(9.1,171,-5.8),(9.2,167.4,-5.8)]);tq=np.linspace(0,1,40);pc=np.stack([np.interp(tq,np.linspace(0,1,8),cx_[:,k_]) for k_ in range(3)],1);rr=np.interp(tq,[0,.68,.72,.76,1],[.28,.28,.75,.6,1.25])[:,None];bb=np.linspace(0,math.tau,25)[None];hz=np.clip((tq-.3)/.3,0,1)[:,None];P_=np.stack([pc[:,:1]+rr*np.cos(bb)*(.3+.7*hz)*(1+.14*np.sin(bb*8)),pc[:,1:2]+rr*np.cos(bb)*(1-hz)*.8,pc[:,2:]+rr*np.sin(bb)*(1+.14*np.sin(bb*8))],2);surf(i_(P_),np.stack([np.broadcast_to(tq[:,None],P_.shape[:2]),np.broadcast_to(bb/6.3,P_.shape[:2])],2),bk,wtete,0,i_(pc[:,None]*np.ones((1,25,1))))
+    COL(gi);tour(ROB2,je,.075,8,K=110,N=150,wf=wrobe);manche(jm,60,8.6,11.2,.05);besace(le,lr,gd)
+if cid=='Kachab' and len(sys.argv)<3:# kachabia de laine rayee, capuche relevee
+    ray_=((128,22,0xd8ccb2),(128,5,0x2e1c12),(256,9,0x8c2a22))
+    br=tissu(0x5e4029,.42,ray=((64,8,0xcfc2a6),(64,3,0x35210f),(128,2,0x8c2a22)),n=160);bm=tissu(0x5e4029,.42,ray=((128,14,0xcfc2a6),(128,4,0x35210f)),bas=((.93,.95,0xcfc2a6),(.97,1,0x35210f)),n=160);b2=tissu(0x5e4029,.42,ray=((96,12,0xcfc2a6),(96,4,0x35210f)),n=160);tr_=solid(0xcfc2a6,.35,80);dk=solid(0x35210f,.3);pu=solid(0x7a8a86,.35,90)
+    poil(chev,0x1c1612,1.1);poil(barbe,0x2a211b,.95,(4,1))
+    # capuche : du bord du visage vers la pointe
+    K,N=54,72;q=np.linspace(0,1,K)[:,None];an=np.linspace(-2.52,2.52,N+1)[None];zf=10.2-3.2*np.cos(an)*0-2.4*np.clip(-np.cos(an),0,1);zz=zf+(-17.5-zf)*q**.9;R_=np.sqrt(np.clip(1-np.clip((q-.42)/.58,0,1)**2.2,0,1));rx=(10.6+.5*np.sin(q*3))*R_;ry=(12.6+1.2*np.sin(q*2.6))*R_;yc=168.6+6.6*np.clip((q-.4)/.6,0,1)**1.6-1.2*q
+    fo=1+.022*np.sin(q*17+1.5*np.sin(an*2))*(q>.03)+.018*np.sin(an*5+q*6);P_=np.stack([np.sin(an)*rx*fo,yc+np.cos(an)*ry*fo+(.9*(1-q)**6),zz+0*an],2);ax=np.stack([0*zz,yc+0*an,zz],2);surf(P_,np.stack([np.broadcast_to(an/5.04+.5,P_.shape[:2]),np.broadcast_to(1-q,P_.shape[:2])],2),b2,wtete,.9,ax)
+    a_=np.linspace(-2.52,2.52,61)[:,None];b_=np.linspace(0,math.tau,11)[None];zf=10.2-2.4*np.clip(-np.cos(a_),0,1);P_=np.stack([np.sin(a_)*(10.4+.75*np.cos(b_)),168.6+np.cos(a_)*(12.4+.75*np.cos(b_))+.9,zf+.75*np.sin(b_)],2);ax=np.stack([np.sin(a_)*10.4+0*b_,168.6+np.cos(a_)*12.4+.9+0*b_,zf+0*b_],2);surf(P_,np.stack([np.broadcast_to(a_*2,P_.shape[:2]),np.broadcast_to(b_/6.3,P_.shape[:2])],2),tr_,wtete,0,ax)
+    tour([(161.5,9.4,10.8,-2.8),(158.5,10.6,12.0,-3.4),(155.5,12.6,12.8,-3.8),(152.4,17.6,13.8,-3.8),(148,20.6,15.8,-2.8),(143.5,21.4,17.4,-2)],b2,.03,7,K=44,N=110,wf=wcou,ep=.9,tr=devant(8.5));tour([(156.4,8.2,9.0,-2.8),(155.6,9.8,11.0,-2.8),(153.4,11.0,12.4,-2.8),(150.6,11.4,12.8,-2.8),(148.4,10.8,12.0,-2.8)],pu,0,K=50,N=110,wf=wcou,ep=0,dep=lambda q,a:.05*np.sin(q*15+2*np.sin(a-.4))+.012*np.sin(a*40))
+    tour([(y,rx*1.05,rz*1.06,dz) for y,rx,rz,dz in ROB2[2:]],br,.085,8,K=110,N=150,wf=wrobe,ep=1.1);manche(bm,64,9.4,11.4,.05,ep=1.0)
+    for q in range(6):blob((0,146.6-q*4.3,(14.2,15.6,16.6,17.0,17.2,17.2)[q]),(1.9,.55,.7),dk,.9);blob((0,146.6-q*4.3,(14.8,16.2,17.2,17.6,17.8,17.8)[q]),(.8,.8,.7),tr_,.9)
+if cid=='Kerkni' and len(sys.argv)<3:# pecheur de Kerkennah : chapeau de palme, vareuse, filet, sarouel
+    def pal(d):
+        for y in range(0,2048,16):
+            for x in range(0,2048,32):o=16*((y//16)%2);c_=[(214,186,118),(198,166,98),(226,202,138),(186,152,86)][rs.randint(4)];d.polygon([(x+o,y),(x+o+26,y),(x+o+32,y+15),(x+o+6,y+15)],fill=c_)
+        d.rectangle((0,2010,2048,2048),fill=(150,116,60))
+    pa=dessin(0x8a6a34,pal,.3,120);rb=solid(0x9a2027,.3,60);va=dessin(0x2c4a66,lambda d:[d.line((x,0,x,2048),fill='#27425b',width=6) for x in range(0,2048,40)]+[galonv(d,1024,0,900,0x223a50,0x2c4a66,40,60)]+[d.ellipse((1012,y,1036,y+24),fill='#d8c9a0') for y in range(60,880,120)]+[d.rectangle((1024+s*230-90,560,1024+s*230+90,760),outline='#1c3044',width=8) for s in(1,-1)],.3,140);vm=tissu(0x2c4a66,.3,bas=((.90,.93,0xd8c9a0),(.95,1,0x223a50)),n=140);sa=tissu(0xc9b48c,.3,n=120);ro=solid(0x9a2027,.35,90);ne=dessin(0x2a5c56,lambda d:[d.line((x-2048,0,x,2048),fill='#6fae9f',width=16) for x in range(0,4097,110)]+[d.line((x,0,x-2048,2048),fill='#6fae9f',width=16) for x in range(0,4097,110)],.5,120);co=solid(0xb98a50,.5,90);or_=solid(0xe07a1c,.3)
+    poil(chev,0x6e6862,1.0);poil(barbe,0x8a847c,1.0,(4,1))
+    i_=inc(-.06,-.04);dp=lambda q,a:.012*np.sin(a*3+1)*q+.02*np.sin(a*2)*q**3
+    tour([(183.8,.1,.1,-2.4),(183.7,4.2,5,-2.4),(182.6,5.9,7.4,-1.6),(179.4,7.0,8.9,-1.4),(174.4,7.7,9.9,-1.2),(173.4,8.8,11,-1.2),(173.2,13,15,-1.2),(172.4,18,20,-1.2),(171.0,21.6,23.4,-1.2)],pa,0,K=80,N=120,ep=.6,tr=i_,dep=dp);tour([(177.2,7.45,9.5,-1.3),(176.2,7.75,9.9,-1.25),(174.4,8.0,10.3,-1.2)],rb,0,K=12,N=80,ep=0,tr=i_)
+    tour([(158.4,8.2,9.0,-3),(157.2,9.8,10.8,-3.2),(154.8,11.2,12.2,-3.0),(152.2,11.8,12.6,-3),(150.8,10.6,11.4,-3)],ro,.0,K=26,N=110,wf=wcou,ep=0,dep=lambda q,a:.05*np.sin(q*14+2.2*np.sin(a+.6))+.02*np.sin(a*7+q*5))
+    blob((3,147.6,14.2),(1.7,3.8,.8),ro,.8,rz=.35);blob((-1.6,147.2,14.0),(1.6,4.2,.8),ro,.8,rz=-.25)
+    tour(ROB2[1:7]+[(97,20.8,18.2,-.8),(87,23.4,20.4,-.8)],va,.05,8,K=70,N=140,wf=wrobe);manche(vm,62,8.0,7.8,.03);ceinture(ro,102,3.0,1.03,.03)
+    LG=keep&~(np.isin(dom[f0],[BN('LeftLeg'),BN('RightLeg')]).all(1)&(c0[:,1]>27)&(c0[:,1]<62));f1=np.asarray(R['tri_cp']).reshape(-1,3)[LG];cp[0]=f1;uvi[0]=np.asarray(R['UVI']).reshape(-1,3)[LG];ni[0]=np.asarray(R['NI']).reshape(-1,3)[LG];tm[0]=np.asarray(R['tri_m']).reshape(-1)[LG]
+    for s in(1,-1):
+        def wj(v,s=s):w=np.zeros((len(v),4));ii=np.zeros((len(v),4),int);f=np.clip((58-v[:,1])/14,0,1);f=f*f*(3-2*f);h=np.clip((v[:,1]-84)/14,0,1);ii[:,0]=BN('LeftUpLeg' if s>0 else 'RightUpLeg');ii[:,1]=BN('LeftLeg' if s>0 else 'RightLeg');ii[:,2]=BN('Hips');w[:,1]=f;w[:,2]=(1-f)*h;w[:,0]=(1-f)*(1-h);return w,ii
+        tour([(97,10.6,14.5,-1),(84,11.4,13.4,-1),(66,11.0,11.8,-.6),(46,10.6,11.4,-2.0),(33,9.6,10.6,-3.4),(27,7.2,8.4,-4),(24.6,6.6,7.8,-4.2)],sa,.06,6,K=70,N=80,wf=wj,cx=s*9.8,s=s*1.7)
+    tour([(144,20.4,.1,0)],ne) if 0 else None
+    # filet roule sur l'epaule et flotteurs de liege
+    n_=80;a_=np.linspace(0,1,n_)[:,None];b_=np.linspace(0,math.tau,17)[None];x_=17.5-31*a_;y_=102+51*np.sin(a_*math.pi*.5)
+    for f_ in(1,-1):
+        cz_=pose(x_,y_,f_,1.03)+f_*1.3;r_=2.3*(1+.16*np.sin(a_*60+b_*2)+.10*np.sin(b_*5+a_*18));P_=np.stack([x_+r_*np.cos(b_)*.8,y_+r_*np.cos(b_)*.6+a_**6*1.2,cz_+r_*np.sin(b_)],2);ax=np.stack([x_+0*b_,y_+0*b_+a_**6*1.2,cz_+0*b_],2);surf(P_,np.stack([np.broadcast_to(a_*5,P_.shape[:2]),np.broadcast_to(b_/6.3,P_.shape[:2])],2),ne,wrobe,0,ax)
+        for q in(.16,.34,.52,.7):k_=int(q*(n_-1));blob((float(x_[k_,0]),float(y_[k_,0]),float(cz_[k_,0])+f_*2.6),(2.0,1.5,1.3),co if int(q*100)%4 else or_,.8,bone='Spine2' if y_[k_,0]>118 else 'Hips')
+if cid=='Douz' and len(sys.argv)<3:# cavalier de Douz : cheche, burnous de laine, gilet brode, sabre au cote
+    wh=tissu(0xefe6d2,.24,n=70);je=dessin(0x27486e,lambda d:[galon(d,y,0xc8963a,0xf2e4bc,h,h+8) for y,h in((1900,26),(1970,46))]+[galonv(d,1024,0,1000,0xc8963a,0xf2e4bc,44,50)]+[galonv(d,1024+s*150,0,820,0xc8963a,0x27486e,18,24) for s in(1,-1)],.24,90);jm=dessin(0x27486e,lambda d:[galon(d,y,0xc8963a,0xf2e4bc,h,h+8) for y,h in((1780,40),(1900,80))],.24);bu=dessin(0xe6dac0,lambda d:[d.rectangle((0,0,26,2048),fill='#c8963a'),d.rectangle((2022,0,2048,2048),fill='#c8963a'),galon(d,1960,0xc8963a,0xf2e4bc,50,56)],.26,120);gd=solid(0xc8963a,.4,70);le=solid(0x5e3216,.5,60);rd=solid(0x9a1c26,.35,60);st=solid(0xc6ccd0,.2)
+    poil(chev,0x17110e,1.1);poil(barbe,0x15100d,.95,(4,1))
+    tur=lambda f1,f2,f3,am:(lambda q,a:am*np.sin(np.clip(q,0,1)*f1+f2*np.sin(a+f3))+am*.35*np.sin(q*f1*2.3+f2*1.5*np.sin(a*1.0+f3+.8)+a*2)+.012*np.sin(a*9+q*12))
+    i_=inc(-.16,.07);tour([(186.6,.1,.1,-3),(186.4,4.5,5.2,-3),(184.4,7.6,9.2,-2.2),(181,10.0,11.9,-2.0),(177.2,10.7,12.7,-1.7),(173.6,10.0,12.0,-1.4),(171.4,8.2,10.4,-1.2),(171.6,7.2,9.2,-1.2)],wh,0,K=110,N=150,ep=0,tr=i_,dep=tur(26,2.4,.5,.045))
+    tour([(156.8,8.2,9.0,-2.8),(156.2,10.4,11.6,-2.8),(153.9,12.6,13.6,-2.8),(150.8,13.4,14.4,-2.8),(148.4,12.4,13.4,-2.8)],wh,0,K=64,N=130,wf=wcou,ep=0,dep=tur(17,2.0,-.4,.055))
+    tour(ROB2,je,.075,8,K=100,N=150,wf=wrobe);ceinture(rd,104,4.2,1.02,.035);manche(jm,62,8.2,9.4,.05)
+    tour([(153.4,12.5,12.6,-3.6),(151,18,14.4,-3.6),(146.5,22.4,17.0,-3.6),(136,24.4,20,-4),(112,25.4,22,-5),(80,28,25,-6.5),(50,31,28,-8),(33,33,30,-9)],bu,.10,8,t0=.62,K=90,N=130,wf=wrobe,ep=.9,s=.4);blob((0,149.6,12.6),(3.6,1.2,1.0),gd,.7);[blob((s*4.4,149.6,12.2),(1.6,1.6,1.0),gd,.9) for s in(1,-1)]
+    n_=60;a_=np.linspace(0,1,n_)[:,None];b_=np.linspace(0,math.tau,15)[None];z_=17-50*a_;y_=104-27*a_+9*a_**2.2;r_=np.interp(a_,[0,.02,.9,1],[1.7,2.0,1.7,.5]);P_=np.stack([21.6+r_*.55*np.cos(b_),y_+r_*np.sin(b_),z_+0*b_],2);ax=np.stack([21.6+0*a_*b_,y_+0*b_,z_+0*b_],2);wh_=lambda v:(np.tile([1.,0,0,0],(len(v),1)),np.full((len(v),4),BN('Hips')))
+    surf(P_,np.stack([np.broadcast_to(a_*4,P_.shape[:2]),np.broadcast_to(b_/6.3,P_.shape[:2])],2),le,wh_,0,ax);blob((21.6,104.6,18),(1.5,2.3,1.0),gd,.6,bone='Hips');blob((21.6,106.6,22),(1.0,1.2,4.2),le,.9,bone='Hips',rx=-.35);blob((21.6,108.4,26.0),(1.3,1.5,1.3),gd,.9,bone='Hips')
+    for q in(.12,.5,.9):k_=int(q*59);blob((21.6,float(y_[k_,0]),float(z_[k_,0])),(1.35,2.3,1.0),gd,.8,bone='Hips')
+if cid=='Houli' and len(sys.argv)<3:# combattante du Sud : houli raye, litham, bijoux d'argent
+    Or,Cr,Nb,Sf=0xd09a34,0xeee0c4,0x3a0a12,0xc65a1c
+    def dh(d):
+        for y,h,c1,c2 in((300,16,Or,Cr),(1180,20,Or,Nb),(1230,44,Cr,0x9a1826),(1300,20,Or,Nb),(1560,20,Or,Nb),(1610,70,Nb,Or),(1700,20,Or,Nb),(1860,24,Cr,Sf),(1910,60,Sf,Cr),(1995,40,Or,Nb)):galon(d,y,c1,c2,h,h+8)
+    ho=dessin(0x9a1826,dh,.26,90);hm=dessin(0x9a1826,lambda d:[galon(d,y,c1,c2,h,h+8) for y,h,c1,c2 in((1640,24,Or,Nb),(1700,50,Cr,0x9a1826),(1790,24,Or,Nb),(1900,90,Nb,Or))],.26);fo_=dessin(0x9a1826,lambda d:[galon(d,y,c1,c2,h,h+8) for y,h,c1,c2 in((1790,20,Or,Nb),(1840,60,Cr,0x9a1826),(1930,20,Or,Nb),(1990,40,Nb,Or))],.26,80);li=tissu(0x24303f,.28,n=60);si=solid(0xd4d8dc,.25,60);gd=solid(0xd09a34,.4,60);cb=solid(0x1f6f86,.3);re=solid(0xc01a28,.2)
+    poil(chev,0x120d0c,1.2)
+    voile(lambda c:c[1]<166.2 and c[1]>150.4 and c[2]>-6,.6,li,.12,1.5,164.4)
+    K,N=60,84;q=np.linspace(0,1,K)[:,None];an=np.linspace(-2.45,2.45,N+1)[None];zf=7.6-3.6*np.clip(-np.cos(an),0,1);zz=zf+(-14.8-zf)*q**.95;R_=np.sqrt(np.clip(1-np.clip((q-.30)/.70,0,1)**2.3,0,1));rx=9.7*R_;ry=11.6*R_;yc=168.0+2.6*q
+    f2=1+.020*np.sin(q*20+2.2*np.sin(an*1.5))+.02*np.sin(an*6+q*4)*q;P_=np.stack([np.sin(an)*rx*f2,yc+np.cos(an)*ry*f2,zz+0*an],2);ax=np.stack([0*zz,yc+0*an,zz],2);surf(P_,np.stack([np.broadcast_to(an/4.9+.5,P_.shape[:2]),np.broadcast_to(q,P_.shape[:2])],2),fo_,wtete,.7,ax)
+    tour([(163,8.6,9.6,-3.2),(159.5,10.2,11.4,-3.4),(156,12.2,12.8,-3.6),(152.6,17.4,13.8,-3.7),(147,20.8,16.2,-2.8),(138,22.2,18.6,-2),(127,22.8,19.6,-1.6)],fo_,.06,8,K=60,N=130,wf=wcou,ep=.8,tr=devant(9.5),dep=lambda q,a:.03*np.sin(q*15+2*np.sin(a))*(1-q))
+    for q in range(-7,8):a1=q*.125;blob((math.sin(a1)*9.9,167.9+math.cos(a1)*11.7-.9,8.0+.2*math.cos(a1)),(.52,.75,.28),si,.9,bone=H)
+    blob((0,177.0,8.6),(1.3,1.5,.5),si,.6,bone=H);blob((0,177.0,9.1),(.6,.7,.4),re,.95,bone=H)
+    tour(ROB2[2:],ho,.08,9,K=110,N=150,wf=wrobe);manche(hm,60,8.4,10.6,.05);ceinture(gd,104,2.6,1.02,.03);[blob((s*3.5,97,18.6),(.7,5.6,.7),gd,.9,bone='Hips',rz=s*.08) for s in(1,-1)];[blob((s*3.9,90.4,18.8),(1.3,1.7,1.3),re,.9,bone='Hips') for s in(1,-1)]
+    # fibules et collier
+    for s in(1,-1):
+        blob((s*11,143.4,15.6),(2.3,2.3,.45),si,.95);blob((s*11,143.4,16.1),(1.5,1.5,.35),cb,.95);blob((s*11,143.4,16.5),(.6,.6,.4),si,.95);blob((s*11,139.4,16.4),(1.4,1.9,.35),si,.35,rz=.785)
+    for rw,(y0,n_,sp) in enumerate(((146.6,5,1.9),(143.2,6,1.75))):[blob((q*sp,y0-3.4+.055*q*q*sp,float(pose(np.array(q*sp),np.array(y0-3.4+.055*q*q*sp),1,1.08))+1.3),(.72,.72,.6),(si,gd)[(q+rw)%2],.95) for q in range(-n_,n_+1)]
 if cid=='Nomade':
     ro=solid(0xf2708e,.5,16);wh=solid(0xfdf4ee,.5,16);cr_=solid(0xffa8c4,.08);gd=solid(0xf0b840,.22);vi_=solid(0x2a1830,.08);le_=solid(0x7a4a34,.5);tu=solid(0x2aa8a0,.3)
     blob((0,176,-4),(16,12,18),wh,.95,bone=H);blob((0,174,-3),(17.2,3.6,19),ro,.6,bone=H,rz=.12);blob((0,181,-3),(16,3.4,17.6),ro,.6,bone=H,rz=-.16);blob((0,187,-4),(11.5,3.6,12.6),wh,.95,bone=H);blob((0,163.5,9),(11.4,8,10),wh,.95,bone=H);blob((0,159,9.5),(12,2.4,10.6),ro,.7,bone=H)

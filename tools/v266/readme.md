@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v4.08 — Haute définition
+
+- **Personnages** : une image de 880×1320 par combattant dans l'accueil (respiration, lumière du soir qui glisse), portraits et images de fin de partie refaits à partir d'elle ; le plateau tournant revient dès qu'on glisse le doigt.
+- **Tenues tunisiennes** refaites de zéro : vrai visage, barbe et cheveux peints dans la peau, jebba brodée et chechia, kachabia rayée à capuche, houli à litham et fibules, burnous et chèche de Douz, chapeau de palme et filet de Kerkennah.
+- **Commerces et bâtiments** : cafés (comptoir, machine à expresso, tables de marbre, chichas), hôtels (réception, chambres), pharmacies, boulangeries, boucheries, taxiphones, hangars du port (rayonnages, palettes, chariot élévateur, filets), salle de prière sous coupole. 26 nouveaux meubles en 3D, 62 au total.
+- **Vie** : télé qui éclaire le mur, kanoun et théière qui fument, cafés chauds, four allumé, radio, chat endormi (+5 XP).
+- **Vignettes** des cartes gratuites reprises en 1120×700.
+
 ## v4.07 — Vraies chambres
 
 - **Pièces** : maisons agrandies là où il y a la place, puis coupées en vraies pièces (salon, chambre, cuisine, salle d'eau, chambre d'enfant, atelier de tissage, boutique et réserve, bureaux, dortoirs), avec cloisons, portes intérieures et sols différents.

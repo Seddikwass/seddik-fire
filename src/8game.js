@@ -37,7 +37,7 @@ const CRY=['Mriguel !','Barcha behi !','Ya m3allem !','Tayara !','Nar !','Sa77a 
 function botTime(C){const r=new Runner(C),b=new Bot(r);let t=0;while(t<160&&r.st!='done'&&r.st!='dead'){b.think();r.step(1/60);t+=1/60}return t}
 let tok=0;
 async function start(n){audio();const k=++tok;const ch=(n-1)/10|0,c=CHAP[ch],mis=misOf(n),br=BRIEF[ch][mis],boss=n%10==0?PRIZE[n]:null,rid=boss&&(boss==S.sel?'nouh':boss);
- curtain(`${tr('stage')} ${n}`,boss?tr('duel',CH.find(q=>q.id==rid).n):chN(c),n%10==1?c.s[LG]:br?br[LG]:'',c.z,CLOCK[ch],mis&&!boss?MISN[mis][LG]:'');G.st='load';const t0=performance.now();
+ curtain(`${tr('stage')} ${n}`,boss?tr('duel',CH.find(q=>q.id==rid).n):chN(c),n%10==1?c.s[LG]:br?br[LG]:'',c.z,CLOCK[ch],mis&&!boss?MISN[mis][LG]:'',boss&&boss==rid&&S.sel=='seddik'?boss:0);G.st='load';const t0=performance.now();
  const C=makeCourse(n);C.n=n;await Promise.all([setHero(S.sel),setRival(rid).catch(()=>0)]);if(k!=tok)return;await buildLevel(C,c.z);if(k!=tok)return;
  G.stg={n,boss,rid,z:c.z,ch,m:mis,lim:mis=='c'?botTime(C)*(1.12-.09*C.df):0};G.zi=c.z;begin();stepLevel(0,0);cam.position.set(0,3,6);cam.lookAt(0,1,-8);G.st='intro';G.it=0;DT=.016;visual(.016);G.st='load';ren.compile(scene,cam);draw();
  const w=(n%10==1||br?2300:boss?1700:1000)-(performance.now()-t0);if(w>0)await new Promise(r=>setTimeout(r,w));if(k!=tok)return;curtain();const sid=n%10==1?'c'+ch:n%10==5?'m'+ch:n%10==8?'t'+ch:0;if(n==1&&!S.seen.pro&&!window.B13?.stop){S.seen.pro=1;await prologue();if(k!=tok)return}if(sid&&!S.seen[sid]&&!window.B13?.stop){S.seen[sid]=1;save();G.st='cine';$('hud').hidden=true;screen('hud');$('hud').hidden=true;await scene_(sid,rid);if(k!=tok)return}G.st='intro';G.it=0;screen('hud');hudAll()}

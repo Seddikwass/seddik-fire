@@ -4,9 +4,9 @@ const LOW=[['Bip01_Pelvis',.14],['Bip01_L_Calf',.1],['Bip01_R_Calf',.1],['Bip01_
 const _ia=new V3(),_ib=new V3(),_ic=new V3(),_it=new V3(),_n1=new V3(),_n2=new V3(),_n3=new V3(),_dq=new THREE.Quaternion(),_pq=new THREE.Quaternion(),_pi=new THREE.Quaternion();
 function turnW(b,q){b.parent.getWorldQuaternion(_pq);_pi.copy(_pq).invert();b.quaternion.premultiply(_pq).premultiply(q).premultiply(_pi);b.updateMatrixWorld(true)}
 /* bras s ('L'|'R') vers un point du monde, poids w */
-function reach(J,s,tx,ty,tz,w,g){const B=J.B,A=B[`Bip01_${s}_${g?'Thigh':'UpperArm'}`],F=B[`Bip01_${s}_${g?'Calf':'Forearm'}`],H=B[`Bip01_${s}_${g?'Foot':'Hand'}`];if(!A||w<=.01)return;w=Math.min(1,w);
+function reach(J,s,tx,ty,tz,w,g,far){const B=J.B,A=B[`Bip01_${s}_${g?'Thigh':'UpperArm'}`],F=B[`Bip01_${s}_${g?'Calf':'Forearm'}`],H=B[`Bip01_${s}_${g?'Foot':'Hand'}`];if(!A||w<=.01)return;w=Math.min(1,w);
  A.getWorldPosition(_ia);F.getWorldPosition(_ib);H.getWorldPosition(_ic);_it.set(tx,ty,tz).sub(_ic).multiplyScalar(w).add(_ic);
- const l1=_ia.distanceTo(_ib),l2=_ib.distanceTo(_ic);let d=_ia.distanceTo(_it);if(d>(l1+l2)*1.35)return;d=clamp(d,.12,(l1+l2)*.995);
+ const l1=_ia.distanceTo(_ib),l2=_ib.distanceTo(_ic);let d=_ia.distanceTo(_it);if(d>(l1+l2)*1.35&&!far)return;d=clamp(d,.12,(l1+l2)*.995);
  _n1.copy(_ia).sub(_ib).normalize();_n2.copy(_ic).sub(_ib).normalize();const cur=Math.acos(clamp(_n1.dot(_n2),-1,1)),want=Math.acos(clamp((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1));
  _n3.crossVectors(_n1,_n2);if(_n3.lengthSq()<1e-4){F.getWorldQuaternion(_pq);_n3.set(1,0,0)}_n3.normalize();_dq.setFromAxisAngle(_n3,want-cur);turnW(F,_dq);
  H.getWorldPosition(_ic);_n1.copy(_ic).sub(_ia).normalize();_n2.copy(_it).sub(_ia).normalize();_dq.setFromUnitVectors(_n1,_n2);turnW(A,_dq)}
@@ -21,7 +21,7 @@ function contacts(J,q,r){J.root.updateMatrixWorld(true);const z=-q.d;
   const w=1-sm(.34,.62,Math.abs(sz-tz));if(w>.01)for(const s of hs){J.B[`Bip01_${s}_Hand`].getWorldPosition(_ic);reach(J,s,hs.length>1?q.x+(s=='L'?-1:1)*.21:_ic.x,ty,tz,w)}}
  else if(q.st=='climb'&&r.w){const u=q.t/q.T,h=r.w.y-r.y0,ly=r.w.y+.03,tz=-(r.w.z0+.09);if(h<.55)return;const a0=-Math.min(1.98,h+.3),a1=Math.max(a0,-.95);
   const pf=u<.25?a0:u<.6?lerp(a0,a1,sm(.25,.6,u)):lerp(a1,.03,sm(.55,.84,u)),k=bell(u,0,.1,.9,1.01),tz0=-(r.w.z0-.30);J.root.position.y=lerp(q.y,r.w.y+pf,k);J.root.position.z=lerp(-q.d,tz0,k*(1-sm(.74,1,u)));J.root.updateMatrixWorld(true);
-  const w=1-sm(.66,.84,u);for(const s of'LR')reach(J,s,q.x+(s=='L'?-1:1)*.24,ly,tz,w)}
+  const w=1-sm(.74,.93,u);for(const s of'LR')reach(J,s,q.x+(s=='L'?-1:1)*.24,ly,tz,w,0,1)}
  else if(q.st=='swing'&&r.b)for(const s of'LR')reach(J,s,q.x+(s=='L'?-1:1)*.22,r.b.y-.02,-r.b.z,1-sm(.85,1,q.t/.56));
  else if(q.st=='zip')for(const s of'LR')reach(J,s,q.x+(s=='L'?-1:1)*.26,q.y+2.12,z,1);
  else if(q.st=='corde')for(const s of'LR')reach(J,s,q.x+(s=='L'?-.03:.03),q.y+(s=='L'?2.02:1.84),z,1);

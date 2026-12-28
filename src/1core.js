@@ -25,7 +25,10 @@ if(matchMedia('(pointer:coarse)').matches){const C=THREE.ShaderChunk;let s=C.sha
  if(i>0&&j>i)C.shadowmap_pars_fragment=s.slice(0,i)+`#if defined( SHADOWMAP_TYPE_PCF )
  {vec2 ts=1.35*shadowRadius/shadowMapSize;float a0=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));shadow=0.;for(int i=0;i<6;i++){float a=a0+float(i)*2.39996,r=sqrt((float(i)+.5)/6.);shadow+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*ts,shadowCoord.z);}shadow/=6.;}
  `+s.slice(j);else console.warn('ombre');
- const l=C.lights_fragment_maps,k='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );';if(l.includes(k))C.lights_fragment_maps=l.replace(k,`\n#ifdef MATE_\nradiance += iblIrradiance * RECIPROCAL_PI;\n#else\n${k}\n#endif\n`);else console.warn('ibl')}
+ const l=C.lights_fragment_maps,k='radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );';if(l.includes(k))C.lights_fragment_maps=l.replace(k,`\n#ifdef MATE_\nradiance += iblIrradiance * RECIPROCAL_PI;\n#else\n${k}\n#endif\n`);else console.warn('ibl');
+ /* lumière du ciel préparée une fois par ville (harmoniques) au lieu d'être relue à chaque pixel ; pas d'éclat brillant sur les murs mats */
+ {const a='iblIrradiance += getIBLIrradiance( geometryNormal );',b='irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',d='reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );';
+ if(C.lights_fragment_maps.includes(a)&&C.lights_fragment_begin.includes(b)&&C.lights_physical_pars_fragment.includes(d)){C.lights_fragment_maps=C.lights_fragment_maps.replace(a,`\n#if defined(MATE_)&&defined(USE_LIGHT_PROBES)\niblIrradiance += getLightProbeIrradiance( lightProbe, geometryNormal );\n#else\n${a}\n#endif\n`);C.lights_fragment_begin=C.lights_fragment_begin.replace(b,'');C.lights_physical_pars_fragment=C.lights_physical_pars_fragment.replace(d,`\n#ifndef MATE_\n${d}\n#endif\n`);window.SHOK=1}else console.warn('sh')}}
 /* ---------- Textures dessinées ---------- */
 function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
 function tx(c,srgb=true,rep=true){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
@@ -175,7 +178,7 @@ class B{
  geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=/^(man_|veh|orn|grass|decal|leaf|frond|pane|ao|clear)/.test(k)?g:mergeVertices(g,1e-3)}return o}
  tpl(){const g=this.geos();return Object.entries(g).map(([k,v])=>[v,k])}
 }
-function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear|wing|lant)/.test(k);if(!ge.cu){ge.cu=1;ge.computeBoundingSphere();ge.boundingSphere.radius+=k=='leaf'||k=='frond'||k=='cloth'?6:4.5}m.frustumCulled=true;g.add(m)}return g}
+function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.k=k;m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear|wing|lant)/.test(k);if(!ge.cu){ge.cu=1;ge.computeBoundingSphere();ge.boundingSphere.radius+=k=='leaf'||k=='frond'||k=='cloth'?6:4.5}m.frustumCulled=true;g.add(m)}return g}
 
 /* Panneau percé d'une arche */
 function archGeo(w,h,aw,ah,d,horse=0){return geo(`a${[w,h,aw,ah,d,horse]}`,()=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);

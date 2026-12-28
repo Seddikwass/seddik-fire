@@ -38,4 +38,6 @@ function inertia(J,q,dt){const k=J.kn||(J.kn={x:0,v:0,y:0,w:0,ly:q.y,vy:0,lx:q.x
  k.v+=(-k.x*190-k.v*17)*dt-ay*.055;k.x=clamp(k.x+k.v*dt,-.3,.3);k.w+=(-k.y*170-k.w*15)*dt+ax*.05;k.y=clamp(k.y+k.w*dt,-.28,.28);const R=J.R;
  if(q.st=='run'||q.st=='air'){R.rot('Bip01_Spine1','x',-k.x*.7);R.rot('Bip01_Neck','x',k.x*.55);R.rot('Bip01_Spine1','z',-k.y*.8);R.rot('Bip01_Head','z',k.y*.6);for(const s of'LR')R.rot(`Bip01_${s}_UpperArm`,'x',k.x*1.1)}
  if(q.st=='air'){const t=clamp(-(q.vy??vy)*.05,-.1,.42);R.rot('Bip01_Neck','x',-t*.5);R.rot('Bip01_Head','x',-t*.4)}
- if(q.st=='run'&&q.ro<=0&&q.sl<=0){const tn=clamp((q.lx-q.x)*.3,-.5,.5);R.rot('Bip01_Head','y',-tn*.8)}}
+ if(q.st=='run'&&q.ro<=0&&q.sl<=0){const tn=clamp((q.lx-q.x)*.3,-.5,.5);R.rot('Bip01_Head','y',-tn*.8);
+  /* regard : le prochain obstacle, puis le bord du toit ; souffle dans le buste */
+  let o=null;for(const e of LV.C.obs)if(e.z>q.d+.5&&e.z<q.d+11){o=e;break}const ly=o?clamp((q.d+11-o.z)/9,0,1)*.2:0,lx=o&&o.l!=null?clamp((o.l*LW-q.x)*.05,-.18,.18):0;k.hx=lerp(k.hx||0,ly,1-Math.exp(-dt*7));k.hy=lerp(k.hy||0,lx+Math.sin(G.t*.83)*.05,1-Math.exp(-dt*5));R.rot('Bip01_Head','x',k.hx);R.rot('Bip01_Head','y',-k.hy);const br=Math.sin(G.t*9.5)*.018;R.rot('Bip01_Spine2','x',br);for(const s of'LR')R.rot(`Bip01_${s}_Clavicle`,'z',(s=='L'?1:-1)*br*1.6)}}

@@ -14,8 +14,8 @@ function pot(b,x,z,cols=BOUG){b.cyl('plaster','#c4643a',.26,.18,.42,x,0,z,12);b.
 function cat(b,x,z,ry,col){b.push(x,0,z,ry).sph('soft',col,.13,0,.15,0,{sy:1.25}).sph('soft',col,.095,0,.38,.05).cyl('soft',col,0,.035,.08,-.05,.44,.05,6).cyl('soft',col,0,.035,.08,.05,.44,.05,6).tor('soft',col,.12,.025,.08,.06,-.08,{rx:PI/2}).pop()}
 function lamp(b,x,z,night){b.cyl('paint','#1d2b35',.05,.09,3.7,x,0,z,8).cyl('paint','#1d2b35',.16,.16,.25,x,0,z,8).box('paint','#1d2b35',.9,.05,.05,x,3.65,z);for(const s of[-1,1]){b.cyl('glow',night?'#ffc870':'#fff6dd',.13,.09,.3,x+s*.42,3.28,z,8,{i:night?2.6:1});b.cyl('paint','#1d2b35',.02,.18,.14,x+s*.42,3.58,z,8)}}
 function mouch(b,x,y,col,w=1.3){ // moucharabieh
- const hi='#4d93e6';b.box('wood',col,w,1.5,.55,x,y,.27).box('wood',col,w+.16,.1,.7,x,y+1.5,.3).box('wood',col,w+.16,.1,.7,x,y-.08,.3).box('wood',col,w*.6,.14,.4,x,y-.2,.2);
- b.orn(2,hi,w,1.48,x,y+.76,.556);for(const s of[-1,1])b.orn(2,hi,.54,1.48,x+s*(w/2+.006),y+.76,.27,{ry:s*PI/2,uw:.42}).box('wood',col,.1,.34,.44,x+s*w*.4,y-.4,.22);tuiles(b,x,y+1.72,w+.3,.78,.33)}
+ const hi='#4d93e6';b.box('paint',col,w,1.5,.5,x,y,.25).box('wood',col,w+.16,.1,.7,x,y+1.5,.3).box('wood',col,w+.16,.1,.7,x,y-.08,.3).box('wood',col,w*.6,.14,.4,x,y-.2,.2);
+ b.box('paint','#e9f2fb',w-.16,1.3,.02,x,y+.1,.505);b.orn(2,hi,w*.5,.8,x-w*.25,y+1.05,.53,{uw:.45}).orn(2,hi,w*.5,.8,x+w*.25,y+1.05,.53,{uw:.45});b.strip(1,col,w,.72,x,y+.36,.545,1);for(const s of[-1,1])b.orn(2,hi,.5,.8,x+s*(w/2+.006),y+1.05,.25,{ry:s*PI/2,uw:.42}).box('wood',col,.1,.34,.44,x+s*w*.4,y-.4,.22);tuiles(b,x,y+1.72,w+.3,.78,.33)}
 function tuiles(b,x,y,w,d,z){b.strip(6,'#2f9a6c',w,d,x,y+.05,z,1.3,{rx:-1.02}).box('plaster','#fff',w+.04,.07,.1,x,y-.21,z+d*.42)}
 function studdoor(b,x,col,frame,w=1.5,h=2.5,o={}){b.add(archGeo(w+.6,h+.45,w,h,.16,1),'plaster',frame,x,0,0);b.box('wood',col,w*1.05,h,.06,x,0,.03);b.orn(3,col,w*1.02,h,x,h/2,.068);
  if(o.t!==0){tuiles(b,x,h+.68,w+1,.72,.3);for(const s of[-1,1])b.box('wood','#5a3a22',.1,.12,.5,x+s*(w/2+.25),h+.4,.28)}

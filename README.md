@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V380 — Vraies fenêtres, ciel détaillé, halo, photos HD
+
+- Planche d'images : 10 intérieurs éclairés (`n0`–`n9`) et 10 vitres de jour (`j0`–`j9`) posés sur les fenêtres (`ATL.win`).
+- Ciel : nuages à 6 échelles, cirrus fins et déformés.
+- Halo lumineux en quart de définition aux niveaux 1 et 2 ; murs clairs moins brûlés sous les lampadaires.
+- 67 photos de circuits refaites en 800×450.
+
 ## V379 — Arbres réels, mouvement régulier, club de supporters
 
 - Feuillage : image de feuilles raccordable (`leafTex`, unité 7) projetée sur les houppiers, bords découpés même au loin.

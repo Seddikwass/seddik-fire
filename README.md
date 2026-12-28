@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V378 — Fluidité : moteur graphique découpé, image plus nette
+
+- Trois programmes pour le décor (`shDecor` : S constructions, G sols, C feuillages/foule découpés) au lieu d'un seul ; triangles rangés par famille (`uploadD`), dessin du proche au lointain (`R.decor`), VAO si disponible.
+- Lampadaires calculés seulement s'il y en a (`uNL`), ciel dessiné après le décor, nuages par lecture d'image, relief du bitume précalculé (`bakeRoad`), anisotropie limitée aux textures utiles.
+- Mesuré (rendu logiciel, scène figée) : -26 à -32 % par image malgré une définition supérieure sur téléphone.
+- Peinture et vitres plus réalistes, feuillages éclaircis, nuit moins brûlée, plus de flou de vitesse sur téléphone (hors nitro).
+- Course rapide : circuits visibles dès l'ouverture ; histoire et défi du jour illustrés par les vues des lieux.
+- Série de victoires : +10 % par victoire d'affilée, jusqu'à +50 % ; écart exact affiché quand la victoire échappe de moins de 6 s.
+
 ## V377 — Vraies images et podium 3D
 
 - Planche d'images (`ATL`, matériau 33, unité de texture 6) : affiches touristiques tunisiennes, drapeau officiel, visages, stands, zellige.

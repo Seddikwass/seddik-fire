@@ -53,6 +53,14 @@ function macro(m,k=.13,lo=.74,hi=1.2){m.onBeforeCompile=s=>{s.uniforms.uBend=ben
 /* Vent : feuillages, palmes et tissus bougent */
 function wind(m,a,y0=0){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.wT=windT;s.vertexShader='uniform float wT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {float w=${a.toFixed(3)}*smoothstep(${y0.toFixed(2)},${(y0+2.5).toFixed(2)},position.y);transformed.x+=w*(sin(wT*1.6+position.z*.55+position.x*.3)+.45*sin(wT*4.3+position.z*2.1+position.y*1.7));transformed.y+=w*.4*sin(wT*2.2+position.x*1.3+position.z*.8);}`)};m.customProgramCacheKey=()=>'wind'+a+y0;return m}
+/* Ombre lissée en 4 lectures au lieu de 17 (téléphone) */
+{const k='shadowmap_pars_fragment',s=THREE.ShaderChunk[k],i=s.indexOf('float dx0 = '),j=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(i>0&&j>i)THREE.ShaderChunk[k]=s.slice(0,i)+`vec2 uv0=shadowCoord.xy*shadowMapSize-.5,f0=fract(uv0);uv0=(floor(uv0)+.5)*texelSize;
+ shadow=mix(mix(texture2DCompare(shadowMap,uv0,shadowCoord.z),texture2DCompare(shadowMap,uv0+vec2(texelSize.x,0.),shadowCoord.z),f0.x),mix(texture2DCompare(shadowMap,uv0+vec2(0.,texelSize.y),shadowCoord.z),texture2DCompare(shadowMap,uv0+texelSize,shadowCoord.z),f0.x),f0.y);
+ `+s.slice(j)}
+THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
+ float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);fogFactor*=mix(fogFactor,1.,.25);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
+#endif`;
 const MAT={
  plaster:macro(SM({roughness:.93}),.21,.86,1.1), stone:macro(SM({roughness:.88}),.17,.72,1.25), brick:macro(SM({roughness:.9}),.13,.8,1.2), pave:macro(SM({roughness:.7}),.19,.7,1.25),
  asphalt:macro(SM({roughness:.82}),.23,.75,1.2), sand:macro(SM({roughness:.97}),.21,.85,1.12), bark:SM({roughness:.95}), wood:SM({roughness:.52}),
@@ -126,7 +134,7 @@ class B{
  cyl(mat,col,rt,rb,h,x,y,z,seg=14,o){return this.add(geo(`c${rt},${rb},${seg},${h}`,()=>new THREE.CylinderGeometry(rt,rb,h,seg).translate(0,h/2,0)),mat,col,x,y,z,o)}
  sph(mat,col,r,x,y,z,o){const q=this.hi?2:r<(mob?.13:.1)?0:r<(mob?.4:.25)?1:2;return this.add(geo('s'+q,()=>new THREE.SphereGeometry(1,[6,10,18][q],[4,7,12][q])),mat,col,x,y,z,{...o,sx:r*(o?.sx||1),sy:r*(o?.sy||1),sz:r*(o?.sz||1)})}
  dome(mat,col,r,x,y,z,sy=1){return this.add(geo('d',()=>new THREE.SphereGeometry(1,24,10,0,PI*2,0,PI/2)),mat,col,x,y,z,{sx:r,sy:r*sy,sz:r})}
- tor(mat,col,R,r,x,y,z,o={}){return this.add(geo(`t${R},${r},${o.arc||0}`,()=>new THREE.TorusGeometry(R,r,R<.1?5:7,R<.1?12:R<.3?18:22,o.arc||PI*2)),mat,col,x,y,z,o)}
+ tor(mat,col,R,r,x,y,z,o={}){return this.add(geo(`t${R},${r},${o.arc||0}`,()=>new THREE.TorusGeometry(R,r,r<.01?3:R<.1?5:7,R<.1?12:R<.3?(r<.01?14:18):22,o.arc||PI*2)),mat,col,x,y,z,o)}
  plane(mat,col,w,d,x,y,z,sz=1,o){return this.add(new THREE.PlaneGeometry(w,d,1,sz).rotateX(-PI/2),mat,col,x,y,z,o)}
  quad(mat,col,w,h,x,y,z,o){return this.add(new THREE.PlaneGeometry(w,h),mat,col,x,y,z,o)}
  sign(name,w,h,x,y,z,o){const i=typeof name==='number'?name:SI(name),g=new THREE.PlaneGeometry(w,h),U=g.attributes.uv;const u0=(i%4)/4,v1=1-(i>>2)/16,n=SIGNS[i][1]?0:.09;for(let k=0;k<4;k++)U.setXY(k,u0+(n+U.getX(k)*(1-2*n)+(0))*.25,v1-.0625+U.getY(k)*.0625);return this.add(g,'sign','#fff',x,y,z,o)}
@@ -165,10 +173,21 @@ class B{
    for(const i of capI){const o=by[c.cap]||(by[c.cap]={P:[],N:[]});o.P.push(pos[i*3],pos[i*3+1],pos[i*3+2]);o.N.push(0,0,pos[i*3+2]>0?1:-1)}
    for(const k in by){const h=new THREE.BufferGeometry(),o=by[k];h.setAttribute('position',new THREE.Float32BufferAttribute(o.P,3));h.setAttribute('normal',new THREE.Float32BufferAttribute(o.N,3));h.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(o.P.length/3*2),2));const[m,col,i]=k.split('|');this.add(h,m,col,x,0,z,{ao:.5,aoh:.85,...(i?{i:+i}:{})})}return this}
   const inn=[];for(const k in idx)if(!k.startsWith('clear'))inn.push(...idx[k]);if(c.inner){const h=g.clone();h.setIndex(inn);this.add(h,'inner',c.inner,x,0,z,{})}for(const k in idx){const h=g.clone();h.setIndex(idx[k]);const[m,col,i]=k.split('|');this.add(h,m,col,x,0,z,{ao:.5,aoh:.85,...(i?{i:+i}:{})})}return this}
- geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=/^(man_|veh|orn|grass|decal|leaf|frond|pane|ao|clear)/.test(k)?g:mergeVertices(g,1e-3)}return o}
+ geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=mergeVertices(g,/^(man_|veh|orn|grass|decal|leaf|frond|pane|ao|clear)/.test(k)?1e-4:1e-3)}return o}
  tpl(){const g=this.geos();return Object.entries(g).map(([k,v])=>[v,k])}
 }
-function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;g.add(m)}return g}
+/* Niveaux de détail : mêmes sommets, index allégé (sommets proches fusionnés). Rien à télécharger, presque pas de mémoire */
+const LODX=/^(sign|veh|decal|ao|sea|glow|clear|sand|cloth)/;
+function lod(g,q,uv,s){const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,C=g.attributes.color,n=P.count,I=g.index?.array,m=I?I.length:n;if(m<900)return g;
+ const M=new Map(),rep=new Uint32Array(n),o=[];for(let i=0;i<n;i++){let k=Math.round(P.getX(i)/q)*73856093^Math.round(P.getY(i)/q)*19349663^Math.round(P.getZ(i)/q)*83492791;
+  const a=(N.getX(i)>s?2:N.getX(i)<-s?0:1)*9+(N.getY(i)>s?2:N.getY(i)<-s?0:1)*3+(N.getZ(i)>s?2:N.getZ(i)<-s?0:1),c=C?(Math.round(C.getX(i)*3)&3)*16+(Math.round(C.getY(i)*3)&3)*4+(Math.round(C.getZ(i)*3)&3):0,u=uv&&U?(Math.round(U.getX(i)*6)&15)*16+(Math.round(U.getY(i)*6)&15):0;
+  const t=(a*64+c)*256+u;let h=(k>>>0)*524288+t,r;while((r=M.get(h))!==undefined&&(Math.abs(P.getX(r)-P.getX(i))>q||Math.abs(P.getY(r)-P.getY(i))>q||Math.abs(P.getZ(r)-P.getZ(i))>q)){k=Math.imul(k,1103515245)+12345;h=(k>>>0)*524288+t}if(r===undefined)M.set(h,r=i);rep[i]=r}
+ for(let i=0;i<m;i+=3){const a=rep[I?I[i]:i],b=rep[I?I[i+1]:i+1],d=rep[I?I[i+2]:i+2];if(a!==b&&b!==d&&a!==d)o.push(a,b,d)}
+ if(o.length>m*.88)return g;const r=new THREE.BufferGeometry();for(const k in g.attributes)r.setAttribute(k,g.attributes[k]);r.setIndex(n>65535?new THREE.Uint32BufferAttribute(o,1):new THREE.Uint16BufferAttribute(o,1));r.boundingSphere=g.boundingSphere;return r}
+/* 0 = près, 1 = moyen, 2 = loin */
+function lodSet(g,l){if(g.userData.l===l)return;g.userData.l=l;for(const m of g.children){const L=m.userData.L;if(L)m.geometry=l?L.userData.lo[l-1]:L}}
+function lodGen(t){for(const[g,k]of t)if(!g.userData.lo){if(LODX.test(k))g.userData.lo=[g,g];else{const u=/^(man_|orn|zel|pane|fishm|pot|lant|bete|camel|frond|leaf)/.test(k),a=lod(g,.05,u,.5);g.userData.lo=[a,lod(g,.13,u,.62)]}}}
+function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;if(ge.userData.lo)m.userData.L=ge;g.add(m)}return g}
 
 /* Panneau percé d'une arche */
 function archGeo(w,h,aw,ah,d,horse=0){return geo(`a${[w,h,aw,ah,d,horse]}`,()=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);

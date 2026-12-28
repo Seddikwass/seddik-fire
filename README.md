@@ -485,6 +485,16 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V377 — Vraies images et podium 3D
+
+- Planche d'images (`ATL`, matériau 33, unité de texture 6) : affiches touristiques tunisiennes, drapeau officiel, visages, stands, zellige.
+- Écrans géants : affiches (Sidi Bou Saïd, Douz, El Jem, Djerba, Grand Prix de Tunisie, harissa) à la place des gros pixels.
+- Visages peints sur les supporters proches : yeux, sourcils, barbe, bouche, drapeau sur les joues.
+- Podium 3D (`SJPod`) : trois pilotes animés, coupe levée par le vainqueur, caméra tournante ; aussi pour les 2e et 3e places.
+- Photos des circuits refaites avec le moteur actuel (`img/tracks`).
+- Corrigé : après une course de nuit, les circuits de jour restaient surexposés (`RENV`).
+- Corrigé : une montagne traversait la route à Tabarka et Chebika (rayon des massifs limité par la distance à la piste).
+
 ## V376 — Ouverture rapide
 
 - « Course rapide » et « Carrière » : vignettes dessinées seulement à l'écran ; plus de carte aérienne calculée pour rien avant l'arrivée des photos.

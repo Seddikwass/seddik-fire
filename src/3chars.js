@@ -58,7 +58,7 @@ let DT=.016;
 function makeChar(c,data){
  const R=rigOf(data),{root,body,inn}=R,P=R,run=c.f?'runf':(c.w||0)%3==1?'run3':'run',ST={a:((c.w||50)*7%10)/10,b:((c.w||50)*3%10)/10};
  if(c.chechia){root.updateMatrixWorld(true);const b=new B;b.hi=1;b.cyl('soft','#a30f1a',.098,.112,.105,0,0,0,30).add(new THREE.SphereGeometry(.098,28,6,0,PI*2,0,PI/2).scale(1,.12,1),'soft','#a30f1a',0,.105,0).cyl('soft','#111',.006,.006,.03,0,.115,0,6);for(let i=0;i<14;i++)b.box('soft','#0c0c0c',.004,.13,.004,.106+Math.sin(i)*.008,.0,-.03+Math.cos(i*2)*.012,{rz:-.05});const h=inst(b.tpl());const hd=R.B.Bip01_Head,wp=new V3().setFromMatrixPosition(hd.matrixWorld);h.position.set(wp.x,1.705,wp.z+.012);h.rotation.x=-.12;root.add(h);root.updateMatrixWorld(true);hd.attach(h)}
- const J={root,body,B:R.B,m:R.m,look:0,nod:0,turn:0,land:0,fast:0,rc:0,rs:1,fp:0,bal:0,bl:0,lb:0,lbs:1,lk:0,nd:0,tn:0};let cur='';const go=n=>{if(cur!==n){if(cur)R.snap();cur=n;return 1}return 0};
+ const J={root,body,B:R.B,m:R.m,look:0,nod:0,turn:0,land:0,fast:0,rc:0,rs:1,fp:0,bal:0,bl:0,lb:0,lbs:1,kk:0,sp:0,lk:0,nd:0,tn:0};let cur='';const go=n=>{if(cur!==n){if(cur)R.snap();cur=n;return 1}return 0};
  const fs=c.f?'f':'',BN='Bip01_',base=()=>{body.position.set(0,0,0);body.rotation.set(0,0,0);inn.position.set(0,0,0)};
  // Pose complète décrite par des angles anatomiques (radians), appliquée sur la station debout
  const NP=19,pose=a=>{R.clip(c.f?'idlef':'idle',0);inn.position.y=a[16];const r=P.rot;
@@ -80,6 +80,10 @@ function makeChar(c,data){
   r(BN+'L_UpperArm','z',.05*f+Math.max(0,t)*.75);r(BN+'R_UpperArm','z',-.05*f-Math.max(0,-t)*.75);
   // allure propre à chaque joueur : buste, bras, balancement
   {const p=J.ph||0;r(BN+'Spine1','z',Math.sin(p)*.035*ST.a);r(BN+'Spine','x',.05*ST.b);r(BN+'L_UpperArm','z',.10*ST.a);r(BN+'R_UpperArm','z',-.10*ST.a);r(BN+'Head','x',-.05*ST.b)}
+  // frappe de balle : armé puis coup de pied, bras opposé en avant
+  if(J.kk>0){const u=1-J.kk/.46,a=u<.38?-Math.sin(u/.38*PI/2):lerp(-1,1.25,Math.min(1,(u-.38)/.26)),e=u>.72?1-(u-.72)/.28:1,k=e*e*(3-2*e);r(BN+'R_Thigh','x',-(a>0?a*1.05:a*.75)*k);r(BN+'R_Calf','x',(a<0?-a*1.1:-.35*a)*k);r(BN+'R_Foot','x',.35*k*(a>0?1:0));r(BN+'Spine','x',(a>0?-.20:.06)*k);r(BN+'Spine1','y',a*.26*k);r(BN+'L_UpperArm','x',-a*.9*k);r(BN+'L_UpperArm','z',.55*k);r(BN+'R_UpperArm','x',a*.7*k);r(BN+'R_UpperArm','z',-.5*k);J.kk-=DT}
+  // départ en sprint : buste très penché, bras puissants
+  if(J.sp>0){const e=Math.min(1,J.sp),k=e*e*(3-2*e);r(BN+'Spine','x',.34*k);r(BN+'Spine1','x',.16*k);r(BN+'Neck','x',-.34*k);r(BN+'L_Forearm','x',-.25*k);r(BN+'R_Forearm','x',-.25*k);J.sp-=DT*.8}
   // coup d'œil par-dessus l'épaule
   if(J.lb>0){const u=1-J.lb/.95,e=u<.28?u/.28:u>.66?(1-u)/.34:1,k=e*e*(3-2*e),q=J.lbs;r(BN+'Spine1','y',q*.30*k);r(BN+'Spine2','y',q*.22*k);r(BN+'Neck','y',q*.62*k);r(BN+'Head','y',q*.55*k);r(BN+'Head','x',.06*k);J.lb-=DT}
   // équilibre sur les toits : bras écartés qui corrigent

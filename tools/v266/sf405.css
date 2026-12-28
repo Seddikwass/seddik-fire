@@ -1,0 +1,3 @@
+/* ===== v4.05 — tenues tunisiennes ===== */
+#sfPick .tn{position:relative;box-shadow:0 0 0 2px #cf1c2c inset}#sfPick .tn::before{content:'';position:absolute;left:8px;top:8px;width:21px;height:14px;border-radius:2px;background:radial-gradient(circle at 60% 50%,#cf1c2c 0 2px,transparent 2.4px),radial-gradient(circle,#fff 0 4.4px,transparent 4.9px),#cf1c2c;z-index:1}
+#sfPick .tnl{display:block;margin:2px auto 0;font:800 12px/1.3 system-ui,sans-serif;color:#e2b04a}#sfCq .tnq{color:#ffd98a;font-size:15px}

@@ -79,8 +79,38 @@ Fu('e_clap',10,1,.52,.80,cp)
 def br_(t):# baroud : fusil leve a bout de bras
     a=2*math.pi*t;s=math.sin(a);h=.5+.5*math.cos(2*a);sp=ld({},14,8,-6,5+4*(1-h));sp['root'][0]=2*s;upper(sp,(-20+3*s,176+9*h,14+3*s),(.94,.10,.12),lh=88,yaw=10*s,pitch=-5,head=-8*s,roll=4*s);return T(sp)
 Fu('e_baroud',16,1,1.2,.90,br_)
+# === v4.05 : pistolet a deux mains, culasse, pompe, boiterie, essuie-front
+PG,PD=np.array([-3.,139,50]),np.array([.02,0,1.])
+def pis(sp,off=(0,0,0),rec=0,yaw=-4,pitch=6,head=2,roll=0,g=None,d=None,lhp=None):
+    G=(PG if g is None else np.asarray(g,float))-np.array([0,-2.2*rec,5.5*rec]);D_=nv(PD+np.array([0,.20*rec,0])) if d is None else nv(d);upper(sp,G,D_,lhp=(G+np.array([5,-3.5,-3])) if lhp is None else lhp,yaw=yaw,pitch=pitch,head=head,roll=roll,off=off);return sp
+def pi0(t):b=math.sin(2*math.pi*t);return pis(legstand(b),(0,.7*b,0),roll=.8*b)
+Up('U_pist',12,1,2.8,.62,pi0)
+def pi1(t):s=math.sin(2*math.pi*(t-.1));return pis(legcyc(t,1.25,.6,9),(1.2*s,1.1*math.cos(4*math.pi*t),.6*s),yaw=-4+5*s,roll=1.6*s,head=2-4*s)
+Up('U_pistW',16,1,1,.62,pi1)
+def pi2(t):k=math.sin(math.pi*min(1,t*1.15))*(1-t)*1.5;return pis(legstand(),rec=k)
+Up('U_pistF',6,0,.15,.62,pi2)
+def pi3(t):# pistolet contre la poitrine, chargeur change
+    k=sm(cl(t/.18))*sm(cl((1-t)/.16));g=PG*(1-k)+np.array([-8,126,30])*k;d=PD*(1-k)+np.array([.35,.55,.75])*k;lp=key(t,[(0,PG+np.array([5,-3.5,-3])),(.2,(-3,114,30)),(.36,(18,96,8)),(.5,(18,95,6)),(.68,(-4,114,29)),(.74,(-5,119,30)),(.86,(-4,130,30)),(1,PG+np.array([5,-3.5,-3]))])
+    return pis(legstand(),yaw=-4-8*k,pitch=6+6*k,head=2+6*k,g=g,d=d,lhp=lp)
+Up('U_pistR',18,0,1.7,.62,pi3)
+def pi4(t):b=math.sin(2*math.pi*t);return pis(legstand(b),(0,.7*b,0),yaw=2,pitch=6,head=8*math.sin(2*math.pi*t+1),g=(-5,107,24),d=(.32,-.72,.6))
+Up('U_pistL',12,1,3.4,.62,pi4)
+def bo(t):# culasse : la main droite leve, tire, pousse
+    k=sm(cl(t/.16))*sm(cl((1-t)/.18));h=AP+np.array([-3,6,9]);b_=AP+np.array([-8,9,-7]);rh=key(t,[(0,AP),(.18,h),(.28,h+np.array([-3,5,0])),(.46,b_),(.56,b_),(.74,h+np.array([-2,4,1])),(.84,h),(1,AP)]);sp=legstand();G=AP+np.array([0,-2*k,1*k]);D_=nv(AD+np.array([.06,.05,0])*k);upper(sp,G,D_,lhp=lh0(G,D_),yaw=-33-4*k,pitch=6+3*k,head=26-3*k,roll=3*k)
+    ik(sp,'RightArm','RightForeArm','RightHand',rh,(-.9,-.7,-.4),LEN['RA'],LEN['RF']);return sp
+Up('U_bolt',16,0,.85,.62,bo)
+def pu_(t):# fusil a pompe : la main gauche recule puis avance
+    k=math.sin(math.pi*cl(t/.95))**.8;sp=legstand();G=AP+np.array([0,2*k,-2*k]);D_=nv(AD+np.array([0,.07*k,0]));upper(sp,G,D_,lhp=lh0(G,D_,78-24*k),yaw=-33-3*k,pitch=6,head=26,roll=2*k);return sp
+Up('U_pump',10,0,.42,.62,pu_)
+def bot(t):# boiterie : appui court et affaisse a droite
+    u=(t-.075*math.sin(2*math.pi*t))%1;sp=legcyc(u,1.0,.62,7,drop=7);sp['root']=sp['root']+np.array([-2.4*max(0,math.sin(2*math.pi*t)),-5*max(0,math.sin(2*math.pi*t)),0]);return sp
+A['L_limp']=('L',20,1,1.15,.78,bot)
+def es_(t):# s'essuyer le front
+    k=sm(cl(t/.22))*sm(cl((1-t)/.22));sp=legstand();w=math.sin(math.pi*cl((t-.25)/.5));upper(sp,np.array(LG,float)+np.array([0,-4*k,-4*k]),LD,lhp=lh0(LG,LD,74)*(1-k)+np.array([12-20*w,160,20])*k,yaw=-12+8*k,pitch=5+3*k,head=10*(1-k)-6*w,roll=2*k);return sp
+Up('U_front',16,0,2.0,.62,es_)
+N2=['U_pist','U_pistW','U_pistF','U_pistR','U_pistL','U_bolt','U_pump','L_limp','U_front']
 if __name__=='__main__':
-    Mm=H/1.8;names=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else list(A);out=[];meta={}
+    Mm=H/1.8;names=N2 if sys.argv[2:3]==['n2'] else sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else list(A);out=[];meta={}
     for n in names:
         la,nf,lo,du,h,f=A[n];hs=[];gs=[];hd=[]
         for k in range(nf):

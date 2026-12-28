@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v4.05 — Souks vivants, maisons de chaque région, tenues tunisiennes
+
+- **Souks** : jusqu'à trois places de marché par carte gratuite (épices, poterie, tapis, poisson, cuivre, fruits, olives et harissa, café aux nattes, chariot de bambalouni), avec marchands et clients, fumée, darbouka, lampes le soir. Ils s'abritent quand ça tire. Un petit cadeau (+15 PV, +15 XP) par souk et par partie.
+- **Maisons** : huit toits-terrasses en 3D selon la région (Kairouan, Sfax, Djerba, Sidi Bou Saïd, Tozeur, Nord-Ouest, Nabeul, Testour).
+- **Tenues** : baldi en jebba (offerte), pêcheur de Kerkennah, berger en kachabia, combattante au houli, cavalier de Douz, gagnées en libérant des gouvernorats.
+- **Gestes** : pistolet tenu à deux mains (marche, tir, rechargement), culasse du fusil de précision, pompe du fusil à pompe, boiterie des blessés, main au front au repos.
+
 ## v4.04 — Gestes et mouvements, finition photo, terrasse de Sidi Bou Saïd
 
 - 15 nouveaux gestes pour les 31 personnages (248 images chacun) : arme basse au repos, en marchant et en courant, roulade, changement d'arme, ramassage, bandage et boisson en marchant, main à la radio, deux nouvelles chutes, et cinq gestes à choisir (salam, salut militaire, danse mezoued, bravo, baroud).

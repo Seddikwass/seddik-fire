@@ -5,9 +5,9 @@ const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.
 const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:19,corde:22};
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
-const stageV=n=>9.6+n*.062,stageL=n=>300+n*6;
-function makeCourse(n){
- const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n),L=stageL(n),df=(n-1)/99;
+const stageV=n=>9.7+Math.min(n,6)*.09+n*.072,stageL=n=>310+n*7;
+function makeCourse(n,lg){
+ const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/99*.9+(n>3?.1:0)+(lg?.12:0));
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
  let z=-14,y=0,lane=0,last='',lc='',seenT={};
  const tip=(k,z)=>{if(LEARN[k]===n&&(seenT[k]=(seenT[k]||0)+1)<=2||n===1&&(k=='jump'||k=='vault')&&(seenT[k]=(seenT[k]||0)+1)<=2)C.tips.push({k,z})};
@@ -17,7 +17,7 @@ function makeCourse(n){
  const have=k=>n>=LEARN[k];
  const force=[];for(const k of['climb','beam','wall','roll','tramp','swing','zip','couloir','pente','corde'])if(LEARN[k]===n)force.push(k,'gap',k);
  /* un toit avec ses obstacles */
- const rowGap=()=>v*(1.33-.60*df)*r(.95,1.1);
+ const rowGap=()=>v*(1.30-.62*df)*r(.94,1.08);
  function roof(len,first,inn){
   const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};if(inn)f.inn=z1-v*.72;C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=inn?z1-v*1.75:z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
   while(q<end){const L0=[],n0=lane;

@@ -485,6 +485,15 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V379 — Arbres réels, mouvement régulier, club de supporters
+
+- Feuillage : image de feuilles raccordable (`leafTex`, unité 7) projetée sur les houppiers, bords découpés même au loin.
+- Montagnes : sommet unique et arrondi, plus d'aiguilles à l'horizon.
+- Contours lissés sur tous les téléphones ; netteté et lissage partagent les mêmes lectures.
+- `smoothDt` : temps de jeu régulier malgré les images en retard (écart-type 6,7 → 1,3 ms sur une séquence d'essai), chrono exact.
+- Décor `ECO` aux niveaux 3 et 4 (-16 à -19 % mesuré au niveau 3) ; allègement automatique sous 50 images/s.
+- Club de supporters (`SAVE.fans`) : 7 paliers, du quartier à toute la Tunisie, prime à chaque palier.
+
 ## V378 — Fluidité : moteur graphique découpé, image plus nette
 
 - Trois programmes pour le décor (`shDecor` : S constructions, G sols, C feuillages/foule découpés) au lieu d'un seul ; triangles rangés par famille (`uploadD`), dessin du proche au lointain (`R.decor`), VAO si disponible.

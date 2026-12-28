@@ -1838,6 +1838,16 @@ body.fest3 #hud,body.fest3 #touch,body.fest3 #radio-team,body.fest3 #tags{visibi
  #scr-quick .trk b{margin:-32px 0 6px;padding:8px 7px 4px;position:relative;z-index:1;color:#fff;font-size:14px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,transparent,rgba(4,7,14,.88));text-shadow:0 1px 4px #000}
 }
 </style>
+<style>/* V379 — club de supporters */
+#fanc{display:none}
+@media (orientation:landscape) and (max-height:560px){#scr-main.on #fanc{display:flex;align-items:center;gap:5px;position:fixed;left:max(366px,calc(env(safe-area-inset-left) + 354px));top:56px;padding:4px 10px;border-radius:999px;background:rgba(150,12,30,.86);border:1px solid rgba(255,150,150,.5);color:#fff;font:800 10px/1.35 var(--fb);white-space:nowrap;z-index:2}}
+html[dir=rtl] #fanc{left:auto!important;right:366px}
+.fanl{margin:7px 0 0;padding:9px 12px;border-radius:11px;background:linear-gradient(100deg,rgba(150,12,30,.55),rgba(20,14,26,.7));border:1px solid rgba(255,120,120,.45);color:#fff;font:700 13px/1.35 var(--fb)}
+.fanl div{display:flex;justify-content:space-between;gap:8px}.fanl em{font-style:normal;color:#ffd166;white-space:nowrap}
+.fanl u{display:block;height:7px;margin:6px 0 4px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden;text-decoration:none}.fanl u i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff3b4e,#ffd166);width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.fanl small{color:#ffd9d9;font-size:11.5px}.fanl.up{animation:fanUp .7s cubic-bezier(.2,1.5,.4,1) both;border-color:#ffd166}
+@keyframes fanUp{from{transform:scale(.9);opacity:.2}}
+</style>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -1851,7 +1861,7 @@ body.fest3 #hud,body.fest3 #touch,body.fest3 #radio-team,body.fest3 #tags{visibi
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V378</span>
+    <span id="build-tag" aria-label="Version">V379</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2244,7 +2254,7 @@ uniform float uCldSh; uniform float uShore; uniform float uFogDen; uniform float
 uniform float uExpo; uniform float uDetail; uniform float uShOn; uniform float uShTex; uniform float uStudio; uniform float uGlass;
 uniform float uDirt; uniform float uDirtY; uniform vec3 uDirtCol; uniform float uDmg;
 uniform sampler2D uNoise; uniform sampler2D uShadow;
-uniform float uNL; uniform sampler2D uAtl; uniform vec4 uFc; uniform float uFx; uniform sampler2D uTxA; uniform sampler2D uTxG; uniform sampler2D uTxR; uniform sampler2D uTxM;
+uniform float uNL; uniform sampler2D uLeaf; uniform sampler2D uAtl; uniform vec4 uFc; uniform float uFx; uniform sampler2D uTxA; uniform sampler2D uTxG; uniform sampler2D uTxR; uniform sampler2D uTxM;
 ${GLSL_COMMON}
 #ifdef DECOR
 #define uDyn 0.0
@@ -2373,6 +2383,7 @@ void main(){
         vec3 ta = texture2D(uTxA, W.xz*0.21).rgb; base *= mix(1.0, ta.r*2.0*mix(1.0, texture2D(uTxA, W.xz*0.043 + 0.37).r*2.0, 0.55), 0.3 + 0.32*nr);   // V290 — grain de bitume plus fin de près (moins de paillettes)
         vec3 bb = vec3(ta.g - 0.5, 0.0, ta.b - 0.5)*5.625; n = normalize(n + vec3(g-0.5,0.0,md-0.5)*0.08 + bb*nr*0.45);
         base *= mix(1.27, 0.62, uWet)*(1.0 + 0.75*uNight); base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), 0.6);   // V299 — bitume moins teinté (plus de route « rouille » dans le désert)   // V298 — bitume sec plus réaliste (gris clair au soleil, pas noir) ; il fonce quand il est mouillé
+#ifndef ECO
         if (dist < 110.0) {   // V313 — vraie route : rustines d'enrobé neuf, fissures colmatées au bitume (« serpents » noirs brillants), taches d'huile
           float nr2 = clamp(1.0 - dist/110.0, 0.0, 1.0);
           vec2 pq = W.xz/13.0, pc = floor(pq), pf = fract(pq); float ph = fract(sin(dot(pc, vec2(41.3, 289.1)))*43758.5);
@@ -2385,6 +2396,7 @@ void main(){
           float oil = smoothstep(0.8, 0.9, texture2D(uNoise, W.xz*0.085 + 0.17).b)*step(0.62, texture2D(uNoise, W.xz*0.011 + 0.4).g);
           base *= 1.0 - oil*0.2*nr2; base += oil*uWet*nr2*vec3(0.03, 0.012, 0.04)*(0.5 + 0.5*sin(W.x*3.1 + W.z*2.3)); spec = mix(spec, 1.4, oil*uWet);
         }
+#endif
         float pd = smoothstep(0.58,0.64,lg)*uWet;
         refl = mix(refl, 0.95, pd); base *= 1.0-pd*0.6; spec = mix(spec,1.8,pd); n = normalize(mix(n, vec3(0.0,1.0,0.0), pd));
       } else {
@@ -2426,7 +2438,11 @@ void main(){
         if (stp > 0.05) { float pv = texture2D(uNoise, ru*0.035).g, pb2 = texture2D(uNoise, W.xz*0.012 + 0.3).r;   // V295 — pentes : strates, taches et touffes de végétation
           base *= mix(1.0, (0.74 + 0.48*pv)*(0.9 + 0.14*sin(W.y*0.9 + pv*6.0)), stp);
           base = mix(base, base*vec3(0.72,1.02,0.62), smoothstep(0.52, 0.72, pb2)*stp*0.85); }
-        float nb = max(0.0, nr - 0.35)*1.54; if (nb > 0.0) n = normalize(n + (gr > 0.5 ? txBump(uTxG, W.xz, 6.0) : (sd > 0.5 ? txmBump(W.xz*1.4, vec4(1.0,0.0,0.0,0.0), 5.0) : txmBump(W.xz*0.8, vec4(0.0,1.0,0.0,0.0), 7.0)))*nb); }
+        float nb = max(0.0, nr - 0.35)*1.54;
+#ifdef ECO
+        nb = 0.0;
+#endif
+        if (nb > 0.0) n = normalize(n + (gr > 0.5 ? txBump(uTxG, W.xz, 6.0) : (sd > 0.5 ? txmBump(W.xz*1.4, vec4(1.0,0.0,0.0,0.0), 5.0) : txmBump(W.xz*0.8, vec4(0.0,1.0,0.0,0.0), 7.0)))*nb); }
       base = mix(base, base*vec3(1.3,1.12,0.62), smoothstep(0.42,0.78,lg)*0.75*gr);
       base = mix(base, base*vec3(1.05,0.93,0.82), gr*0.65);   // V295 — herbe plus naturelle (vert olive, moins fluo)
       base = mix(base, vec3(dot(base, vec3(0.3,0.59,0.11))), gr*0.34);   // V362/V305 — prairie moins saturée
@@ -2461,7 +2477,11 @@ void main(){
       base *= mix(mix(vec3(1.0), rt, mix(0.8, 0.42, fr)), vec3(0.95 + 0.1*g), snw);
       float gl = sin(uv.x*0.42 + texture2D(uNoise, uv*vec2(0.02, 0.004)).r*9.0);   // ravines verticales : coulures sombres sur les parois raides
       base *= mix(1.0, 0.8 + 0.2*smoothstep(-0.6, 0.6, gl), stq*(1.0 - snw)*(1.0 - hb));
-      vec3 rb = vec3(0.0); if (fr < 0.9) rb = txBump(uTxR, uv*2.3, 8.0)*(1.0 - hb*0.75); n = normalize(n + vec3(rb.x, rb.z, rb.x*0.5)*(1.0 - snw*0.7)*(1.0 - fr*0.8)); spec = mix(spec, 0.5, snw); shin = mix(shin, 40.0, snw); }
+      vec3 rb = vec3(0.0);
+#ifndef ECO
+      if (fr < 0.9) rb = txBump(uTxR, uv*2.3, 8.0)*(1.0 - hb*0.75);
+#endif
+      n = normalize(n + vec3(rb.x, rb.z, rb.x*0.5)*(1.0 - snw*0.7)*(1.0 - fr*0.8)); spec = mix(spec, 0.5, snw); shin = mix(shin, 40.0, snw); }
     spec = 0.12; shin = 14.0;
   }
   else if (mi == 18) {
@@ -2473,7 +2493,11 @@ void main(){
       base *= mix(1.0, pl, 0.55 + 0.35*nr);
       float stain = texture2D(uNoise, vec2(uv.x*0.21, uv.y*0.018)).r; base *= mix(vec3(1.0), vec3(0.72,0.69,0.63), (smoothstep(0.52, 0.86, stain)*0.62 + smoothstep(0.6, 0.85, texture2D(uNoise, uv*0.017 + 0.4).b)*0.3)*step(0.5, 1.0-abs(n.y)));   // V362 — coulures et reprises d'enduit visibles
      
-      vec3 pb = vec3(0.0); if (nr > 0.25) pb = txmBump(uv*1.6, vec4(0.0,0.0,1.0,0.0), 5.0)*(nr - 0.25)*1.33; n = normalize(n + (abs(n.y) > 0.7 ? pb : vec3(pb.x, pb.z, pb.x))); }
+      vec3 pb = vec3(0.0);
+#ifndef ECO
+      if (nr > 0.25) pb = txmBump(uv*1.6, vec4(0.0,0.0,1.0,0.0), 5.0)*(nr - 0.25)*1.33;
+#endif
+      n = normalize(n + (abs(n.y) > 0.7 ? pb : vec3(pb.x, pb.z, pb.x))); }
   }
   else if (mi == 19) {
     vec2 f = fract(W.xz/1.25); float ln = step(0.035,f.x)*step(0.035,f.y);
@@ -2481,24 +2505,15 @@ void main(){
     base *= mix(0.55,1.0,ln)*(0.85+0.3*g); spec = 0.1 + uWet*0.7; shin = 20.0 + uWet*60.0; refl = uWet*0.2;
   }
   else if (mi == 20) { base *= 1.12 + 1.15*uWet*(1.0 - uNight);   // V372 — feuillage plus lumineux sous la pluie
-    if (m > 20.3 && dist < 75.0 && uDetail > 0.5) {   // V362 — feuille à feuille : cellules de 12 cm, une feuille par cellule, teinte propre à chacune
-      vec3 q = W*vec3(8.0,9.5,8.0), id = floor(q), f = fract(q) - 0.5; float h1 = fract(sin(dot(id, vec3(12.9898,78.233,37.719)))*43758.5), h2 = fract(h1*57.31), h3 = fract(h1*131.7);
-      f -= (vec3(h1,h2,h3) - 0.5)*0.36; float el = length(f*vec3(1.25 + h2, 1.9, 2.2 - h2)); if (el > 0.52 + dist*0.012) discard;
-      base *= 0.62 + 0.75*h3; base = mix(base, base*vec3(1.35,1.1,0.6), step(0.8, h2)*0.6); n = normalize(n + (vec3(h2,h3,h1) - 0.5)*0.9); }
-    else if (m > 20.1 && dist < 90.0 && uDetail > 0.5) {   // V363 — l'intérieur du houppier est lui aussi fait de feuilles : clartés, trous d'ombre, dessous sombres
-      vec3 q = W*vec3(6.0,8.0,6.0), id = floor(q), f = fract(q) - 0.5; float h1 = fract(sin(dot(id, vec3(12.9898,78.233,37.719)))*43758.5), h2 = fract(h1*57.31), h3 = fract(h1*131.7);
-      f -= (vec3(h1,h2,h3) - 0.5)*0.34; float el = length(f*vec3(1.3 + h2, 1.8, 2.3 - h2)), k = 1.0 - smoothstep(35.0, 90.0, dist);
-      base *= mix(1.0, (el < 0.6 ? 0.98 + 0.95*h3 : 0.42)*(0.72 + 0.34*clamp(n.y + 0.35, 0.0, 1.0)), k); n = normalize(n + (vec3(h2,h3,h1) - 0.5)*1.1*k); }
-    if (uDetail > 0.5) { float g = texture2D(uNoise, W.xz*0.35+vec2(W.y*0.31,0.0)).g; base *= 0.72 + 0.56*g;
-      // V245 — touffes de feuilles : détail photo, variations de teinte (jeunes pousses / feuilles sèches) et relief
-      vec2 lu = vec2(W.x + W.z*0.6, W.y*1.3 - W.z*0.4)*2.2; float lf = txm(lu, vec4(0.0,0.0,0.0,1.0)), nr = clamp(1.0 - dist/90.0, 0.0, 1.0);
-      base *= mix(1.0, 0.6 + 0.4*lf, 0.3 + 0.3*nr);
-      { float rim = 1.0 - abs(dot(n, v)); if (m > 20.1 && dist < 70.0 && lf < rim*1.8 - 0.3) discard; }   // V334 — bord du houppier découpé feuille à feuille (silhouette réelle au lieu d'une boule)
-      float hv = texture2D(uNoise, W.xz*0.09+W.y*0.05).b; base *= mix(vec3(1.12,1.04,0.86), vec3(1.38,1.12,0.76), hv);   // V363 — feuillage éclairé par transparence, moins noir
-      vec3 lb = vec3(0.0); if (nr > 0.4) lb = txmBump(lu, vec4(0.0,0.0,0.0,1.0), 4.0)*(nr - 0.4)*1.66; n = normalize(n + vec3(lb.x, lb.z, -lb.x));
-      // V277 — houppier lissé mais feuillu : normales bousculées par touffes (ombres et éclats de feuilles), creux plus sombres
-      vec3 jn = texture2D(uNoise, W.xz*0.75 + vec2(W.y*0.6, W.y*0.35)).rgb - 0.5; n = normalize(n + jn*1.1);
-      base *= 0.8 + 0.4*smoothstep(-0.25, 0.3, jn.g); }
+    {   // V379 — vraies feuilles : une image de branches garnies, projetée sur le houppier (r clarté, g teinte, b nervure, a profondeur : 0 = trou)
+      vec3 an = abs(n); vec2 lu = (an.y > 0.62 ? W.xz : an.x > an.z ? W.zy : W.xy) + W.y*0.13; float fr2 = step(62.0, dist), rim = 1.0 - abs(dot(n, v));
+      vec4 lf = texture2D(uLeaf, lu*mix(0.8, 0.26, fr2), -1.3); float nr = clamp(1.0 - dist/110.0, 0.0, 1.0);
+      if (m > 20.3) { if (dist < 95.0 && lf.a < mix(0.66, 0.54, smoothstep(12.0, 55.0, dist))) discard; }
+      else if (m > 20.1 && dist < 260.0 && lf.a < 0.22 + rim*rim*0.9) discard;   // bord découpé feuille à feuille, y compris au loin
+      float g = texture2D(uNoise, W.xz*0.35+vec2(W.y*0.31,0.0)).g;
+      base *= (0.74 + 0.52*g)*mix(0.95, 0.2 + 2.5*lf.r*lf.r, 0.5 + 0.5*nr)*(0.36 + 1.25*texture2D(uLeaf, lu*0.23 + 0.4).r); base *= mix(vec3(0.92,0.86,0.8), vec3(1.5,1.02,0.6), lf.g*0.8);
+      if (m > 20.1) base *= 0.76 + 0.34*clamp(n.y + 0.4, 0.0, 1.0);
+      n = normalize(n + (vec3(lf.r, lf.b, lf.g) - 0.5)*(0.5 + 0.9*nr)); }
     base *= mix(1.42, 1.0, uNight); trans = 0.62; spec = 0.05;
   }
   else if (mi == 21) {   // V297 — persiennes : lames horizontales inclinées, ombre sous chaque lame, peinture usée
@@ -2570,7 +2585,7 @@ void main(){
   else {
     float ndl0 = dot(n,uSunDir), ndl = max(ndl0,0.0);
     float sh = shadowF(ndl);
-#ifndef LITE
+#if !defined(LITE) && !defined(ECO)
     if (uCldSh > 0.0 && uDetail > 0.5) sh *= 1.0 - uCldSh*smoothstep(0.5, 0.72, texture2D(uNoise, W.xz*0.0014 + vec2(uTime*0.0055, uTime*0.0035)).b);   // V281 — ombres des nuages qui glissent
 #endif
     if (uWet > 0.5 && (mi == 18 || mi == 0 || mi == 17 || mi == 28) && abs(n.y) < 0.6) {   // V310 — murs mouillés : plus sombres, coulures verticales sous les rebords
@@ -2748,10 +2763,12 @@ uniform float uSpeed; uniform float uHaze; uniform float uHit; uniform float uNo
 uniform float uAA; uniform vec3 uLift; uniform vec3 uGain; uniform float uCon; uniform vec3 uSun; uniform vec3 uSunTint; uniform float uRays;
 float hh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 // anti-crénelage FXAA (9 lectures) : lisse les bords des voitures, rails et poteaux sans MSAA
+vec3 gAv;
 vec3 fxaa(vec2 uv){
   vec2 px = 1.0/uRes; vec3 L = vec3(0.299,0.587,0.114);
   vec3 nw = texture2D(uScene,uv+vec2(-1.0,-1.0)*px).rgb, ne = texture2D(uScene,uv+vec2(1.0,-1.0)*px).rgb;
   vec3 sw = texture2D(uScene,uv+vec2(-1.0,1.0)*px).rgb, se = texture2D(uScene,uv+vec2(1.0,1.0)*px).rgb, m = texture2D(uScene,uv).rgb;
+  gAv = (nw + ne + sw + se)*0.25;
   float lnw = dot(nw,L), lne = dot(ne,L), lsw = dot(sw,L), lse = dot(se,L), lm = dot(m,L);
   float lmin = min(lm, min(min(lnw,lne),min(lsw,lse))), lmax = max(lm, max(max(lnw,lne),max(lsw,lse)));
   if (lmax - lmin < max(0.03, lmax*0.1)) return m;
@@ -2771,7 +2788,7 @@ void main(){ vec2 uv=vUv;
  }
  if (uHaze > 0.0) { float band = smoothstep(0.6,0.66,uv.y)*smoothstep(0.76,0.69,uv.y); uv.x += sin(uv.y*300.0 + uTime*7.0)*0.0007*uHaze*band; uv.y += cos(uv.x*220.0 + uTime*5.0)*0.00035*uHaze*band; }   // V279 — mirage limité à l'horizon (les poteaux proches ne se tordent plus)
  vec3 c = uAA > 0.5 ? fxaa(uv) : texture2D(uScene,uv).rgb;
- if (uSharp > 0.0) { vec2 px = 1.0/uRes; vec3 bl = (texture2D(uScene,uv+vec2(px.x,0.0)).rgb + texture2D(uScene,uv-vec2(px.x,0.0)).rgb + texture2D(uScene,uv+vec2(0.0,px.y)).rgb + texture2D(uScene,uv-vec2(0.0,px.y)).rgb)*0.25; c = max(c + (c-bl)*uSharp, vec3(0.0)); }
+ if (uSharp > 0.0 && uAA > 0.5) c = max(c + (c - gAv)*uSharp*0.42, vec3(0.0)); else if (uSharp > 0.0) { vec2 px = 1.0/uRes; vec3 bl = (texture2D(uScene,uv+vec2(px.x,0.0)).rgb + texture2D(uScene,uv-vec2(px.x,0.0)).rgb + texture2D(uScene,uv+vec2(0.0,px.y)).rgb + texture2D(uScene,uv-vec2(0.0,px.y)).rgb)*0.25; c = max(c + (c-bl)*uSharp, vec3(0.0)); }
  vec2 dc0 = uv - vec2(0.5,0.55);
  // aberration chromatique sur les bords à grande vitesse / nitro / choc
  float ca = (uSpeed*0.5 + uNos*0.6 + uHit)*0.006*dot(dc0,dc0)*4.0;
@@ -2859,6 +2876,14 @@ function bakeRoad(im) { const w = im.width, h = im.height, c = document.createEl
   for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const k = y * w + i, o = k * 4, l = d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11, gx = H[k] - H[y * w + (i + sx) % w], gy = H[k] - H[((y + sy) % h) * w + i]; d[o] = l; d[o + 1] = q(127.5 + gx * 1.6); d[o + 2] = q(127.5 + gy * 1.6); d[o + 3] = 255; }
   x.putImageData(D, 0, 0); return c; }
 
+// V379 — image de feuillage raccordable, dessinée feuille par feuille du fond (sombre) vers le dessus (clair)
+function leafTex(gl) { const S = 512, H = new Uint8Array(S * S * 4); let q = 4243; const rn = () => (q = q * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < S * S; i++) { H[i * 4] = 70; H[i * 4 + 1] = 40; H[i * 4 + 2] = 128; H[i * 4 + 3] = 0; }
+  const NL = 1150; for (let k = 0; k < NL; k++) { const t = k / NL, cx = rn() * S, cy = rn() * S, L = 15 + rn() * 11, w = L * (0.36 + rn() * 0.14), an = rn() * 6.2832, ca = Math.cos(an), sa = Math.sin(an), li = 58 + t * 118 + (rn() - 0.5) * 46, ti = rn() < 0.14 ? 170 + rn() * 85 : 20 + rn() * 90, al = Math.round(70 + t * 185), R0 = Math.ceil(L) + 1;
+    for (let y = -R0; y <= R0; y++) for (let x = -R0; x <= R0; x++) { const u = (x * ca + y * sa) / L, v = (-x * sa + y * ca) / w; if (u < -1 || u > 1) continue; const wd = (1 - u * u) * (0.86 - 0.3 * u); if (Math.abs(v) > wd) continue; const o = ((((cy + y) | 0) + S) % S * S + (((cx + x) | 0) + S) % S) * 4, mid = Math.abs(v) < 0.09 ? 26 : 0, side = v > 0 ? 13 : -11, ed = Math.abs(v) > wd * 0.8 ? -16 : 0, c = li + mid + side + ed + 14 * u;
+      H[o] = c < 0 ? 0 : c > 255 ? 255 : c; H[o + 1] = ti; H[o + 2] = 128 + (v > 0 ? 70 : -70); H[o + 3] = al; } }
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, H); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; }
+
 /* ---------------- Renderer ---------------- */
 const R = {
   gl: null, canvas: null, W: 1, H: 1, pr: 1, post: true, bloom: true, bloomScale: 1, detail: 1, shadowSize: 2048, shadows: true,
@@ -2905,7 +2930,7 @@ const R = {
     ATL.tex = null; if (ATL.cv) ATL.up = true;
     this.dtx = gl.getExtension('WEBGL_depth_texture') || gl.getExtension('WEBKIT_WEBGL_depth_texture');   // V341
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
-    this.ident = M4.ident(); this.shMat = M4.ident(); this._dec = null; this.rnd = this.skyV = null; this.vao = gl.getExtension('OES_vertex_array_object');
+    this.ident = M4.ident(); this.shMat = M4.ident(); this._dec = null; this.rnd = this.skyV = this.leaf = null; this.vao = gl.getExtension('OES_vertex_array_object');
     ['S', 'G', 'C'].forEach((k, i) => setTimeout(() => { try { this.decKick(k); } catch (e) { } }, 1200 + i * 700));
     return true;
   },
@@ -2921,8 +2946,8 @@ const R = {
     if (old) this.gl.deleteProgram(old.p);
   },
   // V378 — programmes du décor : lancés en avance (le navigateur compile en parallèle), vérifiés à la première utilisation
-  decKick(k) { const D = this._dec || (this._dec = {}), id = k + (this.lite ? 'l' : ''); if (D[id]) return D[id]; const gl = this.gl, q = shDecor(k), p = gl.createProgram(), mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); return o; };
-    const v = mk(gl.VERTEX_SHADER, q[0]), f = mk(gl.FRAGMENT_SHADER, (this.lite ? '#define LITE\n' : '') + q[1]); ATTR.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); return (D[id] = { p, v, f, u: null }); },
+  decKick(k) { const D = this._dec || (this._dec = {}), eco = !!this.eco, id = k + (this.lite ? 'l' : '') + (eco ? 'e' : ''); if (D[id]) return D[id]; const gl = this.gl, q = shDecor(k), p = gl.createProgram(), mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); return o; };
+    const v = mk(gl.VERTEX_SHADER, q[0]), f = mk(gl.FRAGMENT_SHADER, (this.lite ? '#define LITE\n' : '') + (eco ? '#define ECO\n' : '') + q[1]); ATTR.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); return (D[id] = { p, v, f, u: null }); },
   dec(k) { const P = this.decKick(k); if (P.u) return P; const gl = this.gl; if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) throw new Error('Décor ' + k + ' : ' + (gl.getShaderInfoLog(P.f) || gl.getShaderInfoLog(P.v) || gl.getProgramInfoLog(P.p))); P.u = {}; const n = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const q = gl.getActiveUniform(P.p, i).name.replace('[0]', ''); P.u[q] = gl.getUniformLocation(P.p, q); } return P; },
   // décor : triangles rangés par famille dans le même tampon
   uploadD(mb) { const f = mb instanceof Float32Array ? mb : new Float32Array(mb.a), T3 = STRIDE * 3, nt = f.length / T3 | 0, c = [0, 0, 0]; if (!nt) return null; const K = new Uint8Array(nt); for (let t = 0; t < nt; t++) c[K[t] = matK(f[t * T3 + 9])]++;
@@ -3065,7 +3090,7 @@ const R = {
     if (tx) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sh ? this.shFB.t : this.noise); } gl.uniform1i(u.uShadow, 1);
     if (this.tx) { const L = [['uTxA', 'asphalt'], ['uTxG', 'grass'], ['uTxR', 'rock'], ['uTxM', 'mix']];
       for (let i = 0; i < 4; i++) { if (tx) { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, this.tx[L[i][1]]); } gl.uniform1i(u[L[i][0]], 2 + i); } }
-    if (tx) { gl.activeTexture(gl.TEXTURE6); ATL.bind(gl); } if (u.uAtl) gl.uniform1i(u.uAtl, 6); if (u.uFc) gl.uniform4f(u.uFc, 0, 0, 0, -1);
+    if (tx) { gl.activeTexture(gl.TEXTURE6); ATL.bind(gl); } if (u.uAtl) gl.uniform1i(u.uAtl, 6); if (tx) { gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.leaf || (this.leaf = leafTex(gl))); } if (u.uLeaf) gl.uniform1i(u.uLeaf, 7); if (u.uFc) gl.uniform4f(u.uFc, 0, 0, 0, -1);
     if (tx) gl.activeTexture(gl.TEXTURE0);
   },
   // V378 — ciel ; late : après le décor, pour ne calculer que les pixels visibles
@@ -3079,7 +3104,7 @@ const R = {
     gl.uniform1f(S.u.uNight, env.night ? 1 : 0); gl.uniform1f(S.u.uTime, env.time || 0); gl.uniform1f(S.u.uClouds, env.clouds || 0); gl.uniform1f(S.u.uSunSize, env.sunSize || 0.0012); gl.uniform1f(S.u.uExpo, expo);
     if (!this.rnd) { const d = new Uint8Array(16384); let q = 7; for (let k = 0; k < d.length; k++) d[k] = (q = q * 16807 % 2147483647) >> 8; const t = this.rnd = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 128, 128, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.rnd); gl.uniform1i(S.u.uRnd, 7); gl.activeTexture(gl.TEXTURE0);
-    if (late) { const V = this.vao; if (!this.skyV) { this.skyV = V.createVertexArrayOES(); V.bindVertexArrayOES(this.skyV); gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuf); gl.enableVertexAttribArray(S.a.aPos); gl.vertexAttribPointer(S.a.aPos, 3, gl.FLOAT, false, 12, 0); } else V.bindVertexArrayOES(this.skyV); gl.drawArrays(gl.TRIANGLES, 0, this.skyN); gl.depthMask(true); return; }
+    if (late) { const V = this.vao; if (!this.skyV) { this.skyV = V.createVertexArrayOES(); V.bindVertexArrayOES(this.skyV); gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuf); gl.enableVertexAttribArray(S.a.aPos); gl.vertexAttribPointer(S.a.aPos, 3, gl.FLOAT, false, 12, 0); } else V.bindVertexArrayOES(this.skyV); gl.drawArrays(gl.TRIANGLES, 0, this.skyN); gl.depthMask(true); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.leaf); gl.activeTexture(gl.TEXTURE0); return; }
     gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuf);
     gl.enableVertexAttribArray(S.a.aPos); gl.vertexAttribPointer(S.a.aPos, 3, gl.FLOAT, false, 12, 0);
     gl.drawArrays(gl.TRIANGLES, 0, this.skyN);
@@ -6210,8 +6235,8 @@ function addTuft(mb, x, y, z, h, col, r, nb) {
 function massif(mb, x, y, z, s, h, snow, g0) {
   const SA = IS_TOUCH ? 34 : 60, SR = IS_TOUCH ? 10 : 17, k0 = (x * 0.013 + z * 0.017) % 50, P = [], hot = g0 && g0[0] > g0[1] * 1.12, RK = hot ? [0.6, 0.46, 0.34] : [0.43, 0.41, 0.37], LO = hot ? [0.58, 0.44, 0.31] : [0.29, 0.34, 0.22];
   for (let i = 0; i <= SA; i++) { const a = (i % SA) / SA * 6.2832, L = [];
-    for (let q = 0; q <= SR; q++) { const t = q / SR, ca = Math.cos(a), sa = Math.sin(a), rg = 1 - Math.abs(vnoise3(ca * 2.1 + k0, t * 1.3, sa * 2.1)), r2 = 1 - Math.abs(vnoise3(ca * 5.2 + k0, t * 3.1 + 7, sa * 5.2));
-      const r3 = 1 - Math.abs(vnoise3(ca * 13 + k0, t * 7 + 3, sa * 13)), e = 0.52 * rg + 0.32 * r2 + 0.16 * r3, d = s * (1 - t) * (0.72 + 0.42 * e), hh = h * (Math.pow(t, 1.35) * (0.86 + 0.14 * rg) + 0.17 * (e - 0.5) * Math.sin(t * Math.PI) + 0.05 * (r3 - 0.6) * Math.sin(Math.min(1, t * 1.15) * Math.PI)), kk = hh / h;
+    for (let q = 0; q <= SR; q++) { const t = q / SR, ca = Math.cos(a), sa = Math.sin(a), sm = Math.max(0, (t - 0.66) / 0.34), rg = (1 - Math.abs(vnoise3(ca * 2.1 + k0, t * 1.3, sa * 2.1))) * (1 - sm * sm) + 0.72 * sm * sm, r2 = 1 - Math.abs(vnoise3(ca * 5.2 + k0, t * 3.1 + 7, sa * 5.2));
+      const r3 = 1 - Math.abs(vnoise3(ca * 13 + k0, t * 7 + 3, sa * 13)), e = 0.52 * rg + 0.32 * r2 + 0.16 * r3, d = s * (1 - t) * (0.72 + 0.42 * e), hh = h * (Math.pow(t, 1.35) * (0.86 + 0.14 * rg) + 0.17 * (e - 0.5) * Math.sin(t * Math.PI) + 0.05 * (r3 - 0.6) * Math.sin(Math.min(1, t * 1.15) * Math.PI) - 0.1 * sm * sm * sm), kk = hh / h;
       let c = V3.lerp(LO, RK, Math.min(1, Math.max(0, kk * 1.8 - 0.15))); c = V3.sc(c, (0.52 + 0.68 * e) * (0.95 + 0.08 * Math.sin(hh * 0.16 + rg * 4)));
       { const st = Math.sin(hh * 0.34 + r2 * 3), fo = vnoise3(ca * 9 + k0 * 2, t * 6, sa * 9) + 0.55 * vnoise3(ca * 24, t * 17 + k0, sa * 24); if (kk > 0.22) c = V3.lerp(c, hot ? [0.5, 0.3, 0.2] : [0.56, 0.53, 0.47], Math.max(0, st - 0.35) * 0.55); if (!hot && fo > 0.02 && kk < 0.72) c = V3.lerp(c, [0.1, 0.17, 0.085], Math.min(1, fo * 6) * (1 - kk * 0.9)); else if (hot && fo > 0.25 && kk < 0.4) c = V3.lerp(c, [0.36, 0.33, 0.18], 0.45); }   // V357 — strates claires et taches de forêt
       if (snow && kk > 0.7) c = V3.lerp(c, [0.9, 0.92, 0.96], Math.min(1, (kk - 0.7) * 6) * (0.45 + 0.55 * e));
@@ -8221,6 +8246,7 @@ function* buildTrackG(def, quality) {
           if (snowOn && k > 0.62) col = mix(col, SNOW, Math.min(1, (k - 0.62) * 7) * (0.5 + 0.5 * gul));
           L.push([[cx + x, q === 0 ? yG - 12 : yG + h - 4, cz + z], mix(col, HZ, hz * (0.55 + 0.45 * t))]); }
         P.push(L); }
+      for (let w = 0; w < 2; w++) for (let q = 1; q <= rows; q++) { const Y = P.map(L => L[q][0][1]); for (let s = 0; s <= seg; s++) { const m = (Y[(s - 1 + seg) % seg] + Y[(s + 1) % seg]) / 2, k = h1 * 0.045; if (Y[s] > m + k) P[s][q][0][1] = m + k; } }   // V379 — pas d'aiguille : une crête ne dépasse jamais ses voisines d'un seul coup
       for (let s = 1; s <= seg; s++) { if (YT()) yield; for (let q = 0; q < rows; q++) { const A = P[s - 1][q], B = P[s][q], C = P[s][q + 1], D = P[s - 1][q + 1]; mb.quad(A[0], B[0], C[0], D[0], A[1], 10, B[1], C[1], D[1]); } }
     }
   }
@@ -11361,7 +11387,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V378';
+const GAME_VERSION = 'V379';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12201,10 +12227,12 @@ const PERF_T = [ { lod: 1, far: 1e9, rad: 0, shD: 999, ins: 45, fans: 60, fan: 3
 const PERF = Object.assign({ t: 0, lo: 0, hi: 0, bad: 9, f0: 0, test: 0, stop: 0 }, PERF_T[0]);
 function perfGuess() { let g = ''; try { const e = R.gl.getExtension('WEBGL_debug_renderer_info'); g = String(R.gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : R.gl.RENDERER)); } catch (e) { } const cores = Number(navigator.hardwareConcurrency) || 0, mem = Number(navigator.deviceMemory) || 0;
   if ((mem > 0 && mem <= 2) || (cores > 0 && cores <= 4) || /Mali-(T|4|G3|G5[12])|Adreno[^0-9]*([345]\d\d|6[01]\d)|PowerVR/i.test(g)) return 3; if (/Apple|Adreno[^0-9]*(7[3-9]\d|8\d\d)|Mali-G(71[05]|72\d|6[12]5|92\d)|Immortalis|Xclipse 9/i.test(g)) return 1; return 2; }
-function perfSet(t, keep) { if (!IS_TOUCH) return; t = clamp(t, 1, 4); const q = PERF_T[t], dpr = window.devicePixelRatio || 1; Object.assign(PERF, q); PERF.t = t; PR = Math.min(dpr, q.pr); R.shadows = !!q.sh; if (q.sh) R.shadowSize = q.sh; G.lodNear = q.near; G.drawMul = G.drawMulMax = q.dm; const po = !!q.post; if (R.post !== po) { R.post = po; if (po && !R.fbo && R.gl) R.makeFBOs(); if (!R.fbo) R.post = false; } R.bloom = R.rays = R.ao = false;
+function perfSet(t, keep) { if (!IS_TOUCH) return; t = clamp(t, 1, 4); const q = PERF_T[t], dpr = window.devicePixelRatio || 1; Object.assign(PERF, q); PERF.t = t; PR = Math.min(dpr, q.pr); R.shadows = !!q.sh; if (q.sh) R.shadowSize = q.sh; G.lodNear = q.near; G.drawMul = G.drawMulMax = q.dm;
+  { const w = t >= 3; if (R.gl && w !== !!R.eco) { const o = R.eco; R.eco = w; try { for (const k of ['S', 'G', 'C']) R.decKick(k); } catch (e) { } R.eco = o; clearTimeout(R.ecT); R.ecT = setTimeout(() => { R.eco = PERF.t >= 3; }, 1600); } }   // V379 — préparé en arrière-plan puis échangé sans à-coup
+  const po = !!q.post; if (R.post !== po) { R.post = po; if (po && !R.fbo && R.gl) R.makeFBOs(); if (!R.fbo) R.post = false; } R.bloom = R.rays = R.ao = false;
   if (!keep) { SAVE.settings.perf = t; } }
 // une mesure par seconde. On allège vite, on remonte rarement, et on n'insiste pas si alléger n'accélère pas (écran bridé à 30, batterie faible)
-function perfTick(v) { if (!IS_TOUCH || (G.state !== 'race' && G.state !== 'countdown') || document.hidden) return; const cap = !!SAVE.settings.fpscap, lo = cap ? 26 : 44, hi = cap ? 28.5 : 57; if (PERF.skip > 0) { PERF.skip--; return; }
+function perfTick(v) { if (!IS_TOUCH || (G.state !== 'race' && G.state !== 'countdown') || document.hidden) return; const cap = !!SAVE.settings.fpscap, lo = cap ? 26 : 50, hi = cap ? 28.5 : 57; if (PERF.skip > 0) { PERF.skip--; return; }
   if (PERF.test > 0) { if (--PERF.test === 0 && v < PERF.f0 * 1.07 && !cap && v > 27.5 && v < 31.5) { PERF.stop = 1e9; perfSet(PERF.t0); saveGame(); } return; } if (PERF.stop > 0) { PERF.stop--; return; }
   if (v < lo) { PERF.hi = 0; if (++PERF.lo >= (v < lo * 0.7 ? 1 : 2)) { PERF.lo = 0; if (PERF.t < 4) { PERF.bad = Math.min(PERF.bad, PERF.t); PERF.f0 = v; PERF.t0 = PERF.t; PERF.test = 2; perfSet(PERF.t + (v < lo * 0.5 ? 2 : 1)); DYN = 1; saveGame(); } else if (DYN > 0.75) DYN -= 0.08; } }
   else { PERF.lo = 0; if (v > hi) { if (DYN < 1) DYN = Math.min(1, DYN + 0.04); else if (++PERF.hi > 25 && PERF.t > 1 && PERF.t - 1 > (PERF.bad < 9 ? PERF.bad : 0)) { PERF.hi = 0; perfSet(PERF.t - 1); } } else PERF.hi = 0; } }
@@ -12297,7 +12325,7 @@ function applySettings() {
     R.shadowSize = modest ? 512 : capable ? (ultra ? 2048 : 1536) : 1024;
     R.shadows = !modest;
     R.bloom = false; R.rays = false; R.post = false;
-    R.aa = !modest;
+    R.aa = true;   // V379 — contours lissés sur tous les téléphones
     R.detail = Math.min(Math.max(R.detail, modest ? 0.76 : capable ? 1.2 : 1.06), modest ? 0.86 : capable ? (ultra ? 1.34 : 1.26) : 1.12);
     G.drawMul = Math.min(Math.max(G.drawMul, modest ? 0.86 : capable ? 1.2 : 1.04), modest ? 0.92 : capable ? 1.3 : 1.12);   // V291 — bâtiments, arbres et décors visibles plus loin
     G.lodNear = Math.min(Math.max(G.lodNear, modest ? 28 : capable ? 70 : 48), modest ? 34 : capable ? 84 : 58);
@@ -12515,12 +12543,15 @@ function dynRes(v) {
   if (v < lo && DYN > fl && DS.hold <= 0) { DS.f0 = v; DS.d0 = DYN; DYN = Math.max(fl, DYN - (v < 24 ? 0.14 : 0.08)); DS.test = 2; }
   else if (v > hi && DYN < 1) DYN = Math.min(1, DYN + 0.05);
 }
+// V379 — le temps de jeu avance régulièrement même si une image arrive un peu en retard ; l'écart est rattrapé en douceur
+const SDT = { m: 1 / 60, e: 0 };
+function smoothDt(r) { if (r > 0.12 || !(r > 0)) { SDT.e = 0; return Math.min(0.05, Math.max(0, r)); } SDT.m += (r - SDT.m) * (Math.abs(r - SDT.m) > SDT.m * 0.6 ? 0.06 : 0.12); SDT.e += r; let d = SDT.m + (SDT.e - SDT.m) * 0.18; d = Math.min(0.05, Math.max(0.002, d)); SDT.e = Math.min(0.06, Math.max(-0.02, SDT.e - d)); return d; }
 function frame(now) {
   if (G.state === 'lost') return;
   requestAnimationFrame(frame);
   if (SAVE.settings.fpscap && now - LAST < 31) return;   // économie de batterie : une image sur deux
   if (BOOT_FRAMES >= 0 && G.state !== 'loading' && ++BOOT_FRAMES > 30) { BOOT_FRAMES = -1; bootGuardOk(); }
-  const raw = Math.max(0, (now - LAST) / 1000), dt = Math.min(0.05, raw); LAST = now;
+  const raw = Math.max(0, (now - LAST) / 1000), dt = smoothDt(raw); LAST = now;
   FPS.acc += raw; FPS.n++;
   if (FPS.acc >= 1) {
     FPS.v = FPS.n / FPS.acc; FPS.acc = 0; FPS.n = 0;
@@ -18079,6 +18110,24 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
         saveGame(); } } catch (e) { console.error(e); }
     const r = rs.apply(this, arguments);
     if (msg) try { const g = document.querySelector('#res-body .rgrid'); if (g) { const d = document.createElement('div'); d.className = 'ws-l ' + cls; d.textContent = msg; g.parentNode.insertBefore(d, g); } this.updMoney(); } catch (e) { }
+    return r; };
+  setTimeout(() => { try { chip(); } catch (e) { } }, 0);
+})();
+</script>
+<script>
+/* V379 — club de supporters : chaque course fait grandir ton public, du quartier à toute la Tunisie, avec une prime à chaque palier */
+(() => {
+  const ST = [0, 500, 2000, 6000, 15000, 40000, 100000], N = { fr: ['Le quartier', 'La médina', 'Toute la ville', 'Le gouvernorat', 'Du nord au sud', 'Idole de Tunisie', 'Légende nationale'], en: ['The neighbourhood', 'The medina', 'The whole city', 'The governorate', 'From north to south', 'Idol of Tunisia', 'National legend'], ar: ['الحي', 'المدينة العتيقة', 'كل المدينة', 'الولاية', 'من الشمال إلى الجنوب', 'نجم تونس', 'أسطورة وطنية'], tn: ['الحومة', 'المدينة العربي', 'البلاد الكل', 'الولاية', 'من الشمال للجنوب', 'نجم تونس', 'أسطورة تونس'] };
+  const T3 = { fr: ['supporters', 'Prochain palier : {0} · prime {1}', '🎉 Palier atteint : {0} ! Prime +{1}'], en: ['fans', 'Next level: {0} · bonus {1}', '🎉 New level: {0}! Bonus +{1}'], ar: ['مشجع', 'المستوى القادم: {0} · مكافأة {1}', '🎉 مستوى جديد: {0}! مكافأة +{1}'], tn: ['مشجع', 'المستوى الجاي: {0} · بونيس {1}', '🎉 مستوى جديد: {0}! بونيس +{1}'] };
+  const lg = o => o[LANG] || (LEN() ? o.en : LANG === 'fr' ? o.fr : o.en), nb = n => n.toLocaleString(LANG === 'fr' ? 'fr-FR' : 'en-US'), lv = f => { let k = 0; while (k + 1 < ST.length && f >= ST[k + 1]) k++; return k; }, prime = k => 1500 * k * k + 1000;
+  function chip() { const h = $('scr-main'); if (!h) return; let c = $('fanc'); if (!c) { c = document.createElement('div'); c.id = 'fanc'; h.appendChild(c); } const f = SAVE.fans | 0; c.textContent = '📣 ' + nb(f) + ' ' + lg(T3)[0] + ' · ' + lg(N)[lv(f)]; }
+  const sh = UI.show; UI.show = function (n) { const r = sh.apply(this, arguments); if (n === 'main') try { chip(); } catch (e) { } return r; };
+  const rs = UI.results; UI.results = function (res) {
+    let A = null; try { if (!res.fansD) { res.fansD = 1; const f0 = SAVE.fans | 0, st = Math.min(120, Math.round((res.style || 0) / 25)), g = (res.mode === 'race' ? (res.pos === 1 ? 160 : res.pos === 2 ? 95 : res.pos === 3 ? 60 : 20) : res.success ? 90 : 20) + st + Math.min(100, (SAVE.ws | 0) * 20), f1 = f0 + g, a = lv(f0), b = lv(f1); SAVE.fans = f1; let p = 0; for (let k = a + 1; k <= b; k++) p += prime(k); if (p) SAVE.money += p; saveGame(); A = { f1, g, a, b, p }; } } catch (e) { console.error(e); }
+    const r = rs.apply(this, arguments);
+    if (A) try { const q = document.querySelector('#res-body .rgrid'), nx = Math.min(ST.length - 1, A.b + 1), top = A.b === ST.length - 1, pc = top ? 100 : (A.f1 - ST[A.b]) / (ST[nx] - ST[A.b]) * 100, d = document.createElement('div'), up = A.b > A.a, X = lg(T3), fm = (s, x, y) => s.replace('{0}', x).replace('{1}', y);
+      d.className = 'fanl' + (up ? ' up' : ''); d.innerHTML = `<div><span>📣 ${nb(A.f1)} ${X[0]} · ${lg(N)[A.b]}</span><em>+${nb(A.g)}</em></div><u><i></i></u><small>${up ? fm(X[2], lg(N)[A.b], money(A.p)) : top ? '' : fm(X[1], lg(N)[nx] + ' (' + nb(ST[nx]) + ')', money(prime(nx)))}</small>`;
+      q.parentNode.insertBefore(d, q.nextSibling); setTimeout(() => { d.querySelector('i').style.width = pc.toFixed(1) + '%'; }, 120); this.updMoney(); const rm = $('r-money'); if (rm) rm.textContent = money(SAVE.money); } catch (e) { console.error(e); }
     return r; };
   setTimeout(() => { try { chip(); } catch (e) { } }, 0);
 })();

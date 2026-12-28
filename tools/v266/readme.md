@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v4.07 — Vraies chambres
+
+- **Pièces** : maisons agrandies là où il y a la place, puis coupées en vraies pièces (salon, chambre, cuisine, salle d'eau, chambre d'enfant, atelier de tissage, boutique et réserve, bureaux, dortoirs), avec cloisons, portes intérieures et sols différents.
+- **Meubles** : 36 modèles en 3D (banquettes, lits, vaisselier de Nabeul, couscoussier, métier à tisser, coffre de mariée…), rendus dans quatre orientations et posés contre les murs.
+- **Fouille** : armoires, coffres, frigos et commodes marqués d'un éclat ; +10 XP et un objet, +60 XP tous les cinq.
+- **Adversaires** : ils passent par les portes intérieures.
+- **Fluidité** : murs, butin et ombres cachés sous les toits fermés ne sont plus dessinés ; intérieurs préparés par petits morceaux avant d'arriver.
+
 ## v4.06 — Fluidité et netteté
 
 - **Fluidité** : terrain, matières et grain réunis dans des tuiles opaques préparées par petits morceaux, en avance dans le sens de la marche ; lumière des soldats gardée en cache ; véhicules arrêtés dessinés une seule fois ; planches d'images découpées à la demande ; voiles plein écran supprimés.

@@ -19,4 +19,5 @@ vz(0,{id:'marsa',name:'La Marsa',sky:['#38508f','#ef9a6a','#ffd9a0'],sun:'#ffad6
 vz(1,{id:'pluie',name:'Tunis sous la pluie',sg:'Tunis',sky:['#566578','#8d9cad','#c6d0d9'],sun:'#c9d6e6',si:2.3,dir:[-.4,.9,.3],hemi:['#aebccb','#5a5f66',1.6],fog:'#b4c0cb',hill:.1,pic:'b',rot:.3,tint:'#aebccd',lum:.92,ei:1.15,wet:1});
 vz(2,{id:'kairouan',name:'Kairouan',night:0,sky:['#5b8fd0','#f3cfa0','#fff0d2'],sun:'#ffd49a',si:5,dir:[.75,.55,.35],hemi:['#dbe8f7','#c9a070',1.2],fog:'#f2dfc2',hill:.12,pic:'a',rot:.18,tint:'#fff0dd',lum:1.1,ei:.75});
 vz(5,{id:'douz',name:'Douz',night:1,sky:['#050a22','#15224f','#3d3a6e'],sun:'#b9c9ff',si:4.2,dir:[.4,.85,.4],hemi:['#6f7fc4','#8a6a4a',1.2],fog:'#262b52',dune:1,hill:.2});
+for(const z of Z)if(!z.night&&!z.wet)z.dir=[z.dir[0]*1.35,z.dir[1]*.8,z.dir[2]*.4];/* soleil de côté : reliefs et ombres longues */
 const geoOf=z=>Z[z].geo??z,zoneAt=()=>G.zi;

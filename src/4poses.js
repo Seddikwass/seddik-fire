@@ -199,6 +199,9 @@ const FL={};for(const k in MOVES)FL[k]=MOVES[k].map(([t,p])=>{const a=new Float3
 const PB=new Float32Array(BK.length+ORD.length*3);
 function poseAt(k,t){const F=FL[k];t=clamp(t,0,1);let i=0;while(i<F.length-2&&t>F[i+1][0])i++;const[a0,A]=F[i],[a1,Bb]=F[i+1];let u=clamp((t-a0)/(a1-a0),0,1);u=u*u*(3-2*u)*.6+u*.4;for(let j=0;j<PB.length;j++)PB[j]=A[j]+(Bb[j]-A[j])*u;return PB}
 /* Un traceur : humain + mouvements. set(nom, t, options) */
+/* doigts : main ouverte à l'appui, relâchée en l'air, fermée sur une barre */
+const _qf=new THREE.Quaternion(),_az=new V3(0,0,1),DOI=['1','2','3','4'];
+function mains(R,k){for(const s of'LR')for(const d of DOI)for(const[e,a]of[['',.55],['1',.85],['2',.6]]){const b=R.B[`Bip01_${s}_Finger${d}${e}`];if(b)b.quaternion.multiply(_qf.setFromAxisAngle(_az,a*k*(.85+.1*+d)))}}
 function makeTraceur(c,data){
  const J=makeChar(c,data),R=J.R,{body,inn}=R,run=c.f?'runf':'run';let cur='',b0=[0,0,0,0,0,0],bl=0,last=[0,0,0,0,0,0];
  const setB=(bx,by,bz,py,pz,pv)=>{const w=bl>0?bl*bl*(3-2*bl):0,q=last;const v=[bx,by,bz,py,pz,pv].map((x,i)=>x+b0[i]*w);q[0]=v[0];q[1]=v[1];q[2]=v[2];q[3]=v[3];q[4]=v[4];q[5]=v[5];body.rotation.set(v[0],v[1],v[2],'YXZ');body.position.set(0,v[5]+v[3],v[4]);inn.position.set(0,-v[5],0)};
@@ -208,7 +211,7 @@ function makeTraceur(c,data){
  const begin=(n,T,tgt)=>{if(go(n)){for(let i=0;i<6;i++)b0[i]=(i<3?wrap(last[i]-tgt[i]):last[i]-tgt[i])}bl=Math.max(0,bl-DT/T)};
  J.mv=(k,t,T=.1,o={})=>{J.lk=k;const p=poseAt(k,t),m=o.m?-1:1;const b=[p[0],p[1]*m,p[2]*m,p[3],p[4],p[5]];begin(k+(o.m?'m':''),T,b);R.rest();
   ORD.forEach((n,i)=>{const j=BK.length+i*3;let nm=n;if(o.m)nm=n[0]=='L'?'R'+n[1]:n[0]=='R'?'L'+n[1]:n;const B='Bip01_'+BN[nm];if(p[j+2])R.rot(B,'z',p[j+2]*m);if(p[j+1])R.rot(B,'y',p[j+1]*m);if(p[j])R.rot(B,'x',p[j])});
-  setB(...b);R.mix(DT,T)};
+  mains(R,/kong|dash|dive|speed|lazy|atr|roue|rondade|pompe|palm|turn|quadru|ventre|absorb/.test(k)?.12:/swing|climb|grue|zip|corde|bras|sousbar|muscle|muraille|photo|barre/.test(k)?1.15:.55);setB(...b);R.mix(DT,T)};
  J.run=(ph,o={})=>{const k=o.k||'run';begin(k,o.T||.14,[o.lean||0,0,o.tilt||0,0,0,0]);R.clip(run,ph/(PI*2));if(c.f)R.rot('Bip01_L_UpperArm','x',-.1);
   if(k=='beam'){R.rot('Bip01_L_UpperArm','z',.95);R.rot('Bip01_R_UpperArm','z',-.95)}
   if(k=='wall'){const s=o.side;R.rot(`Bip01_${s>0?'R':'L'}_UpperArm`,'z',s>0?-.9:.9);R.rot(`Bip01_${s>0?'L':'R'}_UpperArm`,'z',s>0?.55:-.55)}

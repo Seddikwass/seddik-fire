@@ -13,12 +13,21 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- Courbure du monde (tous les matériaux) ---------- */
 const bend={value:new THREE.Vector2(0,-.0009)};
+const SUNU={sMap:{value:null},sPar:{value:new THREE.Vector4(0,0,20,0)},sOf:{value:new THREE.Vector3(0,1e6,-1e6)},sSz:{value:new THREE.Vector2(1024,4096)}},UB=s=>{s.uniforms.uBend=bend;Object.assign(s.uniforms,SUNU)};
 {const C=THREE.ShaderChunk, pv=C.project_vertex, end='gl_Position = projectionMatrix * mvPosition;';
  for(const k of ['depth','distanceRGBA'])THREE.ShaderLib[k].vertexShader=THREE.ShaderLib[k].vertexShader.replace('#include <project_vertex>',pv);
  const b='mvPosition.xy += uBend * mvPosition.z * mvPosition.z;\n';
- C.project_vertex=pv.replace(end,b+end);
- C.clipping_planes_pars_vertex='uniform vec2 uBend;\n'+C.clipping_planes_pars_vertex;
- THREE.Material.prototype.onBeforeCompile=function(s){s.uniforms.uBend=bend};}
+ C.project_vertex=pv.replace(end,b+end).replace('mvPosition = modelViewMatrix * mvPosition;','vSW=(modelMatrix*mvPosition).xyz;\nmvPosition = modelViewMatrix * mvPosition;');
+ C.clipping_planes_pars_vertex='uniform vec2 uBend;varying vec3 vSW;\n'+C.clipping_planes_pars_vertex;
+ /* Ombres du soleil sur toute la ville : la rue se répète tous les 108 m, une seule carte suffit jusqu'à l'horizon */
+ C.lights_pars_begin=`varying vec3 vSW;uniform sampler2D sMap;uniform vec4 sPar;uniform vec3 sOf;uniform vec2 sSz;
+ float sH(vec2 t){vec2 c=texture2D(sMap,t).rg;return (c.r*255.+c.g)*(24./256.)-1.;}
+ float sShade(){if(sPar.w<=0.)return 1.;float A=vSW.z-sOf.x;if(A>sOf.y||A<sOf.z)return 1.;vec2 t=vec2((vSW.x-vSW.y*sPar.x)/(2.*sPar.z)+.5,(A-vSW.y*sPar.y)/108.);if(t.x<.002||t.x>.998)return 1.;
+  vec2 q=t*sSz-.5,f=fract(q);q=(floor(q)+.5)/sSz;vec2 e=1./sSz;float y=vSW.y+.16;
+  float s=mix(mix(step(y,sH(q)),step(y,sH(q+vec2(e.x,0.))),f.x),mix(step(y,sH(q+vec2(0.,e.y))),step(y,sH(q+e)),f.x),f.y);return 1.-s*sPar.w;}
+`+C.lights_pars_begin;
+ C.lights_fragment_begin=C.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sShade();');
+ THREE.Material.prototype.onBeforeCompile=function(s){UB(s)};}
 
 /* ---------- Textures dessinées ---------- */
 function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
@@ -48,10 +57,10 @@ const POM=`#ifdef USE_POM
 /* Ombres de nuages qui glissent sur la ville */
 const windT={value:0},cloudK={value:0};
 // casse la répétition des textures en relisant la photo à grande échelle
-function macro(m,k=.13,lo=.74,hi=1.2){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.hm={value:m.userData.hm||null};s.uniforms.wT=windT;s.uniforms.cK=cloudK;s.uniforms.pomD={value:m.userData.pd||.03};s.fragmentShader='uniform float wT,cK;\n#ifdef USE_POM\nuniform sampler2D hm;uniform float pomD;\n#endif\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+POM).replace('#include <map_fragment>',`#include <map_fragment>
+function macro(m,k=.13,lo=.74,hi=1.2){m.onBeforeCompile=s=>{UB(s);s.uniforms.hm={value:m.userData.hm||null};s.uniforms.wT=windT;s.uniforms.cK=cloudK;s.uniforms.pomD={value:m.userData.pd||.03};s.fragmentShader='uniform float wT,cK;\n#ifdef USE_POM\nuniform sampler2D hm;uniform float pomD;\n#endif\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+POM).replace('#include <map_fragment>',`#include <map_fragment>
  {float g1=texture2D(map,vMapUv*${k}+.37).g,g2=texture2D(map,vMapUv.yx*${(k*.37).toFixed(4)}).g;diffuseColor.rgb*=mix(${lo},${hi},smoothstep(.35,.95,g1*.5+g2*.5));{vec2 cq=vMapUv*.16;float cs=sin(cq.x+wT*.11+1.7*sin(cq.y*.6-wT*.05))*sin(cq.y*.83-wT*.13+1.3*sin(cq.x*.7+wT*.04));diffuseColor.rgb*=1.+cK*(.35-smoothstep(-.15,.75,cs));}\n#ifdef USE_POM\ndiffuseColor.rgb*=pomH;\n#endif\n}`)};m.customProgramCacheKey=()=>'mac'+k+lo+hi;return m}
 /* Vent : feuillages, palmes et tissus bougent */
-function wind(m,a,y0=0){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.wT=windT;s.vertexShader='uniform float wT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+function wind(m,a,y0=0){m.onBeforeCompile=s=>{UB(s);s.uniforms.wT=windT;s.vertexShader='uniform float wT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {float w=${a.toFixed(3)}*smoothstep(${y0.toFixed(2)},${(y0+2.5).toFixed(2)},position.y);transformed.x+=w*(sin(wT*1.6+position.z*.55+position.x*.3)+.45*sin(wT*4.3+position.z*2.1+position.y*1.7));transformed.y+=w*.4*sin(wT*2.2+position.x*1.3+position.z*.8);}`)};m.customProgramCacheKey=()=>'wind'+a+y0;return m}
 /* Ombre lissée en 4 lectures au lieu de 17 (téléphone) */
 {const k='shadowmap_pars_fragment',s=THREE.ShaderChunk[k],i=s.indexOf('float dx0 = '),j=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )');if(i>0&&j>i)THREE.ShaderChunk[k]=s.slice(0,i)+`vec2 uv0=shadowCoord.xy*shadowMapSize-.5,f0=fract(uv0);uv0=(floor(uv0)+.5)*texelSize;
@@ -77,14 +86,14 @@ const MAT={
  ao:new THREE.MeshBasicMaterial({color:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,map:tx(cv(128,128,(g,w,h)=>{const d=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const f=v=>{const q=Math.min(v,127-v)/34;return q>=1?1:q*q*(3-2*q)};d.data[(y*w+x)*4+3]=235*f(x)*f(y)}g.putImageData(d,0,0)}),false,false)})
 };
 const MODEL={};// vitrines en volume : la pièce derrière la vitre bouge avec la caméra
-MAT.sea.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.wT=windT;
+MAT.sea.onBeforeCompile=s=>{UB(s);s.uniforms.wT=windT;
  s.vertexShader='varying vec3 sP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsP=(modelMatrix*vec4(position,1.)).xyz;');
  s.fragmentShader='varying vec3 sP;uniform float wT;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  {float q=abs(sP.x)-6.;float sh=smoothstep(26.,0.,q);diffuseColor.rgb=mix(diffuseColor.rgb*.62,diffuseColor.rgb*vec3(1.1,1.5,1.25)+vec3(.0,.10,.09),sh);
  float w=sin(sP.x*.55+sin(sP.x*.21+wT*.4)*1.7+wT*.9)*.5+.5;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.98,1.),smoothstep(.93,1.,w)*smoothstep(34.,4.,q)*.55);}`).replace('#include <fog_fragment>',`#ifdef USE_FOG
  float fF=smoothstep(fogNear,fogFar,vFogDepth);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fF*fF*.72);
  #endif`)};
-MAT.pane.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+MAT.pane.onBeforeCompile=s=>{UB(s);s.fragmentShader=s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
  vec2 pnUv;float pnK=1.;{${TBN}vec2 cs=vec2(4.,3.),ce=floor(vMapUv*cs),f=fract(vMapUv*cs);float shop=step(ce.y,1.5);vec2 o=slope*mix(.16,.85,shop)*cs;f=.5+(f-.5)*mix(.96,.86,shop)+clamp(o,-1.2,1.2);vec2 w=max(abs(f-.5)-.485,0.);float q=max(w.x,w.y);pnK=1.-.82*smoothstep(0.,.3,q);if(w.x>0.)f.x=.5+sign(f.x-.5)*(.485-fract(w.x*.6)*.25);f.y=clamp(f.y,.02,.98);pnUv=(ce+clamp(f,.02,.98))/cs;}
  #define vMapUv pnUv
  #define vEmissiveMapUv pnUv

@@ -156,12 +156,12 @@ function seaSide(b,s,col='#1479c4'){b.plane('sea',col,130,SEG,s*(WALL+66),-3.2,0
 function boat(b,x,z,c){b.push(x,-3.1,z,rnd(6));b.sph('paint',c,1,0,.3,0,{sx:.8,sz:2.3,sy:.55}).box('paint','#fff',1.3,.12,3.4,0,.62,0).box('paint','#fff',.8,.8,.9,0,.7,-.5).box('paint',c,.9,.1,1,0,1.5,-.5).cyl('soft','#8a6a42',.04,.05,2.6,0,.7,.7,6).pop()}
 
 const Z=[
-{id:'sidi',pic:'a',rot:.12,lum:1.12,ei:.7,name:'Sidi Bou Saïd',sky:['#1763c9','#6fb9f2','#d8eefb'],sun:'#ffe9c4',si:5,dir:[.6,.8,.35],hemi:['#bcdcff','#e8d2ae',1.05],fog:'#cfe6f7',hill:.55,sea:1,
+{id:'sidi',pic:'a',rot:.12,lum:1.12,ei:.7,name:'Sidi Bou Saïd',sky:['#1763c9','#6fb9f2','#d8eefb'],sun:'#ffe9c4',si:5.5,dir:[.74,.74,.34],hemi:['#bcdcff','#e8d2ae',1.05],fog:'#cfe6f7',hill:.55,sea:1,
  tr:{g:'pave',gc:'#c9c2b4',lc:'#ddd6c8',sw:'pave',sc:'#efe8da'},
  v:[b=>{row(b,-1,[9,9,9,9],fSidi,2,'sidi');row(b,1,[9,9,9,9],fSidi);for(const s of[-1,1])lamp(b,s*4.5,s*8);wires(b,4.4)},
     b=>{row(b,-1,[8,10,9,9],fSidi);seaSide(b,1);for(let i=0;i<4;i++)boat(b,rnd(14,45),rnd(-16,16),pick(['#e3172d','#0d5fc9','#1c8a62','#fff']));for(let i=0;i<4;i++)pot(b,4.7,-14+i*9);lamp(b,4.6,0)},
     b=>{row(b,-1,[9,9,9,9],fSidi);row(b,1,[10,8,9,9],fSidi,1,'sidi');for(const s of[-1,1])for(let i=0;i<2;i++)tree(b,G1,s*4.75,-9+i*17,2.3,1,{n:40})}],open:[0,1,0]},
-{id:'tunis',pic:'a',rot:.3,tint:'#f2f5ff',lum:1.2,ei:.75,name:'Avenue Bourguiba',sky:['#2f74bf','#9cc6e6','#ffe3b0'],sun:'#ffd9a0',si:4.6,dir:[-.75,.62,.3],hemi:['#d5e6f7','#d8c2a0',1.25],fog:'#f3dfbf',hill:.25,
+{id:'tunis',pic:'a',rot:.3,tint:'#f2f5ff',lum:1.2,ei:.75,name:'Avenue Bourguiba',sky:['#2f74bf','#9cc6e6','#ffe3b0'],sun:'#ffd9a0',si:6.4,dir:[-.50,.90,.34],hemi:['#d5e6f7','#d8c2a0',1.25],fog:'#f3dfbf',hill:.25,
  tr:{g:'asphalt',gc:'#8f9297',lc:'#a9abae',sw:'pave',sc:'#ddd2c2'},
  v:[0,1,2].map(k=>b=>{if(k==2){SIDE(b,-1,-9,b=>theatre(b,17));SIDE(b,-1,4.5,b=>fTunis(b,9));SIDE(b,-1,13.5,b=>fTunis(b,9))}else row(b,-1,k==1?[9,9,9,9]:[8,10,8,10],fTunis,k==1?2:-1,'tunis');row(b,1,k==2?[9,9,9,9]:[10,8,10,8],fTunis,k==0?1:-1,'tunis');for(const s of[-1,1])for(let i=0;i<4;i++){const z=-13.5+i*9;b.cyl('plaster','#7d705f',.13,.21,2.9,s*4.75,.2,z,10);b.leaves(FICUS,mob?62:86,1.1,s*4.75,3.8,z,{sy:.8,s:.55});b.shade(1.2,1.2,s*4.75,.215,z);if(i%2)lamp(b,s*4.7,z+4.5)}
   wires(b,3.75);if(k==1)horloge(b)})},
@@ -171,7 +171,7 @@ const Z=[
    for(let i=0;i<3;i++){const z=-12+i*12;if(k==i){b.push(0,0,z);b.add(archGeo(13,10.4,8.8,8.6,2.6),'stone','#ead5ac',0,0,-1.3);b.box('zel','#fff',12,.4,.06,0,9.95,1.33);b.sign('Souk',4,1,0,9.3,1.36);b.pop()}
     for(let j=0;j<(mob?13:21);j++){const N=mob?12:20,x=-4.9+j*9.8/N,Y=q=>8.42-.55*Math.sin(q/N*PI),y=Y(j);if(j<N){const e=Y(j+1)-y,l=9.8/N;b.box('paint','#1a1a1a',Math.hypot(l,e)+.01,.016,.016,x+l/2,y+e/2+.09,z,{rz:Math.atan2(e,l)})}b.sph('glow',['#ffb347','#ffd27a','#ff9a4a'][j%3],.062,x,y,z,{i:3.2}).cyl('soft','#15120f',.03,.03,.07,x,y+.05,z,5)}}
    for(const s of[-1,1])b.model('lant',{lant2:['lant','#fff']},s*4.55,.2,s*7,{ry:s>0?PI:0,sx:3.6,sy:3.6,sz:3.6});if(k==0)minaret(b,-14,4);})},
-{id:'jem',pic:'b',rot:.62,tint:'#ffd9c4',lum:1.05,ei:.75,name:'El Jem',sky:['#5a78c4','#f3a9a0','#ffe0b0'],sun:'#ffc48a',si:4.6,dir:[.8,.5,.3],hemi:['#f0d8e6','#d9a468',1.2],fog:'#ffd9b0',hill:.12,
+{id:'jem',pic:'b',rot:.62,tint:'#ffd9c4',lum:1.05,ei:.75,name:'El Jem',sky:['#5a78c4','#f3a9a0','#ffe0b0'],sun:'#ffc48a',si:4.6,dir:[.62,.66,.34],hemi:['#f0d8e6','#d9a468',1.2],fog:'#ffd9b0',hill:.12,
  tr:{g:'sand',gc:'#dcbf98',lc:'#c9a981',sleep:'#7d6854',sw:'stone',sc:'#e3bd88',kerb:'#efcf9c'},
  v:[b=>{b.push(-WALL-.6,0,0,PI/2);colosse(b,15);b.pop();row(b,1,[12,12,12],fJem);for(const z of[-17,17]){b.plane('sand','#e0b27a',14,8,-14,.1,z,2);tree(b,OLIVE,-11,z*.92,1.7,1.7,{n:60,sy:.8})}},
     b=>{row(b,-1,[12,12,12],fJem);row(b,1,[12,12,12],fJem)},
@@ -193,9 +193,9 @@ function minaret(b,x,z){b.box('stone','#e6cc98',4.4,17,4.4,x,0,z).box('stone','#
 function flags(b){for(let i=0;i<3;i++)for(const s of[-1,1]){b.push(s*6.42,0,-14+i*13+s*2,-s*PI/2);b.decal(10,1.5,1,0,4.6+rnd(.6),.06);b.pop()}}
 /* Mêmes villes, autre heure et autre météo */
 const vz=(g,o)=>Z.push({...Z[g],...o,geo:g});
-vz(0,{id:'marsa',name:'La Marsa',sky:['#38508f','#ef9a6a','#ffd9a0'],sun:'#ffad66',si:4.6,dir:[-.8,.36,.3],hemi:['#ffd2b0','#a8785a',1.1],fog:'#f6c79c',pic:'d',rot:.6,tint:'#ffd2ae',lum:1.12,ei:.75});
+vz(0,{id:'marsa',name:'La Marsa',sky:['#38508f','#ef9a6a','#ffd9a0'],sun:'#ffad66',si:4.6,dir:[-.42,.60,.44],hemi:['#ffd2b0','#a8785a',1.1],fog:'#f6c79c',pic:'d',rot:.6,tint:'#ffd2ae',lum:1.12,ei:.75});
 vz(1,{id:'pluie',name:'Tunis sous la pluie',sg:'Tunis',sky:['#566578','#8d9cad','#c6d0d9'],sun:'#c9d6e6',si:2.3,dir:[-.4,.9,.3],hemi:['#aebccb','#5a5f66',1.6],fog:'#b4c0cb',hill:.1,pic:'b',rot:.3,tint:'#aebccd',lum:.92,ei:1.15,wet:1});
-vz(2,{id:'kairouan',name:'Kairouan',night:0,sky:['#5b8fd0','#f3cfa0','#fff0d2'],sun:'#ffd49a',si:5,dir:[.75,.55,.35],hemi:['#dbe8f7','#c9a070',1.2],fog:'#f2dfc2',hill:.12,pic:'a',rot:.18,tint:'#fff0dd',lum:1.1,ei:.75});
+vz(2,{id:'kairouan',name:'Kairouan',night:0,sky:['#5b8fd0','#f3cfa0','#fff0d2'],sun:'#ffd49a',si:5,dir:[.52,.86,.36],hemi:['#dbe8f7','#c9a070',1.2],fog:'#f2dfc2',hill:.12,pic:'a',rot:.18,tint:'#fff0dd',lum:1.1,ei:.75});
 vz(5,{id:'douz',name:'Douz',night:1,sky:['#050a22','#15224f','#3d3a6e'],sun:'#b9c9ff',si:4.2,dir:[.4,.85,.4],hemi:['#6f7fc4','#8a6a4a',1.2],fog:'#262b52',dune:1,hill:.2});
 /* Porte (bab) entre deux régions */
 function gateB(zi){const b=new B,n=Z[zi].sg||Z[zi].name;zi=Z[zi].geo??zi;const c=['#fdfdfa','#f3e6cb','#e9d3aa','#e6b273','#e3b57a','#e8b878'][zi],m=['plaster','stone','stone','stone','plaster','brick'][zi];

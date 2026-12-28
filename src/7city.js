@@ -136,6 +136,7 @@ async function buildLevel(C,zi,pr){inst.cull=1;
  LV.coins=new THREE.InstancedMesh(coinT(),MAT.coin,mob?90:150);LV.coins.frustumCulled=false;LV.coins.castShadow=false;g.add(LV.coins);LV.cs=C.coins.map(c=>({x:c.l*LW,y:c.y,z:c.z,g:0}));LV.nC=LV.cs.length;inst.cull=0}
 const _m4=new THREE.Matrix4(),_qq=new THREE.Quaternion(),_v1=new V3(1,1,1),_v2=new V3(),_yA=new V3(0,1,0);
 function stepLevel(d,t){for(const L of[LV.parts,LV.sides])for(const p of L)p.g.visible=p.z1>d-(L==LV.sides?16:14)&&p.z0<d+VD&&!p.off;
+ if(mob)for(const L of[LV.parts,LV.sides])for(const p of L)if(p.g.visible){const f=p.z0>d+64;if(p.lo!==f){p.lo=f;for(const m of p.g.children)if(m.userData.far)m.visible=!f}}
  for(const m of LV.mv)if(m.h.visible)m.h.position.x=m.o.ls.reduce((a,b)=>a+b,0)/m.o.ls.length*LW+P.mvx(m.o)+(m.o.mv*0);
  for(const i of LV.items){i.h.rotation.y=t*2.4;i.h.position.y=i.y+Math.sin(t*3)*.12}
  let n=0;_qq.setFromAxisAngle(_yA,t*3.2);const M=LV.coins,mx=M.instanceMatrix.count;for(const c of LV.cs){if(c.z<d-3)continue;if(c.z>d+75||n>=mx)break;M.setMatrixAt(n++,_m4.compose(_v2.set(c.x,c.y,-c.z),_qq,_cs))}M.count=n;M.instanceMatrix.needsUpdate=true}

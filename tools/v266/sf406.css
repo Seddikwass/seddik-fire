@@ -1,0 +1,10 @@
+/* ===== v4.06 — Fluidité ===== */
+body.sfE1 #sfAtmo,body.sfE2 #sfVig{display:none!important}
+#hud .counts,#hud #feed.feed{background:none!important;box-shadow:none!important;border:0!important}
+#hud .cmp{background:linear-gradient(90deg,transparent,rgba(9,18,32,.62) 18%,rgba(9,18,32,.62) 82%,transparent)!important;border-radius:0!important}
+body.mob #hud #feed>:nth-child(n+3){display:none}
+.sfNx{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 0;padding:7px 12px;border-radius:12px;border:1px solid rgba(246,236,214,.35);background:linear-gradient(100deg,#7d1420,#a81c2a 46%,#12304f 100%);color:#fff;text-align:start;font:600 13px/1.25 system-ui,sans-serif;cursor:pointer;overflow:hidden}
+.sfNx img{height:66px;width:auto;margin:-2px 0 -7px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}.sfNx>div{flex:1;min-width:0}
+.sfNx small{display:block;font-size:11.5px;color:#ffe2ae}.sfNx b{display:block;font-size:15px;font-weight:800}.sfNx i{display:block;height:6px;margin:4px 0 3px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}.sfNx i u{display:block;height:100%;border-radius:4px;background:#e9b34c}.sfNx em{font-style:normal;font-size:12px;color:#f6ecd6}
+.sfNx.end{max-width:430px;margin:10px auto;cursor:default}
+.sfScn .vg{bottom:auto!important;height:100vh}.sfScn::after{content:'';position:absolute;left:0;right:0;bottom:0;top:calc(var(--b,120vh) - 150px);background:linear-gradient(180deg,rgba(16,30,48,0),#10202f 146px)}

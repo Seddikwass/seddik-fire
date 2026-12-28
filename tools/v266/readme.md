@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v4.06 — Fluidité et netteté
+
+- **Fluidité** : terrain, matières et grain réunis dans des tuiles opaques préparées par petits morceaux, en avance dans le sens de la marche ; lumière des soldats gardée en cache ; véhicules arrêtés dessinés une seule fois ; planches d'images découpées à la demande ; voiles plein écran supprimés.
+- **Réglage automatique** : il baisse d'abord les effets, puis la finesse, et ne passe à 30 images par seconde qu'en dernier. Le choix est revu à chaque partie.
+- **Netteté** : définition plus élevée (1,75× en Moyenne, 2× en Haute), voile de couleur allégé, brume et orages plus rares et plus légers.
+- **Menus** : décor affiché jusqu'en bas de page, carte « Prochaine tenue » dans l'accueil et en fin de partie.
+- **Tour des souks** : tous les marchés visités dans la même partie = +80 XP et gilet niveau 2.
+
 ## v4.05 — Souks vivants, maisons de chaque région, tenues tunisiennes
 
 - **Souks** : jusqu'à trois places de marché par carte gratuite (épices, poterie, tapis, poisson, cuivre, fruits, olives et harissa, café aux nattes, chariot de bambalouni), avec marchands et clients, fumée, darbouka, lampes le soir. Ils s'abritent quand ça tire. Un petit cadeau (+15 PV, +15 XP) par souk et par partie.

@@ -77,7 +77,7 @@ function usure(m,k,ec){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.gr
 function wind(m,a,y0=0){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.wT=windT;s.vertexShader='uniform float wT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {float w=${a.toFixed(3)}*smoothstep(${y0.toFixed(2)},${(y0+2.5).toFixed(2)},position.y);transformed.x+=w*(sin(wT*1.6+position.z*.55+position.x*.3)+.45*sin(wT*4.3+position.z*2.1+position.y*1.7));transformed.y+=w*.4*sin(wT*2.2+position.x*1.3+position.z*.8);}`)};m.customProgramCacheKey=()=>'wind'+a+y0;return m}
 const MAT={
- plaster:macro(SM({roughness:.93}),.21,.86,1.1), stone:macro(SM({roughness:.88}),.17,.72,1.25), brick:macro(SM({roughness:.9}),.13,.8,1.2), pave:macro(SM({roughness:.7}),.19,.7,1.25),
+ gyr:new THREE.MeshBasicMaterial({color:'#ff2a2a'}), plaster:macro(SM({roughness:.93}),.21,.86,1.1), stone:macro(SM({roughness:.88}),.17,.72,1.25), brick:macro(SM({roughness:.9}),.13,.8,1.2), pave:macro(SM({roughness:.7}),.19,.7,1.25),
  tom:macro(SM({roughness:.74}),.17,.8,1.16), dalle:macro(SM({roughness:.86}),.15,.82,1.14),
  asphalt:macro(SM({roughness:.82}),.23,.75,1.2), sand:macro(SM({roughness:.97}),.21,.85,1.12), bark:SM({roughness:.95}), wood:usure(SM({roughness:.62}),.8,0),
  zel:usure(SM({map:tx(TX.zel),roughness:.2}),.55,.25), soft:usure(SM({roughness:.78}),.75,.16), paint:usure(SM({roughness:.46,metalness:.1}),.75,.26),
@@ -182,7 +182,7 @@ class B{
  geos(){const o={};for(const k in this.p){const g=mergeGeometries(this.p[k]);o[k]=/^(man_|veh|orn|grass|decal|leaf|frond|pane|ao|clear)/.test(k)?g:mergeVertices(g,1e-3)}return o}
  tpl(){const g=this.geos();return Object.entries(g).map(([k,v])=>[v,k])}
 }
-function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.k=k;m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear|wing|lant)/.test(k);if(!ge.cu){ge.cu=1;ge.computeBoundingSphere();ge.boundingSphere.radius+=k=='leaf'||k=='frond'||k=='cloth'?6:4.5}m.frustumCulled=true;g.add(m)}return g}
+function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='gyr'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh'&&k!=='shaft';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.k=k;m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear|wing|lant)/.test(k);if(!ge.cu){ge.cu=1;ge.computeBoundingSphere();ge.boundingSphere.radius+=k=='leaf'||k=='frond'||k=='cloth'?6:4.5}m.frustumCulled=true;g.add(m)}return g}
 
 /* Panneau percé d'une arche */
 function archGeo(w,h,aw,ah,d,horse=0){return geo(`a${[w,h,aw,ah,d,horse]}`,()=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h);s.lineTo(w/2,h);s.lineTo(w/2,0);

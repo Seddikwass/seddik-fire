@@ -10,7 +10,7 @@ const MAIL=[
 Object.assign(TXT,{legm:['Mode Légende','وضع الأسطورة','Legend mode'],legd:['Plus vite, une seule vie. Rejoue un stage déjà réussi et gagne sa flamme.','أسرع، وروح وحدة. عاود مرحلة ربحتها وخوذ شعلتها.','Faster, one life. Replay a cleared stage and earn its flame.'],legw:['Flamme de légende ! +{0}','شعلة الأسطورة ! +{0}','Legend flame! +{0}'],
  vest:['Maillots de Seddik','مريولات صدّيق','Seddik’s jerseys'],need:['{0} étoiles','{0} نجمة','{0} stars'],newm:['Nouveau maillot : {0}','مريول جديد : {0}','New jersey: {0}'],nxm:['Encore {0} étoiles pour le maillot {1}','مازالت {0} نجوم للمريول {1}','{0} more stars for the {1} jersey'],
  serie:['Série de {0} victoires : +{1} % de dinars','{0} انتصارات متتالية : +{1}% دنانير','{0} wins in a row: +{1}% coins'],cont:['Repartir d’ici','كمّل من هوني','Continue from here'],near:['Il te restait {0} m. Tu y es presque !','بقاولك {0} متر. قريب توصل !','Only {0} m left. You’re nearly there!'],newt:['Temps record','وقت قياسي','Best time'],ahead:['{0} s d’avance','{0} ث سابق','{0} s ahead'],behind:['{0} s de retard','{0} ث متأخّر','{0} s behind']});
-TXT.o3=['80 % des dinars','80% من الدنانير','80% of the coins'];
+TXT.o3=['gardes K.-O.','80% من الدنانير','80% of the coins'];
 const flames=()=>Object.keys(S.fl||{}).length;
 /* recolore la tenue : le rouge devient la couleur A, le plastron la couleur B */
 const TEN={};function tenue(src,k){if(TEN[k])return TEN[k];const M=MAIL[k],im=src.image,w=im.width,h=im.height,A=new THREE.Color(M.a),B2=new THREE.Color(M.b),c=cv(w,h,g=>{g.drawImage(im,0,0,w,h);const D=g.getImageData(0,0,w,h),d=D.data,hx=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),a=hx(M.a),b=hx(M.b);

@@ -2,11 +2,11 @@
 const LW=2.3,RW=4.1,GR=26,JV=9.6; // largeur de voie, demi-toit, gravité, impulsion
 const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 /* premier stage où chaque mouvement apparaît */
-const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:19,corde:22};
+const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:3,corde:22};
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
 const stageV=n=>9.8+Math.min(n,8)*.11+Math.min(n,100)*.078+Math.max(0,n-100)*.026,stageL=n=>310+Math.min(n,100)*7+Math.max(0,n-100)*3.2;
-function makeCourse(n,lg,sd=0){
+function makeCourse(n,lg,sd=0,ft=0){
  const R=rngOf(n*7+13+sd),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-70)/110));
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
  let z=-14,y=0,lane=0,last='',lc='',seenT={};
@@ -22,12 +22,15 @@ function makeCourse(n,lg,sd=0){
   const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};if(inn)f.inn=z1-v*.72;C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=inn?z1-v*1.75:z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
   while(q<end){const L0=[],n0=lane;
    const T=[];T.push(['mur',3]);if(have('slide'))T.push(['tuyau',3]);if(n>2)T.push(['clim',2],['verriere',1.6]);if(have('dodge'))T.push(['citerne',3],['deux',1.5+df*4]);if(have('fen'))T.push(['fen',2.6]);if(n>9)T.push(['linge',2]);if(n>22)T.push(['mix',1+df*5.5]);if(have('mob'))T.push(['chariot',1+df*3.4]);
-   if(have('garde'))T.push(['garde',1.6+df*2]);if(inn)for(let i=T.length;i--;)if(!/mur|tuyau|clim|citerne|deux|garde/.test(T[i][0]))T.splice(i,1);
+   if(have('garde'))T.push(['garde',(1.9+df*2.2)*(ft?2.4:1)]);if(n>7&&!inn)T.push(['duo',(1+df*1.6)*(ft?3:1)]);if(n>11&&!inn)T.push(['bande',(1.1+df*1.8)*(ft?3:1)]);if(inn)for(let i=T.length;i--;)if(!/mur|tuyau|clim|citerne|deux|garde/.test(T[i][0]))T.splice(i,1);
    let s=0;for(const t of T)if(t[0]!=last)s+=t[1];let u=R()*s,k='mur';for(const t of T){if(t[0]==last)continue;u-=t[1];if(u<=0){k=t[0];break}}
    if(n==1)k=rows%2||C.roofs.length<3?'mur':'clim';if(LEARN.slide==n&&C.roofs.length<3&&rows%2==0)k='tuyau';if(LEARN.fen==n&&rows%2==0&&C.roofs.length<4)k='fen';if(LEARN.dodge==n&&C.roofs.length<4&&rows%2==0)k=P(['citerne','deux']);if(LEARN.mob==n&&rows%2==0&&C.roofs.length<5)k='chariot';
    last=k;const O=(ty,ls,o)=>{const e={ty,ls,z:q,l:.5,h:1,y0:0,y,...o};C.obs.push(e);return e};
-   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<5)k='garde';if(!inn&&dx>0&&R()<.10+.34*dx&&q+v*1.1<end)k=P(['glisvol','zigzag','volglis']);if(k!=last)last=k;
-   if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9,mv:n>42&&R()<.35+.4*df?P([-1,1])*1.6:0});tip('garde',q);const t=lane?0:P([-1,1]);lane=t;way(q,t,'',o)}
+   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<6)k='garde';if(!inn&&dx>0&&R()<.10+.34*dx&&q+v*1.1<end)k=P(['glisvol','zigzag','volglis']);if(k!=last)last=k;
+   if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9,mv:0});tip('garde',q);P([-1,1]);way(q,lane,'k',o)}
+   /* deux gardes à la suite, ou une bande qui barre les trois voies */
+   else if(k=='duo'){for(let i=0;i<2;i++){if(i){if(q+v*1.02>end)break;q+=v*(1.02-.16*dx)}const o=O('garde',[lane],{l:.7,h:1.9});way(q,lane,'k',o)}}
+   else if(k=='bande'){for(const l of[-1,0,1]){const o=O('garde',[l],{l:.7,h:1.9});if(l==lane)way(q,lane,'k',o)}}
    else if(k=='mur'){const o=O('mur',[-1,0,1],{l:.45,h:.95});tip('vault',q);way(q,lane,'v',o)}
    else if(k=='fen'){const o=O('fen',[-1,0,1],{l:.35,h:.95});tip('fen',q);way(q,lane,'v',o)}
    else if(k=='tuyau'){const o=O('tuyau',[-1,0,1],{l:.5,h:2.1,y0:1.05,v:P([0,1])});tip('slide',q);way(q,lane,'s',o)}
@@ -74,23 +77,26 @@ function makeCourse(n,lg,sd=0){
 
 /* ---------- Coureur : la même physique pour le joueur, le rival et le testeur automatique ---------- */
 class Runner{
- constructor(C,o={}){this.C=C;this.o=o;this.ev=o.ev||(()=>{});this.k=o.k||1;Object.assign(this,{d:0,x:0,y:0,vy:0,lane:0,pl:0,st:'run',t:0,sl:0,ro:0,cn:0,lnd:0,buf:0,rb:0,coy:0,pk:0,slow:0,inv:0,flow:0,fire:0,ph:0,an:'jump',vk:0,sp:C.v*.55,safe:0,lt:9,dead:0,T:0,ri:0,wi:0})}
+ constructor(C,o={}){this.C=C;this.o=o;this.ev=o.ev||(()=>{});this.k=o.k||1;this.ko=new Set;this.fr=null;Object.assign(this,{d:0,x:0,y:0,vy:0,lane:0,pl:0,st:'run',t:0,sl:0,ro:0,cn:0,lnd:0,buf:0,rb:0,coy:0,pk:0,slow:0,inv:0,flow:0,fire:0,ph:0,an:'jump',vk:0,sp:C.v*.55,safe:0,lt:9,dead:0,T:0,ri:0,wi:0})}
  roofAt(d,x,y){let b=null;for(const f of this.C.roofs){if(f.z0>d+.02||f.z1<d)continue;if(f.k=='beam'?Math.abs(x-f.l*LW)>1.0:Math.abs(x)>RW)continue;const h=fy(f,d);if(h<=y+.36&&(!b||h>fy(b,d)))b=f}return b}
  face(d,y,x){for(const f of this.C.roofs)if(f.k!='tramp'&&f.k!='beam'&&f.k!='pente'&&f.z0>d-.6&&f.z0<=d+.42&&f.y>y+.36)return f;return null}
  obAt(l,a,b){for(const o of this.C.obs){if(o.z>b)break;if(o.z+o.l<a||o.gone)continue;if(o.ls.includes(l)&&Math.abs(o.y-this.base())<1.2)return o}return null}
  base(){return this.fl?fy(this.fl,this.d):this.y}
  mvx(o){return o.mv?Math.sin((o.z-this.d)*.16)*o.mv*LW*.5*Math.min(1,Math.max(0,(o.z-this.d-this.sp*.55)/12)):0}
- input(a){const s=this.st;if(s=='dead'||s=='done')return;
+ input(a){const s=this.st;if(s=='dead'||s=='done')return;if((a=='u'||a=='d')&&this.frappe(a))return;
   if(a=='l'||a=='r'){if(s=='zip'||s=='swing'||s=='climb'||s=='corde')return;const t=a=='l'?-1:1;if(s=='wall'){if(t==-this.w.s){this.kick(1)}return}const n=Math.max(-1,Math.min(1,this.lane+t));if(n!=this.lane){this.pl=this.lane;this.lane=n;this.lt=0;this.ev('lane')}return}
   if(a=='u'){if(s=='run'){this.sl=0;this.leap()}else if(s=='wall')this.kick(0);else this.buf=.17;return}
   if(a=='d'){if(s=='run'){if(this.sl<=0)this.ev('slide');this.sl=.62;const o=this.obAt(Math.round(this.x/LW),this.d,this.d+this.sp*.5);this.sn=this.fl?.k=='beam'?'quadru':o&&o.ty=='tuyau'&&this.cn%4!=3?'sousbar':['slide','genoux','ventre'][this.cn%3]}else if(s=='air'){this.rb=.75;this.ev('ready')}else this.db=.2}}
+ /* coup porté à un garde devant soi : vers le haut pied ou genou, vers le bas balayage, en l'air pied plongeant */
+ frappe(a){const s=this.st,air=s=='air';if(s!='run'&&!air)return 0;const v=this.sp,b=this.base();let g=null;for(const o of this.C.obs){const e=o.z-this.d;if(e>v*.62)break;if(e<-.4||o.gone||this.ko.has(o))continue;if(air?this.y-o.y<-.6||this.y-o.y>2.6:Math.abs(o.y-b)>1.2)continue;const on=o.ls.some(l=>Math.abs(this.lane*LW-l*LW)<1.2);if(!on)continue;if(o.ty=='garde'){g=o;break}return 0}
+  if(!g)return 0;const e=g.z-this.d,c=++this.kc||(this.kc=1);this.ko.add(g);this.perf=e<v*.3;this.fr={k:air?'volant':a=='d'?'balaye':['piedsaute','direct','genou','chasse','crochet','coude'][c%6],t:0,T:air?.5:a=='d'?.55:c%6==1||c%6>3?.42:.56};this.fr.t=Math.min(.3*this.fr.T,.42*this.fr.T-Math.max(0,e-1.5)/v);if(a=='d'&&!air)this.sl=.5;this.ev('ko',this.perf,g);return 1}
  leap(){const v=this.sp,o=this.obAt(Math.round(this.x/LW),this.d,this.d+v*.42);this.ro=0;
   if(o&&o.h<=1.1&&!o.y0){const e=o.z-this.d;this.st='vault';this.t=0;this.o_=o;this.T=(Math.max(e,.25)+o.l+.75)/v;this.T=Math.max(this.T,.34);this.uc=Math.max(.3,Math.min(.7,(Math.max(e,0)+o.l*.5+.1)/(v*this.T)));this.y0=this.y;{const c=++this.cn,K=o.ty=='fen'?['dive']:o.ls.length>2?['kong','dash','speed','rev','dkong','lazy','thief','kash','mouton','turn']:['speed','kong','lazy','dkong','thief','dash','palm','kash','turn','mouton','rev'];this.vn=K[(c*3+(this.C.n||0))%K.length];this.vm=c%2}this.perf=e<v*.24;this.ev('vault',this.perf);return}
   const f=this.fl,g=f?f.z1-this.d:9;this.perf=g<v*.17;this.st='air';this.vy=JV;this.t=0;this.pk=this.y;this.jy=this.y;this.fromEdge=g<v*.6&&f&&f.out;const out=this.fromEdge;{const c=++this.cn,F=['flip','side','web','twist','cork','gainer','papillon','layout','raiz','btwist','aerial','full'],hot=this.fire>0||this.perf;this.vm=c%2;this.an=out=='roll'?(c%2?'ange':hot?'double':'split'):out=='drop'?(hot?F[c%12]:c%2?'etoile':'tuck'):out=='tramp'?'tuck':/gap|corde/.test(out)&&hot?F[c%12]:/swing|zip|wall/.test(out)?'jump':['split','jump','grab','tuck','etoile','detente'][c%6]}this.ev('jump',out?this.perf:false,out)}
  kick(s){this.st='air';this.vy=s?6.6:7;this.t=0;this.cn++;this.vm=this.w.s>0?0:1;this.an=s?'wflip':['tictac','side','split'][this.cn%3];this.pk=this.y;this.jy=this.y;const nw=this.C.walls.find(w=>w!==this.lw&&w.z0>this.d-1&&w.z0<this.d+this.sp*.6);this.lane=nw?nw.s:0;this.pl=0;this.ev('kick',s)}
  stumble(w){if(this.inv>0)return;this.slow=.75;this.flow=Math.max(0,this.flow-.45);this.fire=0;this.inv=.55;this.ev('stumble',w)}
  die(w){if(this.st=='dead')return;if(this.inv>0&&w=='choc')return;this.st='dead';this.t=0;this.why=w;this.ev('die',w)}
- step(dt){const C=this.C;this.lt+=dt;this.buf-=dt;this.db=(this.db||0)-dt;this.rb-=dt;this.inv-=dt;this.slow-=dt;this.t+=dt;if(this.fire>0){this.fire-=dt}
+ step(dt){const C=this.C;this.lt+=dt;this.buf-=dt;this.db=(this.db||0)-dt;this.rb-=dt;this.inv-=dt;this.slow-=dt;this.t+=dt;if(this.fire>0){this.fire-=dt}if(this.fr&&(this.fr.t+=dt)>this.fr.T)this.fr=null;
   if(this.st=='dead'){if(this.why=='vide'){this.vy-=GR*dt;this.y+=this.vy*dt;this.d+=this.sp*.35*dt}return}
   if(this.st=='done'){this.sp=Math.max(0,this.sp-dt*this.C.v*.8);this.d+=this.sp*dt;this.ph+=dt*(4+this.sp*.7);this.x+=(0-this.x)*Math.min(1,dt*3);if(this.y>0)this.settle(dt);return}
   const vt=C.v*this.k*(1+.08*Math.min(1,this.d/C.L))*(this.fire>0?1.13:1+.05*this.flow)*(this.slow>0?.72:1)*(this.sl>0?1.04:1);this.sp+=(vt-this.sp)*Math.min(1,dt*(this.slow>0?9:3));const v=this.sp;
@@ -124,9 +130,10 @@ class Runner{
   if(H>3.35){if(this.rb>0){this.ro=.5;this.ev('roll',1)}else{this.ev('hard');this.stumble('dur')}}else if(this.rb>0&&this.rb<.75){this.ro=.45;this.ev('roll',0)}else{this.ln=f.k=='ilot'||f.k=='beam'?'precis':this.cn%4==1?'grue':'absorb';this.lnd=.17;this.ev('land',H)}
   this.rb=0;if(this.buf>0){this.buf=0;this.leap()}}
  hit(){const h=this.sl>0||this.ro>0?.9:1.68;if(this.st=='vault'||this.st=='climb'||this.st=='zip'||this.st=='swing'||this.st=='corde')return;
-  for(const o of this.C.obs){if(o.z>this.d+3)break;if(o.z+o.l<this.d-.1||o.gone||o.ok)continue;if(this.d+.28<o.z)continue;const rel=this.y-o.y;if(rel<-1.5||rel>4)continue;
+  for(const o of this.C.obs){if(o.z>this.d+3)break;if(o.z+o.l<this.d-.1||o.gone||o.ok||this.ko.has(o))continue;if(this.d+.28<o.z)continue;const rel=this.y-o.y;if(rel<-1.5||rel>4)continue;
    const mx=this.mvx(o);let on=0;for(const l of o.ls)if(Math.abs(this.x-l*LW-mx)<(o.ls.length>2?2:1.0))on=1;if(!on)continue;
    if(o.y0?rel+h<=o.y0||rel>o.h:rel>=o.h-.14)continue;
+   if(o.ty=='garde'){this.ko.add(o);if(this.inv<=0){this.ev('coup',o);this.stumble('garde')}return}
    if(this.inv>0&&o.h>1.2&&!o.y0){o.ok=1;continue}
    if(o.h>1.2&&!o.y0){if(this.lt<.2&&this.pl!=this.lane&&!o.ls.includes(this.pl)){this.lane=this.pl;this.stumble('cote');return}this.die('choc')}else{o.ok=1;this.stumble(o.ty)}return}}
  respawn(){const f=this.safe||this.C.roofs[0];let d=f.i?f.z0+.6:0;const w=this.C.way.find(w=>w.z>=d);Object.assign(this,{st:'run',d,y:f.y,vy:0,lane:w&&!'JWRSZC'.includes(w.a||'-')?w.l:0,sl:0,ro:0,rb:0,buf:0,slow:0,inv:2,t:0,sp:this.C.v*.75,lb:null,lz:null,lw:null,flow:0,fire:0,fl:f,pk:f.y,coy:.1});this.x=this.lane*LW;this.pl=this.lane;
@@ -139,5 +146,6 @@ class Bot{
   if(r.st=='air'&&r.vy<-6&&r.pk-r.y>1&&r.rb<=0)r.input('d');
   if(!w)return;const e=w.z-r.d;
   const go=e<v&&w.a!='W2';if(go&&r.lane!=w.l&&(r.st=='run'||r.st=='air'&&r.t>.12||r.st=='vault')&&Math.abs(r.x-r.lane*LW)<.3){const p=W[this.i-1];r.input(w.l<r.lane?'l':'r');return}
+  if(w.a=='k'){if(e<v*.3&&(r.st=='run'||r.st=='air')&&!r.ko.has(w.o)&&Math.abs(r.x-w.l*LW)<.6)r.input(this.i%3==1&&r.st=='run'?'d':'u');return}
   if(r.st=='run'){if(w.a=='v'&&e<v*.2)r.input('u');if(w.a=='s'&&e<v*.24&&r.sl<=.1)r.input('d');if(w.a=='j'&&e<v*.16)r.input('u');if('JRSWZ'.includes(w.a)&&w.a&&e<v*.09)r.input('u');if(w.a=='C'&&(w.o.g>0?e-w.o.g<v*.08:e<v*.22))r.input('u')}}
 }

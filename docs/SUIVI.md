@@ -1,4 +1,4 @@
-# Suivi du cahier des charges (V22)
+# Suivi du cahier des charges (V23)
 
 Fait = intégré et testé. Partiel = une partie manque. À faire = absent du jeu.
 
@@ -12,12 +12,16 @@ Fait = intégré et testé. Partiel = une partie manque. À faire = absent du je
 | 8.1 Android | Partiel | Glisser, joystick ou boutons ; côté, taille, sensibilité. Placement libre des boutons à faire |
 | 8.2 PC | Fait | Touches configurables, manette, caméra au clic droit |
 | 8.3 Caméra et aide | Partiel | Aide au saut faite ; caméra en espace étroit à revoir |
-| 9 Campagne de 50 missions | Fait | 5 chapitres de 10 missions, 13 types d'objectifs, 3 étoiles, scènes, à côté des 200 stages (`src/0campagne.js`, `src/9campagne.js`) |
-| 10 Modes | Partiel | Libre, contre-la-montre, poursuite, survie, défis extrêmes, stage du jour. Exploration à faire |
-| 11 Progression | Partiel | Forme, personnages, maillots, dinars. Chaussures et accessoires à faire |
+| 9 Campagne de 50 missions | Fait | 5 chapitres de 10 missions, 14 types d'objectifs, 3 étoiles, scènes, à côté des 200 stages (`src/0campagne.js`, `src/9campagne.js`) |
+| 10 Modes | Partiel | Baston, libre, contre-la-montre, poursuite, survie, défis extrêmes, stage du jour. Exploration à faire |
+| 11 Progression | Partiel | Forme, personnages, maillots, Respect. Chaussures et accessoires à faire |
 | 12 Combos et succès | Fait | Multiplicateur, meilleur combo, 21 succès |
 | 13 Interface | Fait | Courir, Histoire, 200 stages, Modes, Garage, Profil, Réglages |
 | 14 Audio | Partiel | Musique et effets réglés séparément. Voix à faire |
 | 15 Performance | Partiel | Profils Faible, Moyen, Élevé, Auto. Mesure sur vrai téléphone à faire |
-| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
+| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
 | 19 Tests | Partiel | 26 contrôles d'interface, 11 contrôles de la saison 2, 50 missions jouées dans le vrai jeu, 200 stages finis par un pilote automatique en normal et en Légende. Vrai téléphone et vidéo de démonstration à faire |
+
+## V23 : combats et tension
+
+Plus aucune pièce sur le parcours : on gagne du Respect par les gestes, les K.-O. et les missions. Neuf coups en pleine course, lutte quand les Ombres t'attrapent, rebondissements en mission (piège, bombe, explosion), mode Baston, tours, fumée, barrages (`src/9combat.js`). Les parcours ont changé : anciens fantômes effacés.

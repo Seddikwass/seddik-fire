@@ -5,9 +5,9 @@ const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.
 const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:19,corde:22};
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
-const stageV=n=>9.7+Math.min(n,6)*.09+n*.072,stageL=n=>310+n*7;
+const stageV=n=>9.8+Math.min(n,8)*.11+Math.min(n,100)*.078+Math.max(0,n-100)*.026,stageL=n=>310+Math.min(n,100)*7+Math.max(0,n-100)*3.2;
 function makeCourse(n,lg){
- const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/99*.9+(n>3?.1:0)+(lg?.12:0));
+ const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-70)/110));
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
  let z=-14,y=0,lane=0,last='',lc='',seenT={};
  const tip=(k,z)=>{if(LEARN[k]===n&&(seenT[k]=(seenT[k]||0)+1)<=2||n===1&&(k=='jump'||k=='vault')&&(seenT[k]=(seenT[k]||0)+1)<=2)C.tips.push({k,z})};
@@ -26,7 +26,7 @@ function makeCourse(n,lg){
    let s=0;for(const t of T)if(t[0]!=last)s+=t[1];let u=R()*s,k='mur';for(const t of T){if(t[0]==last)continue;u-=t[1];if(u<=0){k=t[0];break}}
    if(n==1)k=rows%2||C.roofs.length<3?'mur':'clim';if(LEARN.slide==n&&C.roofs.length<3&&rows%2==0)k='tuyau';if(LEARN.fen==n&&rows%2==0&&C.roofs.length<4)k='fen';if(LEARN.dodge==n&&C.roofs.length<4&&rows%2==0)k=P(['citerne','deux']);if(LEARN.mob==n&&rows%2==0&&C.roofs.length<5)k='chariot';
    last=k;const O=(ty,ls,o)=>{const e={ty,ls,z:q,l:.5,h:1,y0:0,y,...o};C.obs.push(e);return e};
-   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<5)k='garde';
+   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<5)k='garde';if(!inn&&dx>0&&R()<.10+.34*dx&&q+v*1.1<end)k=P(['glisvol','zigzag','volglis']);if(k!=last)last=k;
    if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9,mv:n>42&&R()<.35+.4*df?P([-1,1])*1.6:0});tip('garde',q);const t=lane?0:P([-1,1]);lane=t;way(q,t,'',o)}
    else if(k=='mur'){const o=O('mur',[-1,0,1],{l:.45,h:.95});tip('vault',q);way(q,lane,'v',o)}
    else if(k=='fen'){const o=O('fen',[-1,0,1],{l:.35,h:.95});tip('fen',q);way(q,lane,'v',o)}
@@ -35,6 +35,10 @@ function makeCourse(n,lg){
    else if(k=='clim'){const ls=R()<.5?[lane]:[lane,lane==1?0:lane+1],o=O('clim',ls,{l:.8,h:1});way(q,lane,'v',o)}
    else if(k=='citerne'){const l=lane,o=O('citerne',[l],{l:1.3,h:2.2,v:P([0,1,2])});tip('dodge',q);const t=l?0:P([-1,1]);lane=t;way(q,t,'',o)}
    else if(k=='deux'){const fr=lane?P([0,-lane]):P([-1,1]),o=O('citerne',[-1,0,1].filter(a=>a!=fr),{l:1.3,h:2.2,v:P([0,1,2])});tip('dodge',q);lane=fr;way(q,fr,'',o)}
+   /* enchaînements des grands stages : deux gestes liés */
+   else if(k=='glisvol'){const a=O('tuyau',[-1,0,1],{l:.5,h:2.1,y0:1.05,v:P([0,1])});way(q,lane,'s',a);q+=v*(.86-.1*dx);const o=O('mur',[-1,0,1],{l:.45,h:.95});way(q,lane,'v',o)}
+   else if(k=='volglis'){const a=O('mur',[-1,0,1],{l:.45,h:.95});way(q,lane,'v',a);q+=v*(.92-.1*dx);const o=O('linge',[-1,0,1],{l:.2,h:2.3,y0:1.0});way(q,lane,'s',o)}
+   else if(k=='zigzag'){for(let i=0;i<2;i++){if(i)q+=v*(.80-.1*dx);const fr=lane?0:P([-1,1]);O('citerne',[-1,0,1].filter(a=>a!=fr),{l:1.3,h:2.2,v:P([0,1,2])});lane=fr;way(q,fr,'',C.obs[C.obs.length-1])}}
    else if(k=='linge'){const o=O('linge',[-1,0,1],{l:.2,h:2.3,y0:1.0});way(q,lane,'s',o)}
    else if(k=='mix'){const a=[-1,0,1].sort(()=>R()-.5);if(Math.abs(a[2]-lane)>1&&df<.5){const t=a[2];a[2]=a[0];a[0]=t}O('citerne',[a[0]],{l:1.3,h:2.2,v:P([0,1,2])});const w=R()<.5;const o=w?O('clim',[a[1]],{l:.8,h:1}):O('tuyau',[a[1]],{l:.5,h:2.1,y0:1.05,v:2});O('citerne',[a[2]],{l:1.3,h:2.2,v:P([0,1,2])});lane=a[1];way(q,lane,w?'v':'s',o)}
    else if(k=='chariot'){const s=P([-1,1]),o=O('chariot',[s,0],{l:1.1,h:1.9,mv:s});tip('mob',q);lane=-s;way(q,-s,'',o)}

@@ -123,11 +123,12 @@ function makeSigns(){
 const _c=new THREE.Color(), _m=new THREE.Matrix4(), _q=new THREE.Quaternion(), _e=new THREE.Euler(), _s=new V3(), _p=new V3();
 const GC={};const geo=(k,f)=>GC[k]||(GC[k]=f());
 const _sa=new THREE.Vector3,_sb=new THREE.Vector3,_sc=new THREE.Vector3;
+let CMAP=null;/* couleurs propres à une ville */
 class B{
  constructor(){this.p={};this.m=new THREE.Matrix4();this.st=[]}
  push(x,y,z,ry=0,s=1){this.st.push(this.m.clone());this.m.multiply(_m.compose(_p.set(x,y,z),_q.setFromEuler(_e.set(0,ry,0)),_s.set(s,s,s)));return this}
  pop(){this.m=this.st.pop();return this}
- add(g,mat,col,x=0,y=0,z=0,o={}){
+ add(g,mat,col,x=0,y=0,z=0,o={}){if(CMAP&&typeof col=='string')col=CMAP[col]||col;
   g=g.index?g.toNonIndexed():g.clone();
   g.applyMatrix4(_m.compose(_p.set(x,y,z),_q.setFromEuler(_e.set(o.rx||0,o.ry||0,o.rz||0,o.or||'XYZ')),_s.set(o.sx||1,o.sy||1,o.sz||1)));
   const n=g.attributes.position.count,P=g.attributes.position.array,N=g.attributes.normal.array,U=g.attributes.uv.array,sc=SCALE[mat];

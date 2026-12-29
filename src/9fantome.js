@@ -1,10 +1,11 @@
 /* ---------- Fantôme de ta meilleure course + ralenti cinéma de la plus belle figure ---------- */
 Object.assign(TXT,{fan:['Ton fantôme est là : dépasse-le !','خيالك معاك : فوتو !','Your ghost is here: beat it!'],ral:['Ta plus belle figure','أحسن حركة ليك','Your best move'],pas:['Touche pour passer','انقر باش تعدّي','Tap to skip'],rgn:['Encore {0} étoiles pour le grade {1}','مازالت {0} نجوم لرتبة {1}','{0} more stars to reach {1}'],rgu:['Nouveau grade : {0}, +{1} dinars','رتبة جديدة : {0}، +{1} دينار','New rank: {0}, +{1} coins']});
 let GH={};try{GH=JSON.parse(localStorage.getItem('b13g')||'{}')}catch(e){}
+if(S.cv!=20){S.cv=20;GH={};try{localStorage.removeItem('b13g')}catch(e){}}
 const FAN={J:null,L:null,i:0,rec:[],id:null};
 const r2=v=>Math.round(v*100)/100;
 function fanSnap(q){const o={};for(const k in q){const v=q[k];if(v==null||v===false||v===0||k=='why'||k=='ot'||k=='uc')continue;o[k]=typeof v=='number'?r2(v):v===true?1:v}return o}
-async function fanInit(){FAN.rec=[];FAN.i=0;FAN.k=0;FAN.on=0;const id=S.sel,g=G.stg&&!G.stg.lg&&!G.stg.rid?GH[G.stg.n]:null;FAN.L=g?.r||null;if(lv>5&&!window.REP)FAN.L=null;if(!FAN.L)return;
+async function fanInit(){FAN.rec=[];FAN.i=0;FAN.k=0;FAN.on=0;const id=S.sel,g=G.stg&&!G.stg.lg&&!G.stg.rid?GH[G.stg.n]:null;FAN.L=g?.r||null;if(lv>6&&!window.REP)FAN.L=null;if(!FAN.L)return;
  if(FAN.id!=id||!FAN.J){const r=await loadRig(CH.find(c=>c.id==id));if(FAN.J){scene.remove(FAN.J.root);FAN.J.m.skeleton.dispose();FAN.J=null}
   const m=FAN.m=FAN.m||new THREE.MeshBasicMaterial({color:'#1fb0ff',transparent:true,opacity:.4,fog:false});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vR;').replace('#include <project_vertex>','#include <project_vertex>\nvec3 nn=normalize(normalMatrix*objectNormal);vR=pow(1.-abs(dot(nn,normalize(-mvPosition.xyz))),1.6);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vR;').replace('#include <opaque_fragment>','diffuseColor.a*=.55+1.4*vR;outgoingLight*=.8+vR*.9;\n#include <opaque_fragment>')};
   FAN.J=makeTraceur(CH.find(c=>c.id==id),{...r,g:r.lo||r.g,mats:r.mats.map(()=>m)});FAN.id=id;FAN.J.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=false;o.renderOrder=6}});scene.add(FAN.J.root)}

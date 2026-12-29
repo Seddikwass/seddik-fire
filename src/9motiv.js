@@ -25,6 +25,6 @@ function repart(){S.co-=contP();save();G.cont=1;G.shown=0;G.hp=1;closeOv();$('hu
 function ecart(k){G.spl[k-1]=G.rt;const o=S.sp?.[G.stg.n];if(!o||G.stg.lg||G.tip)return;const e=G.rt-o[k-1];if(!isFinite(e)||Math.abs(e)<.05)return;pop(tr(e<0?'ahead':'behind',Math.abs(e).toFixed(1).replace('.',LG==2?'.':',')),'')}
 
 /* stage du jour : le même pour toute la journée, en Légende, grosse prime une fois */
-const dayN=()=>{const m=Math.min(100,S.unl-1);return m<1?0:1+[...today()].reduce((a,c)=>a*33+c.charCodeAt(0)>>>0,5)%m},dayP=()=>300+dayN()*6;
+const dayN=()=>{const m=Math.min(NMAX,S.unl-1);return m<1?0:1+[...today()].reduce((a,c)=>a*33+c.charCodeAt(0)>>>0,5)%m},dayP=()=>300+dayN()*6;
 Object.assign(TXT,{sdj:['Stage du jour','مرحلة اليوم','Stage of the day'],sdjd:['Stage {0} en Légende : {1} dinars à gagner','المرحلة {0} في وضع الأسطورة : {1} دينار','Stage {0} in Legend mode: win {1} coins'],sdjw:['Stage du jour gagné ! +{0}','ربحت مرحلة اليوم ! +{0}','Stage of the day won! +{0}']});
 const sdjUI=()=>dayN()?`<div class="li sj"><div><b>${tr('sdj')}</b><small>${tr('sdjd',dayN(),dayP())}</small></div>${S.sdj==today()?`<em>${tr('done')}</em>`:bt('sdj',tr('play'),'s')}</div>`:'';

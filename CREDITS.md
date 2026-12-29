@@ -24,3 +24,5 @@ Consignes enregistrées avec Piper (synthèse vocale libre, licence MIT), au mom
 - Français : voix « siwis » (fr_FR-siwis-medium), jeu de données SIWIS, licence CC BY 4.0.
 - Anglais : voix « northern_english_male » (en_GB-northern_english_male-medium), licence CC BY-SA 4.0.
 - Arabe et tunisien : voix « kareem » (ar_JO-kareem-medium) ; la fiche du modèle ne précise pas de licence (renvoi au dépôt github.com/AliMokhammad/arabicttstrain) — à vérifier avant une publication commerciale.
+
+- Polices Russo One (Jovanny Lemonad), Chakra Petch (Cadson Demak) et Cairo (Mohamed Gaber) — licence SIL Open Font License 1.1, fichiers dans `img/f`.

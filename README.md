@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V384 — image claire et interface moderne
+- Course : demi-teintes éclaircies, blancs plus francs, bords de l'écran moins sombres (`uLum`).
+- Commandes et tableau de bord en verre transparent, fiche de circuit et feux de départ réduits.
+- Portraits des 16 pilotes, des 10 rivaux et de la capitaine tirés des modèles 3D (`img/d`).
+- Garage, accueil et choix du pilote : le vrai pilote (tête sculptée, gants, bottes) remplace l'ancien ; caméra rapprochée au choix du pilote ; menus en plus haute définition.
+- Polices embarquées (`img/f`, licence OFL) : plus de téléchargement chez Google, même rendu hors ligne.
+
 ## V383 — le podium
 - Têtes des pilotes entièrement refaites sur le podium : visage lissé, oreilles, cou, coiffure, barbe et lunettes propres à chacun des 16 pilotes ; col et gants de course.
 - Trois visages différents, accordés aux prénoms (hommes, femmes).

@@ -17,9 +17,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Chakra+Petch:wght@400;600;700&family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="img/f/ro.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Russo One';font-weight:400;font-display:swap;src:url(img/f/roe.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Russo One';font-weight:400;font-display:swap;src:url(img/f/ro.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}@font-face{font-family:'Chakra Petch';font-weight:400;font-display:swap;src:url(img/f/cpe400.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Chakra Petch';font-weight:400;font-display:swap;src:url(img/f/cp400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}@font-face{font-family:'Chakra Petch';font-weight:600;font-display:swap;src:url(img/f/cpe600.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Chakra Petch';font-weight:600;font-display:swap;src:url(img/f/cp600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}@font-face{font-family:'Chakra Petch';font-weight:700;font-display:swap;src:url(img/f/cpe700.woff2) format('woff2');unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Chakra Petch';font-weight:700;font-display:swap;src:url(img/f/cp700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122}@font-face{font-family:'Cairo';font-weight:400;font-display:swap;src:url(img/f/ca400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}@font-face{font-family:'Cairo';font-weight:700;font-display:swap;src:url(img/f/ca700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}@font-face{font-family:'Cairo';font-weight:800;font-display:swap;src:url(img/f/ca800.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}</style>
 <style>
 /* palette : nuit de Tunis (fond), plâtre chaulé (texte), ambre (action), bleu Sidi Bou (sélection/infos) */
 :root{--acc:#ff7a18;--acc2:#ffb020;--cy:#19d3ff;--blue:#2f7de1;--bg:#0b0e17;--pan:rgba(11,14,23,.8);--line:rgba(233,225,211,.1);--txt:#ece6da;--mut:#8d93a3;--red:#ff3b3b;--ok:#39e07a;
@@ -1861,7 +1861,7 @@ html[dir=rtl] #fanc{left:auto!important;right:366px}
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V383</span>
+    <span id="build-tag" aria-label="Version">V384</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2234,10 +2234,10 @@ vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0
 vec3 outc(vec3 c, float ex){ return sqrt(aces(c*ex)); }
 uniform vec3 uGLf; uniform vec3 uGGn; uniform float uGCo;
 vec3 photo(vec3 c){ if (uGCo < 0.0) return c;
-  c = clamp(uGGn*(c + uGLf*(1.0-c)), 0.0, 1.0); c = mix(c, c*c*(3.0-2.0*c), uGCo);
+  c = clamp(uGGn*(c + uGLf*(1.0-c)), 0.0, 1.0); c = mix(c, c*c*(3.0-2.0*c), uGCo); c = mix(c, c*(2.0 - c), min(0.2, uGCo*0.95));
   float mx = max(c.r,max(c.g,c.b)), mn = min(c.r,min(c.g,c.b)), l = dot(c, vec3(0.299,0.587,0.114));
-  c = mix(c, vec3(l), smoothstep(0.38, 0.9, mx - mn)*0.14); c *= mix(vec3(0.965,0.99,1.045), vec3(1.035,1.0,0.955), smoothstep(0.12, 0.78, l));
-  return min(c, vec3(0.84) + (c - vec3(0.84))*0.45); }
+  c = mix(c, vec3(l), smoothstep(0.45, 0.95, mx - mn)*0.1); c *= mix(vec3(0.965,0.99,1.045), vec3(1.035,1.0,0.955), smoothstep(0.12, 0.78, l));
+  return min(c, vec3(0.88) + (c - vec3(0.88))*0.6); }
 `;
 
 const SH_MAIN_F = `
@@ -2766,7 +2766,7 @@ void main(){
 const SH_COMP_F = `precision mediump float; varying vec2 vUv; uniform sampler2D uAOt; uniform float uAOk; uniform sampler2D uScene; uniform sampler2D uBloom;
 uniform float uSharp; uniform float uBloomAmt; uniform float uBlur; uniform float uVig; uniform float uSat; uniform vec3 uTint; uniform float uFlash; uniform float uRain; uniform float uTime; uniform vec2 uRes;
 uniform float uSpeed; uniform float uHaze; uniform float uHit; uniform float uNos;
-uniform float uAA; uniform vec3 uLift; uniform vec3 uGain; uniform float uCon; uniform vec3 uSun; uniform vec3 uSunTint; uniform float uRays;
+uniform float uAA; uniform vec3 uLift; uniform vec3 uGain; uniform float uCon; uniform float uLum; uniform vec3 uSun; uniform vec3 uSunTint; uniform float uRays;
 float hh(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 // anti-crénelage FXAA (9 lectures) : lisse les bords des voitures, rails et poteaux sans MSAA
 vec3 gAv;
@@ -2833,13 +2833,13 @@ void main(){ vec2 uv=vUv;
  float g = dot(c,vec3(0.299,0.587,0.114)); c = mix(vec3(g),c,uSat); c*=uTint;
  // étalonnage par ambiance : ombres teintées (lift), hautes lumières (gain), courbe en S (contraste)
  c = clamp(uGain*(c + uLift*(1.0-c)), 0.0, 1.0);
- c = mix(c, c*c*(3.0-2.0*c), uCon);
+ c = mix(c, c*c*(3.0-2.0*c), uCon); c = mix(c, c*(2.0 - c), uLum);   // V384 — demi-teintes éclaircies
  // V295 — rendu photographique : couleurs criardes adoucies, ombres légèrement froides et lumières chaudes,
  // hautes lumières sans blanc brûlé (murs chaulés, ciel), micro-contraste local
  { float mx = max(c.r,max(c.g,c.b)), mn = min(c.r,min(c.g,c.b)), sat = mx - mn, l = dot(c, vec3(0.299,0.587,0.114));
-   c = mix(c, vec3(l), smoothstep(0.38, 0.9, sat)*0.14);
+   c = mix(c, vec3(l), smoothstep(0.45, 0.95, sat)*0.1);
    c *= mix(vec3(0.965,0.99,1.045), vec3(1.035,1.0,0.955), smoothstep(0.12, 0.78, l));
-   c = min(c, vec3(0.84) + (c - vec3(0.84))*0.45); }
+   c = min(c, vec3(0.88) + (c - vec3(0.88))*0.6); }
  float vg = smoothstep(1.05,0.3,length((uv-0.5)*vec2(1.25,1.0))); c *= mix(1.0,vg,uVig);
  c += (hh(uv*uRes+uTime)-0.5)*0.0065;
  c = mix(c, vec3(1.0,0.97,0.9), uFlash);
@@ -3246,8 +3246,8 @@ const R = {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.fbo.t); gl.uniform1i(C.u.uScene, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.fb1.t); gl.uniform1i(C.u.uBloom, 1);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, useAO ? this.fbA.t : null); gl.uniform1i(C.u.uAOt, 2); gl.uniform1f(C.u.uAOk, useAO ? 1 : 0);
-    gl.uniform1f(C.u.uBloomAmt, useBloom ? (fx.bloom || 0.9) * this.bloomScale : 0); gl.uniform1f(C.u.uBlur, fx.blur || 0); gl.uniform1f(C.u.uVig, fx.vig === undefined ? 0.3 : fx.vig);
-    gl.uniform1f(C.u.uSat, fx.sat || 1.1); gl.uniform3fv(C.u.uTint, fx.tint || C_ONE); gl.uniform1f(C.u.uFlash, fx.flash || 0);
+    gl.uniform1f(C.u.uBloomAmt, useBloom ? (fx.bloom || 0.9) * this.bloomScale : 0); gl.uniform1f(C.u.uBlur, fx.blur || 0); gl.uniform1f(C.u.uVig, (fx.vig === undefined ? 0.3 : fx.vig) * 0.45); gl.uniform1f(C.u.uLum, G.state === 'menu' ? 0.12 : G.env && G.env.night ? 0.1 : 0.2);
+    gl.uniform1f(C.u.uSat, (fx.sat || 1.1) * 1.03); gl.uniform3fv(C.u.uTint, fx.tint || C_ONE); gl.uniform1f(C.u.uFlash, fx.flash || 0);
     gl.uniform1f(C.u.uRain, fx.rain || 0); gl.uniform1f(C.u.uTime, fx.time || 0); gl.uniform2f(C.u.uRes, this.W, this.H);
     gl.uniform1f(C.u.uSpeed, fx.speed || 0); gl.uniform1f(C.u.uHaze, fx.haze || 0); gl.uniform1f(C.u.uHit, fx.hit || 0); gl.uniform1f(C.u.uNos, fx.nos || 0);
     const gr = fx.grade || GRADE0;
@@ -5766,7 +5766,10 @@ function driverMesh(idx, pose) {
 /* ---------- portrait SVG (généré, sans image externe) ---------- */
 function shade(hex, k) { const c = hexToRgb(hex).map(v => Math.round(clamp(v * k, 0, 1) * 255)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
 let DRV_SVG_N = 0;
+const DRV_POR = new Set(DRIVERS.map(d => d.id).concat(['hedia', 'boss0', 'boss1', 'boss2', 'boss3', 'boss4', 'boss5', 'boss6', 'boss7', 'boss8', 'boss9']));
 function driverSVG(d, size = 96) {
+  // V384 — portraits tirés des vrais modèles 3D (img/d) ; le dessin reste en secours
+  { const id = String(d.id).replace(/^(vs|sb|br|b)(\d)$/, 'boss$2'); if (DRV_POR.has(id)) return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="${esc(d.name || '')}" class="dpor"><image href="img/d/${id}.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`; }
   // identifiants uniques par portrait : un même pilote affiché deux fois (dont une fois masqué) ne casse plus ses dégradés
   const sk = d.skin, hc = d.hairC, su = d.suit, id = 'pg' + d.id + '_' + (++DRV_SVG_N);
   const back = { long: `<path d="M29 46 C26 20 74 20 71 46 L73 80 L27 80 Z" fill="${hc}"/>`, pony: `<path d="M64 34 C80 40 80 66 72 74 C74 60 70 46 62 40 Z" fill="${hc}"/>`, bob: `<path d="M30 46 C28 22 72 22 70 46 L71 62 L29 62 Z" fill="${hc}"/>` }[d.hair] || '';
@@ -11129,6 +11132,7 @@ function renderGarage(dt) {
   const rx = -Math.sin(0.5), rz = Math.cos(0.5);
   const cam = GAR.cam;
   cam.eye[0] = ex + rx * off * sz; cam.eye[1] = 2.1 * sz; cam.eye[2] = ez + rz * off * sz; cam.target[0] = rx * off * sz; cam.target[1] = 0.65 * sz; cam.target[2] = rz * off * sz;
+  { const z0 = GAR.dz || 0, z = GAR.dz = z0 + ((UI.screen === 'drivers' && !m.bike && !m.rider ? 1 : 0) - z0) * Math.min(1, dt * 5); if (z > 0.002) { const k = z * z * (3 - 2 * z), rad = Math.max(m.L, m.W) / 2 + 0.75, px = Math.cos(0.08) * rad, pz = Math.sin(0.08) * rad, dx = ex - px, dz = ez - pz, dl = Math.hypot(dx, dz), D = aspect < 0.8 ? 4.6 : 3.0, sx = -dz / dl, sz2 = dx / dl, o = wide ? (rtl ? 0.32 : -0.32) : 0, E = [px + dx / dl * D + sx * o, 1.62, pz + dz / dl * D + sz2 * o], T = [px + sx * o, 1.22, pz + sz2 * o]; for (let i = 0; i < 3; i++) { cam.eye[i] += (E[i] - cam.eye[i]) * k; cam.target[i] += (T[i] - cam.target[i]) * k; } cam.fov += (36 - cam.fov) * k; } }   // V384
   const fx = cam.target[0] - cam.eye[0], fy = cam.target[1] - cam.eye[1], fz = cam.target[2] - cam.eye[2], fl = Math.hypot(fx, fy, fz) || 1;
   cam.fwd[0] = fx / fl; cam.fwd[1] = fy / fl; cam.fwd[2] = fz / fl;
   R.begin(env, cam);
@@ -11150,7 +11154,7 @@ function renderGarage(dt) {
     const inG = UI.screen === 'garage', rad = Math.max(m.L, m.W) / 2 + (inG ? 0.9 : 0.75), an = inG ? 0.5 + Math.PI - 0.5 : 0.5 - 0.42, PM = GAR.PM || (GAR.PM = new Float32Array(16)), px = Math.cos(an) * rad, pz = Math.sin(an) * rad;   // au garage : debout derrière le véhicule ; au menu : devant, à côté   // devant le véhicule, côté caméra, hors du plateau tournant
     M4.basisTo(PM, px, 0, pz, ex - px, 0, ez - pz, 0, 1, 0); R.setDirt(0, 0);
     const rgm = window.SJCrew && SJCrew.rig && SJCrew.rig((DRIVERS[fake.drv] || DRIVERS[0]).suit || '#d81e1e');
-    if (rgm) { const q = GAR.rq || (GAR.rq = {}), nw = q.drv !== fake.drv; q.drv = fake.drv; if (nw) q.hi = t + 0.2; const u = t - (q.hi || 0), an = GAR.happy > t ? 'victory' : u > 0 && u < 3 ? 'wave1' : 'idle'; if (u > 16) q.hi = t; const lk = an === 'idle' ? Math.sin(t * 0.45) * 0.55 * (Math.sin(t * 0.23) > -0.2 ? 1 : 0.2) : 0; q.lk = (q.lk || 0) + (lk - (q.lk || 0)) * 0.05; SJRig.person(SJRig.d().crew.j, q, an, t, q.lk, 0); R.drawSkin(rgm, PM, q.B); }   // V374 — il respire, salue, regarde sa voiture, fête un achat
+    if (rgm) { const q = GAR.rq || (GAR.rq = {}), nw = q.drv !== fake.drv; q.drv = fake.drv; if (nw) q.hi = t + 0.2; const u = t - (q.hi || 0), an = GAR.happy > t ? 'victory' : u > 0 && u < 3 ? 'wave1' : 'idle'; if (u > 16) q.hi = t; const lk = an === 'idle' ? Math.sin(t * 0.45) * 0.55 * (Math.sin(t * 0.23) > -0.2 ? 1 : 0.2) : 0; q.lk = (q.lk || 0) + (lk - (q.lk || 0)) * 0.05; const pl = window.SJPod && SJPod.pilot && SJPod.pilot(DRIVERS[fake.drv] || DRIVERS[0]); if (pl) SJPod.drawPilot(pl, PM, q, t, an, q.lk, cam.eye); else { SJRig.person(SJRig.d().crew.j, q, an, t, q.lk, 0); R.drawSkin(rgm, PM, q.B); } }   // V374 — il respire, salue, regarde sa voiture, fête un achat
     else { const pm = window.SJCrew && SJCrew.pilot && SJCrew.pilot(GAR.happy > t ? (Math.sin(t * 9) > 0 ? 'cheer' : 'clap') : 'stand', (DRIVERS[fake.drv] || DRIVERS[0]).suit || '#d81e1e'); if (pm) { const b = Math.sin(t * 1.6) * 0.012, hop = GAR.happy > t ? Math.abs(Math.sin(t * 7)) * 0.07 : 0; M4.basisTo(PM, px, hop, pz, ex - px + Math.sin(t * 0.5) * 0.5, 0, ez - pz, b, 1, 0); R.draw(pm, PM); }
     else drawPerson(lookOfDriver(fake.drv, false), GAR.happy > t ? 'cheer' : (Math.floor(t / 7) % 3 === 2 ? 'wave1' : 'idle'), t, PM, GAR.pst || (GAR.pst = {})); }
   } catch (e) { } }
@@ -11394,7 +11398,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V383';
+const GAME_VERSION = 'V384';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12591,7 +12595,7 @@ function frame(now) {
       if (IS_TOUCH) { if (FPS.v < 28 && G.drawMul > 0.6) G.drawMul = Math.max(0.6, G.drawMul - 0.08); else if (FPS.v > 52 && G.drawMulMax && G.drawMul < G.drawMulMax) G.drawMul = Math.min(G.drawMulMax, G.drawMul + 0.03); } }   // V239 : distance d'affichage adaptative
   }
   try {
-    R.resize(G.pod && IS_TOUCH ? Math.max(PR, Math.min(window.devicePixelRatio || 1, [2, 2, 2, 1.7, 1.4][PERF.t || 0])) : PR * DYN);   // V383 — podium en haute définition
+    R.resize(G.state === 'menu' && IS_TOUCH ? Math.max(PR, Math.min(window.devicePixelRatio || 1, [1.8, 2, 1.8, 1.4, 1][PERF.t || 0])) : G.pod && IS_TOUCH ? Math.max(PR, Math.min(window.devicePixelRatio || 1, [2, 2, 2, 1.7, 1.4][PERF.t || 0])) : PR * DYN);   // V383 — podium en haute définition
     if (G.state === 'menu') { const w = PRE.busy(), sub = UI.screen !== 'main' && UI.screen !== 'garage' && UI.screen !== 'drivers'; PRE.f = (PRE.f || 0) + 1; PRE.dt = (PRE.dt || 0) + dt; if (!w || (sub ? PRE.f % 40 === 0 : PRE.f % 4 === 0)) { renderGarage(PRE.dt); PRE.dt = 0; } PRE.idle(sub ? 42 : 24); }
     else if (G.state === 'paused') renderWorld(0);
     else if (G.state === 'loading') { }
@@ -16795,12 +16799,12 @@ body.final-lap #h-lap{color:#ffd24a}
     const cut = (tris, ax, c) => { const out = []; for (const t of tris) { const d = t.map(q => q[ax] - c), m = d.filter(q => q > 0).length; if (m === 0 || m === 3) { out.push(t); continue; } const sg = m === 1 ? 1 : -1, i = d.findIndex(q => (q > 0) === (sg > 0)), A0 = t[i], B0 = t[(i + 1) % 3], C0 = t[(i + 2) % 3], mix = (u, w, f) => u.map((q, k) => k === 12 ? (f < 0.5 ? q : w[k]) : q + (w[k] - q) * f), e = mix(A0, B0, d[i] / (d[i] - d[(i + 1) % 3])), g = mix(A0, C0, d[i] / (d[i] - d[(i + 2) % 3])); out.push([A0, e, g], [e, B0, C0], [e, C0, g]); } return out; };
     for (let t = 0; t < I.length; t += 3) { let L = [[vtx(I[t]), vtx(I[t + 1]), vtx(I[t + 2])]]; const y0 = Math.min(L[0][0][1], L[0][1][1], L[0][2][1]), y1 = Math.max(L[0][0][1], L[0][1][1], L[0][2][1]), xm = Math.abs(L[0][0][0] + L[0][1][0] + L[0][2][0]) / 3, arm = y0 < 0.8 && y1 > 0.3 && (xm > 195 && y1 > 0.38 || L[0][0][11] + L[0][1][11] + L[0][2][11] > 600);
       if (y0 > 0.8) FT.push(t); if (o.bust && !arm) { if (y1 < 0.5) continue; if (y0 < 0.5) L = cut(L, 1, 0.5); }
-      for (const c of arm ? [slv] : o.lite ? [0.53, 0.848] : o.vest ? [0.05, 0.522, 0.54, 0.6, 0.635, 0.68, 0.715, 0.836, 0.862] : o.st ? [0.05, 0.522, 0.54, 0.585, 0.63, 0.675, 0.72, 0.765, 0.81, 0.836, 0.862] : o.court ? [0.05, 0.3, 0.522, 0.54, 0.836, 0.862] : o.nohead ? [0.05, 0.522, 0.54, 0.836, 0.862] : [0.05, 0.522, 0.54, 0.836, 0.862]) if (c > y0 && c < y1) L = cut(L, 1, c);
+      for (const c of arm ? [slv] : o.lite ? [0.53, 0.848] : o.vest ? [0.05, 0.522, 0.54, 0.6, 0.635, 0.68, 0.715, 0.836, 0.862] : o.st ? [0.05, 0.522, 0.54, 0.585, 0.63, 0.675, 0.72, 0.765, 0.81, 0.836, 0.862] : o.court ? [0.05, 0.3, 0.522, 0.54, 0.836, 0.862] : o.nohead ? [0.1, 0.522, 0.54, 0.836, 0.862] : [0.05, 0.522, 0.54, 0.836, 0.862]) if (c > y0 && c < y1) L = cut(L, 1, c);
       if (!o.lite && y0 < 0.862 && y1 > 0.8) for (const c of o.nohead ? [-114, 114] : [-72, 72]) L = cut(L, 0, c);
       if (y1 > 0.862 && y0 > 0.8) L = cut(L, 10, 0.898);   // ligne de cheveux oblique : haute sur le front, basse sur la nuque
       for (const T3 of L) { const X = Math.abs(T3[0][0] + T3[1][0] + T3[2][0]) / 3, Y = (T3[0][1] + T3[1][1] + T3[2][1]) / 3, Z = (T3[0][2] + T3[1][2] + T3[2][2]) / 3, lum = (T3[0][9] + T3[1][9] + T3[2][9]) / 3;
         if (o.bust && !arm && Y < 0.5) continue; if (o.nohead && !arm && Y > 0.836 && (X < 114 || Y > 0.862)) continue; if (o.nohead && arm && Y < 0.5) continue; const hh = Y > 0.862 && Y - Z * 0.0007 > 0.898;
-        let g; if (arm) g = Y > slv ? hau : sk; else if (Y > 0.862) g = hh || (hj && (Y < 0.875 || X > 58)) ? hj || hr : sk; else if (Y > (o.lite ? 0.848 : 0.836)) g = X < 72 && !hj ? sk : hj || hau; else if (Y < 0.05) g = cu; else if (Y > (o.lite ? 0.53 : 0.54)) g = o.st && Math.floor((Y - 0.54) / 0.045) % 2 ? [0.8, 0.78, 0.74] : hau; else g = o.court && Y < 0.3 ? sk : bas; if (o.vest && !arm && ((Y > 0.6 && Y < 0.635) || (Y > 0.68 && Y < 0.715))) g = [0.8, 0.82, 0.84];
+        let g; if (arm) g = Y > slv ? hau : sk; else if (Y > 0.862) g = hh || (hj && (Y < 0.875 || X > 58)) ? hj || hr : sk; else if (Y > (o.lite ? 0.848 : 0.836)) g = X < 72 && !hj ? sk : hj || hau; else if (Y < (o.nohead ? 0.1 : 0.05)) g = cu; else if (Y > (o.lite ? 0.53 : 0.54)) g = o.st && Math.floor((Y - 0.54) / 0.045) % 2 ? [0.8, 0.78, 0.74] : hau; else g = o.court && Y < 0.3 ? sk : bas; if (o.vest && !arm && ((Y > 0.6 && Y < 0.635) || (Y > 0.68 && Y < 0.715))) g = [0.8, 0.82, 0.84];
         const f = !o.lite && Y > 0.522 && Y < 0.54 && !arm ? 0.4 : g === sk ? 0.94 + 0.08 * lum : 0.86 + 0.24 * lum;
         const e = hj && g === hj ? 0.014 : 0; for (const q of T3) A.push(q[3] + q[6] * e, q[4] + q[7] * e, q[5] + q[8] * e, q[6], q[7], q[8], g[0] * f, g[1] * f, g[2] * f, 31, o.rw ? o.rw[q[12]] : 0); } }
     const tag = (n0, w) => { if (o.rw) for (let q = n0; q < A.length; q += 11) A[q + 10] = w; }; let nT = A.length;
@@ -18128,7 +18132,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     if (hs !== 'bald') shell(hs === 'cap' ? 3 : hs === 'curly' ? 15 : fem ? 10 : 9, hs === 'curly' ? 5 : 0);
     if (hs === 'long') drape(-180, 12, 26); else if (hs === 'bob') drape(-98, 15, 7); else if (hs === 'bun') ell(mb, [0, 88, -92], [35, 33, 31], (p, u, v) => hc(u, v), 0, 26, 16);
     else if (hs === 'pony') { ell(mb, [0, 60, -108], [15, 15, 14], [0.7, 0.05, 0.08], 0); surf(mb, 18, 16, (u, v) => { const a = u * 6.28318, r = 24 * Math.sin(Math.min(1, v * 2.6 + 0.25) * 1.5708) * (1 - 0.78 * v * v); return [Math.cos(a) * r, 60 - v * 210 + 24 * Math.sin(v * 3.1), -116 - 34 * Math.sin(v * 2.2) + Math.sin(a) * r * 0.8]; }, (p, u, v) => hc(u, v), 0); }
-    if (hs === 'cap') { const cc = hex3(d.capC || '#c01020'); surf(mb, 56, 16, (u, v) => { const a = (u * 2 - 1) * Math.PI, y0 = 52 - 10 * Math.sin(Math.abs(a) / 2), y = y0 + (130 - y0) * Math.sin(v * 1.5708), k = Math.cos(v * 1.5708) ** 0.75; return [Math.sin(a) * 92 * k, y, -4 + Math.cos(a) * 112 * k]; }, (p, u) => cc.map(q => q * (Math.abs((u * 6) % 1 - 0.5) > 0.485 ? 0.6 : 0.95)), 0); surf(mb, 24, 8, (u, v) => { const a = (u - 0.5) * 2.3, r = v * 66 * Math.cos(a * 1.1) ** 0.5; return [Math.sin(a) * (90 + 3 * v), 54 - 7 * v - 16 * Math.sin(a) ** 2, -4 + Math.cos(a) * 110 + (r || 0)]; }, cc.map(q => q * 0.75), 0); }
+    if (hs === 'cap') { const cc = hex3(d.capC || '#c01020'); surf(mb, 56, 16, (u, v) => { const a = (u * 2 - 1) * Math.PI, y0 = 52 - 10 * Math.sin(Math.abs(a) / 2), y = y0 + (130 - y0) * Math.sin(v * 1.5708), k = Math.cos(v * 1.5708) ** 0.75; return [Math.sin(a) * 92 * k, y, -4 + Math.cos(a) * 112 * k]; }, (p, u) => cc.map(q => q * (Math.abs((u * 6) % 1 - 0.5) > 0.485 ? 0.6 : 0.95)), 0); surf(mb, 24, 8, (u, v) => { const a = (u - 0.5) * 2.3, r = v * 66 * Math.cos(a * 1.1) ** 0.5; return [Math.sin(a) * (90 + 3 * v), 54 - 15 * v - 16 * Math.sin(a) ** 2, -4 + Math.cos(a) * 110 + (r || 0)]; }, cc.map(q => q * 0.6), 0); }
     if (d.glasses) { const DK = [0.03, 0.03, 0.035]; for (const e of [-1, 1]) { let q = null; for (let k = 0; k <= 24; k++) { const a = k / 24 * 6.28318, c = Math.cos(a), n = Math.sin(a), b = [(e * 32 + Math.sign(c) * Math.abs(c) ** 0.7 * 24) / 1000, (-3 + Math.sign(n) * Math.abs(n) ** 0.7 * 16) / 1000, (106 - Math.abs(e * 32 + c * 24) * 0.14) / 1000]; if (q) bar(mb, q, b, 0.0017, DK, 0, 0.0017, 5); q = b; } bar(mb, [e * 0.056, 0.003, 0.098], [e * 0.077, 0, -0.004], 0.0018, DK, 0, 0.0018, 5); } bar(mb, [-0.009, 0.002, 0.107], [0.009, 0.002, 0.107], 0.0018, DK, 0, 0.0018, 5); }
     const m = R.upload(mb); m.skd = true; m.face = [0, 0, 0.03, fem ? (d.glasses || hs === 'bob' ? 6 : 3) : d.beard === 'full' ? 4 : d.beard === 'goatee' ? 7 : d.beard ? 2 : 0, 0]; return (C0[key] = m); }
   // col de combinaison et médaille, accrochés au buste
@@ -18164,7 +18168,12 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
     return R.upload(mb); }
   function cup() { const mb = new MB(), G2 = [0.95, 0.68, 0.18]; mb.box(0, -0.2, 0, 0.12, 0.05, 0.12, [0.05, 0.05, 0.06], 0); const pr = [[-0.15, 0.045], [-0.1, 0.02], [-0.04, 0.02], [0, 0.05], [0.06, 0.085], [0.15, 0.1], [0.2, 0.108]]; SJHead.surf(mb, 36, 30, (u, v) => { const f = v * (pr.length - 1.0001), i = Math.floor(f), t = f - i, w = t * t * (3 - 2 * t), a = u * 6.28318, r = pr[i][1] + (pr[i + 1][1] - pr[i][1]) * w; return [Math.cos(a) * r, pr[i][0] + (pr[i + 1][0] - pr[i][0]) * t, Math.sin(a) * r]; }, G2, 4, 1); for (const e of [-1, 1]) { let a = [e * 0.1, 0.16, 0]; for (let k = 1; k <= 7; k++) { const w = k / 7 * Math.PI, b = [e * (0.095 + Math.sin(w) * 0.07), 0.16 - k / 7 * 0.13, 0]; bar(mb, a, b, 0.009, G2, 4, 0.009, 6); a = b; } } return R.upload(mb); }
   const A = {};
+  // V384 — pilote complet (corps, tête sculptée, gants) utilisé au garage et au choix du pilote
+  const PL = {};
+  function pilot(d) { try { if (!d || !window.SJFans || !SJFans.data() || !SJRig.ok()) return null; const k = d.id + d.suit; if (PL[k]) return PL[k]; const u = hex3(d.suit), g = (u[0] + u[1] + u[2]) / 3, tn = u.map(q => (q + (g - q) * 0.12) * 0.72), hk = hex3(d.skin || '#c58c62').map((q, i) => q * [0.86, 0.8, 0.78][i]), fem = ['long', 'bun', 'bob', 'pony'].includes(d.hair), ci = fem ? 0 : 2;
+    const l = { ci, m: SJFans.rigMesh(ci, 3, 0, { hau: tn, bas: tn, cu: [0.05, 0.05, 0.055], sk: hk, hr: hex3(d.hairC || '#1d1410'), long: true, hat: 0, nohead: true, scarf: false, fc: fem ? 3 : 1, fx: 7 + (fem ? 1 : 0) }, 'pod' + d.suit + (d.skin || '') + (fem ? 1 : 0)), fc: SJFans.faceAt(ci), hd: SJHead.make(d) }; if (!l.m) return null; l.nk = R.upload(SJHead.neckMB(d.suit, 0, l.fc, SJFans.rigJ(ci))); l.nk.skd = true; return (PL[k] = l); } catch (e) { return null; } }
   window.SJPod = {
+    pilot, drawPilot(l, Q, q, t, an, lk, eye) { SJRig.person(SJFans.rigJ(l.ci), q, an, t, lk * 0.5, 0); R.drawSkin(l.m, Q, q.B); R.drawSkin(l.nk, Q, q.B); const wx = eye[0] - Q[12], wz = eye[2] - Q[14], ca = Math.atan2(wx * Q[0] + wz * Q[2], wx * Q[8] + wz * Q[10]); SJHead.draw(l.hd, Q, q.B, l.fc, Math.max(-0.9, Math.min(0.9, ca * 0.8)) * (1 - Math.min(1, Math.abs(lk))) + lk, Math.sin(t * 1.3) * 0.03); },
     open(top) { try { const T = G.T; if (!T || !window.SJRig || !SJRig.ok() || !SJRig.d().crew || !window.SJCrew || !SJCrew.rig) return false; const FN = ['Cyrine', 'Meriem', 'Ines', 'Sabrine'].concat(DRIVERS.filter(q => ['long', 'bun', 'bob', 'pony'].includes(q.hair)).map(q => q.name)), isF = d => ['long', 'bun', 'bob', 'pony'].includes(d.hair), used = new Set(); top = top.slice(0, 3).filter(Boolean).map(r => Object.assign({}, r)); for (const r of top) if (r.me && r.drv) used.add(r.drv.id); for (const [i, r] of top.entries()) { if (r.me || !r.drv) continue; const wf = FN.includes(r.name); if (isF(r.drv) !== wf || used.has(r.drv.id)) { const C = DRIVERS.filter(q => isF(q) === wf && !used.has(q.id)); if (C.length) r.drv = C[(r.name.length * 7 + r.name.charCodeAt(0) + i) % C.length]; } used.add(r.drv.id); }   // V383 — trois visages différents, accordés aux prénoms
       const L = top.slice(0, 3).filter(Boolean).map((r, i) => ({ i, suit: (r.drv && r.drv.suit) || '#d81e1e', q: {}, m: null })); for (const l of L) { const r = top[l.i], d = (r && r.drv) || {};
           try { if (window.SJFans && SJFans.data()) { const u = hex3(l.suit), g = (u[0] + u[1] + u[2]) / 3, tn = u.map(q => (q + (g - q) * 0.12) * 0.72), hk = hex3(d.skin || '#c58c62').map((q, k) => q * [0.86, 0.8, 0.78][k]), fem = d.hair === 'long' || d.hair === 'bun', ci = [2, 0, 1][l.i]; l.ci = ci; l.m = SJFans.rigMesh(ci, 3, 0, { hau: tn, bas: tn, cu: [0.05, 0.05, 0.055], sk: hk, hr: hex3(d.hairC || '#1d1410'), long: true, hat: 0, nohead: true, scarf: false, fc: fem ? 3 + 3 * (l.i % 2) : [1, 4, 2][l.i], fx: 7 + (fem ? 1 : 0) }, 'pod' + l.suit + (d.skin || '') + l.i); l.fc = SJFans.faceAt(ci); l.hd = SJHead.make(d); const nm = R.upload(SJHead.neckMB(l.suit, l.i, l.fc, SJFans.rigJ(ci))); nm.skd = true; l.nk = nm; } } catch (e) { console.error(e); l.m = null; }
@@ -18228,5 +18237,42 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
   setTimeout(() => { try { chip(); } catch (e) { } }, 0);
 })();
 </script>
+<style>/* V384 — commandes et tableau de bord en verre : on voit la route */
+#hud #touch button[data-t]{background:rgba(9,14,23,.4)!important;border:1.5px solid rgba(255,255,255,.55)!important;border-radius:24px!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 14px 22px -16px rgba(255,255,255,.55)!important;color:#fff!important;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#hud #touch button[data-t]::before{display:none!important}
+#hud #touch button[data-t] svg{color:#fff;opacity:.95}
+#hud #touch button[data-t=gas]{border-color:rgba(255,164,74,.85)!important;background:linear-gradient(180deg,rgba(150,70,10,.36),rgba(255,122,24,.52))!important}
+#hud #touch button[data-t=brake]{border-color:rgba(255,120,120,.75)!important;background:linear-gradient(180deg,rgba(110,16,24,.36),rgba(220,40,50,.48))!important}
+#hud #touch button[data-t=nitro]{border-color:rgba(84,206,255,.85)!important;background:linear-gradient(180deg,rgba(10,60,110,.36),rgba(20,130,255,.5))!important;color:#e6f8ff!important}
+#hud #touch button[data-t=hand]{border-color:rgba(255,212,110,.8)!important}
+#hud #touch button[data-t].on,#hud #touch button[data-t]:active{transform:scale(.95)!important;border-color:#fff!important;background:rgba(255,255,255,.3)!important}
+#hud #touch button[data-t=gas].on{background:linear-gradient(180deg,rgba(255,176,72,.85),rgba(255,112,16,.85))!important}
+#hud #touch button[data-t=brake].on{background:linear-gradient(180deg,rgba(255,110,110,.85),rgba(214,28,42,.85))!important}
+#hud #touch button[data-t=nitro].on{background:linear-gradient(180deg,rgba(120,220,255,.9),rgba(16,120,255,.88))!important}
+#hud .hud-tl{background:linear-gradient(90deg,rgba(6,10,18,.72),rgba(6,10,18,.34) 70%,rgba(6,10,18,.06))!important;border:0!important;border-inline-start:3px solid #ff8a1f!important;border-radius:6px 14px 14px 6px!important;box-shadow:none!important}
+html[dir=rtl] #hud .hud-tl{background:linear-gradient(270deg,rgba(6,10,18,.72),rgba(6,10,18,.34) 70%,rgba(6,10,18,.06))!important;border-radius:14px 6px 6px 14px!important}
+#hud .hud-tc .hbtn{background:rgba(9,14,23,.4)!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;width:40px!important;min-width:40px!important;height:40px!important;box-shadow:none!important;padding:0!important;display:grid!important;place-items:center}
+#hud #minimap{background:rgba(5,10,18,.3)!important;border:1.5px solid rgba(255,255,255,.5)!important;box-shadow:0 3px 12px rgba(0,0,0,.3)!important}
+#hud #radio-team.radio-collapsed{background:rgba(9,14,23,.6)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:20px!important;box-shadow:none!important}
+#startlights .sl-bar{background:rgba(8,11,17,.62)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;box-shadow:none!important}#startlights .slp{background:transparent!important;padding:3px!important}
+#hud #intro-card{background:rgba(7,11,19,.68)!important;border:0!important;border-radius:12px!important;box-shadow:0 6px 20px rgba(0,0,0,.3)!important}
+@media (orientation:landscape) and (max-height:560px){#startlights .sl-bar{transform:scale(.8);transform-origin:50% 0}#hud #h-nosbox{transform:translateY(7px);height:20px!important;background:rgba(9,14,23,.6)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+#hud #intro-card{max-width:min(330px,38vw)!important}#hud #intro-card .ic-tx{padding:5px 11px!important;min-width:0}#hud #intro-card .ic-tx>*:nth-child(n+4){display:none!important}#hud #intro-card .ic-tx>*:nth-child(2){font-size:16px!important;line-height:1.2!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 3px!important}#hud #intro-card img{width:78px!important;max-height:64px!important}}
+#hud #radio-team.radio-collapsed .radio-head span{color:#fff!important}
+#scr-garage.screen:before,#scr-drivers.screen:before{background:linear-gradient(90deg,rgba(4,8,15,.42),transparent 34%,transparent 60%,rgba(4,8,15,.3))!important}
+#scr-main .mainnav .nbtn:not(#m-play) b{text-shadow:none!important}
+/* menus : panneaux de verre, accents fins, garage plus visible */
+.dpor{border-radius:12px;display:block;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.35)}
+#ui .dcard{border-radius:14px!important;background:rgba(10,16,28,.8)!important;border:1px solid rgba(255,255,255,.12)!important}#ui .dcard.on{border-color:#ff9a3d!important;background:linear-gradient(100deg,rgba(150,74,14,.92),rgba(10,16,28,.82))!important}
+#money{white-space:nowrap!important}#ui .screen .cta{border-radius:14px!important;clip-path:none!important}
+@media (orientation:landscape) and (max-height:560px){
+#scr-main::before{background:linear-gradient(90deg,rgba(4,8,15,.66) 0,rgba(4,8,15,.3) 27%,transparent 38%,transparent 68%,rgba(4,8,15,.22) 82%,rgba(4,8,15,.48) 100%)!important}
+#scr-main .mainnav .nbtn:not(#m-play){background:rgba(10,16,28,.56)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;box-shadow:none!important}
+#scr-main .mainnav .nbtn:not(#m-play):not(:nth-last-child(-n+2)) .nico{width:30px!important;height:30px!important;display:grid!important;place-items:center;border-radius:9px;background:linear-gradient(145deg,#ff9f3a,#f0600c);color:#fff!important}
+#scr-main .mainnav #m-online .nico{background:linear-gradient(145deg,#3fdc8a,#12935a)!important}#scr-main .mainnav .nbtn .nico svg{width:18px!important;height:18px!important;color:#fff!important;stroke:#fff}
+#scr-main .mainnav .nbtn:active{background:rgba(255,138,31,.4)!important}
+#sj-goal,#scr-main .hero #dch{border-radius:16px!important}#scr-main .mainnav #m-play{border-radius:18px!important}
+}
+</style>
 </body>
 </html>

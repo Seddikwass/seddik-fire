@@ -6,8 +6,8 @@ const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,t
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
 const stageV=n=>9.8+Math.min(n,8)*.11+Math.min(n,100)*.078+Math.max(0,n-100)*.026,stageL=n=>310+Math.min(n,100)*7+Math.max(0,n-100)*3.2;
-function makeCourse(n,lg){
- const R=rngOf(n*7+13),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-70)/110));
+function makeCourse(n,lg,sd=0){
+ const R=rngOf(n*7+13+sd),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-70)/110));
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
  let z=-14,y=0,lane=0,last='',lc='',seenT={};
  const tip=(k,z)=>{if(LEARN[k]===n&&(seenT[k]=(seenT[k]||0)+1)<=2||n===1&&(k=='jump'||k=='vault')&&(seenT[k]=(seenT[k]||0)+1)<=2)C.tips.push({k,z})};

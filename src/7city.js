@@ -164,8 +164,8 @@ async function buildLevel(C,zi,pr){inst.cull=1;
   for(let i=0,z=70;z<C.L-20;z+=95,i++){const kk=L[1][i%L[1].length],s=(i+C.n)%2?-1:1,big=kk=='eljem'||kk=='kairouan',h=inst(monT(kk)),o=big?38:kk=='africa'?34:21;h.position.set(s*o,pathY(C,z)+(kk=='africa'?-6:0),-z);h.rotation.y=-s*(PI/2-.5);h.visible=false;g.add(h);LV.parts.push({g:h,z0:z-14,z1:z+22,y:0,mon:1})}}if(!C.menu)add(finB(),C.L+1.5,C.L+3,C.roofs[C.roofs.length-1].y);
  for(const o of C.obs)if(o.ty=='chariot'){const h=add(chariotB(),o.z+o.l/2,o.z+1,o.y);LV.mv.push({o,h})}
  {let t0=null;for(const o of C.obs)if(o.ty=='fen')for(const l of[-1,0,1]){const h=add(t0||(t0=vitreB()),o.z+o.l/2,o.z+1,o.y+.96,l*LW);LV.vit.push({o,l,h,p:LV.parts[LV.parts.length-1]})}}
- for(const i of C.items){const h=add(itemB(i.t),i.z,i.z+1,i.y,i.l*LW);h.scale.setScalar(1.5);LV.items.push({...i,h})}
- if(!C.menu&&indOf(C.n||0)>=0&&!S.ind?.[indOf(C.n)]){const c=indSpot(C);if(c){const h=add(indB(),c.z,c.z+1,c.y+.15,c.l*LW);h.scale.setScalar(1.35);LV.items.push({t:'ind',l:c.l,z:c.z,y:c.y+.15,h})}}
+ for(const i of C.items){const h=add(i.t=='obj'?objB(CAMP[C.cp-1].r):itemB(i.t),i.z,i.z+1,i.y,i.l*LW);h.scale.setScalar(1.5);LV.items.push({...i,h})}
+ if(!C.menu&&!C.cp&&indOf(C.n||0)>=0&&!S.ind?.[indOf(C.n)]){const c=indSpot(C);if(c){const h=add(indB(),c.z,c.z+1,c.y+.15,c.l*LW);h.scale.setScalar(1.35);LV.items.push({t:'ind',l:c.l,z:c.z,y:c.y+.15,h})}}
  LV.coins=new THREE.InstancedMesh(coinT(),MAT.coin,mob?90:150);LV.coins.frustumCulled=false;LV.coins.castShadow=false;g.add(LV.coins);LV.cs=C.coins.map(c=>({x:c.l*LW,y:c.y,z:c.z,g:0}));LV.nC=LV.cs.length;inst.cull=0}
 const _m4=new THREE.Matrix4(),_qq=new THREE.Quaternion(),_v1=new V3(1,1,1),_v2=new V3(),_yA=new V3(0,1,0);
 function stepLevel(d,t){for(const L of[LV.parts,LV.sides])for(const p of L)p.g.visible=p.z1>d-(L==LV.sides?16:14)&&p.z0<d+(p.mon?VD+14:VD)&&!p.off;

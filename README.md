@@ -485,6 +485,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V382 — les voitures
+- Phares : optique complète (réflecteur strié, anneau LED, lentille, ampoule) sur les phares profilés et ronds.
+- Joints de portes et de capot continus ; profondeur sur 24 bits (repli automatique en 16 bits).
+- Pare-brise et vitres : reflet du ciel et des nuages, fin du voile beige ; reflet du soleil plus net.
+- Ombre de contact plus dense sous la caisse.
+- Correction : les affiches et vitres en image ne bougent plus avec le vent (le mouvement était réservé aux palmes).
+
 ## V381 — Personnages réalistes, image dégagée, rivaux tunisiens
 
 - Personnages : tissus à plis lisses, peau plus naturelle, maillots imprimés (TUNISIE, تونس, SEDDIK, JOUD), jeans délavés.

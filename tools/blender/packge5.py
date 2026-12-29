@@ -11,7 +11,9 @@ def app(c,src,J,base):
     for s,im in enumerate(S):im.save(A+'%s_g%d.webp'%(L,s0+s+1),quality=80,method=5)
     o['sheets']=s0+ns;json.dump(o,open(A+L+'_g.json','w'),separators=(',',':'));print(c,N,o['sheets'],[os.path.getsize(A+'%s_g%d.webp'%(L,s0+s+1)) for s in range(ns)],flush=True)
 for c in open('/tmp/liste').read().split():
-    p=A+c.lower()+'_g.json';o=json.load(open(p))
+    p=A+c.lower()+'_g.json'
+    if not os.path.exists(p):continue
+    o=json.load(open(p))
     if 'U_pist' not in o['anims'] and os.path.exists('/tmp/ge2/%s.ok'%c):app(c,'/tmp/ge2',json.load(open('/tmp/ge2/%s.json'%c)),o)
-for c in 'Jebba Kachab Kerkni Douz Houli'.split():
+for c in 'Jebba Kachab Kerkni Douz Houli Punic Gladia Beylik Corsair Marin Nomade Matmat Forest'.split():
     if os.path.exists('/tmp/ge/%s.ok'%c) and not os.path.exists(A+c.lower()+'_g.json'):app(c,'/tmp/ge',json.load(open('/tmp/ge/%s.json'%c)),None)

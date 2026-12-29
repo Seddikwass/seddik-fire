@@ -1,0 +1,3 @@
+/* v4.09 : bords d'écran moins sombres */
+#sfVig,body[data-sf-atmo=veteran]:has(#hud:not([hidden])) #sfVig,body[data-sf-atmo=we]:has(#hud:not([hidden])) #sfVig{background:radial-gradient(ellipse 95% 88% at 50% 52%,transparent 70%,rgba(0,0,0,.10) 100%)}
+#sfTurn canvas{transform:none}

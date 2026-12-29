@@ -1,5 +1,13 @@
 # Seddik Fire
 
+## v4.09 — Images claires
+
+- **Toits** : 24 toits-terrasses, immeubles, hangars, casernes, forts et mosquée refaits en 3D (chauffe-eau solaires, paraboles, citernes, climatiseurs, piscine d'hôtel, jardin sur le toit, verrières) ; les planches de bâtiments s'affichent maintenant à leur taille réelle au lieu d'être réduites d'un quart.
+- **Clarté** : sol plus lumineux, ombres de bâtiments et de nuages plus légères et plus nettes, bords d'écran moins sombres.
+- **Tenues Prestige** : guerrier punique, gladiateur, garde beylical, corsaire, marin, nomade du sel, guerrier de Matmata et garde forestier refaits (vrai visage, vrais tissus, métal brillant).
+- **Habitants** : clients et serveur au café, vendeurs, réceptionniste, familles ; ils se baissent quand ça tire. « Habitants protégés » : bonus d'XP quand un adversaire est éliminé chez eux.
+- **Voitures** garées et circulation agrandies pour aller avec les véhicules du joueur.
+
 ## v4.08 — Haute définition
 
 - **Personnages** : une image de 880×1320 par combattant dans l'accueil (respiration, lumière du soir qui glisse), portraits et images de fin de partie refaits à partir d'elle ; le plateau tournant revient dès qu'on glisse le doigt.

@@ -14,6 +14,7 @@ def glow(nt,b,t,ti):
     p='/home/claude/chars/%s/glow.npz'%cid
     if not os.path.exists(p):return
     Z=np.load(p);t=int(t)
+    if 'met' in Z and t in Z['met'].tolist():b.inputs['Metallic'].default_value=.8;b.inputs['Roughness'].default_value=.32;return
     if t in Z['l'].tolist():nt.links.new(ti.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.6
     elif t==0 and Z['g'].max()>0:
         q=bpy.data.images.new('gl',1024,1024);x=np.zeros((1024,1024,4),np.float32);g=Z['g'][::-1];x[...,0]=g*(1 if cid=="Magma" else .5 if cid in("Rodeur","Cheminot") else .1 if cid=="Djinn" else .06);x[...,1]=g*(.22 if cid=="Magma" else .85);x[...,2]=g*(.01 if cid=="Magma" else .5 if cid=="Djinn" else 1);x[...,3]=1;q.pixels.foreach_set(x.reshape(-1));q.pack();n=nt.nodes.new('ShaderNodeTexImage');n.image=q;nt.links.new(n.outputs['Color'],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.4

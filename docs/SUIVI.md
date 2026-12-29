@@ -19,5 +19,5 @@ Fait = intégré et testé. Partiel = une partie manque. À faire = absent du je
 | 13 Interface | Fait | Courir, Histoire, 100 stages, Modes, Garage, Profil, Réglages |
 | 14 Audio | Partiel | Musique et effets réglés séparément. Voix à faire |
 | 15 Performance | Partiel | Profils Faible, Moyen, Élevé, Auto. Mesure sur vrai téléphone à faire |
-| 17 Projet | Fait | Branche dédiée, étiquette `v18-stable`, ancienne sauvegarde relue sans perte |
+| 17 Projet | Fait | Branche dédiée, retour possible à la V18 (commit `766b2bf`), ancienne sauvegarde relue sans perte |
 | 19 Tests | Partiel | 26 contrôles automatiques. Vrai téléphone et vidéo de démonstration à faire |

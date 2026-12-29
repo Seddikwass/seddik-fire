@@ -7,6 +7,6 @@ Jeu de parkour 3D (three.js, WebGL 2) dans le navigateur, Android et PC. En lign
 - Tester les stages : `node test.mjs` (résultat attendu : `bad 0`)
 - Tests d'interface (Playwright) : `tests/test_ui.py`
 - Déployer : pousser la branche `seddik-b13`, puis lancer le déploiement Render
-- Revenir en arrière : `git checkout v18-stable`
+- Revenir en arrière : `git checkout 766b2bf`
 
 Audit : `docs/AUDIT.md`. Avancement : `docs/SUIVI.md`. Licences : `assets/CREDITS.txt`.

@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v4.10 — Façades et nature
+- Façades refaites en 3D (22 travées, 4 portails) : fenêtres en arc avec ferronnerie bleue bombée, moucharabiehs, volets, balcons fleuris, linge, commerces avec stores, claustras et poutres de palmier au Sud ; portes cloutées ouvertes sous un arc noir et blanc, à la taille réelle de l'entrée.
+- Rues : trottoirs dallés, bordures de granit, bouts peints en rouge et blanc aux carrefours, avaloirs et plaques en fonte, rustines et fissures.
+- Nature : 27 petits éléments en 3D (alfa, agaves, figuiers de Barbarie, coquelicots, lys de mer, palmes sèches, olives tombées, pétales de bougainvillier…) posés selon la région ; laisse de mer (posidonies), coquillages, étoiles de mer, bois flotté et filets le long du vrai rivage ; les champs labourés s'arrêtent avant l'eau.
+- 12 tenues Prestige refaites (Néon, Neige, Astronaute, Scaphandrier, Cirque, Magma, Céleste, Raptor, Djinn, Chef, Rôdeur, Cheminot).
+
 ## v4.09 — Images claires
 
 - **Toits** : 24 toits-terrasses, immeubles, hangars, casernes, forts et mosquée refaits en 3D (chauffe-eau solaires, paraboles, citernes, climatiseurs, piscine d'hôtel, jardin sur le toit, verrières) ; les planches de bâtiments s'affichent maintenant à leur taille réelle au lieu d'être réduites d'un quart.

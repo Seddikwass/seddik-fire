@@ -15,5 +15,5 @@ for c in open('/tmp/liste').read().split():
     if not os.path.exists(p):continue
     o=json.load(open(p))
     if 'U_pist' not in o['anims'] and os.path.exists('/tmp/ge2/%s.ok'%c):app(c,'/tmp/ge2',json.load(open('/tmp/ge2/%s.json'%c)),o)
-for c in 'Jebba Kachab Kerkni Douz Houli Punic Gladia Beylik Corsair Marin Nomade Matmat Forest'.split():
+for c in 'Jebba Kachab Kerkni Douz Houli Punic Gladia Beylik Corsair Marin Nomade Matmat Forest Neon Snow Astro Diver Circus Magma Celeste Raptor Djinn Chef Rodeur Cheminot'.split():
     if os.path.exists('/tmp/ge/%s.ok'%c) and not os.path.exists(A+c.lower()+'_g.json'):app(c,'/tmp/ge',json.load(open('/tmp/ge/%s.json'%c)),None)

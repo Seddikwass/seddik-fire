@@ -34,7 +34,7 @@ function*make(){const N=Math.ceil((WS+2*PD)/ST)+1,A=new Float32Array(N*N),X=i=>i
     for(const p of R){const i=clamp((p.x+PD)/ST,3,N-4),j=clamp((p.y+PD)/ST,3,N-4),G=(a,b)=>D[Math.round(b)*N+Math.round(a)];let nx=G(i+3,j)-G(i-3,j),ny=G(i,j+3)-G(i,j-3);const le=Math.hypot(nx,ny)||1;p.nx=nx/le;p.ny=ny/le;p.no=PIER&&p.x>PIER.x-30&&p.x<PIER.x+PIER.w+30&&p.y>PIER.y-14&&p.y<PIER.y+PIER.h+14||!!bldAt(p.x-p.nx*16,p.y-p.ny*16)||(MAP.bridges||[]).some(b=>p.x>b.x-20&&p.x<b.x+b.w+20&&p.y>b.y-20&&p.y<b.y+b.h+20);p.w=.5+.5*Math.sin(p.s*.011+1.3*Math.sin(p.s*.0037))}
     if(R.length>4)S.L.push(R)}
   S.cv=c;S.P=P;S.N=N}
-self.SFSON=false;
+self.SFSON=false;self.SFSL=S;
 self.SFSEA=(x0,y0,x1,y1)=>{self.SFSON=false;if(LOWD||!real()||!Q.hi||FR.length<24||!I.ecume._ok||NOSEA.has(MAP.id)||game.mode==='lobby')return false;const k=MAP.id+':'+WS+':'+(blds[0]?blds[0].x|0:0)+':'+blds.length;if(S.key!==k){S.key=k;S.cv=null;S.P=null;S.L=[];job=make()}
   if(!S.cv){const t0=performance.now();while(job&&performance.now()-t0<7){if(job.next().done)job=null}if(!S.cv)return false}self.SFSON=true;try{sea(x0,y0,x1,y1)}catch(e){self.__e398=String(e.stack)}return true};
 function sea(x0,y0,x1,y1){const z=1/ST,ax=clamp(x0,-PD,WS+PD),ay=clamp(y0,-PD,WS+PD),bx=clamp(x1,-PD,WS+PD),by=clamp(y1,-PD,WS+PD);if(bx<=ax||by<=ay)return;const nt=stats.tod==='night',rn=document.body.classList.contains('sfRain'),sf=SUNK||0;

@@ -1,5 +1,5 @@
 Humains, dromadaire et animations : Microsoft Rocketbox, licence MIT (c) 2020 Microsoft.
-Textures photo et ciels HDR : Poly Haven, licence CC0. Normales d'eau et moteur three.js : licence MIT.
+Textures photo : Poly Haven, licence CC0. Ciels et nuages : calculés pour le jeu. Normales d'eau et moteur three.js : licence MIT.
 Polices Lalezar et Baloo Bhaijaan 2 : licence SIL Open Font.
 MIT License
 

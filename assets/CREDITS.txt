@@ -26,3 +26,5 @@ SOFTWARE.
 Voiture du taxi : "Car Concept", Khronos glTF Sample Assets, licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modifiee : proportions, couleurs, allegement, logos retires.
 Marmites en cuivre : "Pot of Coals", (c) 2023 Darmstadt Graphics Group GmbH, licence CC BY 4.0. Modifiee : charbons et logos retires, allegement.
 Lanterne ("Lantern") et poisson ("Barramundi Fish") : Khronos glTF Sample Assets, licence CC0.
+Musiques (zik_*.mp3) et bruitages : creations originales du projet, generees par le code (zik.py, zikfete.py, zikrap.py de SEDDIK RUN ; synthese Web Audio dans src/5render.js).
+Monuments, maisons, rues, voitures, enseignes, fresques et interface : creations originales, modelisees par le code dans src/.

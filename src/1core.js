@@ -13,7 +13,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- Courbure du monde (tous les matériaux) ---------- */
 const bend={value:new THREE.Vector2(0,-.0009)};
-const SUNU={sMap:{value:null},sPar:{value:new THREE.Vector4(0,0,20,0)},sOf:{value:new THREE.Vector3(0,1e6,-1e6)},sSz:{value:new THREE.Vector2(1024,4096)}},UB=s=>{s.uniforms.uBend=bend;Object.assign(s.uniforms,SUNU)};
+const SUNU={sMap:{value:null},sPar:{value:new THREE.Vector4(0,0,20,0)},sOf:{value:new THREE.Vector3(0,1e6,-1e6)},sSz:{value:new THREE.Vector2(1024,4096)}},uAmb={value:Array.from({length:6},()=>new THREE.Vector3(.5,.5,.5))},UB=s=>{s.uniforms.uBend=bend;s.uniforms.uAmb=uAmb;Object.assign(s.uniforms,SUNU)};
 {const C=THREE.ShaderChunk, pv=C.project_vertex, end='gl_Position = projectionMatrix * mvPosition;';
  for(const k of ['depth','distanceRGBA'])THREE.ShaderLib[k].vertexShader=THREE.ShaderLib[k].vertexShader.replace('#include <project_vertex>',pv);
  const b='mvPosition.xy += uBend * mvPosition.z * mvPosition.z;\n';
@@ -23,11 +23,30 @@ const SUNU={sMap:{value:null},sPar:{value:new THREE.Vector4(0,0,20,0)},sOf:{valu
  C.lights_pars_begin=`varying vec3 vSW;uniform sampler2D sMap;uniform vec4 sPar;uniform vec3 sOf;uniform vec2 sSz;
  float sH(vec2 t){vec2 c=texture2D(sMap,t).rg;return (c.r*255.+c.g)*(24./256.)-1.;}
  float sShade(){if(sPar.w<=0.)return 1.;float A=vSW.z-sOf.x;if(A>sOf.y||A<sOf.z)return 1.;vec2 t=vec2((vSW.x-vSW.y*sPar.x)/(2.*sPar.z)+.5,(A-vSW.y*sPar.y)/108.);if(t.x<.002||t.x>.998)return 1.;
-  vec2 q=t*sSz-.5,f=fract(q);q=(floor(q)+.5)/sSz;vec2 e=1./sSz;float y=vSW.y+.16;
+  float y=vSW.y+.16;
+#ifdef MATTE
+ if(vSW.z<-46.)return 1.-step(y,sH(t))*sPar.w;
+#endif
+ vec2 q=t*sSz-.5,f=fract(q);q=(floor(q)+.5)/sSz;vec2 e=1./sSz;
   float s=mix(mix(step(y,sH(q)),step(y,sH(q+vec2(e.x,0.))),f.x),mix(step(y,sH(q+vec2(0.,e.y))),step(y,sH(q+e)),f.x),f.y);return 1.-s*sPar.w;}
 `+C.lights_pars_begin;
  C.lights_fragment_begin=C.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sShade();');
+ /* MATTE : pierre, tissu, feuillage… même lumière, trois fois moins de calcul (téléphone) */
+ const L='lights_physical_pars_fragment',E='envmap_physical_pars_fragment',rp=(k,a,b)=>{if(!C[k].includes(a))console.error('chunk',k);C[k]=C[k].replace(a,b)};
+ rp(L,'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );','#ifndef MATTE\nreflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );\n#else\n{vec3 hv=normalize(directLight.direction+geometryViewDir);float nh=saturate(dot(geometryNormal,hv));nh*=nh;nh*=nh;reflectedLight.directSpecular+=irradiance*nh*nh*.012;}\n#endif');
+ rp(L,'vec3 singleScattering = vec3( 0.0 );','#ifdef MATTE\nreflectedLight.indirectDiffuse+=material.diffuseColor*irradiance*(RECIPROCAL_PI*.97);reflectedLight.indirectSpecular+=irradiance*(RECIPROCAL_PI*.03);\n#else\nvec3 singleScattering = vec3( 0.0 );');
+ rp(L,'reflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;','	reflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;\n#endif');
+ rp(E,'#ifdef USE_ENVMAP','#ifdef USE_ENVMAP\nuniform vec3 uAmb[6];');
+ rp(E,'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );','#ifdef MATTE\nvec3 n2=worldNormal*worldNormal;return PI*envMapIntensity*(n2.x*(worldNormal.x>0.?uAmb[0]:uAmb[1])+n2.y*(worldNormal.y>0.?uAmb[2]:uAmb[3])+n2.z*(worldNormal.z>0.?uAmb[4]:uAmb[5]));\n#endif\nvec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );');
+ rp(E,'vec3 reflectVec = reflect( - viewDir, normal );','#ifdef MATTE\nreturn vec3(0.);\n#endif\nvec3 reflectVec = reflect( - viewDir, normal );');
+ rp('roughnessmap_fragment','#ifdef USE_ROUGHNESSMAP','#if defined(USE_ROUGHNESSMAP)&&!defined(MATTE)');
+ /* au loin, ni relief ni ombre portée : l'œil ne les voit pas */
+ rp('normal_fragment_begin','mat3 tbn = getTangentFrame( - vViewPosition, normal,','#ifdef MATTE\nmat3 tbn=mat3(1.);if(vViewPosition.z<38.)tbn=getTangentFrame(-vViewPosition,normal,\n#else\nmat3 tbn = getTangentFrame( - vViewPosition, normal,\n#endif\n');
+ rp('normal_fragment_maps','mapN.xy *= normalScale;\n	normal = normalize( tbn * mapN );','mapN.xy *= normalScale;\n#ifdef MATTE\nif(vViewPosition.z<38.)normal=normalize(mix(normal,normalize(tbn*mapN),smoothstep(38.,22.,vViewPosition.z)));\n#else\nnormal = normalize( tbn * mapN );\n#endif');
+ C.lights_fragment_begin=C.lights_fragment_begin.replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.visible && receiveShadow && vViewPosition.z<27. ) ? getShadow( directionalShadowMap');
  THREE.Material.prototype.onBeforeCompile=function(s){UB(s)};}
+/* Liste des matières qui passent en mode mat quand la qualité n'est pas « Élevée » */
+const QM={m:0,L:new Set},matte=(m,o)=>{if((o.roughness??1)>=.5&&!(o.metalness>.3)&&!o.metalnessMap){QM.L.add(m);if(QM.m)m.defines={...m.defines,MATTE:''}}return m};
 
 /* ---------- Textures dessinées ---------- */
 function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
@@ -41,10 +60,10 @@ const TX={
 };
 /* ---------- Fichiers : photos, humains, animations ---------- */
 const AS='assets/',AU=n=>AS+n+(window.AH?.[n]?'?'+AH[n]:''),mob=matchMedia('(pointer:coarse)').matches,TL_=new THREE.TextureLoader();
-const T_={};const img=(n,srgb,rep=1)=>T_[n]||(T_[n]=new Promise(r=>TL_.load(AU(n),t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=mob?8:16;r(t)},undefined,()=>{console.warn('texture',n);delete T_[n];r(null)})));
+const T_={};const img=(n,srgb,rep=1)=>T_[n]||(T_[n]=new Promise(r=>TL_.load(AU(n),t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=mob?(/^(pave|stone|asphalt|ballast)_c/.test(n)?8:/_c\./.test(n)?4:2):16;r(t)},undefined,()=>{console.warn('texture',n);delete T_[n];r(null)})));
 const js=n=>fetch(AU(n+'.json')).then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.json()});
 const un64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
-const SM=(o)=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
+const SM=(o)=>matte(new THREE.MeshStandardMaterial({vertexColors:true,...o}),o);
 // repère tangent calculé dans le shader : u et v par mètre, V vers la caméra
 const TBN=`vec3 dpx=dFdx(-vViewPosition),dpy=dFdy(-vViewPosition);vec2 dx=dFdx(vMapUv),dy=dFdy(vMapUv);vec3 Ng=normalize(cross(dpx,dpy));vec3 r1=cross(dpy,Ng),r2=cross(Ng,dpx);float dt=dot(dpx,r1);vec3 Tg=(r1*dx.x+r2*dy.x)/dt,Bg=(r1*dx.y+r2*dy.y)/dt;vec3 Vg=normalize(vViewPosition);vec2 slope=-vec2(dot(Vg,Tg),dot(Vg,Bg))/max(.14,abs(dot(Vg,Ng)));`;
 // relief réel des pavés, pierres et briques (parallaxe avec occlusion)
@@ -58,7 +77,13 @@ const POM=`#ifdef USE_POM
 const windT={value:0},cloudK={value:0};
 // casse la répétition des textures en relisant la photo à grande échelle
 function macro(m,k=.13,lo=.74,hi=1.2){m.onBeforeCompile=s=>{UB(s);s.uniforms.hm={value:m.userData.hm||null};s.uniforms.wT=windT;s.uniforms.cK=cloudK;s.uniforms.pomD={value:m.userData.pd||.03};s.fragmentShader='uniform float wT,cK;\n#ifdef USE_POM\nuniform sampler2D hm;uniform float pomD;\n#endif\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+POM).replace('#include <map_fragment>',`#include <map_fragment>
- {float g1=texture2D(map,vMapUv*${k}+.37).g,g2=texture2D(map,vMapUv.yx*${(k*.37).toFixed(4)}).g;diffuseColor.rgb*=mix(${lo},${hi},smoothstep(.35,.95,g1*.5+g2*.5));{float dz=1.-smoothstep(5.,16.,length(vViewPosition));if(dz>0.)diffuseColor.rgb*=1.+(texture2D(map,vMapUv.yx*5.3+.21,-.6).g-.62)*.42*dz;}{vec2 cq=vMapUv*.16;float cs=sin(cq.x+wT*.11+1.7*sin(cq.y*.6-wT*.05))*sin(cq.y*.83-wT*.13+1.3*sin(cq.x*.7+wT*.04));diffuseColor.rgb*=1.+cK*(.35-smoothstep(-.15,.75,cs));}\n#ifdef USE_POM\ndiffuseColor.rgb*=pomH;\n#endif\n}`)};m.customProgramCacheKey=()=>'mac'+k+lo+hi;return m}
+ {float g1=texture2D(map,vMapUv*${k}+.37).g;
+#ifdef MATTE
+float g2=g1;
+#else
+float g2=texture2D(map,vMapUv.yx*${(k*.37).toFixed(4)}).g;
+#endif
+diffuseColor.rgb*=mix(${lo},${hi},smoothstep(.35,.95,g1*.5+g2*.5));{float dz=1.-smoothstep(5.,16.,length(vViewPosition));if(dz>0.)diffuseColor.rgb*=1.+(texture2D(map,vMapUv.yx*5.3+.21,-.6).g-.62)*.42*dz;}{vec2 cq=vMapUv*.16;float cs=sin(cq.x+wT*.11+1.7*sin(cq.y*.6-wT*.05))*sin(cq.y*.83-wT*.13+1.3*sin(cq.x*.7+wT*.04));diffuseColor.rgb*=1.+cK*(.35-smoothstep(-.15,.75,cs));}\n#ifdef USE_POM\ndiffuseColor.rgb*=pomH;\n#endif\n}`)};m.customProgramCacheKey=()=>'mac'+k+lo+hi;return m}
 /* Vent : feuillages, palmes et tissus bougent */
 function wind(m,a,y0=0){m.onBeforeCompile=s=>{UB(s);s.uniforms.wT=windT;s.vertexShader='uniform float wT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {float w=${a.toFixed(3)}*smoothstep(${y0.toFixed(2)},${(y0+2.5).toFixed(2)},position.y);transformed.x+=w*(sin(wT*1.6+position.z*.55+position.x*.3)+.45*sin(wT*4.3+position.z*2.1+position.y*1.7));transformed.y+=w*.4*sin(wT*2.2+position.x*1.3+position.z*.8);}`)};m.customProgramCacheKey=()=>'wind'+a+y0;return m}
@@ -194,7 +219,19 @@ function lod(g,q,uv,s){const P=g.attributes.position,N=g.attributes.normal,U=g.a
  for(let i=0;i<m;i+=3){const a=rep[I?I[i]:i],b=rep[I?I[i+1]:i+1],d=rep[I?I[i+2]:i+2];if(a!==b&&b!==d&&a!==d)o.push(a,b,d)}
  if(o.length>m*.88)return g;const r=new THREE.BufferGeometry();for(const k in g.attributes)r.setAttribute(k,g.attributes[k]);r.setIndex(n>65535?new THREE.Uint32BufferAttribute(o,1):new THREE.Uint16BufferAttribute(o,1));r.boundingSphere=g.boundingSphere;return r}
 /* 0 = près, 1 = moyen, 2 = loin */
-function lodSet(g,l){if(g.userData.l===l)return;g.userData.l=l;for(const m of g.children){const L=m.userData.L;if(L)m.geometry=l?L.userData.lo[l-1]:L}}
+function lodSet(g,l){if(g.userData.l===l)return;g.userData.l=l;for(const m of g.children){const L=m.userData.L;if(L){const o=L.userData.lo;m.geometry=l?o[Math.min(l,o.length)-1]:L}}}
+/* Rue lointaine : la caméra est toujours devant, donc les faces qui lui tournent le dos et les détails plus petits qu'un point d'écran sont retirés */
+function cull(g,z0,z1,min,two){const P=g.attributes.position.array,I=g.index?.array,m=I?I.length:P.length/3,n=P.length/3;let par=null;
+ if(min){par=new Uint32Array(n);const K=new Map;for(let i=0;i<n;i++){const k=Math.round(P[i*3]*200)*73856093^Math.round(P[i*3+1]*200)*19349663^Math.round(P[i*3+2]*200)*83492791;const r=K.get(k);par[i]=r===undefined?i:r;if(r===undefined)K.set(k,i)}
+  const f=i=>{while(par[i]!=i){par[i]=par[par[i]];i=par[i]}return i};for(let i=0;i<m;i+=3){const a=f(I?I[i]:i),b=f(I?I[i+1]:i+1),c=f(I?I[i+2]:i+2);par[b]=a;par[f(c)]=a}for(let i=0;i<n;i++)par[i]=f(i);
+  const B=new Float32Array(n*6);for(let i=0;i<n;i++){B[i*6]=B[i*6+1]=B[i*6+2]=1e9;B[i*6+3]=B[i*6+4]=B[i*6+5]=-1e9}for(let i=0;i<n;i++){const r=par[i]*6;for(let a=0;a<3;a++){const v=P[i*3+a];if(v<B[r+a])B[r+a]=v;if(v>B[r+3+a])B[r+3+a]=v}}cull.B=B}
+ const B=cull.B,o=[];for(let i=0;i<m;i+=3){const a=I?I[i]:i,b=I?I[i+1]:i+1,c=I?I[i+2]:i+2;if(min){const r=par[a]*6;if(Math.max(B[r+3]-B[r],B[r+4]-B[r+1])<min)continue}
+  if(!two){const ax=P[a*3],ay=P[a*3+1],az=P[a*3+2],ux=P[b*3]-ax,uy=P[b*3+1]-ay,uz=P[b*3+2]-az,vx=P[c*3]-ax,vy=P[c*3+1]-ay,vz=P[c*3+2]-az,nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz);
+   if(l<1e-9)continue;const s=Math.max(nx*-5,nx*5)-nx*ax+Math.max(ny*-1,ny*18)-ny*ay+Math.max(nz*z0,nz*z1)-nz*az;if(s<-l*.4)continue}
+  o.push(a,b,c)}
+ if(o.length>m*.96)return g;const r=new THREE.BufferGeometry();for(const q in g.attributes)r.setAttribute(q,g.attributes[q]);r.setIndex(n>65535?new THREE.Uint32BufferAttribute(o,1):new THREE.Uint16BufferAttribute(o,1));r.boundingSphere=g.boundingSphere;return r}
+const TWO=/^(leaf|frond|grass|cloth|kilim|orn|inner|clear|decal)/;
+function lodSeg(t){lodGen(t);for(const[g,k]of t)if(!g.userData.sg){g.userData.sg=1;if(/^(sea|sand|ao)/.test(k))continue;const[a,b]=g.userData.lo,w=TWO.test(k),s=!/^(leaf|frond|grass|orn|sign|glow|clear)/.test(k);g.userData.lo=[cull(a,38,180,0,w),cull(b,62,180,s?.11:0,w),cull(b,86,180,s?.24:0,w)]}}
 function lodGen(t){for(const[g,k]of t)if(!g.userData.lo){if(LODX.test(k))g.userData.lo=[g,g];else{const u=/^(man_|orn|zel|pane|fishm|pot|lant|bete|camel|frond|leaf)/.test(k),a=lod(g,.05,u,.5);g.userData.lo=[a,lod(g,.13,u,.62)]}}}
 function inst(t,cast=true){const g=new THREE.Group();for(const[ge,k]of t){const m=new THREE.Mesh(ge,MAT[k]);m.castShadow=cast&&k!=='glow'&&k!=='sea'&&k!=='ao'&&k!=='decal'&&k!=='clear'&&k!=='inner'&&k!=='veh';if(k=='clear')m.renderOrder=3;m.receiveShadow=k!=='glow'&&k!=='ao';m.userData.far=/^(man_|grass|bete|chrome|decal|ao|inner|pot|fishm|clear)/.test(k);m.frustumCulled=false;if(ge.userData.lo)m.userData.L=ge;g.add(m)}return g}
 

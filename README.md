@@ -485,6 +485,12 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V383 — le podium
+- Têtes des pilotes entièrement refaites sur le podium : visage lissé, oreilles, cou, coiffure, barbe et lunettes propres à chacun des 16 pilotes ; col et gants de course.
+- Trois visages différents, accordés aux prénoms (hommes, femmes).
+- Coupe tenue au-dessus de la tête, plan rapproché sur le vainqueur, fond clair, moins de confettis, titre à gauche, noms sous chaque pilote.
+- Podium affiché en plus haute définition sur téléphone ; éclairage de nuit corrigé.
+
 ## V382 — les voitures
 - Phares : optique complète (réflecteur strié, anneau LED, lentille, ampoule) sur les phares profilés et ronds.
 - Joints de portes et de capot continus ; profondeur sur 24 bits (repli automatique en 16 bits).

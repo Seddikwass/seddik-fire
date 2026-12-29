@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v4.12 — Intérieurs et habitants
+- Intérieurs : 71 meubles recalculés en résolution presque doublée ; murs à la chaux d'un seul bloc (plus de raccords ni de grain) ; fenêtres à volets bleus, assiettes de Nabeul, mergoum, étagères, tableaux et miroirs en 3D sur les murs ; soleil par les carreaux.
+- Habitants : 13 personnages articulés (jebba, safsari, hijab, kachabia, houli, chapeau de paille, boulanger, marin…) qui marchent, attendent et s'assoient vraiment, dans la rue, les souks, les cafés et les maisons.
+- Voitures : 13 modèles refaits, carrosserie sans taches de rouille, vitres où l'on devine l'habitacle.
+- Objets de toutes les cartes : caisses en planches, caisses militaires, conteneurs, rochers, parasols, transats, barques, chalutiers et yachts en 3D ; arbres et palmiers avec du volume.
+
 ## v4.11 — Design moderne
 - Accueil refait : tout tient sur un écran, barre d'onglets (Jouer, Cartes, Modes, Combattant, Défis, Profil, Pass, Réglages), carte choisie visible, flèches qui font défiler les personnages 3D possédés ; paysage, portrait, ordinateur et arabe.
 - Décor de l'accueil recalculé en 3200 × 1440, voiles gris retirés ; polices embarquées (Barlow Condensed et Cairo, licence OFL), donc identiques hors connexion.

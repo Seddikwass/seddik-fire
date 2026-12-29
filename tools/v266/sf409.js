@@ -1,16 +1,16 @@
 /* ===== v4.09 — Images plus claires, toits en haute définition, habitants dans les maisons, les cafés et les commerces ===== */
 {
 const EX=k=>e=>{self['__e409'+k]=String(e&&e.stack||e).slice(0,400)},SL=(fr,en,ar)=>LANG==='fr'?fr:LANG==='ar'?(ar||en):en;
-const PO=new Image();let ok=0,ask=0;PO.onload=()=>ok=1;const CE=143,U=27/60;
+const PO=new Image();let ok=0,ask=0;PO.onload=()=>ok=1;const CE=200,U=55/200;
 const HH=(a,b)=>{let h=(a*73856093)^(b*19349663);h=Math.imul(h^(h>>>13),1274126177);return(h^(h>>>16))>>>0};
 /* rangées de la planche : 0 jebba, 1 jeune, 2 safsari, 3 hijab, 4 robe, 5 fellah, 6 chemise, 7 gamin, 9 robe noire */
-const MEN=[0,6,1,0,5,6],ALL=[0,3,6,4,2,1,9,0];
+const MEN=[0,6,1,11,5,12,4],ALL=[0,3,6,4,2,1,9,0];
 /* ---------- qui est là, et où ---------- */
 function people(b){if(b._hab)return b._hab;const L=b._hab=[],h=HH(b.x|0,b.y|0),k=b._k2||'',F=b._fu||[];if(!b._rm||b._k2==='mosq'||/^(mil|port|ksar|hut)$/.test(b.st||''))return L;const hors=(x,y)=>b.doors.every(d=>Math.hypot(d.x-x,d.y-y)>38);
-  const add=(x,y,a,r,s)=>{if(L.length<(MOBF?6:9)&&hors(x,y))L.push({x,y,a,r,s,p:(HH(x|0,y|0)%628)/100,f:0})},front=(z,d)=>[z.x+(z.q===1?d:z.q===3?-d:0),z.y+(z.q===0?d:z.q===2?-d:0),z.q===0?-Math.PI/2:z.q===2?Math.PI/2:z.q===1?Math.PI:0];
+  const add=(x,y,a,r,s)=>{if(L.length<(MOBF?6:9)&&hors(x,y)&&L.every(z=>Math.hypot(z.x-x,z.y-y)>33))L.push({x,y,a,r,s,p:(HH(x|0,y|0)%628)/100,f:0})},front=(z,d)=>[z.x+(z.q===1?d:z.q===3?-d:0),z.y+(z.q===0?d:z.q===2?-d:0),z.q===0?-Math.PI/2:z.q===2?Math.PI/2:z.q===1?Math.PI:0];
   let t=0;for(const z of F){const q=HH(z.x|0,z.y|0);
-    if(k==='cafe'){if(/^cft/.test(z.n)&&t<4){t++;for(let i=0;i<(q%3?2:1);i++){const a=.5+(z.n==='cfta'?Math.PI/2*(i*2+q%2):Math.PI*2/3*i);add(z.x+Math.sin(a)*22,z.y-Math.cos(a)*22-2,Math.atan2(Math.cos(a),-Math.sin(a)),MEN[(q>>3)+i*3&3],1)}}else if(z.n==='cfco'){const [x,y,a]=front(z,17);add(x,y,a,6,0)}}
-    else if(k&&k!=='hotel'&&k!=='fort'){if(z.n==='cais'||z.n==='vitr'){const [x,y,a]=front(z,-0);const d=z.q===2?-20:z.q===0?20:0,e=z.q===1?20:z.q===3?-20:0;add(z.x+e,z.y+d,a,[6,0,3,9][q&3],0)}else if(z.n==='ban2'&&q%2)add(...front(z,3).slice(0,2),front(z,0)[2]+Math.PI,ALL[q&7],1)}
+    if(k==='cafe'){if(/^cft/.test(z.n)&&t<4){t++;for(let i=0;i<(q%3?2:1);i++){const a=.5+(z.n==='cfta'?Math.PI/2*(i*2+q%2):Math.PI*2/3*i);add(z.x+Math.sin(a)*31,z.y-Math.cos(a)*31-2,Math.atan2(Math.cos(a),-Math.sin(a)),MEN[((q>>3)+i*3)%7],1)}}else if(z.n==='cfco'){const [x,y,a]=front(z,17);add(x,y,a,6,0)}}
+    else if(k&&k!=='hotel'&&k!=='fort'){if(z.n==='cais'||z.n==='vitr'){const [x,y,a]=front(z,-0);const d=z.q===2?-20:z.q===0?20:0,e=z.q===1?20:z.q===3?-20:0;add(z.x+e,z.y+d,a,(k==='pain'?[10,10,3,10]:[6,0,3,11])[q&3],0)}else if(z.n==='ban2'&&q%2)add(...front(z,3).slice(0,2),front(z,0)[2]+Math.PI,ALL[q&7],1)}
     else if(k==='hotel'){if(z.n==='rece'){const [x,y,a]=front(z,18);add(x,y,a,6,0)}else if(z.n==='faut'&&q%3===0)add(z.x,z.y,front(z,0)[2]+Math.PI,[8,6,4][q%3],1)}
     else if(!k&&h%5<3){if((z.n==='banq'||z.n==='ban2')&&L.filter(p=>p.s).length<2)add(...front(z,3).slice(0,2),front(z,0)[2]+Math.PI,ALL[(q>>2)&7],1);else if(z.n==='cuis'&&h%2){const [x,y,a]=front(z,19);add(x,y,a,[3,4,9][q%3],0)}else if(z.n==='tapp')add(z.x+13,z.y+9,Math.PI*1.2,7,1)}}
   return L}

@@ -14,7 +14,7 @@ self.SFGND=(x0,y0,x1,y1)=>{const S=DC.S,ax=Math.floor(x0/S),ay=Math.floor(y0/S),
 {let J=null,want=[],fk=-1,ox=0,oy=0,vx=0,vy=0;
 function*bake(cx,cy,sc,g,c,px){const S=512,X=cx*S,Y=cy*S;g.setTransform(sc,0,0,sc,-X*sc,-Y*sc);g.beginPath();g.rect(X,Y,S,S);g.clip();if(self.SFPNT&&!LOWD)yield*SFPNT(X,Y,S,sc);yield;const L=[()=>{self.SFNOP=1;try{mapTint(X,Y,S)}finally{self.SFNOP=0}if(MAP.charfia)drawCharfia(X-80,Y-80,X+S+80,Y+S+80);drawGroundMacro(X,Y,S)},()=>drawBiome(X,Y,S),()=>{drawSouk(X,Y,S);drawProps(X,Y,S)},()=>{drawPoiSigns(X,Y,S);drawContactAO(X-60,Y-60,X+S+60,Y+S+60)},()=>draw2DSurfaceDetail(X-70,Y-70,X+S+70,Y+S+70),()=>drawGroundDecor(X-40,Y-40,X+S+40,Y+S+40),()=>drawLandmarks(X,Y,X+S,Y+S),()=>drawWorldMicroDetail(X-70,Y-70,X+S+70,Y+S+70),()=>drawTunisianRelief(X-70,Y-70,X+S+70,Y+S+70)];for(const f of L){try{f()}catch(e){EX('b')(e)}yield}
   let t={c,sc};if(!stats.noT3&&SFFOK()){const d=mk(px),h=d.getContext('2d');h.filter='contrast(1.08) saturate(1.17) brightness(1.14)';h.drawImage(c,0,0);t={c:d,sc}}yield;return SFTIL(t,X,Y,S,px)}
-const goal=()=>Math.min(MOBF?1.35:1.5,Math.ceil(baseZoom()*DPR*1.3*4)/4);
+const goal=()=>Math.min(MOBF?(MEM>=4?1.75:1.35):2,Math.ceil(baseZoom()*DPR*1.3*4)/4);
 self.SFJOB={ask(id,cx,cy,t){if(game.mode!=='play'||ctx!==CTX0)return false;if(fk!==SFF){fk=SFF;want=[]}if(!t||t.sc<goal()-.01)want.push([id,cx,cy,t?1:0]);return true},
 step(){if(game.mode!=='play'||!player||P3.on||!DC.key){J=null;return}if(fk!==SFF)want=[];const mx=cam.x-ox,my=cam.y-oy;ox=cam.x;oy=cam.y;if(Math.abs(mx)<90&&Math.abs(my)<90){vx+=(mx-vx)*.08;vy+=(my-vy)*.08}const miss=want.filter(w=>!w[3]).length;
   if(J&&(J.key!==DC.key))J=null;if(J&&miss&&J.far){J=null}

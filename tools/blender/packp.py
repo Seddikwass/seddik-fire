@@ -7,16 +7,18 @@ R17='md0 md1 md2 md3 md4 md5 md6 md7 mq0 ks0 fo0 hg0 hg1 ml0 ml1 fm0 co0 co1 tu0
 for n in R17:px[n]=76
 for n in P['fac']:px[n]=96
 for n in P['sol']:px[n]=76
+E18=['et%d'%i for i in range(9)]
+for n in E18:px[n]=96
 M={}
 for m,L in P.items():
     I=[]
     for n in L:
-        a=Image.open('/tmp/pr/%s.png'%n).convert('RGBA');a=a.rotate(180) if n in('x_fore','x_mont','x_mob','x_trip','x_char','x_glad','x_quat','x_sabl','xb_fel','xb_zod','xb_jet') else a;SC=.9 if n in R17 else .7 if n[:2]=='g_' else .8 if n=='crate3' else 1;a=a.resize((int(a.size[0]*SC),int(a.size[1]*SC)),Image.LANCZOS) if SC!=1 else a;w,h=a.size;t,cz=an.get(n,(0,0));ox=w/2;oy=h/2+cz*math.sin(t)*px[n]*SC
+        a=Image.open('/tmp/pr/%s.png'%n).convert('RGBA');a=a.rotate(180) if n in('x_fore','x_mont','x_mob','x_trip','x_char','x_glad','x_quat','x_sabl','xb_fel','xb_zod','xb_jet') else a;SC=.9 if n in R17 else .7 if n[:2]=='g_' else .88 if n in E18 else .8 if n=='crate3' else 1;a=a.resize((int(a.size[0]*SC),int(a.size[1]*SC)),Image.LANCZOS) if SC!=1 else a;w,h=a.size;t,cz=an.get(n,(0,0));ox=w/2;oy=h/2+cz*math.sin(t)*px[n]*SC
         b=a.getchannel('A').point(lambda v:255*(v>4)).getbbox();a=a.crop(b)
         if m=='volcan' or n in('x_fbike','x_lava','ambre','portj'):
             import numpy as np
             q=np.asarray(a).astype(np.float32).copy();h=np.clip((q[...,0]-q[...,2]*1.35-20)/50,0,1)*(q[...,0]>120)*(n!='drag');q[...,2]*=1-.8*h;q[...,1]*=1-.12*h;q[...,0]=np.minimum(255,q[...,0]*(1+.12*h));a=Image.fromarray(q.astype(np.uint8),'RGBA')
-        r,g,bb,al=a.split();im=Image.merge('RGB',(r,g,bb));im=im.point([int(255*min(1,(v/255)**.80*1.0)) for v in range(256)]*3) if n in R17 else im;im=ImageEnhance.Color(im).enhance(1.22 if n in R17 else 1.0 if n=='tresor' else 1.9 if m=='neotunis' else 1.5 if m in('luna','atlantide','ciel','djinn') else 1.45 if m=='x' else 1.2);im=ImageEnhance.Brightness(im).enhance(1.14 if n in R17 else (1.42 if n in('zit','jarr') else 1.3 if n[:2]=='mz' else 1.12) if m=='medn' else 1.24 if m in('eljem','matm') else 1.34 if m=='vil' else 1.22 if m=='krou' else 1.15 if m=='bo' else 1.38 if n[:3] in('t_g','t_d') else 1.12 if n[:2] in('t_','i_') else 1.04 if n in ['md0', 'md1', 'md2', 'md3', 'md4', 'md5', 'md6', 'md7', 'mq0', 'ks0', 'fo0', 'hg0', 'hg1', 'ml0', 'ml1', 'fm0', 'ht0', 'ch0', 'ch1', 'co0', 'co1', 'tu0'] else 1.30 if n[:3] in('g_a','g_b') or n in('g_da','g_db') else 1.2 if n[:2]=='g_' else 1.32 if n[:2]=='s_' else 1);im=ImageEnhance.Contrast(im).enhance(1.08);im.putalpha(al);I.append((n,im,ox-b[0],oy-b[1]))
+        r,g,bb,al=a.split();im=Image.merge('RGB',(r,g,bb));im=im.point([int(255*min(1,(v/255)**.80*1.0)) for v in range(256)]*3) if n in R17 else im;im=ImageEnhance.Color(im).enhance(1.22 if n in R17 else 1.0 if n=='tresor' else 1.9 if m=='neotunis' else 1.5 if m in('luna','atlantide','ciel','djinn') else 1.45 if m=='x' else 1.2);im=ImageEnhance.Brightness(im).enhance(1.14 if n in R17 else (1.42 if n in('zit','jarr') else 1.3 if n[:2]=='mz' else 1.12) if m=='medn' else 1.24 if m in('eljem','matm') else 1.5 if n in E18 else 1.34 if m=='vil' else 1.22 if m=='krou' else 1.15 if m=='bo' else 1.38 if n[:3] in('t_g','t_d') else 1.12 if n[:2] in('t_','i_') else 1.04 if n in ['md0', 'md1', 'md2', 'md3', 'md4', 'md5', 'md6', 'md7', 'mq0', 'ks0', 'fo0', 'hg0', 'hg1', 'ml0', 'ml1', 'fm0', 'ht0', 'ch0', 'ch1', 'co0', 'co1', 'tu0'] else 1.30 if n[:3] in('g_a','g_b') or n in('g_da','g_db') else 1.2 if n[:2]=='g_' else 1.32 if n[:2]=='s_' else 1);im=ImageEnhance.Contrast(im).enhance(1.08);im.putalpha(al);I.append((n,im,ox-b[0],oy-b[1]))
     I.sort(key=lambda t:-t[1].size[1]);W=2150 if m in('base','bas2') else 2040;x=y=rh=0;S=Image.new('RGBA',(W,4200),(0,0,0,0));M[m]={}
     for n,a,ox,oy in I:
         if x+a.size[0]>W:x=0;y+=rh+2;rh=0

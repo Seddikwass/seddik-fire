@@ -1,5 +1,12 @@
 # Seddik Fire
 
+## v4.11 — Design moderne
+- Accueil refait : tout tient sur un écran, barre d'onglets (Jouer, Cartes, Modes, Combattant, Défis, Profil, Pass, Réglages), carte choisie visible, flèches qui font défiler les personnages 3D possédés ; paysage, portrait, ordinateur et arabe.
+- Décor de l'accueil recalculé en 3200 × 1440, voiles gris retirés ; polices embarquées (Barlow Condensed et Cairo, licence OFL), donc identiques hors connexion.
+- Habillage de jeu plus léger ; Réglages, Pass et Missions avec bouton de fermeture toujours visible.
+- Image de jeu : caméra 10 % plus proche, sol plus fin, netteté sans halo, ombres éclaircies, bords clairs.
+- Souks : auvents en toile de fouta refaits en 3D (plis, franges, cordes).
+
 ## v4.10 — Façades et nature
 - Façades refaites en 3D (22 travées, 4 portails) : fenêtres en arc avec ferronnerie bleue bombée, moucharabiehs, volets, balcons fleuris, linge, commerces avec stores, claustras et poutres de palmier au Sud ; portes cloutées ouvertes sous un arc noir et blanc, à la taille réelle de l'entrée.
 - Rues : trottoirs dallés, bordures de granit, bouts peints en rouge et blanc aux carrefours, avaloirs et plaques en fonte, rustines et fissures.

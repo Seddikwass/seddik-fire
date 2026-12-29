@@ -5,9 +5,13 @@ const rngOf=n=>{let a=(n*2654435761)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.
 const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,tramp:11,swing:14,zip:17,mob:34,couloir:13,pente:16,garde:3,corde:22};
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
-const stageV=n=>9.8+Math.min(n,8)*.11+Math.min(n,100)*.078+Math.max(0,n-100)*.026,stageL=n=>310+Math.min(n,100)*7+Math.max(0,n-100)*3.2;
+/* difficulté de 0 à 1 du stage 1 au stage 200, toujours croissante */
+const dur=n=>Math.max(0,Math.min(1,(n-1)/199));
+/* graine choisie par stage pour que chaque stage soit au moins aussi dense que le précédent (tools : test_courbe.mjs) */
+const SALT=globalThis.SALT_||[0,13,5,2,3,39,55,19,5,25,14,22,55,29,65,12,1,32,39,60,33,60,41,51,2,27,17,15,21,30,52,41,50,65,17,49,54,9,9,41,23,53,56,50,10,25,54,63,14,68,26,20,36,14,38,49,40,18,42,22,21,23,1,64,6,10,24,28,28,7,7,8,2,5,3,12,16,5,12,18,25,21,4,15,7,47,30,18,8,2,1,36,4,8,5,5,3,37,11,7,14,21,4,2,12,17,2,24,3,30,12,24,10,4,1,16,19,5,14,3,1,9,6,20,2,3,10,18,8,8,8,8,3,14,16,2,5,9,4,40,11,13,19,9,12,23,19,1,2,18,32,36,15,2,3,6,29,40,20,4,10,8,4,6,4,15,3,23,26,2,7,19,65,35,8,25,8,12,11,20,29,3,21,13,7,19,23,3,10,21,34,29,9,2,16,27,33,11,29,14,6];
+const stageV=n=>9.8+Math.min(n,8)*.12+Math.min(n,100)*.083+Math.max(0,n-100)*.034,stageL=n=>310+Math.min(n,100)*7+Math.max(0,n-100)*3.2;
 function makeCourse(n,lg,sd=0,ft=0){
- const R=rngOf(n*7+13+sd),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-70)/110));
+ const R=rngOf(n*7+13+(sd||(SALT[n]||0)*1000)),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-35)/145)),u_=dur(n);
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
  let z=-14,y=0,lane=0,last='',lc='',seenT={};
  const tip=(k,z)=>{if(LEARN[k]===n&&(seenT[k]=(seenT[k]||0)+1)<=2||n===1&&(k=='jump'||k=='vault')&&(seenT[k]=(seenT[k]||0)+1)<=2)C.tips.push({k,z})};
@@ -17,7 +21,8 @@ function makeCourse(n,lg,sd=0,ft=0){
  const have=k=>n>=LEARN[k];
  const force=[];for(const k of['climb','beam','wall','roll','tramp','swing','zip','couloir','pente','corde'])if(LEARN[k]===n)force.push(k,'gap',k);
  /* un toit avec ses obstacles */
- const rowGap=()=>v*(1.30-.62*df)*r(.94,1.08);
+ /* écart entre deux gestes : 1,25 s au début, 0,56 s au stage 200, et il se resserre vers la fin du stage */
+ const G0=Math.round((.56+.69*Math.pow(1-u_,3.4)-(lg?.02:0))*1e4)/1e4,rowGap=()=>v*G0*(1.05-.10*Math.min(1,z/L))*r(.95,1.07);
  function roof(len,first,inn){
   const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};if(inn)f.inn=z1-v*.72;C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=inn?z1-v*1.75:z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
   while(q<end){const L0=[],n0=lane;
@@ -26,7 +31,7 @@ function makeCourse(n,lg,sd=0,ft=0){
    let s=0;for(const t of T)if(t[0]!=last)s+=t[1];let u=R()*s,k='mur';for(const t of T){if(t[0]==last)continue;u-=t[1];if(u<=0){k=t[0];break}}
    if(n==1)k=rows%2||C.roofs.length<3?'mur':'clim';if(LEARN.slide==n&&C.roofs.length<3&&rows%2==0)k='tuyau';if(LEARN.fen==n&&rows%2==0&&C.roofs.length<4)k='fen';if(LEARN.dodge==n&&C.roofs.length<4&&rows%2==0)k=P(['citerne','deux']);if(LEARN.mob==n&&rows%2==0&&C.roofs.length<5)k='chariot';
    last=k;const O=(ty,ls,o)=>{const e={ty,ls,z:q,l:.5,h:1,y0:0,y,...o};C.obs.push(e);return e};
-   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<6)k='garde';if(!inn&&dx>0&&R()<.10+.34*dx&&q+v*1.1<end)k=P(['glisvol','zigzag','volglis']);if(k!=last)last=k;
+   if(LEARN.garde==n&&rows%2==0&&C.roofs.length<6)k='garde';if(!inn&&dx>0&&R()<.10+.34*dx&&q+v*1.1<end)k=P(n>110&&q+v*2<end?['glisvol','zigzag','volglis','triple','zigzag3']:['glisvol','zigzag','volglis']);if(k!=last)last=k;
    if(k=='garde'){const o=O('garde',[lane],{l:.7,h:1.9,mv:0});tip('garde',q);P([-1,1]);way(q,lane,'k',o)}
    /* deux gardes à la suite, ou une bande qui barre les trois voies */
    else if(k=='duo'){for(let i=0;i<2;i++){if(i){if(q+v*1.02>end)break;q+=v*(1.02-.16*dx)}const o=O('garde',[lane],{l:.7,h:1.9});way(q,lane,'k',o)}}
@@ -42,8 +47,10 @@ function makeCourse(n,lg,sd=0,ft=0){
    else if(k=='glisvol'){const a=O('tuyau',[-1,0,1],{l:.5,h:2.1,y0:1.05,v:P([0,1])});way(q,lane,'s',a);q+=v*(.86-.1*dx);const o=O('mur',[-1,0,1],{l:.45,h:.95});way(q,lane,'v',o)}
    else if(k=='volglis'){const a=O('mur',[-1,0,1],{l:.45,h:.95});way(q,lane,'v',a);q+=v*(.92-.1*dx);const o=O('linge',[-1,0,1],{l:.2,h:2.3,y0:1.0});way(q,lane,'s',o)}
    else if(k=='zigzag'){for(let i=0;i<2;i++){if(i)q+=v*(.80-.1*dx);const fr=lane?0:P([-1,1]);O('citerne',[-1,0,1].filter(a=>a!=fr),{l:1.3,h:2.2,v:P([0,1,2])});lane=fr;way(q,fr,'',C.obs[C.obs.length-1])}}
+   else if(k=='triple'){for(let i=0;i<3;i++){if(i)q+=v*(i==1?.84:.90);const s=i%2==0,o=s?O('tuyau',[-1,0,1],{l:.5,h:2.1,y0:1.05,v:P([0,1])}):O('mur',[-1,0,1],{l:.45,h:.95});way(q,lane,s?'s':'v',o)}}
+   else if(k=='zigzag3'){for(let i=0;i<3;i++){if(i)q+=v*.74;const fr=lane?0:P([-1,1]);O('citerne',[-1,0,1].filter(a=>a!=fr),{l:1.3,h:2.2,v:P([0,1,2])});lane=fr;way(q,fr,'',C.obs[C.obs.length-1])}}
    else if(k=='linge'){const o=O('linge',[-1,0,1],{l:.2,h:2.3,y0:1.0});way(q,lane,'s',o)}
-   else if(k=='mix'){const a=[-1,0,1].sort(()=>R()-.5);if(Math.abs(a[2]-lane)>1&&df<.5){const t=a[2];a[2]=a[0];a[0]=t}O('citerne',[a[0]],{l:1.3,h:2.2,v:P([0,1,2])});const w=R()<.5;const o=w?O('clim',[a[1]],{l:.8,h:1}):O('tuyau',[a[1]],{l:.5,h:2.1,y0:1.05,v:2});O('citerne',[a[2]],{l:1.3,h:2.2,v:P([0,1,2])});lane=a[1];way(q,lane,w?'v':'s',o)}
+   else if(k=='mix'){const a=[-1,0,1];for(let i=2;i>0;i--){const j=R()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}if(Math.abs(a[2]-lane)>1&&df<.5){const t=a[2];a[2]=a[0];a[0]=t}O('citerne',[a[0]],{l:1.3,h:2.2,v:P([0,1,2])});const w=R()<.5;const o=w?O('clim',[a[1]],{l:.8,h:1}):O('tuyau',[a[1]],{l:.5,h:2.1,y0:1.05,v:2});O('citerne',[a[2]],{l:1.3,h:2.2,v:P([0,1,2])});lane=a[1];way(q,lane,w?'v':'s',o)}
    else if(k=='chariot'){const s=P([-1,1]),o=O('chariot',[s,0],{l:1.1,h:1.9,mv:s});tip('mob',q);lane=-s;way(q,-s,'',o)}
    if(q-q0>5)free.push([n0,q0,q-v*.33,lane]);q0=q+v*.32;q+=rowGap();rows++}
   if(z1-q0>5)free.push([lane,q0,z1-2,lane]);

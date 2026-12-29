@@ -1,7 +1,7 @@
 /* ---------- Fantôme de ta meilleure course + ralenti cinéma de la plus belle figure ---------- */
 Object.assign(TXT,{fan:['Ton fantôme est là : dépasse-le !','خيالك معاك : فوتو !','Your ghost is here: beat it!'],ral:['Ta plus belle figure','أحسن حركة ليك','Your best move'],pas:['Touche pour passer','انقر باش تعدّي','Tap to skip'],rgn:['Encore {0} étoiles pour le grade {1}','مازالت {0} نجوم لرتبة {1}','{0} more stars to reach {1}'],rgu:['Nouveau grade : {0}, +{1} dinars','رتبة جديدة : {0}، +{1} دينار','New rank: {0}, +{1} coins']});
 let GH={};try{GH=JSON.parse(localStorage.getItem('b13g')||'{}')}catch(e){}
-if(S.cv!=23){S.cv=23;GH={};try{localStorage.removeItem('b13g')}catch(e){}}
+if(S.cv!=24){S.cv=24;GH={};try{localStorage.removeItem('b13g')}catch(e){}}
 const FAN={J:null,L:null,i:0,rec:[],id:null};
 const r2=v=>Math.round(v*100)/100;
 function fanSnap(q){const o={};for(const k in q){const v=q[k];if(v==null||v===false||v===0||k=='why'||k=='ot'||k=='uc')continue;o[k]=typeof v=='number'?r2(v):v===true?1:v}return o}

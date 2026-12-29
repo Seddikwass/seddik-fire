@@ -1,4 +1,4 @@
-# Suivi du cahier des charges (V23)
+# Suivi du cahier des charges (V24)
 
 Fait = intégré et testé. Partiel = une partie manque. À faire = absent du jeu.
 
@@ -19,9 +19,13 @@ Fait = intégré et testé. Partiel = une partie manque. À faire = absent du je
 | 13 Interface | Fait | Courir, Histoire, 200 stages, Modes, Garage, Profil, Réglages |
 | 14 Audio | Partiel | Musique et effets réglés séparément. Voix à faire |
 | 15 Performance | Partiel | Profils Faible, Moyen, Élevé, Auto. Mesure sur vrai téléphone à faire |
-| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
+| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`), à la V23 (`91a6161`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
 | 19 Tests | Partiel | 26 contrôles d'interface, 11 contrôles de la saison 2, 50 missions jouées dans le vrai jeu, 200 stages finis par un pilote automatique en normal et en Légende. Vrai téléphone et vidéo de démonstration à faire |
 
 ## V23 : combats et tension
 
 Plus aucune pièce sur le parcours : on gagne du Respect par les gestes, les K.-O. et les missions. Neuf coups en pleine course, lutte quand les Ombres t'attrapent, rebondissements en mission (piège, bombe, explosion), mode Baston, tours, fumée, barrages (`src/9combat.js`). Les parcours ont changé : anciens fantômes effacés.
+
+## V24 : difficulté croissante
+
+Avant, la difficulté plafonnait vers le stage 90. Chaque stage a maintenant une note (gestes par 10 s, enchaînements serrés, obstacles mobiles, vitesse) qui monte du stage 1 au stage 200, sans recul d'une ville à l'autre. Contrôle : `node test_courbe.mjs`. Les Ombres, le chrono, les vies, la lutte et l'étoile K.-O. suivent la même courbe. Corrigé : parcours identiques dans tous les navigateurs ; leçon restée au ralenti si le joueur ne réagit pas.

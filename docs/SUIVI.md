@@ -1,4 +1,4 @@
-# Suivi du cahier des charges (V21)
+# Suivi du cahier des charges (V22)
 
 Fait = intégré et testé. Partiel = une partie manque. À faire = absent du jeu.
 
@@ -19,5 +19,5 @@ Fait = intégré et testé. Partiel = une partie manque. À faire = absent du je
 | 13 Interface | Fait | Courir, Histoire, 200 stages, Modes, Garage, Profil, Réglages |
 | 14 Audio | Partiel | Musique et effets réglés séparément. Voix à faire |
 | 15 Performance | Partiel | Profils Faible, Moyen, Élevé, Auto. Mesure sur vrai téléphone à faire |
-| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
+| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
 | 19 Tests | Partiel | 26 contrôles d'interface, 11 contrôles de la saison 2, 50 missions jouées dans le vrai jeu, 200 stages finis par un pilote automatique en normal et en Légende. Vrai téléphone et vidéo de démonstration à faire |

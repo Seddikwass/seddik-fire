@@ -20,6 +20,8 @@ const bend={value:new THREE.Vector2(0,-.00025)};
  C.clipping_planes_pars_vertex='uniform vec2 uBend;\n'+C.clipping_planes_pars_vertex;
  THREE.Material.prototype.onBeforeCompile=function(s){s.uniforms.uBend=bend};}
 
+/* le bord de la zone d'ombre s'efface en douceur */
+{const C=THREE.ShaderChunk,f='return mix( 1.0, shadow, shadowIntensity );';if(C.shadowmap_pars_fragment.includes(f))C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.replace(f,'vec2 bd_=abs(shadowCoord.xy-.5);shadow=mix(shadow,1.,smoothstep(.43,.495,max(bd_.x,bd_.y)));'+f);else console.warn('bord ombre')}
 /* Sur téléphone : ombre douce en 6 lectures tournantes (au lieu de 17), reflets d'ambiance simplifiés sur les surfaces mates */
 if(matchMedia('(pointer:coarse)').matches){const C=THREE.ShaderChunk;let s=C.shadowmap_pars_fragment;const i=s.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),j=s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',i);
  if(i>0&&j>i)C.shadowmap_pars_fragment=s.slice(0,i)+`#if defined( SHADOWMAP_TYPE_PCF )
@@ -69,6 +71,7 @@ function usure(m,k,ec){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.gr
  float dn_=length(vViewPosition);if(dn_<2.8&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>(dn_-1.5)/1.3)discard;
  {vec4 n_=texture2D(gr_,vP_*.21);float c=texture2D(gr_,vec2(vP_.x*1.1,vP_.y*.10)).r,g=n_.r*.55+n_.g*.45;
  diffuseColor.rgb*=mix(1.,mix(.72,1.1,smoothstep(.22,.72,g)),${k.toFixed(2)})*(1.-.18*${k.toFixed(2)}*smoothstep(.62,.9,c));
+ diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.84)*mix(.9,1.05,n_.g);
  float e=smoothstep(.70,.735,n_.b)*${ec.toFixed(2)};diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.36,.30)*(.7+.5*n_.r),e);us_=clamp((1.-g)*.6+e,0.,1.)*${k.toFixed(2)};}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor+us_*.55,0.,1.);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor*=1.-us_*.6;')};m.customProgramCacheKey=()=>'us'+k+ec;return m}
 /* Vent : feuillages, palmes et tissus bougent */
 function wind(m,a,y0=0){m.onBeforeCompile=s=>{s.uniforms.uBend=bend;s.uniforms.wT=windT;s.vertexShader='uniform float wT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>

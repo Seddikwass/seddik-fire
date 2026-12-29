@@ -1,6 +1,8 @@
 Humains, mouton, dromadaire et animations : Microsoft Rocketbox, licence MIT (c) 2020 Microsoft.
-Textures photo et ciels HDR : Poly Haven, licence CC0. Normales d'eau et moteur three.js : licence MIT.
-Polices Lalezar, Rubik et Rubik Spray Paint : licence SIL Open Font.
+Textures photo et ciels HDR : Poly Haven (https://polyhaven.com), licence CC0, copies https://github.com/zuujis-cc0.
+ Matieres : white_plaster_02, painted_plaster_wall, brown_floor_tiles, floor_tiles_02, sandstone_blocks_05, pavement_01, aerial_beach_01, dense_sand, asphalt_04, brown_planks_03, palm_bark.
+ Ciels : kloofendal_48d_partly_cloudy, sunflowers, wasteland_clouds, kloofendal_overcast, kloppenheim_06, belfast_sunset (versions puresky). Modifies : recadrage, agrandissement, teintes (tools/ciels.py, tools/matieres.py). Normales d'eau et moteur three.js : licence MIT.
+Polices Alexandria, Lalezar, Rubik et Rubik Spray Paint : licence SIL Open Font.
 MIT License
 
 Copyright (c) 2020 Microsoft

@@ -2,11 +2,11 @@
 /* code couleur du parcours : tout ce qui est ROUGE se saute, se grimpe ou s'attrape */
 const RED='#e3172d',SEG=36,WX=RW+2.5;
 const TH=[
- {m:'plaster',c:'#fbfaf5',tops:[['tom','#fff'],['dalle','#fff4e4'],['plaster','#9fc0dc']],tc:'#d98f68',e:'#0d5fc9',sh:'#0d5fc9'},
- {m:'plaster',c:'#f3e6cb',tops:[['dalle','#f4f0ea'],['tom','#f0dccf'],['plaster','#a9bcb8']],tc:'#d3cabb',e:'#2d6aa8',sh:'#2d6aa8'},
+ {m:'plaster',c:'#fbfaf5',tops:[['tom','#fff'],['dalle','#fff4e4'],['plaster','#e3e9ec']],tc:'#d98f68',e:'#0d5fc9',sh:'#0d5fc9'},
+ {m:'plaster',c:'#f3e6cb',tops:[['dalle','#f4f0ea'],['tom','#f0dccf'],['plaster','#e2ddd0']],tc:'#d3cabb',e:'#2d6aa8',sh:'#2d6aa8'},
  {m:'stone',c:'#e9d3aa',tops:[['dalle','#ecd7b2'],['tom','#ead0bd'],['stone','#c7b39a']],tc:'#d9c39c',e:'#0f6a58',sh:'#0f6a58'},
  {m:'plaster',c:'#efd2a2',tops:[['tom','#ffe2c4'],['dalle','#fbe3bc'],['plaster','#d8b88c']],tc:'#e8cda0',e:'#2673b8',sh:'#2673b8'},
- {m:'plaster',c:'#ecd3a6',tops:[['dalle','#f6e2bc'],['tom','#fbe0c6'],['plaster','#a9c096']],tc:'#e4c89a',e:'#1c8a62',sh:'#1c8a62'},
+ {m:'plaster',c:'#ecd3a6',tops:[['dalle','#f6e2bc'],['tom','#fbe0c6'],['plaster','#e4dcc2']],tc:'#e4c89a',e:'#1c8a62',sh:'#1c8a62'},
  {m:'brick',c:'#ffd59c',tops:[['tom','#f0cba8'],['dalle','#f2cfa0'],['plaster','#d09a74']],tc:'#e8bd86',e:'#7a4a20',sh:'#7a4a20'}];
 /* pochoirs et graffitis */
 function makeMarks(){const S1=256,c=cv(1024,512,g=>{const cell=(i,f)=>{g.save();g.translate((i%4)*S1+128,(i>>2)*S1+128);f();g.restore()};g.lineCap='round';g.lineJoin='round';

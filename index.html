@@ -917,8 +917,8 @@ html[dir=rtl] .stat span{text-align:left}
 /* V92 — cockpit HUD : lecture rapide, hiérarchie et lisibilité en course */
 #hud{isolation:isolate}
 #hud:before,#hud:after{content:"";position:absolute;left:0;right:0;pointer-events:none;z-index:0}
-#hud:before{top:0;height:30%;background:linear-gradient(180deg,rgba(3,8,15,.58),transparent)}
-#hud:after{bottom:0;height:35%;background:linear-gradient(0deg,rgba(3,8,15,.38),transparent)}
+#hud:before{top:0;height:20%;background:linear-gradient(180deg,rgba(3,8,15,.26),transparent)}
+#hud:after{bottom:0;height:18%;background:linear-gradient(0deg,rgba(3,8,15,.12),transparent)}
 .hud-tl,.hud-br,.hud-bl,.hud-tc,#minimap,#h-tt,#h-msgs,#h-count,#h-wrong,#h-fps,#radio-team,#touch{z-index:2}
 .hud-tl{
  padding:12px 15px 13px 14px!important;min-width:142px;
@@ -1861,7 +1861,7 @@ html[dir=rtl] #fanc{left:auto!important;right:366px}
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V380</span>
+    <span id="build-tag" aria-label="Version">V381</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2564,8 +2564,14 @@ void main(){
     vec2 q = vec2((vR.x - uFc.x)/0.16 + 0.5, 0.42 - (vR.y - 1.0 - uFc.y)/0.2); if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) { vec3 f = texture2D(uAtl, vec2((244.0 + 97.0*uFc.w + 1.0 + q.x*92.0)/1024.0, (391.0 + q.y*116.0)/1024.0)).rgb*2.0; base *= mix(vec3(1.0), f*f, 1.0 - smoothstep(16.0, 26.0, dist)); } }
   if (vR.y > 0.05 && (mi == 31 || mi == 0) && uDetail > 0.5 && dist < 32.0) {   // V374 — vêtements : plis de tissu, trame fine ; la peau reste lisse
     float nr = 1.0 - dist/32.0, sk = step(0.2, base.g/max(base.r, 0.001))*step(1.6, base.r/max(base.b, 0.001))*step(0.06, base.r); vec2 q = vec2(vR.x*1.2 + vR.z*0.8 + vR.y*0.35, vR.y*1.5 - vR.x*0.5)*0.55;
-    float a0 = texture2D(uNoise, q).r, a1 = texture2D(uNoise, q + vec2(0.0, 0.03)).r, a2 = texture2D(uNoise, q + vec2(0.03, 0.0)).r, w = nr*(1.0 - sk*0.85)*(mi == 0 ? 0.6 : 1.0);
-    n = normalize(n + (vec3(0.0, 1.0, 0.0)*(a0 - a1) + normalize(vec3(n.z, 0.0, -n.x) + 0.0001)*(a0 - a2))*1.15*w); base *= 1.0 + (a0 - 0.5)*0.26*w; base *= 1.0 + (texture2D(uNoise, q*17.0).g - 0.5)*0.1*w; }
+    q *= vec2(0.55, 0.9); float a0 = texture2D(uNoise, q).b, a1 = texture2D(uNoise, q + vec2(0.0, 0.016)).b, a2 = texture2D(uNoise, q + vec2(0.016, 0.0)).b, w = nr*(1.0 - sk*0.85)*(mi == 0 ? 0.6 : 1.0);
+    n = normalize(n + (vec3(0.0, 1.0, 0.0)*(a0 - a1) + normalize(vec3(n.z, 0.0, -n.x) + 0.0001)*(a0 - a2))*2.6*w); base *= 1.0 + (a0 - 0.5)*0.22*w; base *= 1.0 + (texture2D(uNoise, q*19.0).r - 0.5)*0.04*w;
+    if (sk > 0.5 && mi == 31) { float lb = dot(base, vec3(0.3,0.59,0.11)); base = mix(vec3(lb), base, 0.8)*vec3(1.03,0.98,0.96); trans = 0.22; spec = 0.22; shin = 16.0; }   // V381 — peau : moins orangée, lumière douce
+    if (uFc.w > -0.5 && mi == 31 && sk < 0.5) {   // V381 — imprimés, jeans délavés, combinaisons à bandes
+      float py = vR.y - 1.0, px = vR.x - uFc.x, ch = uFc.y - py, bl2 = dot(base, vec3(0.3,0.59,0.11)); vec3 ink = bl2 > 0.3 ? vec3(0.55,0.01,0.03) : vec3(0.86,0.85,0.82);
+      if (ch > 0.78 && uFx < 4.5 && base.b > base.r*1.35) base *= 1.0 + 0.75*exp(-pow((ch - 1.0)*6.5, 2.0))*smoothstep(uFc.z - 0.12, uFc.z, vR.z);
+      if (uFx > 4.5) { float sd = abs(px); if (ch > 0.2 && ch < 0.7) base = mix(base, vec3(0.82), smoothstep(0.004, 0.0, abs(ch - 0.5) - 0.022)); if (ch > 0.66 && ch < 0.7) base = vec3(0.03); if (ch > 0.7) base = mix(base, vec3(0.82), smoothstep(0.004, 0.0, abs(sd - 0.165) - 0.014)); }
+      if (uFx > 0.5 && vR.z > uFc.z - 0.07) { vec2 q2 = uFx > 4.5 ? vec2(px/0.24 + 0.5, (ch - 0.33)/0.12) : vec2(px/0.27 + 0.5, (ch - 0.34)/0.135); if (q2.x > 0.0 && q2.x < 1.0 && q2.y > 0.0 && q2.y < 1.0) { float k = uFx > 4.5 ? uFx - 5.0 : uFx - 1.0; vec2 o = vec2(774.0 + 124.0*mod(k, 2.0), 556.0 + 65.0*floor(k*0.5)); base = mix(base, ink, texture2D(uAtl, (o + 1.0 + q2*vec2(120.0,60.0))/1024.0).r*0.94); } } } }
 #endif
   if (uDyn > 0.5 && (mi == 0 || mi == 1 || mi == 4 || mi == 23)) {
     float nz = uDetail > 0.5 ? texture2D(uNoise, W.xz*1.9 + vec2(W.y*1.4, W.y*0.7)).g : 0.5;
@@ -2594,7 +2600,7 @@ void main(){
     }
     vec3 sun = lin(uSunCol)*mix(1.12, 1.15, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
     vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.3+lin(uHorCol)*0.56, n.y*0.5+0.5)*1.85*mix(0.95, 1.5, uNight) + mix(vec3(0.065), vec3(0.062,0.07,0.092), uNight)) * (uStudio > 0.5 ? 2.8 : 1.0);
-    col = base*(amb*occ + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight/(1.0 + 0.55*vLight))*(1.0 - 0.42*smoothstep(0.3, 0.85, dot(base, vec3(0.3,0.59,0.11)))));   // V378 — près d'un lampadaire, la matière garde sa couleur (plus de murs brûlés)
+    col = base*(amb*occ + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight*1.1/(1.0 + 0.95*vLight))*(1.0 - 0.42*smoothstep(0.3, 0.85, dot(base, vec3(0.3,0.59,0.11)))));   // V378 — près d'un lampadaire, la matière garde sa couleur (plus de murs brûlés)
     if (mi == 20) col += base*(amb*0.3 + sun*0.18*sh);   // V378 — feuillage : la lumière rebondit entre les feuilles
     if (m > 31.3 && m < 31.5) col += base*vec3(1.0,0.96,0.88)*0.32*uNight;   // V369 — public éclairé par les projecteurs de la tribune
     if (trans > 0.0) col += base*sun*trans*max(dot(-v,uSunDir),0.0)*sh*0.6 + base*sun*trans*0.15*max(-ndl0,0.0);
@@ -2788,7 +2794,7 @@ void main(){ vec2 uv=vUv;
  }
  if (uHaze > 0.0) { float band = smoothstep(0.6,0.66,uv.y)*smoothstep(0.76,0.69,uv.y); uv.x += sin(uv.y*300.0 + uTime*7.0)*0.0007*uHaze*band; uv.y += cos(uv.x*220.0 + uTime*5.0)*0.00035*uHaze*band; }   // V279 — mirage limité à l'horizon (les poteaux proches ne se tordent plus)
  vec3 c = uAA > 0.5 ? fxaa(uv) : texture2D(uScene,uv).rgb;
- if (uSharp > 0.0 && uAA > 0.5) c = max(c + (c - gAv)*uSharp*0.42, vec3(0.0)); else if (uSharp > 0.0) { vec2 px = 1.0/uRes; vec3 bl = (texture2D(uScene,uv+vec2(px.x,0.0)).rgb + texture2D(uScene,uv-vec2(px.x,0.0)).rgb + texture2D(uScene,uv+vec2(0.0,px.y)).rgb + texture2D(uScene,uv-vec2(0.0,px.y)).rgb)*0.25; c = max(c + (c-bl)*uSharp, vec3(0.0)); }
+ if (uSharp > 0.0 && uAA > 0.5) c = max(c + (c - gAv)*uSharp*0.55, vec3(0.0)); else if (uSharp > 0.0) { vec2 px = 1.0/uRes; vec3 bl = (texture2D(uScene,uv+vec2(px.x,0.0)).rgb + texture2D(uScene,uv-vec2(px.x,0.0)).rgb + texture2D(uScene,uv+vec2(0.0,px.y)).rgb + texture2D(uScene,uv-vec2(0.0,px.y)).rgb)*0.25; c = max(c + (c-bl)*uSharp, vec3(0.0)); }
  vec2 dc0 = uv - vec2(0.5,0.55);
  // aberration chromatique sur les bords à grande vitesse / nitro / choc
  float ca = (uSpeed*0.5 + uNos*0.6 + uHit)*0.006*dot(dc0,dc0)*4.0;
@@ -3136,7 +3142,7 @@ const R = {
   setUnder(c) { this.gl.uniform3fv(this.P.u.uUnderCol, c); },
   setBrake(b) { this.gl.uniform1f(this.P.u.uBrake, b); },
   setAlpha(a) { this.gl.uniform1f(this.P.u.uAlpha, a); },
-  drawSkin(mesh, model, B) { if (!mesh) return; const gl = this.gl, u = this.P.u; if (u.uFc) { const f = mesh.face; if (f) gl.uniform4f(u.uFc, f[0], f[1], f[2], f[3]); else gl.uniform4f(u.uFc, 0, 0, 0, -1); } gl.uniform1f(u.uSk, 1); gl.uniform4fv(u.uBone, B || BONE0); this.skn = true; try { this.draw(mesh, model); } finally { this.skn = false; gl.uniform1f(u.uSk, 0); } },
+  drawSkin(mesh, model, B) { if (!mesh) return; const gl = this.gl, u = this.P.u; if (u.uFc) { const f = mesh.face; if (f) { gl.uniform4f(u.uFc, f[0], f[1], f[2], f[3]); if (u.uFx) gl.uniform1f(u.uFx, f[4] || 0); } else gl.uniform4f(u.uFc, 0, 0, 0, -1); } gl.uniform1f(u.uSk, 1); gl.uniform4fv(u.uBone, B || BONE0); this.skn = true; try { this.draw(mesh, model); } finally { this.skn = false; gl.uniform1f(u.uSk, 0); } },
   draw(mesh, model) {
     if (!mesh) return; if (mesh.skd && !this.skn) return this.drawSkin(mesh, model, null);
     const gl = this.gl, A = this.P.a;
@@ -5179,9 +5185,9 @@ const DRIVERS = [
 ];
 function radioCrew(driver) {
   const ix=Math.max(0,DRIVERS.findIndex(d=>d.id===driver.id));
-  const names=[['Coach','Lists','Gunner','14K'],['Lists','Coach','Grimm','Pachenko'],['Coach','Gunner','Lists','Grimm'],['Lists','Coach','14K','Gunner']];
+  const names=[['Moncef','Leïla','Hedi','Chokri'],['Leïla','Moncef','Ridha','Taoufik'],['Moncef','Hedi','Leïla','Ridha'],['Leïla','Moncef','Chokri','Hedi']];
   const roles=[L3('INGÉNIEUR','ENGINEER','المهندس'),L3('STRATÈGE','STRATEGIST','الاستراتيجي'),L3('MÉCANICIEN','MECHANIC','الميكانيكي'),L3('SPOTTER','SPOTTER','المراقب')];
-  const extra=[['Katrina Banks','Elizabeth Case'],['Katrina Banks','Elizabeth Case'],['Katrina Banks','Elizabeth Case'],['Katrina Banks','Elizabeth Case']];
+  const extra=[['Salma','Nour'],['Salma','Nour'],['Salma','Nour'],['Salma','Nour']];
   return roles.map((role,i)=>({name:names[ix%names.length][i],role})).concat([{name:extra[ix%extra.length][0],role:L3('CHEF D’ÉQUIPE','TEAM BOSS','رئيس الفريق')},{name:extra[ix%extra.length][1],role:L3('ANALYSTE DATA','DATA ANALYST','محلّل البيانات')}]);
 }
 // Consignes de l'équipe. Ce bloc JSON est lu tel quel par la compilation GitHub pour enregistrer
@@ -6337,12 +6343,12 @@ function addRedHouse(mb, x, y, z, yaw, w, d, h, r) {
 const TXQ = new Map(); let TXC = null;
 // V374 — vraies lettres (latin accentué et arabe) : contours lissés en trapèzes, à la place des caractères en gros pixels
 function textShape(txt) {
-  let L = TXQ.get(txt); if (L) return L; L = []; TXQ.set(txt, L); const cv = TXC || (TXC = document.createElement('canvas')), ar = /[\u0600-\u06ff]/.test(txt), W0 = txt.length * 6 - 1, H = ar ? 34 : 24, fs = ar ? 40 : H / 0.72;
+  let L = TXQ.get(txt); if (L) return L; L = []; TXQ.set(txt, L); const cv = TXC || (TXC = document.createElement('canvas')), ar = /[\u0600-\u06ff]/.test(txt), W0 = txt.length * 6 - 1, H = ar ? 56 : 24, fs = ar ? 40 : H / 0.72;
   const c0 = cv.getContext('2d', { willReadFrequently: true }), ft = `900 ${fs}px Roboto,"Segoe UI",Arial,Helvetica,"Noto Sans Arabic",sans-serif`; c0.font = ft; const m = c0.measureText(txt), up = m.actualBoundingBoxAscent || fs * 0.72, dn = m.actualBoundingBoxDescent || 0, w = Math.max(1, Math.ceil(m.width)), hh = ar ? up + dn : Math.max(up, H), sy = H / hh;
   const px = H / 7, kx = Math.max(0.72, Math.min(1.3, W0 * px / (w * sy))) * sy, CW = Math.ceil(w * kx) + 8; cv.width = CW; cv.height = H + 2; const c = cv.getContext('2d', { willReadFrequently: true }); c.clearRect(0, 0, CW, H + 2); c.setTransform(kx, 0, 0, sy, 4, 1 + (ar ? up * sy : H)); c.font = ft; c.fillStyle = '#fff'; if (ar) c.direction = 'rtl'; c.textAlign = 'left'; c.fillText(txt, 0, 0); c.setTransform(1, 0, 0, 1, 0, 0);
   const D = c.getImageData(0, 0, CW, H + 2).data, off = (W0 * px - w * kx) / 2 - 4, rows = [];
   for (let y = 0; y < H + 2; y++) { const R0 = [], A = x => x < 0 || x >= CW ? 0 : D[(y * CW + x) * 4 + 3] / 255; let on = -1; for (let x = 0; x <= CW; x++) { const a = A(x) > 0.5; if (a && on < 0) on = x + 1 - A(x) - A(x - 1); else if (!a && on >= 0) { R0.push([on, x - 1 + A(x - 1) + A(x)]); on = -1; } } rows.push(R0); }
-  const U = x => (x + off) / px, Vv = y => (H + 1 - y) / px, same = (a, b) => a.length && a.length === b.length && a.every((q, k) => q[0] < b[k][1] && b[k][0] < q[1] && Math.abs(q[0] - b[k][0]) < 5 && Math.abs(q[1] - b[k][1]) < 5);
+  const U = x => (x + off) / px, Vv = y => (H + 1 - y) / px, same = (a, b) => a.length && a.length === b.length && a.every((q, k) => q[0] < b[k][1] && b[k][0] < q[1] && Math.abs(q[0] - b[k][0]) < (ar ? 9 : 5) && Math.abs(q[1] - b[k][1]) < (ar ? 9 : 5));
   let y = 0; while (y < rows.length) { const a = rows[y]; if (!a.length) { y++; continue; } let e = y; while (e + 1 < rows.length && same(rows[e], rows[e + 1])) { const n = e + 1, ok = a.every((q, k) => { for (let j = y + 1; j < n; j++) { const f = (j - y) / (n - y); for (const s of [0, 1]) if (Math.abs(q[s] + (rows[n][k][s] - q[s]) * f - rows[j][k][s]) > 0.42) return false; } return true; }); if (!ok) break; e = n; }
     const b = rows[e], joinT = y > 0 && same(rows[y - 1], a), yt = joinT ? y + 0.5 : y, joinB = e + 1 < rows.length && same(b, rows[e + 1]), yb = joinB ? e + 0.5 : e + 1;
     if (e === y) { for (const q of a) L.push([U(q[0]), U(q[1]), Vv(joinB ? y + 1.5 : y + 1), U(q[0]), U(q[1]), Vv(yt)]); if (joinB) { const n = rows[y + 1]; for (let k = 0; k < a.length; k++) { const z = L[L.length - a.length + k]; z[0] = U(n[k][0]); z[1] = U(n[k][1]); } } y++; continue; }
@@ -9854,7 +9860,7 @@ function carStats(car, up) { up = up || {}; return { vmax: car.vmax / 3.6 * (1 +
 function upgPrice(car, lvl) { return Math.round((1500 + (car.price || car.val || 0) * 0.05) * (lvl + 1) / 100) * 100; }
 const PAINTS = ['#d81e1e', '#ff6a00', '#ffc400', '#1fb84a', '#00b3c7', '#1e56d8', '#6a2bd8', '#e0218a', '#f2f2f2', '#9aa0a6', '#2b2d31', '#0d0d0f'];
 const NEONS = [null, '#00e5ff', '#ff2bd6', '#39ff5a', '#ff8a00', '#9d4bff', '#ffffff'];
-const AI_NAMES = ['Frankenstein', 'Elizabeth Case', '14K', 'Katrina Banks', 'Machine Gun Joe', 'Coach', 'Grimm', 'Gunner', 'Pachenko', 'Lists', 'Blackout', 'Valkyrie', 'Road Reaper', 'Nightshade', 'Steel Rose', 'The Navigator'];
+const AI_NAMES = ['Ghaith', 'Cyrine', 'Hamma', 'Meriem', 'Zied', 'Fares', 'Oussama', 'Nader', 'Bilel', 'Wassim', 'Slim', 'Ines', 'Karim', 'Sabrine', 'Hatem', 'Moncef']   /* V381 — rivaux tunisiens */;
 const CAREER = [
   { name: 'Premier départ', mode: 'race', track: 0, laps: 2, opp: 3, tier: 0, diff: 0, reward: 4000, desc: 'Termine premier dans les rues de Tunis.' },
   { name: 'Chrono du désert', mode: 'tt', track: 1, laps: 1, tier: 0, reward: 5000, desc: 'Bats le temps cible sur la piste du Sahara.' },
@@ -11082,7 +11088,7 @@ function renderWorld(dtv) {
   if (window.SJBolt) try { SJBolt.draw(); } catch (e) { }
   const sf = clamp(p.v / p.st.vmax, 0, 1.3), FX = G.fx || (G.fx = {});
   FX.bloom = env.night ? 1.25 : env.rain ? 0.6 : 0.3; FX.blur = p.model.cyc ? 0 : (IS_TOUCH ? 0 : clamp((sf - 0.55) * 0.016, 0, 0.009)) + (p.nitroOn ? 0.009 : 0);   // V378 — image nette à pleine vitesse sur téléphone   // vélo : pas de flou de vitesse
-  FX.vig = 0.12; FX.sat = env.rain ? 0.95 : Math.min(1.0, env.sat || 1.0);
+  FX.vig = 0.05; FX.sat = env.rain ? 0.95 : Math.min(1.0, env.sat || 1.0);
   FX.flash = G.flash; FX.rain = env.rain ? (!inCarCam() ? 1 : 0.6) : 0; FX.time = G.time;
   FX.grade = env.grade; FX.flare = 1; FX.speed = p.model.cyc ? (p.nitroOn ? 0.4 : 0) : p.nitroOn ? 1 : clamp((sf - 0.8) * 3, 0, 0.6); FX.haze = env.haze || 0; FX.hit = G.hitFx || 0; FX.nos = p.nitroOn ? 1 : 0;
   R.finish(FX);
@@ -11387,7 +11393,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V380';
+const GAME_VERSION = 'V381';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12246,7 +12252,7 @@ const ATL = { S: 1024, k: 2, cv: null, tex: null, up: false,
   // drapeau dans le plan (tangente, verticale), lisible des deux côtés
   flag(mb, C, w, h, tg, nr) { const P = (u, v) => [C[0] + tg[0] * u, C[1] + v, C[2] + tg[2] * u]; this.quad(mb, 'flag', P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)); },
   init() { try { const k = this.k = IS_TOUCH && PERF.t >= 4 ? 1 : 2, cv = this.cv = document.createElement('canvas'); cv.width = cv.height = 1024 * k; const c = this.c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = '#808080'; c.fillRect(0, 0, 1024, 1024);
-      this.drawFlag(); this.drawFaces(); this.drawPit(); this.drawZel(); this.drawWin(); const g = c.createLinearGradient(710, 556, 710, 616); g.addColorStop(0, '#ffe9a6'); g.addColorStop(0.5, '#d79a1c'); g.addColorStop(1, '#7a4a08'); c.fillStyle = g; c.fillRect(708, 554, 64, 64);
+      this.drawFlag(); this.drawFaces(); this.drawPit(); this.drawZel(); this.drawWin(); this.drawTxt(); const g = c.createLinearGradient(710, 556, 710, 616); g.addColorStop(0, '#ffe9a6'); g.addColorStop(0.5, '#d79a1c'); g.addColorStop(1, '#7a4a08'); c.fillStyle = g; c.fillRect(708, 554, 64, 64);
       const A = [['corniche', 'SIDI BOU SAÏD', 'زوروا تونس'], ['sahara', 'DOUZ', 'بوّابة الصحراء'], ['el_jem', 'EL JEM', 'تراث تونس'], ['djerba', 'DJERBA', 'جزيرة الأحلام'], ['circuit', 'GRAND PRIX DE TUNISIE', 'سباق تونس الكبير']];
       A.forEach((a, i) => { this.poster(i, null, a[1], a[2]); const im = new Image(); im.onload = () => { this.poster(i, im, a[1], a[2]); this.up = true; }; im.src = 'img/tracks/' + a[0] + '.jpg'; }); this.harissa(5); this.up = true; } catch (e) { console.error(e); } },
   poster(i, im, fr, ar) { const c = this.c, q = this.T['p' + i], [x, y, w, h] = q; c.save(); c.beginPath(); c.rect(x - 2, y - 2, w + 4, h + 4); c.clip(); if (im) { const r = Math.max((w + 4) / im.width, (h + 4) / im.height); c.drawImage(im, x - 2 + (w + 4 - im.width * r) / 2, y - 2 + (h + 4 - im.height * r) / 2, im.width * r, im.height * r); } else { const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#2f7fc4'); g.addColorStop(1, '#f0d9a8'); c.fillStyle = g; c.fillRect(x - 2, y - 2, w + 4, h + 4); }
@@ -12273,6 +12279,8 @@ const ATL = { S: 1024, k: 2, cv: null, tex: null, up: false,
       const lp = fem ? '#8e2f36' : '#6e4a42', ly = 72 + (i % 2) * 2, sm = [3, 1, 4, 3, 0, 5, 4, 2][i]; c.fillStyle = lp; c.beginPath(); c.moveTo(-23, ly - sm * 0.6); c.quadraticCurveTo(-9, ly - 7, 0, ly - 4.6); c.quadraticCurveTo(9, ly - 7, 23, ly - sm * 0.6); c.quadraticCurveTo(0, ly + 13, -23, ly - sm * 0.6); c.fill(); c.strokeStyle = 'rgba(28,8,8,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-24, ly - sm); c.quadraticCurveTo(0, ly + sm + 1.5, 24, ly - sm); c.stroke(); sh(0, ly + 13, 16, 5, 'rgba(50,30,26,.35)'); sh(0, ly + 5, 11, 2.6, 'rgba(190,160,150,.5)');
       if (i === 5) for (const e of [-1, 1]) { c.fillStyle = '#d00f18'; c.fillRect(e * 45 - 11, 28, 22, 14); c.fillStyle = '#e8e4e0'; c.beginPath(); c.arc(e * 45, 35, 4.6, 0, 7); c.fill(); c.fillStyle = '#c00f18'; c.beginPath(); c.arc(e * 45 + 0.8, 35, 2.6, 0, 7); c.fill(); }   // drapeau peint sur les joues
       c.restore(); } },
+  // V381 — imprimés de maillots (blanc sur noir : sert de pochoir)
+  drawTxt() { const c = this.c; ['TUNISIE', 'تونس', 'SEDDIK', 'JOUD'].forEach((t, i) => { const x = 774 + (i % 2) * 124, y = 556 + (i >> 1) * 65; c.save(); c.beginPath(); c.rect(x, y, 122, 62); c.clip(); c.fillStyle = '#000'; c.fillRect(x, y, 122, 62); c.fillStyle = '#fff'; c.textAlign = 'center'; let z = i === 1 ? 50 : 40; const F = () => c.font = i === 1 ? `900 ${z}px "Noto Sans Arabic","Segoe UI",Arial,sans-serif` : `900 ${z}px Roboto,Arial,sans-serif`; F(); while (c.measureText(t).width > 108) { z--; F(); } c.fillText(t, x + 61, y + (i === 1 ? 40 : 41)); c.fillRect(x + 12, y + 51, 98, 4); c.restore(); }); },
   // V380 — vitres : n0…n9 pièces éclairées la nuit, j0…j9 vitres de jour (rideaux, stores, pénombre et reflet du ciel)
   win(mb, a, b, c, d, lit, h) { const k = Math.floor(h * 9.999); this.quad(mb, (lit ? 'n' : 'j') + k, a, b, c, d, lit ? 1 : 0.3); },
   drawWin() { const c = this.c; let sd = 99; const rn = () => (sd = sd * 16807 % 2147483647) / 2147483647;
@@ -15337,7 +15345,7 @@ body:has(#results.show) #confetti{z-index:49}   /* V290 — les confettis passen
 #lastlap b{font:400 clamp(28px,6vw,54px)/1 var(--fh);letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.45)}
 #lastlap small{font:800 13px var(--fb);color:#ffd27a;letter-spacing:.1em}
 @keyframes llIn{0%{opacity:0;transform:scaleY(0)}10%{opacity:1;transform:scaleY(1)}80%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.2)}}
-#pressure{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;transition:opacity .25s;box-shadow:inset 0 -70px 70px -40px rgba(255,20,30,.65),inset 0 0 120px rgba(255,0,20,.25)}
+#pressure{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;transition:opacity .25s;box-shadow:inset 0 -46px 46px -34px rgba(255,20,30,.5),inset 0 0 60px rgba(255,0,20,.14)}
 body.final-lap #h-lap{color:#ffd24a}
 .pfbadge{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto 10px;padding:8px 18px;border-radius:12px;width:max-content;max-width:92%;background:linear-gradient(135deg,#fff,#d9e2ee);color:#111;animation:pfIn .6s cubic-bezier(.2,.9,.3,1.4)}
 .pfbadge b{font:900 16px var(--fb);letter-spacing:.14em}.pfbadge span{font:700 13px var(--fb)}
@@ -16762,7 +16770,7 @@ body.final-lap #h-lap{color:#ffd24a}
     }
   }
   F.hand = {};
-  const SKN = [[0.62, 0.4, 0.28], [0.52, 0.32, 0.21], [0.7, 0.48, 0.35], [0.4, 0.24, 0.16], [0.58, 0.37, 0.26]], HAR = [[0.03, 0.024, 0.02], [0.05, 0.034, 0.025], [0.1, 0.065, 0.04], [0.03, 0.03, 0.032]];
+  const SKN = [[0.6, 0.41, 0.3], [0.5, 0.33, 0.235], [0.64, 0.455, 0.345], [0.39, 0.25, 0.175], [0.56, 0.375, 0.275]], HAR = [[0.03, 0.024, 0.02], [0.05, 0.034, 0.025], [0.1, 0.065, 0.04], [0.03, 0.03, 0.032]];
   // V368 — tenue complète d'un supporter (couleurs, chapeau, écharpe) ; v = 5 : équipe du stand
   function look(ci, v) { const hq = q => H(v * 5.3 + ci * 2.9 + q); return { hau: v === 5 ? [0.6, 0.05, 0.07] : v === 0 ? [[0.46, 0.5, 0.52], [0.6, 0.49, 0.31], [0.3, 0.42, 0.34], [0.5, 0.24, 0.18], [0.7, 0.68, 0.62], [0.24, 0.3, 0.42]][ci % 6] : TINT[v], bas: v === 5 ? [0.07, 0.07, 0.085] : PANT[(v + ci) % 5], sk: SKN[Math.floor(hq(3) * 5)], hr: HAR[Math.floor(hq(4) * 4)], cu: [[0.7, 0.7, 0.68], [0.06, 0.06, 0.065], [0.26, 0.17, 0.11]][Math.floor(hq(5) * 3)], long: hq(8) < 0.45, hat: v === 1 ? 1 : v === 3 || v === 5 ? 2 : 0, capC: v === 5 ? [0.8, 0.79, 0.76] : null, scarf: v === 1 || v === 2 || v === 4, face: !!R.detail }; }
   // personnage habillé : o = { hau, bas, sk, hr, cu, long, court, hat 0-3, capC, scarf, st rayures, bust, seat, spread, face }
@@ -16825,7 +16833,7 @@ body.final-lap #h-lap{color:#ffd24a}
   // V374 — version à squelette : un seul maillage par personnage, tous les gestes
   function rigMesh(ci, v, mid, ov, k2 = '') { const FC = faceAt(ci); const key = 'R' + ci + '_' + v + (mid ? 'm' : '') + k2; if (F.m[key]) return F.m[key]; const L = window.FAN_LOD, dm = mid && L && L.mid && L.mid[ci], o = Object.assign(look(ci, v), ov || {}); o.face = false; o.rw = SJRig.w((dm ? 'mid.' : 'fans.') + ci);
     const { mb } = build(dm || F.d.chars[ci], 'stand', o); if (o.phone) { const h = SJRig.d().fans[ci].j[11], n0 = mb.a.length; mb.box(h[0], h[1] - 0.17, h[2] + 0.035, 0.08, 0.16, 0.012, [0.04, 0.04, 0.05], 0); mb.box(h[0], h[1] - 0.162, h[2] + 0.028, 0.07, 0.144, 0.003, [0.42, 0.62, 0.85], 15); for (let q = n0 + 10; q < mb.a.length; q += 11) mb.a[q] = 144; }
-    const m = R.upload(mb); m.skd = true; m.face = [FC[0], FC[1], FC[2], (ci * 3 + v * 5 + (k2 ? 1 : 0)) % 8]; return (F.m[key] = m); }
+    const m = R.upload(mb); m.skd = true; m.face = [FC[0], FC[1], FC[2], o.fc !== undefined ? o.fc : (ci * 3 + v * 5 + (k2 ? 1 : 0)) % 8, o.fx !== undefined ? o.fx : k2 === 'com' ? 0 : v === 0 || v === 5 ? 1 + ci % 4 : v === 3 ? 1 + (ci + 2) % 4 : 0]; return (F.m[key] = m); }
   const FA = []; function faceAt(ci) { if (FA[ci]) return FA[ci]; const d = F.d.chars[ci], S = new Int16Array(b64(d.poses.stand)); let top = 0, n = d.n; for (let i = 0; i < n; i++) top = Math.max(top, S[i * 3 + 1]); let x = 0, z = -1e9, q = 0; for (let i = 0; i < n; i++) if (S[i * 3 + 1] > top * 0.87) { x += S[i * 3]; q++; if (Math.abs(S[i * 3 + 1] - top * 0.932) < 25) z = Math.max(z, S[i * 3 + 2]); } return (FA[ci] = [x / q / 1000, top * 0.932 / 1000, z / 1000 - 0.075]); }
   const rigJ = ci => SJRig.d().fans[ci].j;
   // V368 — le même personnage, version 900 triangles, posé dans un décor : familles, pick-up, tribunes, cafés
@@ -18094,12 +18102,14 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
   function cup() { const mb = new MB(), G2 = [0.95, 0.68, 0.18]; mb.box(0, -0.2, 0, 0.12, 0.05, 0.12, [0.05, 0.05, 0.06], 0); const pr = [[-0.15, 0.045], [-0.1, 0.02], [-0.04, 0.02], [0, 0.05], [0.06, 0.085], [0.15, 0.1], [0.2, 0.108]]; for (let k = 0; k + 1 < pr.length; k++) bar(mb, [0, pr[k][0], 0], [0, pr[k + 1][0], 0], pr[k][1], G2, 4, pr[k + 1][1], 18); for (const e of [-1, 1]) { let a = [e * 0.1, 0.16, 0]; for (let k = 1; k <= 7; k++) { const w = k / 7 * Math.PI, b = [e * (0.095 + Math.sin(w) * 0.07), 0.16 - k / 7 * 0.13, 0]; bar(mb, a, b, 0.009, G2, 4, 0.009, 6); a = b; } } return R.upload(mb); }
   const A = {};
   window.SJPod = {
-    open(top) { try { const T = G.T; if (!T || !window.SJRig || !SJRig.ok() || !SJRig.d().crew || !window.SJCrew || !SJCrew.rig) return false; const L = top.slice(0, 3).filter(Boolean).map((r, i) => ({ i, suit: (r.drv && r.drv.suit) || '#d81e1e', q: {}, m: null })); for (const l of L) { l.m = SJCrew.rig(l.suit); if (!l.m) return false; }
+    open(top) { try { const T = G.T; if (!T || !window.SJRig || !SJRig.ok() || !SJRig.d().crew || !window.SJCrew || !SJCrew.rig) return false; const L = top.slice(0, 3).filter(Boolean).map((r, i) => ({ i, suit: (r.drv && r.drv.suit) || '#d81e1e', q: {}, m: null })); for (const l of L) { const r = top[l.i], d = (r && r.drv) || {};
+          try { if (window.SJFans && SJFans.data()) { const u = hex3(l.suit), g = (u[0] + u[1] + u[2]) / 3, tn = u.map(q => (q + (g - q) * 0.12) * 0.72), hk = hex3(d.skin || '#c58c62').map((q, k) => q * [0.86, 0.8, 0.78][k]), fem = d.hair === 'long' || d.hair === 'bun', ci = [2, 0, 1][l.i]; l.ci = ci; l.m = SJFans.rigMesh(ci, 3, 0, { hau: tn, bas: tn, cu: [0.05, 0.05, 0.055], sk: hk, hr: hex3(d.hairC || '#1d1410'), long: true, hat: 2, capC: l.i === 0 ? [0.75, 0.05, 0.08] : [0.8, 0.79, 0.76], scarf: false, fc: fem ? 3 + 3 * (l.i % 2) : [1, 4, 2][l.i], fx: 7 + (fem ? 1 : 0) }, 'pod' + l.suit + (d.skin || '') + l.i); } } catch (e) { l.m = null; }
+          if (!l.m) { l.ci = -1; l.m = SJCrew.rig(l.suit); } if (!l.m) return false; }
         T.at(16, A); const M = new Float32Array(16); M4.basisTo(M, A.x, A.y + 0.02, A.z, -A.tx, 0, -A.tz, 0, 1, 0); P0.mesh = stage(L.length); P0.t = 0; P0.L = L; G.pod = { x: A.x, y: A.y, z: A.z, M, fov: G.cam.fov }; return true; } catch (e) { console.error(e); G.pod = null; return false; } },
     close() { if (P0.mesh) R.free(P0.mesh); P0.mesh = null; if (G.pod) { G.pod = null; } },
     cam(dt) { const M = G.pod.M, t = (P0.t += dt), port = innerHeight > innerWidth, a = -0.42 + Math.min(1, t / 11) * 0.84, d = (port ? 9.4 : 6.9) - Math.min(1, t / 5) * (port ? 1 : 1.35), y = 1.75 + Math.sin(t * 0.25) * 0.15, W = (x, h, z) => [M[0] * x + M[8] * z + M[12], M[13] + h, M[2] * x + M[10] * z + M[14]], e = W(Math.sin(a) * d, y, Math.cos(a) * d), g = W(0, 1.72, -0.2), c = G.cam; for (let i = 0; i < 3; i++) { c.eye[i] = e[i]; c.target[i] = g[i]; } const f = [0, 1, 2].map(i => g[i] - e[i]), l = Math.hypot(...f); for (let i = 0; i < 3; i++) c.fwd[i] = f[i] / l; c.fov = 50; G.shake = 0; G.cam.roll = 0; },
-    draw() { if (!G.pod || !P0.mesh) return; const M = G.pod.M, t = P0.t; R.draw(P0.mesh, M); const J = SJRig.d().crew.j;
-      for (const l of P0.L) { const x = [0, -1.55, 1.55][l.i], h = [1.125, 0.825, 0.625][l.i], Q = l.M || (l.M = new Float32Array(16)), tn = [0, 0.22, -0.22][l.i], cs = Math.cos(tn), sn = Math.sin(tn), fx = M[8] * cs + M[0] * sn, fz = M[10] * cs + M[2] * sn; M4.basisTo(Q, M[0] * x + M[12], M[13] + h, M[2] * x + M[14], fx, 0, fz, 0, 1, 0);
+    draw() { if (!G.pod || !P0.mesh) return; const M = G.pod.M, t = P0.t; R.draw(P0.mesh, M);
+      for (const l of P0.L) { const J = l.ci >= 0 ? SJFans.rigJ(l.ci) : SJRig.d().crew.j, x = [0, -1.55, 1.55][l.i], h = [1.125, 0.825, 0.625][l.i], Q = l.M || (l.M = new Float32Array(16)), tn = [0, 0.22, -0.22][l.i], cs = Math.cos(tn), sn = Math.sin(tn), fx = M[8] * cs + M[0] * sn, fz = M[10] * cs + M[2] * sn; M4.basisTo(Q, M[0] * x + M[12], M[13] + h, M[2] * x + M[14], fx, 0, fz, 0, 1, 0);
         const lift = l.i === 0 && t > 1.6, u = Math.min(1, Math.max(0, (t - 1.6) / 0.7)), ph = t % 7, an = l.i === 0 ? (lift ? (ph > 5.4 ? 'cheer' : 'idle') : 'clap') : l.i === 1 ? (ph < 3 ? 'clap' : ph < 5 ? 'wave1' : 'cheer') : (ph < 2.4 ? 'wave2' : ph < 4.8 ? 'clap' : 'victory');
         const w = u * u * (3 - 2 * u); SJRig.person(J, l.q, an, t * 1.02 + l.i * 1.7, Math.sin(t * 0.8 + l.i * 2) * 0.35, l.i === 0 ? -0.12 * w : 0, w > 0 ? j => { const P = SJRig.P, by = P[19] + 0.42 + Math.sin(t * 5) * 0.045, bx = (P[18] + P[27]) / 2, bz = P[20] + 0.16; for (const q of [0, 1]) { const o = 6 + q * 3, e = q ? -1 : 1, k = (o + 2) * 3; SJRig.ik(j, 4 + q * 3, 2, o, P[k] + (bx + e * 0.13 - P[k]) * w, P[k + 1] + (by - P[k + 1]) * w, P[k + 2] + (bz - P[k + 2]) * w, P[o * 3] + e * 0.5, P[o * 3 + 1] + 0.1, P[o * 3 + 2], 1); SJRig.arms(6 + q * 3, 5 + q * 3); } } : null);
         R.drawSkin(l.m, Q, l.q.B); SJRig.addCast(l.m, Q, l.q.B);

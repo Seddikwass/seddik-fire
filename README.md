@@ -485,6 +485,14 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V381 — Personnages réalistes, image dégagée, rivaux tunisiens
+
+- Personnages : tissus à plis lisses, peau plus naturelle, maillots imprimés (TUNISIE, تونس, SEDDIK, JOUD), jeans délavés.
+- Podium : pilotes à visage découvert, casquette, combinaison à bandes et nom d'équipe.
+- Banderoles arabes tracées plus finement ; netteté renforcée sur téléphone.
+- Bords de l'image beaucoup moins assombris ; murs clairs sous lampadaires mieux dosés.
+- Rivaux et équipe radio : prénoms tunisiens.
+
 ## V380 — Vraies fenêtres, ciel détaillé, halo, photos HD
 
 - Planche d'images : 10 intérieurs éclairés (`n0`–`n9`) et 10 vitres de jour (`j0`–`j9`) posés sur les fenêtres (`ATL.win`).

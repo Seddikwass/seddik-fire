@@ -12,7 +12,7 @@ for r,_,F in os.walk(S+'assets'):
         p=os.path.join(r,f);H[os.path.relpath(p,S+'assets')]=hashlib.md5(open(p,'rb').read()).hexdigest()[:8]
 h=open(S+'index.html').read()
 h=h.replace('https://cdn.jsdelivr.net/npm/three@0.170.0/build/','./lib/').replace('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/','./lib/jsm/')
-d='Seddik B13 : le parkour 100 % tunisien en 3D, 100 stages sur les toits, de Sidi Bou Saïd à Douz.'
+d='Seddik B13 : le parkour 100 % tunisien en 3D, 200 stages sur les toits, de Sidi Bou Saïd à Douz.'
 assert '<!--HEAD-->' in h
 h=h.replace('<!--HEAD-->',f'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#150e0d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="{d}"><meta property="og:title" content="Seddik B13"><meta property="og:description" content="{d}"><meta property="og:image" content="https://seddik-b13.onrender.com/icon-512.png">')
 h=h.replace('<script>window.PK=','<script>window.AH='+json.dumps(H,separators=(',',':'))+';window.PK=',1)

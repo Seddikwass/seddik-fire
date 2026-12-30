@@ -1,6 +1,6 @@
 /* ---------- Missions : quatre épreuves par ville, racontées ---------- */
 /* c contre-la-montre, p poursuite, f fuite, v une seule vie, d duel, '' course */
-const misOf=n=>({3:'c',6:'c',7:'p',8:'f',9:'v',0:'d'})[n%10]||'';
+const misOf=n=>({3:'c',6:'c',7:'p',8:'f',9:'v',0:'d'})[n%10]||(DEF(n)?'q':'');
 const MISN={c:['Contre la montre','ضد الساعة','Against the clock'],p:['Poursuite','مطاردة','Pursuit'],f:['Fuite','هروب','Escape'],v:['Une seule vie','روح وحدة','One life'],d:['Duel','تحدّي','Duel']};
 const MISO={c:['Arriver avant la fin du compte à rebours','أوصل قبل ما يوفى الوقت','Finish before time runs out'],p:['Rattraper le messager du Baron','شدّ مرسول البارون','Catch the Baron’s courier'],f:['Garder les Ombres à distance','خلّي الظلال بعاد','Keep the Shadows away'],v:['Finir sans aucune faute mortelle','كمّل من غير ما تموت','Finish without dying once']};
 /* par ville : chrono (stages 3 et 6), poursuite (7), fuite (8), une vie (9) */

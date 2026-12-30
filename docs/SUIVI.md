@@ -1,4 +1,4 @@
-# Suivi du cahier des charges (V24)
+# Suivi du cahier des charges (V25)
 
 Fait = intégré et testé. Partiel = une partie manque. À faire = absent du jeu.
 
@@ -13,13 +13,13 @@ Fait = intégré et testé. Partiel = une partie manque. À faire = absent du je
 | 8.2 PC | Fait | Touches configurables, manette, caméra au clic droit |
 | 8.3 Caméra et aide | Partiel | Aide au saut faite ; caméra en espace étroit à revoir |
 | 9 Campagne de 50 missions | Fait | 5 chapitres de 10 missions, 14 types d'objectifs, 3 étoiles, scènes, à côté des 200 stages (`src/0campagne.js`, `src/9campagne.js`) |
-| 10 Modes | Partiel | Baston, libre, contre-la-montre, poursuite, survie, défis extrêmes, stage du jour. Exploration à faire |
+| 10 Modes | Partiel | Défense, baston, libre, contre-la-montre, poursuite, survie, défis extrêmes, stage du jour. Exploration à faire |
 | 11 Progression | Partiel | Forme, personnages, maillots, Respect. Chaussures et accessoires à faire |
 | 12 Combos et succès | Fait | Multiplicateur, meilleur combo, 21 succès |
 | 13 Interface | Fait | Courir, Histoire, 200 stages, Modes, Garage, Profil, Réglages |
 | 14 Audio | Partiel | Musique et effets réglés séparément. Voix à faire |
 | 15 Performance | Partiel | Profils Faible, Moyen, Élevé, Auto. Mesure sur vrai téléphone à faire |
-| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`), à la V23 (`91a6161`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
+| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`), à la V23 (`91a6161`), à la V24 (`7264110`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
 | 19 Tests | Partiel | 26 contrôles d'interface, 11 contrôles de la saison 2, 50 missions jouées dans le vrai jeu, 200 stages finis par un pilote automatique en normal et en Légende. Vrai téléphone et vidéo de démonstration à faire |
 
 ## V23 : combats et tension
@@ -29,3 +29,7 @@ Plus aucune pièce sur le parcours : on gagne du Respect par les gestes, les K.-
 ## V24 : difficulté croissante
 
 Avant, la difficulté plafonnait vers le stage 90. Chaque stage a maintenant une note (gestes par 10 s, enchaînements serrés, obstacles mobiles, vitesse) qui monte du stage 1 au stage 200, sans recul d'une ville à l'autre. Contrôle : `node test_courbe.mjs`. Les Ombres, le chrono, les vies, la lutte et l'étoile K.-O. suivent la même courbe. Corrigé : parcours identiques dans tous les navigateurs ; leçon restée au ralenti si le joueur ne réagit pas.
+
+## V25 : défendre la cité
+
+Dealers sur les parcours, bagarres de groupe avec caïd, 39 stages « Défends la cité » avec jauge, mode du même nom, villes à libérer (`src/9cite.js`). Les graines des parcours se recalculent avec `python3 regraine.py` ; parties complètes avec bagarres : `t127.py`.

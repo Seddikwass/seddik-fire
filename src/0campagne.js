@@ -8,7 +8,7 @@ const CAMP=[],CC=[
 {n:['La révolte','الثورة','The uprising'],s:['Dix villes, dix murs en construction. Cette fois, les habitants n’attendent personne.','عشرة مدن، عشرة حيوط تتبنى. المرّة هاذي الناس ما تستنّى في حد.','Ten cities, ten walls going up. This time the people aren’t waiting for anyone.'],b:12},
 {n:['Mission finale','المهمّة الأخيرة','Final mission'],s:['L’Architecte s’est évadé pendant son transfert. Il veut brûler les preuves avant le procès.','المهندس هرب وهوما ينقلو فيه. يحب يحرق الأدلّة قبل المحكمة.','The Architect escaped during his transfer. He wants to burn the evidence before the trial.'],b:19}];
 /* graine du parcours ; quelques missions en changent pour avoir assez de murs */
-const cSl={"7":52,"13":3,"26":41,"36":1,"38":6,"47":5},cSd=i=>9000+i*17+(cSl[i]||0)*1000,cFt=M=>M.o=='ba'?1:0;
+const cSl={"7":59,"13":3,"26":57,"36":1,"37":1,"38":16,"42":1,"45":1,"47":6},cSd=i=>9000+i*17+(cSl[i]||0)*1000,cFt=M=>M.o=='ba'?1:0;
 const M_=(z,n,o,q,N,r,t,b)=>CAMP.push({i:CAMP.length+1,z,n,o,q,N,r,t,b});
 /* 1. Naissance d'un héros */
 M_(0,1,'ob',4,6,'pain',['Le pain du matin','خبز الصباح','Morning bread'],['La rue est barrée par un chantier. Les paniers de pain attendent sur les toits.','النهج مسكّر بالأشغال. قفف الخبز يستنّاو فوق السطوحات.','The street is blocked by building works. The bread baskets are waiting on the roofs.']);

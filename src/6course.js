@@ -6,11 +6,14 @@ const LEARN={jump:1,vault:1,slide:2,climb:3,dodge:4,beam:5,wall:6,fen:7,roll:8,t
 const fy=(f,d)=>f.k=='pente'?f.y+(f.y1-f.y)*Math.max(0,Math.min(1,(d-f.z0)/(f.z1-f.z0))):f.y;
 const warp=(u,c)=>u<c?u/c*.47:.47+(u-c)/(1-c)*.53;
 /* difficulté de 0 à 1 du stage 1 au stage 200, toujours croissante */
+/* stages où l'on défend la cité : plus d'adversaires */
+const DEF=n=>n%10==4||n%10==2&&n>10;
 const dur=n=>Math.max(0,Math.min(1,(n-1)/199));
 /* graine choisie par stage pour que chaque stage soit au moins aussi dense que le précédent (tools : test_courbe.mjs) */
-const SALT=globalThis.SALT_||[0,13,5,2,3,39,55,19,5,25,14,22,55,29,65,12,1,32,39,60,33,60,41,51,2,27,17,15,21,30,52,41,50,65,17,49,54,9,9,41,23,53,56,50,10,25,54,63,14,68,26,20,36,14,38,49,40,18,42,22,21,23,1,64,6,10,24,28,28,7,7,8,2,5,3,12,16,5,12,18,25,21,4,15,7,47,30,18,8,2,1,36,4,8,5,5,3,37,11,7,14,21,4,2,12,17,2,24,3,30,12,24,10,4,1,16,19,5,14,3,1,9,6,20,2,3,10,18,8,8,8,8,3,14,16,2,5,9,4,40,11,13,19,9,12,23,19,1,2,18,32,36,15,2,3,6,29,40,20,4,10,8,4,6,4,15,3,23,26,2,7,19,65,35,8,25,8,12,11,20,29,3,21,13,7,19,23,3,10,21,34,29,9,2,16,27,33,11,29,14,6];
+const SALT=globalThis.SALT_||[0,13,5,13,1,3,5,18,59,15,47,48,29,1,54,5,30,24,46,49,66,8,30,50,28,38,33,15,12,61,55,45,44,65,3,62,2,45,42,36,22,32,59,10,22,29,59,23,48,20,52,62,1,10,68,5,23,63,48,26,68,43,62,31,1,43,3,39,57,7,4,41,34,16,11,13,12,30,19,27,15,3,22,9,21,7,9,3,8,7,2,28,1,22,19,3,4,6,12,2,12,20,15,4,10,18,17,5,17,5,1,1,2,17,14,25,3,40,3,44,2,22,3,1,34,4,6,4,29,2,28,5,52,1,59,9,14,15,18,9,44,13,1,1,29,35,5,5,3,4,9,12,5,22,4,1,1,13,13,4,7,16,49,18,2,11,21,24,27,10,1,9,10,4,14,10,12,19,7,14,57,21,60,10,5,10,17,50,37,50,5,19,69,23,26,21,28,13,4,20,42];
 const stageV=n=>9.8+Math.min(n,8)*.12+Math.min(n,100)*.083+Math.max(0,n-100)*.034,stageL=n=>310+Math.min(n,100)*7+Math.max(0,n-100)*3.2;
 function makeCourse(n,lg,sd=0,ft=0){
+ if(!sd&&DEF(n))ft=1;
  const R=rngOf(n*7+13+(sd||(SALT[n]||0)*1000)),r=(a,b)=>a+R()*(b-a),P=a=>a[R()*a.length|0],v=stageV(n)*(lg?1.09:1),L=stageL(n),df=Math.min(1,(n-1)/82*.9+(n>3?.12:0)+(lg?.12:0)),dx=Math.max(0,Math.min(1,(n-35)/145)),u_=dur(n);
  const C={n,v,L,df,roofs:[],obs:[],walls:[],bars:[],zips:[],coins:[],items:[],way:[],tips:[]};
  let z=-14,y=0,lane=0,last='',lc='',seenT={};
@@ -27,7 +30,7 @@ function makeCourse(n,lg,sd=0,ft=0){
   const z0=z,z1=z+len,f={z0,z1,y,k:'roof',i:C.roofs.length};if(inn)f.inn=z1-v*.72;C.roofs.push(f);let q=first?26:z0+v*((/roll|drop|zip|tramp|swing|climb/.test(lc)?1.02:.76)-.1*df),end=inn?z1-v*1.75:z1-v*(.62-.1*df),rows=0;const free=[];let q0=first?8:z0+1;
   while(q<end){const L0=[],n0=lane;
    const T=[];T.push(['mur',3]);if(have('slide'))T.push(['tuyau',3]);if(n>2)T.push(['clim',2],['verriere',1.6]);if(have('dodge'))T.push(['citerne',3],['deux',1.5+df*4]);if(have('fen'))T.push(['fen',2.6]);if(n>9)T.push(['linge',2]);if(n>22)T.push(['mix',1+df*5.5]);if(have('mob'))T.push(['chariot',1+df*3.4]);
-   if(have('garde'))T.push(['garde',(1.9+df*2.2)*(ft?2.4:1)]);if(n>7&&!inn)T.push(['duo',(1+df*1.6)*(ft?3:1)]);if(n>11&&!inn)T.push(['bande',(1.1+df*1.8)*(ft?3:1)]);if(inn)for(let i=T.length;i--;)if(!/mur|tuyau|clim|citerne|deux|garde/.test(T[i][0]))T.splice(i,1);
+   if(have('garde'))T.push(['garde',(3+df*3)*(ft?2.4:1)]);if(n>7&&!inn)T.push(['duo',(1.8+df*2.4)*(ft?3:1)]);if(n>11&&!inn)T.push(['bande',(1.8+df*2.2)*(ft?3:1)]);if(inn)for(let i=T.length;i--;)if(!/mur|tuyau|clim|citerne|deux|garde/.test(T[i][0]))T.splice(i,1);
    let s=0;for(const t of T)if(t[0]!=last)s+=t[1];let u=R()*s,k='mur';for(const t of T){if(t[0]==last)continue;u-=t[1];if(u<=0){k=t[0];break}}
    if(n==1)k=rows%2||C.roofs.length<3?'mur':'clim';if(LEARN.slide==n&&C.roofs.length<3&&rows%2==0)k='tuyau';if(LEARN.fen==n&&rows%2==0&&C.roofs.length<4)k='fen';if(LEARN.dodge==n&&C.roofs.length<4&&rows%2==0)k=P(['citerne','deux']);if(LEARN.mob==n&&rows%2==0&&C.roofs.length<5)k='chariot';
    last=k;const O=(ty,ls,o)=>{const e={ty,ls,z:q,l:.5,h:1,y0:0,y,...o};C.obs.push(e);return e};

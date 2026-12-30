@@ -21,7 +21,7 @@ const PZ=30;const pr=(x,y,z)=>{const sc=1+PK*z;return[cam.x+(x-cam.x)*sc,cam.y+(
 /* au sol : ombres des poteaux et objets */
 function ground(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;ensure();const nt=stats.tod==='night';ctx.save();
   for(const p of U.poles){if(!vis(p.x,p.y,60))continue;ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+18,p.y+12);ctx.stroke();ctx.fillStyle='#3d2e20';ctx.beginPath();ctx.arc(p.x,p.y,3.2,0,TAU);ctx.fill()}
-  for(const o of U.props){if(!vis(o.x,o.y,40))continue;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.a);
+  for(const o of U.props){if(!vis(o.x,o.y,40))continue;ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.a);if(self.SFRU&&SFRU.prop(o)){ctx.restore();continue}
     ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(3,3,12,8,0,0,TAU);ctx.fill();
     if(o.k===0){/* bonbonnes de gaz bleues */for(const dy of[-6,6]){ctx.fillStyle='#1f5fa8';ctx.beginPath();ctx.arc(0,dy,5.5,0,TAU);ctx.fill();ctx.fillStyle='#4f8fd8';ctx.beginPath();ctx.arc(-1.5,dy-1.5,2.4,0,TAU);ctx.fill();ctx.fillStyle='#c9ccd1';ctx.beginPath();ctx.arc(0,dy,1.6,0,TAU);ctx.fill()}}
     else if(o.k===1&&self.sfMoto3&&self.sfMoto3(o)){}else if(o.k===1){/* vespa garée */const C=['#d62828','#f1faee','#2a9d8f','#e9c46a','#457b9d','#6a994e'][o.c];ctx.fillStyle='#1b1b1b';ctx.fillRect(-12,-1.6,4,3.2);ctx.fillRect(8,-1.6,4,3.2);ctx.fillStyle=C;ctx.beginPath();ctx.ellipse(0,0,10,4.6,0,0,TAU);ctx.fill();ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.ellipse(-2,0,4.5,3.2,0,0,TAU);ctx.fill();ctx.strokeStyle='#bfc3c8';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(8,-5);ctx.lineTo(8,5);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(3,-1.5,3,1.2,0,0,TAU);ctx.fill()}
@@ -32,13 +32,13 @@ function ground(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused'))return;ens
   ctx.restore()}
 /* en hauteur : poteaux et câbles avec parallaxe */
 function high(){if(LOWD||(game.mode!=='play'&&game.mode!=='paused')||(!U.poles.length&&!U.wires.length))return;const nt=stats.tod==='night';ctx.save();ctx.lineCap='round';
-  for(const p of U.poles){if(!vis(p.x,p.y,90))continue;const t=pr(p.x,p.y,PZ);ctx.strokeStyle='#5a4330';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.strokeStyle='rgba(255,230,190,.25)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x-1,p.y-1);ctx.lineTo(t[0]-1,t[1]-1);ctx.stroke();
+  for(const p of U.poles){if(!vis(p.x,p.y,90))continue;const t=pr(p.x,p.y,PZ);if(self.SFRU&&SFRU.pole(p,t[0],t[1]))continue;ctx.strokeStyle='#5a4330';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.strokeStyle='rgba(255,230,190,.25)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p.x-1,p.y-1);ctx.lineTo(t[0]-1,t[1]-1);ctx.stroke();
     const ca=p.a+Math.PI/2,cx=Math.cos(p.a)*9,cy=Math.sin(p.a)*9;ctx.strokeStyle='#4a3626';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(t[0]-cx,t[1]-cy);ctx.lineTo(t[0]+cx,t[1]+cy);ctx.stroke();
     ctx.fillStyle='#d9d4c4';for(const s of[-1,1]){ctx.beginPath();ctx.arc(t[0]+cx*s*.8,t[1]+cy*s*.8,1.5,0,TAU);ctx.fill()}}
   for(const[a,b,q]of U.wires){if(!vis((a.x+b.x)/2,(a.y+b.y)/2,200))continue;const za=a.lamp?24:PZ,zb=b.lamp?24:PZ,zm=Math.min(za,zb)-8-q*5,sway=Math.sin(TIME*1.3+q*9)*1.2;
-    for(const off of a.lamp?[0]:[-.8,.8]){const dx=-(b.y-a.y),dy=b.x-a.x,dl=Math.hypot(dx,dy)||1,ox=dx/dl*7*off,oy=dy/dl*7*off;
+    ctx.globalAlpha=self.SFRU?SFRU.wire(a,b):1;for(const off of a.lamp?[0]:[-.8,.8]){const dx=-(b.y-a.y),dy=b.x-a.x,dl=Math.hypot(dx,dy)||1,ox=dx/dl*7*off,oy=dy/dl*7*off;
       const A=pr(a.x+ox,a.y+oy,za),B=pr(b.x+ox,b.y+oy,zb),M=pr((a.x+b.x)/2+ox,(a.y+b.y)/2+oy+sway,zm);
-      ctx.strokeStyle=nt?'rgba(10,10,14,.7)':'rgba(25,22,20,.75)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(2*M[0]-(A[0]+B[0])/2,2*M[1]-(A[1]+B[1])/2,B[0],B[1]);ctx.stroke();
+      ctx.strokeStyle=nt?'rgba(10,10,14,.7)':'rgba(25,22,20,.75)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(2*M[0]-(A[0]+B[0])/2,2*M[1]-(A[1]+B[1])/2,B[0],B[1]);ctx.stroke();
       if(!nt){ctx.strokeStyle='rgba(0,0,0,.12)';ctx.beginPath();const s=10;ctx.moveTo(a.x+ox+s,a.y+oy+s*.6);ctx.quadraticCurveTo((a.x+b.x)/2+ox+s,(a.y+b.y)/2+oy+s*.6,b.x+ox+s,b.y+oy+s*.6);ctx.stroke()}}}
   ctx.restore()}
 {const _d=drawScorches;drawScorches=function(){const r=_d.apply(this,arguments);try{ground()}catch(e){}return r}}

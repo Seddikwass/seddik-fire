@@ -12,6 +12,7 @@ function build(){const k=(MAP&&MAP.id)+':'+blds.length;if(SH.key===k)return;SH.k
     SH.list.push({b,x:side[0],y:side[1],nx:side[2],ny:side[3],L:Math.min(side[4]*.7,110),kd,h,flick:h%7===0,used:0})}
   if(!ph&&SH.list.length)SH.list[0].kd=KINDS[0]}
 function awning(s,night,dusk){const H=34,sc=1+PK*H,ox=cam.x*(1-sc),oy=cam.y*(1-sc)+PTY*H;ctx.save();ctx.translate(ox,oy);ctx.scale(sc,sc);ctx.translate(s.x,s.y);const rot=Math.atan2(s.ny,s.nx)-Math.PI/2;ctx.rotate(rot);
+  if(self.SFRU){const lit=night||dusk>.3,fl=s.flick?(Math.sin(TIME*23)*Math.sin(TIME*7.3)>.2?1:.15):1,on=lit?fl:0,e=SFRU.store(s,rot,s.L,on);if(e){if(on>.5){ctx.globalCompositeOperation='lighter';const r=s.L*.55,gg=ctx.createRadialGradient(0,e-6,0,0,e-6,r);gg.addColorStop(0,s.kd.n+'40');gg.addColorStop(1,s.kd.n+'00');ctx.fillStyle=gg;ctx.fillRect(-r,e-6-r,r*2,r*2)}ctx.restore();return}}
   const L=s.L,D=16,[c1,c2]=s.kd.c;/* ombre du store sur le trottoir */ctx.save();ctx.globalAlpha=.25;ctx.fillStyle='#000';ctx.fillRect(-L/2+6,6,L,D+4);ctx.restore();
   const n=Math.max(4,Math.round(L/10));for(let i=0;i<n;i++){ctx.fillStyle=i%2?c2:c1;ctx.beginPath();ctx.moveTo(-L/2+i*L/n,0);ctx.lineTo(-L/2+(i+1)*L/n,0);ctx.lineTo(-L/2+(i+1)*L/n+1,D);ctx.lineTo(-L/2+i*L/n-1,D);ctx.closePath();ctx.fill()}
   const g=ctx.createLinearGradient(0,0,0,D);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(.5,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.18)');ctx.fillStyle=g;ctx.fillRect(-L/2,0,L,D);

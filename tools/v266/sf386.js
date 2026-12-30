@@ -16,7 +16,7 @@ const D={moto:{b:'moto',m:2.05,g:['moto_g',.44],r:[0,-.19,0]},vespa:{b:'vespa',m
   sedan:{b:'sedan',m:4.4},taxi:{b:'car9',m:4.4},police:{b:'police',m:4.4}};
 vehR=function(v){return TWO[v.type]?13:v.W/2};
 /* ---------- images : découpées une fois en petites toiles, à la bonne taille ---------- */
-const CUT={},ok=()=>VH3.ok&&!stats.noT3;function spr(k,burnt){const id=k+(burnt?'#':'');if(CUT[id])return CUT[id];if(self.SFVX&&k[0]==='x'){const q=SFVX(k,burnt);if(q)return CUT[id]=q;return null}const r=M[k];if(!r)return null;const s=r[2]>400?.66:.9,c=document.createElement('canvas');c.width=Math.ceil(r[2]*s);c.height=Math.ceil(r[3]*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(VH3.img,r[0],r[1],r[2],r[3],0,0,c.width,c.height);
+const CUT={},ok=()=>VH3.ok&&!stats.noT3;function spr(k,burnt){const id=k+(burnt?'#':'');if(CUT[id])return CUT[id];if(self.SFVX&&k[0]==='x'){const q=SFVX(k,burnt);if(q)return CUT[id]=q;return null}const r=M[k];if(!r)return null;const s=r[2]>400?((navigator.deviceMemory||4)>=4?1:.66):1,c=document.createElement('canvas');c.width=Math.ceil(r[2]*s);c.height=Math.ceil(r[3]*s);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(VH3.img,r[0],r[1],r[2],r[3],0,0,c.width,c.height);
   if(burnt){g.globalCompositeOperation='source-atop';g.globalAlpha=.86;g.fillStyle='#17120e';g.fillRect(0,0,c.width,c.height);for(let i=0;i<26;i++){g.globalAlpha=.4;g.fillStyle=['#6e3618','#8a4a20','#0a0807','#4a4038'][i&3];g.beginPath();g.ellipse(c.width*((i*.618)%1),c.height*((i*.377)%1),4+(i*7%15),3+(i*5%9),i,0,TAU);g.fill()}}
   c._o=[r[4]*s,r[5]*s,PP*s];return CUT[id]=c}
 /* dessine en mètres ; u = unités par mètre */

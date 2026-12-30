@@ -1,5 +1,11 @@
 # Seddik Fire
 
+## v4.13 — Super HD
+- Maisons des régions et étals des souks recalculés (Blender, `tools/blender/prest20.py`) : chaux, zellige, mergoum tissé, toile, citernes, chauffe-eau solaires, linge ; planche `pr_vil.webp`.
+- Avion, parachute, caisse, rondins, feu de camp, stores, lampadaires, charrettes, linge, fanions, lanternes (`prest21.py`) : `rue.webp`, `air4.webp`.
+- Places de médina dessinées à part (rosace de zellige, étals nets), panneaux de lieux bilingues, séguias sinueuses, sable du bord de carte.
+- `tons.py` : noirs bouchés et blancs brûlés adoucis sur les planches de toits existantes.
+
 ## v4.12 — Intérieurs et habitants
 - Intérieurs : 71 meubles recalculés en résolution presque doublée ; murs à la chaux d'un seul bloc (plus de raccords ni de grain) ; fenêtres à volets bleus, assiettes de Nabeul, mergoum, étagères, tableaux et miroirs en 3D sur les murs ; soleil par les carreaux.
 - Habitants : 13 personnages articulés (jebba, safsari, hijab, kachabia, houli, chapeau de paille, boulanger, marin…) qui marchent, attendent et s'assoient vraiment, dans la rue, les souks, les cafés et les maisons.

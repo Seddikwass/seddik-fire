@@ -18,8 +18,16 @@ const C='seddik-run-1',KEEP=new Set('''+json.dumps([f'assets/{f}?{h}' for f,h in
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(C);for(const r of await c.keys()){const m=r.url.match(/assets\\/.*$/);if(m&&!KEEP.has(m[0]))await c.delete(r)}await self.clients.claim()})()));
 const put=async(q,r)=>{if(r.ok||r.type==='opaque')(await caches.open(C)).put(q,r.clone()).catch(()=>0);return r};
-self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||/\\.apk$|version\\.json$/.test(u.pathname))return;
  const own=u.origin===location.origin,fixed=(own&&(/\\/assets\\/[^?]+\\?/.test(u.href)||/\\/lib\\//.test(u.pathname)))||u.hostname==='fonts.gstatic.com';
  if(fixed)e.respondWith(caches.match(q).then(r=>r||fetch(q).then(r=>put(q,r))));
  else if(own||u.hostname==='fonts.googleapis.com')e.respondWith(fetch(q).then(r=>put(q,r)).catch(()=>caches.match(q).then(r=>r||Response.error())))});
 ''')
+
+# Page de téléchargement, application Android et numéro de version
+A2='/home/claude/apk/'
+if os.path.exists(A2+'out/Seddik-Run.apk'):
+  V=int(open(A2+'version').read());shutil.copy(A2+'out/Seddik-Run.apk',S+'Seddik-Run.apk');json.dump({'v':V},open(S+'version.json','w'))
+  mo=round(os.path.getsize(S+'Seddik-Run.apk')/1e6);open(S+'telecharger.html','w').write(open(A2+'telecharger.html').read().replace('@MO@',str(mo)).replace('@V@',f'1.{V}'))
+  os.makedirs(S+'android/src',exist_ok=True)
+  for a,b in(('AndroidManifest.xml','AndroidManifest.xml'),('src/tn/seddik/run/Main.java','src/Main.java'),('build.py','build.py')):shutil.copy(A2+a,S+'android/'+b)

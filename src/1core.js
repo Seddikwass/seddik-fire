@@ -60,7 +60,13 @@ const TX={
 };
 /* ---------- Fichiers : photos, humains, animations ---------- */
 const AS='assets/',AU=n=>AS+n+(window.AH?.[n]?'?'+AH[n]:''),mob=matchMedia('(pointer:coarse)').matches,TL_=new THREE.TextureLoader();
-const T_={};const img=(n,srgb,rep=1)=>T_[n]||(T_[n]=new Promise(r=>TL_.load(AU(n),t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=mob?(/^(pave|stone|asphalt|ballast)_c/.test(n)?8:/_c\./.test(n)?4:2):16;r(t)},undefined,()=>{console.warn('texture',n);delete T_[n];r(null)})));
+/* Images compressées ASTC : la carte graphique les lit telles quelles, 8 à 9 fois moins de mémoire et aucun décodage */
+let ASTC=0;const T_={},ANI=n=>mob?(/^(pave|stone|asphalt|ballast)_c/.test(n)?8:/_c\./.test(n)?4:2):16,AF={5:THREE.RGBA_ASTC_5x5_Format,6:THREE.RGBA_ASTC_6x6_Format,8:THREE.RGBA_ASTC_8x8_Format};
+async function astc(n){const[b,w,h,l]=window.AC[n],r=await fetch(AU(n+'.astc'));if(!r.ok)throw Error(r.status);const d=new Uint8Array(await r.arrayBuffer()),M=[];let o=0;for(let i=0;i<l;i++){const W=Math.max(1,w>>i),H=Math.max(1,h>>i),z=Math.ceil(W/b)*Math.ceil(H/b)*16;M.push({data:d.subarray(o,o+z),width:W,height:H});o+=z}const t=new THREE.CompressedTexture(M,w,h,AF[b]);t.magFilter=THREE.LinearFilter;t.minFilter=l>1?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;return t}
+/* Sans ASTC, les images secondaires sont réduites de moitié sur téléphone */
+const HALF=/^(pane|bete|vehe|camel|faris|salah|zohra)[_.].*jpg$|^(?!seddik|asphalt|plaster).*_[nr]\.jpg$/;
+const half=(n,t)=>{const i=t.image;if(mob&&HALF.test(n)&&i.width>512)t.image=cv(i.width>>1,i.height>>1,g=>{g.imageSmoothingQuality='high';g.drawImage(i,0,0,i.width>>1,i.height>>1)});return t};
+const img=(n,srgb,rep=1)=>T_[n]||(T_[n]=(async()=>{let t=null;if(ASTC&&window.AC?.[n])try{t=await astc(n)}catch(e){console.warn('astc',n)}if(!t)t=await new Promise(r=>TL_.load(AU(n),r,undefined,()=>r(null)));if(!t){console.warn('texture',n);delete T_[n];return null}if(!t.isCompressedTexture)half(n,t);if(srgb)t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI(n);t.needsUpdate=true;return t})());
 const js=n=>fetch(AU(n+'.json')).then(r=>{if(!r.ok)throw Error(n+' '+r.status);return r.json()});
 const un64=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const SM=(o)=>matte(new THREE.MeshStandardMaterial({vertexColors:true,...o}),o);

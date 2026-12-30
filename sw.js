@@ -3,7 +3,7 @@ const C='seddik-run-1',KEEP=new Set(["assets/CREDITS.txt?40f48106","assets/ali.j
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const c=await caches.open(C);for(const r of await c.keys()){const m=r.url.match(/assets\/.*$/);if(m&&!KEEP.has(m[0]))await c.delete(r)}await self.clients.claim()})()));
 const put=async(q,r)=>{if(r.ok||r.type==='opaque')(await caches.open(C)).put(q,r.clone()).catch(()=>0);return r};
-self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||/\.apk$|version\.json$/.test(u.pathname))return;
  const own=u.origin===location.origin,fixed=(own&&(/\/assets\/[^?]+\?/.test(u.href)||/\/lib\//.test(u.pathname)))||u.hostname==='fonts.gstatic.com';
  if(fixed)e.respondWith(caches.match(q).then(r=>r||fetch(q).then(r=>put(q,r))));
  else if(own||u.hostname==='fonts.googleapis.com')e.respondWith(fetch(q).then(r=>put(q,r)).catch(()=>caches.match(q).then(r=>r||Response.error())))});

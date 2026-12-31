@@ -1,5 +1,10 @@
 # Seddik Fire
 
+## v4.14 — Villes et cartes Prestige
+- Toits des villes et bâtiments de 8 cartes Prestige recalculés avec des matières propres (`tools/blender/hd14.py`, file `q14.sh`, planches `packr14.py`).
+- Parachute à caissons, calèches, trains, voies ferrées, mosaïques, tentes, dolmens et bassins (`prest23.py`, `rue2.webp`), dessinés nets par-dessus le sol.
+- Maisons et palmiers miniatures des premières versions retirés du rendu réaliste.
+
 ## v4.13 — Super HD
 - Maisons des régions et étals des souks recalculés (Blender, `tools/blender/prest20.py`) : chaux, zellige, mergoum tissé, toile, citernes, chauffe-eau solaires, linge ; planche `pr_vil.webp`.
 - Avion, parachute, caisse, rondins, feu de camp, stores, lampadaires, charrettes, linge, fanions, lanternes (`prest21.py`) : `rue.webp`, `air4.webp`.

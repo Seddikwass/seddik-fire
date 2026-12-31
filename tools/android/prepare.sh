@@ -30,6 +30,10 @@ grep -q 'ads-config.js' "$P/index.html" || { echo "::error::ads-config.js absent
 grep -q 'SF_SHOP ' "$P/ads-config.js" || { echo "::error::réglages de la boutique absents"; exit 1; }
 if [ "${SHOP_TEST:-0}" != "1" ] && grep -q 'SF_SHOP_TEST' "$P/ads-config.js"; then echo "::error::mode test de la boutique interdit dans la version signée"; exit 1; fi
 
+# 3 quater. Icône et écran de démarrage du jeu (sinon : ceux de Capacitor)
+python3 -c "import PIL" 2>/dev/null || pip install --quiet --break-system-packages pillow
+python3 tools/android/icones.py
+
 # 4. Numéros de version (versionCode doit augmenter à chaque envoi sur le Play Store)
 VC=${VERSION_CODE:-1}
 VN=$(grep -o "^VER = '[0-9.]*'" tools/v266/apply.py | sed "s/.*'\(.*\)'/\1/")

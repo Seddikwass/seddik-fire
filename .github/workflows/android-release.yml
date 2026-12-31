@@ -10,7 +10,7 @@ on:
     paths: ['.github/play-release.txt']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -33,14 +33,20 @@ jobs:
           accept-android-sdk-licenses: true
       - name: Outils Android
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-      - name: Vérifier les secrets de signature
+      - name: Choisir la signature
+        id: cle
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KA: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KK: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # empreinte publique de la clé d'envoi de Seddik Fire (pas un secret)
+          FP: '2D:02:54:0B:8B:60:EA:78:FF:FA:B7:08:F0:17:0E:9E:4E:1F:BB:2D:C7:64:8F:E0:31:4E:4A:47:59:F8:BC:9C'
         run: |
-          for v in KS KP KA KK; do [ -n "${!v}" ] || { echo "::error::Secret manquant ($v). Ajoute les 4 secrets ANDROID_* dans Settings > Secrets and variables > Actions."; exit 1; }; done
+          trim(){ printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//'; }
+          printf '%s' "$KS" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/essai.jks" 2>/dev/null || true
+          if keytool -list -v -keystore "$RUNNER_TEMP/essai.jks" -storepass "$(trim "$KP")" -alias "$(trim "$KA")" 2>/dev/null | grep -q "$FP"; then echo "signer=1" >> "$GITHUB_OUTPUT"; else
+            echo "signer=0" >> "$GITHUB_OUTPUT"; echo "::warning::Le secret ANDROID_KEYSTORE_BASE64 n'est pas la clé de Seddik Fire : l'AAB est fabriqué sans signature, à signer ensuite avec la clé d'envoi."; fi
+          rm -f "$RUNNER_TEMP/essai.jks"
       - name: Dépendances
         run: npm install
       - name: Assembler le jeu (version la plus récente)
@@ -57,6 +63,7 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease assembleRelease --no-daemon
       - name: Signer l'AAB et l'APK
+        if: steps.cle.outputs.signer == '1'
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -89,6 +96,19 @@ jobs:
           fi
           rm -f upload.jks
           ls -la out
+      - name: AAB sans signature (la clé reste hors de GitHub)
+        if: steps.cle.outputs.signer != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir -p out lot
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/seddik-fire-${VERSION_CODE}-NON-SIGNE.aab"
+          (cd out && sha256sum *.aab) > lot/SHA256.txt
+          split -b 45M -d "out/seddik-fire-${VERSION_CODE}-NON-SIGNE.aab" lot/partie-
+          cd lot && git init -q -b aab-build && git config user.name github-actions && git config user.email github-actions@github.com
+          git add -A && git commit -qm "AAB ${VERSION_CODE} non signé (branche temporaire)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" aab-build
       - uses: actions/upload-artifact@v4
         with:
           name: seddik-fire-play-store-${{ github.run_number }}

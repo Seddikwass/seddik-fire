@@ -1,0 +1,21 @@
+        versionCode 4
+        versionName "1.0.0"
+    minSdkVersion = 24
+    compileSdkVersion = 36
+    targetSdkVersion = 36
+package: name='com.seddikwass.parkour' versionCode='4' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='com.seddikwass.parkour.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application: label='Seddik B13' icon='res/mipmap-anydpi-v26/ic_launcher.xml'
+launchable-activity: name='com.seddikwass.parkour.MainActivity'  label='Seddik B13' icon=''
+feature-group: label=''
+  uses-gl-es: '0x30000'
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+total 69844
+drwxr-xr-x 2 runner runner     4096 Dec 31 11:41 .
+drwxr-xr-x 8 runner runner     4096 Dec 31 11:41 ..
+-rw-r--r-- 1 runner runner 36620068 Dec 31 11:41 seddik-b13-essai.apk
+-rw-r--r-- 1 runner runner 34882414 Dec 31 11:41 seddik-b13-non-signe.aab
+-rw-r--r-- 1 runner runner      869 Dec 31 11:41 versions.txt

@@ -1,0 +1,83 @@
+12-31 11:46:55.569  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:46:55.719  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:46:56.194  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:46:57.320  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:46:57.681  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:46:59.387  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:46:59.536  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:01.264  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:02.015  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:02.871  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:04.408  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:05.984  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:06.889  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:07.584  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:09.525  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:11.440  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:12.907  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:13.590  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:15.325  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:16.101  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:17.154  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:17.885  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:18.802  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:19.929  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:21.934  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:22.453  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:23.520  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:24.659  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:25.627  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:25.804  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:26.697  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:27.366  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:28.347  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:29.247  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:30.031  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:30.215  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:31.764  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:32.902  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:33.054  2558  2558 I Capacitor/Console: File:  - Line 323 - Msg: {"canGoBack":false}
+12-31 11:47:33.054  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:33.686  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:34.885  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:36.481  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:38.303  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:38.582  2558  2558 I Capacitor/Console: File:  - Line 323 - Msg: {"canGoBack":false}
+12-31 11:47:39.917  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:40.871  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:41.700  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:43.250  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:44.678  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:46.442  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:47.519  2558  2558 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-31 11:47:47.522  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:50.605  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:51.070  2558  2558 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-31 11:47:52.672  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:54.895  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:56.002  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:58.858  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:47:59.108  2558  2558 I Capacitor/Console: File:  - Line 323 - Msg: {"canGoBack":false}
+12-31 11:48:00.309  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:01.580  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:03.098  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:03.944  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:04.313  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:05.905  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:07.671  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:08.111  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:09.195  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:10.949  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:12.309  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:13.813  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:15.844  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:16.612  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:18.027  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:19.276  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:20.474  2558  2558 I Capacitor/Console: File:  - Line 323 - Msg: {"canGoBack":false}
+12-31 11:48:21.095  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:22.401  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+12-31 11:48:24.201  2558  2558 E chromium: [ERROR:page_load_metrics_update_dispatcher.cc(179)] Invalid first_paint 4.024 s for first_image_paint 1.968 s
+pid 2558
+        TOTAL   137609    86868     9836      476   321296    65354    54985     5600
+           TOTAL PSS:   137609            TOTAL RSS:   321296       TOTAL SWAP PSS:      476

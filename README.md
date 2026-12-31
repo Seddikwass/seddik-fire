@@ -485,6 +485,11 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
 
+## V385 — l'arrière des voitures et les arbres
+- Feux arrière en image détaillée (guide de lumière, nid d'abeille, blocs stop, clignotant, recul) à coins arrondis ; ils s'illuminent au freinage. Bandeau refait sur les sportives.
+- Plaques tunisiennes en vrais caractères, trois numéros selon le modèle ; poignée de coffre, écopes affinées.
+- Pins et cyprès : écorce et feuillage éclaircis, lumière dans les houppiers.
+
 ## V384 — image claire et interface moderne
 - Course : demi-teintes éclaircies, blancs plus francs, bords de l'écran moins sombres (`uLum`).
 - Commandes et tableau de bord en verre transparent, fiche de circuit et feux de départ réduits.

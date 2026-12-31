@@ -1861,7 +1861,7 @@ html[dir=rtl] #fanc{left:auto!important;right:366px}
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V384</span>
+    <span id="build-tag" aria-label="Version">V385</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -2344,7 +2344,7 @@ void main(){
       n = normalize(n + (texture2D(uNoise, vW.xz*2.3 + vW.y*1.7).rgb - 0.5)*0.012); } }
   else if (mi == 2) { emis = 1.6 + uNight*0.9; }
   else if (mi == 3) { spec=1.0; shin=2400.0; refl=0.9; coat=2.0; }
-  else if (mi == 33) { vec3 tx = texture2D(uAtl, vCol.rg).rgb; base = lin(tx); spec = 0.05; if (vCol.b > 0.5) emis = 0.55 + 0.35*uNight; else if (vCol.b > 0.2) { spec = 1.2; shin = 220.0; refl = 0.42; n = normalize(n + (texture2D(uNoise, W.xz*0.05 + W.y*0.04).rgb - 0.5)*0.07); } else trans = 0.25; }   // V377 — image de la planche
+  else if (mi == 33) { vec3 tx = texture2D(uAtl, vCol.rg).rgb; base = lin(tx); spec = 0.05; if (vCol.b > 0.5) emis = vCol.b < 0.75 ? 0.62 + 0.55*uNight + uBrake*(0.5 + 3.2*smoothstep(0.1, 0.45, tx.r - tx.g*1.7)) : 0.55 + 0.35*uNight; else if (vCol.b > 0.2) { spec = 1.2; shin = 220.0; refl = 0.42; n = normalize(n + (texture2D(uNoise, W.xz*0.05 + W.y*0.04).rgb - 0.5)*0.07); } else trans = 0.25; }   // V377 — image de la planche
   else if (mi == 32) {   // V371 — palme pennée
     float t = vCol.r, e = abs(vCol.g), dry = step(1.5, vCol.b), sd = vCol.b - dry*2.0, q = t*45.0 - e*(4.6 - 1.6*t) + step(0.0, vCol.g)*0.5, id = floor(q), f = abs(fract(q) - 0.5), h1 = fract(sin(id*12.9898 + sd*78.2 + step(0.0, vCol.g)*3.1)*43758.5453);
     float env1 = sin(3.14159*min(0.97, t*0.86 + 0.13))*(0.82 + 0.22*h1), w = (0.34 - 0.27*pow(e/max(env1, 0.01), 2.5)) + clamp(dist*0.0042 - 0.06, 0.0, 0.3);
@@ -2601,7 +2601,7 @@ void main(){
     vec3 sun = lin(uSunCol)*mix(1.12, 1.15, uNight);   // V309 — nuit : clair de lune plus faible, les façades ne sont plus éclairées « comme en plein jour »
     vec3 amb = (mix(lin(uGndCol)*0.6+lin(uHorCol)*0.2, lin(uSkyCol)*0.3+lin(uHorCol)*0.56, n.y*0.5+0.5)*1.85*mix(0.95, 1.5, uNight) + mix(vec3(0.065), vec3(0.062,0.07,0.092), uNight)) * (uStudio > 0.5 ? 2.8 : 1.0);
     col = base*(amb*occ + sun*ndl*sh + uBakeCol*(mi == 24 ? 0.0 : vLight*1.1/(1.0 + 0.95*vLight))*(1.0 - 0.42*smoothstep(0.3, 0.85, dot(base, vec3(0.3,0.59,0.11)))));   // V378 — près d'un lampadaire, la matière garde sa couleur (plus de murs brûlés)
-    if (mi == 20) col += base*(amb*0.3 + sun*0.18*sh);   // V378 — feuillage : la lumière rebondit entre les feuilles
+    if (mi == 20) col += base*(amb*0.5 + sun*0.3*sh);   // V378 — feuillage : la lumière rebondit entre les feuilles
     if (m > 31.3 && m < 31.5) col += base*vec3(1.0,0.96,0.88)*0.32*uNight;   // V369 — public éclairé par les projecteurs de la tribune
     if (trans > 0.0) col += base*sun*trans*max(dot(-v,uSunDir),0.0)*sh*0.6 + base*sun*trans*0.15*max(-ndl0,0.0);
     vec3 h = normalize(uSunDir+v);
@@ -3894,9 +3894,9 @@ function buildCarModel(styleName, extra = {}) {
   const PLATE = [0.04, 0.04, 0.045], pyF = NF.bot + 0.06, pyR = lerp(TF.bot, TF.top, 0.42);
   mb.box(0, pyF, hL + 0.006, 0.52, 0.12, 0.016, PLATE, 0); mb.box(0, pyR, -hL - 0.006, 0.52, 0.12, 0.016, PLATE, 0);
   const glyphs = (y0, z0) => plateGlyphs(nd, y0, z0, styleName);
-  glyphs(pyR, -hL - 0.016); glyphs(pyF, hL + 0.016);
+  { let hk = 0; for (const c of styleName) hk = (hk * 31 + c.charCodeAt(0)) >>> 0; const k = 'pl' + hk % 3; for (const [y, d] of [[pyR, -1], [pyF, 1]]) { const z = d * (hL + 0.0205), P = (u, v) => [d * u * 0.254, y + 0.06 + v * 0.057, z]; ATL.quad(nd, k, P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)); } }   // V385
   // bandeau de feux arrière (EV, hypercar) et signature lumineuse avant
-  if (S.lightbar || S.ev) { mb.box(0, TF.top - 0.1, -hL - 0.002, TF.hw * 1.9, 0.09, 0.012, [0.06, 0.012, 0.014], 3); mb.box(0, TF.top - 0.08, -hL - 0.008, TF.hw * 1.84, 0.05, 0.012, RED, 5); }
+  if (S.lightbar || S.ev) { ATL.rr(mb, [0.02, 0.021, 0.024], 0, TF.top - 0.055, -hL - 0.014, TF.hw * 1.92, 0.125, 0.045, 4); for (const sx of [-1, 1]) ATL.rr(mb, 'tail2', sx * TF.hw * 0.7, TF.top - 0.055, -hL - 0.0195, TF.hw * 0.46, 0.1, 0.03, 0.65, sx > 0 ? 0 : 1); ATL.rr(mb, [1, 0.13, 0.1], 0, TF.top - 0.055, -hL - 0.0195, TF.hw * 0.9, 0.022, 0.01, 5); }
   // V342 — face arrière moderne : bandeau noir laqué, feux à LED, bouclier noir avec diffuseur, prises d'air, lignes de coffre
   const BLKM = [0.032, 0.033, 0.036], zT = -hL, fT = TF.top - TF.bot, sport = !S.round && !S.rect && /coupe|sport|tuner|gt|muscle|hyper|lmp|proto|spyder/.test(styleName);
   if (!S.lightbar && !S.ev && !S.chrome && !S.jets && !/^(vanx|louagex)$/.test(styleName)) {
@@ -3905,30 +3905,23 @@ function buildCarModel(styleName, extra = {}) {
     for (const sx of [-1, 1]) {
       const lw = sport ? 0.4 : 0.42, lx = sx * (TF.hw - lw / 2 - 0.02);
       if (!sport) { // V372 — vrai cabochon : lentille rubis bombée, guide de lumière en C, blocs stop, clignotant ambre et recul en bas
-        const w = lw + 0.03, y = ly - 0.03, hh = 0.17, L3 = [0.13, 0.006, 0.01], bx = (u, v, ww, h2, z, c, m) => mb.box(lx + sx * u, y + v, zT - z, ww, h2, 0.012, c, m);
-        bx(0, 0.012, w - 0.03, hh - 0.024, 0.004, L3, 5); bx(0, 0, w - 0.06, hh, 0.002, L3, 5); bx(0, 0.03, w, hh - 0.06, 0.002, L3, 5);
-        bx(0, hh - 0.036, w - 0.05, 0.014, 0.012, RED, 5); bx(w / 2 - 0.03, 0.036, 0.013, hh - 0.07, 0.012, RED, 5); bx(0.03, 0.03, w - 0.11, 0.012, 0.012, RED, 5);
-        for (let k = 0; k < 9; k++) nd.box(lx + sx * (-w / 2 + 0.07 + k * 0.035), y + 0.062, zT - 0.011, 0.026, 0.05, 0.008, [0.4, 0.014, 0.016], 5);
-        nd.box(lx - sx * (w / 2 - 0.04), y + 0.03, zT - 0.012, 0.035, 0.085, 0.006, [0.78, 0.78, 0.76], 4); nd.box(lx + sx * (w / 2 - 0.09), y + 0.012, zT - 0.012, 0.1, 0.012, 0.006, [0.85, 0.36, 0.04], 0);
+        const w = lw + 0.03, y = ly + 0.055; ATL.rr(mb, [0.02, 0.021, 0.024], lx, y, zT - 0.012, w + 0.026, 0.196, 0.04, 4); ATL.rr(mb, 'tail', lx, y, zT - 0.0185, w, 0.17, 0.032, 0.65, sx > 0 ? 0 : 1);   // V385
         continue; }
-      const y0 = sport ? ly + 0.012 : ly - 0.012, h = sport ? 0.1 : 0.128;
-      mb.box(lx, y0 + h - 0.018, zT - 0.01, lw - 0.03, 0.018, 0.01, RED, 5); mb.box(lx, y0, zT - 0.01, lw - 0.03, 0.014, 0.01, RED, 5);   // contour LED
-      mb.box(lx + sx * (lw / 2 - 0.028), y0, zT - 0.01, 0.018, h, 0.01, RED, 5);
-      for (let k = 0; k < 3; k++) mb.box(lx + sx * (0.1 - k * 0.095), y0 + h * 0.3, zT - 0.009, 0.075, h * 0.36, 0.008, [0.2, 0.006, 0.006], 5);   // blocs stop
-      nd.box(lx - sx * (lw / 2 - 0.045), y0 + h * 0.3, zT - 0.011, 0.05, h * 0.36, 0.006, [0.8, 0.8, 0.78], 4);   // feu de recul
+      ATL.rr(mb, [0.02, 0.021, 0.024], lx, ly + 0.062, zT - 0.0165, lw + 0.02, 0.132, 0.034, 4); ATL.rr(mb, 'tail2', lx, ly + 0.062, zT - 0.0215, lw, 0.112, 0.026, 0.65, sx > 0 ? 0 : 1);   // V385
     }
   }
   if (!S.chrome) {
     const hB = Math.max(0.12, fT * 0.36), yB = TF.bot - 0.012;
     mb.box(0, yB, zT + 0.004, TF.hw * 1.97, hB, 0.03, BLKM, 0, 0, 0.93);   // bouclier noir
     nd.box(0, yB + hB + 0.004, zT - 0.003, TF.hw * 1.84, 0.008, 0.01, [0.3, 0.3, 0.32], 4);
-    for (const sx of [-1, 1]) { nd.box(sx * TF.hw * 0.86, yB + hB + 0.03, zT - 0.004, 0.05, Math.max(0.05, fT * 0.2), 0.01, BLKM, 0);   // écopes verticales
+    for (const sx of [-1, 1]) { nd.box(sx * TF.hw * 0.86, yB + hB + 0.03, zT - 0.004, 0.016, Math.max(0.05, fT * 0.18), 0.01, BLKM, 0);   // écopes verticales
       nd.box(sx * TF.hw * 0.66, yB + hB * 0.62, zT - 0.014, 0.15, 0.022, 0.008, [0.5, 0.02, 0.02], 4); }   // catadioptres
     for (let k = -3; k <= 3; k++) nd.box(k * TF.hw * 0.17, yB - 0.03, zT - 0.002, 0.014, hB * 0.62, 0.07, CARBON, 4);   // ailettes du diffuseur
     if (sport) nd.box(0, yB + 0.012, zT - 0.036, 0.09, 0.03, 0.01, [0.75, 0.02, 0.02], 5);   // feu de pluie
   }
-  if (!S.spare) { const yS = TF.top - 0.17, hS = Math.max(0.05, fT * 0.3); for (const sx of [-1, 1]) nd.box(sx * (TF.hw - 0.47), yS - hS, zT - 0.003, 0.007, hS, 0.006, [0.05, 0.02, 0.02], 0);
+  if (!S.spare) { const yS = TF.top - 0.17, hS = Math.max(0.05, fT * 0.3); 
     discZ(nd, 0, TF.top - 0.055, zT - 0.012, 0.034, CHROME, 4, 14, -1); discZ(nd, 0, TF.top - 0.055, zT - 0.014, 0.025, [0.7, 0.03, 0.04], 4, 12, -1); }
+  if (!S.spare && !S.chrome && !S.bed && !S.open && !/^(vanx|louagex)$/.test(styleName)) { const K = [0.045, 0.04, 0.042], x1 = TF.hw * 0.965, yb = pyR + 0.175; nd.box(0, yb - 0.028, zT - 0.012, 0.3, 0.013, 0.02, [0.5, 0.5, 0.53], 4); }   // V385
   if (S.ev) mb.box(0, NF.top - 0.05, hL + 0.004, NF.hw * 1.8, 0.022, 0.012, [0.9, 0.95, 1], 15);
   if (!S.round && !S.rect && !S.chrome && !S.bed && !S.open && !S.fin && S.bot < 0.45) { const z = zR + rs + 0.16, y = roofY - 0.006; for (const sx of [-1, 1]) { mb.tri([sx * 0.026, y, z + 0.13], [sx * 0.026, y, z - 0.08], [0, y + 0.075, z - 0.07], WHITE, 1); } mb.tri([0.026, y, z - 0.08], [-0.026, y, z - 0.08], [0, y + 0.075, z - 0.07], WHITE, 1); }   // V348 — antenne « requin »
   // V361 — lunette arrière : joint noir, fils de dégivrage, essuie-glace
@@ -6214,13 +6207,13 @@ function addPine(mb, x, y, z, h, r) {
   const j0 = 0.8 + r() * 0.4, sd0 = r(); for (let k = 0; k < 128; k++) r();   // (mêmes tirages qu'avant : le reste du décor ne bouge pas)
   const hs = q => { const v = Math.sin(q * 12.9898 + sd0 * 311.7) * 43758.5453; return v - Math.floor(v); }, fm = lodF(mb), dm = lodD(mb), T8 = IS_TOUCH ? 12 : 26;
   if (hs(1) < 0.2) { // cyprès
-    const H = h * 0.95, g = [0.085 * j0, 0.15 * j0, 0.065 * j0], Pr = [[0.03, 0.5], [0.12, 0.85], [0.3, 1], [0.52, 0.86], [0.74, 0.56], [0.9, 0.26], [1, 0.02]], R0 = H * 0.085, n = 8;
+    const H = h * 0.95, g = [0.125 * j0, 0.21 * j0, 0.09 * j0], Pr = [[0.03, 0.5], [0.12, 0.85], [0.3, 1], [0.52, 0.86], [0.74, 0.56], [0.9, 0.26], [1, 0.02]], R0 = H * 0.085, n = 8;
     mb.cyl(x, y, z, 0.16, H * 0.12, 6, [0.3, 0.23, 0.17], 0, 0.14, null, false);
     const body = (m, st) => { for (let k = 0; k < Pr.length - st; k += st) for (let e = 0; e < n; e += st) { const V = (q, i) => { const t = i / n * 6.2832, w = R0 * Pr[q][1] * (0.86 + 0.28 * hs(q * 11 + i % n)); return [x + Math.cos(t) * w, y + H * Pr[q][0], z + Math.sin(t) * w]; }, c = V3.sc(g, 0.75 + 0.5 * Pr[k][0]), c2 = V3.sc(g, 0.75 + 0.5 * Pr[k + st][0]); m.tri(V(k, e), V(k + st, e), V(k + st, e + st), c, 20.2, c2, c2); m.tri(V(k, e), V(k + st, e + st), V(k, e + st), c, 20.2, c2, c); } };
     body(dm, 1); if (fm) body(fm, 2);
     if (R.detail) for (let k = 0; k < 4; k++) leafTuft(dm, x, y + H * (0.2 + k * 0.19), z, R0 * (1.02 - k * 0.17), H * 0.12, [g[0] * 1.7, g[1] * 1.7, g[2] * 1.6], T8, k * 3.1 + sd0 * 50, 0.2 + H * 0.006);
     return; }
-  const g = [0.15 * j0, 0.225 * j0, 0.085 * j0], tc = [0.33 * j0, 0.245 * j0, 0.19 * j0], a0 = hs(2) * 6.2832, ln = h * (0.03 + 0.09 * hs(3)), tx = Math.cos(a0) * ln, tz = Math.sin(a0) * ln, Tp = t => [x + tx * t * t, y + h * t, z + tz * t * t], r0 = 0.13 + h * 0.013;
+  const g = [0.215 * j0, 0.31 * j0, 0.12 * j0], tc = [0.52 * j0, 0.4 * j0, 0.31 * j0], a0 = hs(2) * 6.2832, ln = h * (0.03 + 0.09 * hs(3)), tx = Math.cos(a0) * ln, tz = Math.sin(a0) * ln, Tp = t => [x + tx * t * t, y + h * t, z + tz * t * t], r0 = 0.13 + h * 0.013;
   trunkM(mb, [Tp(-0.01), Tp(0.05), Tp(0.25), Tp(0.5), Tp(0.84)], [r0 * 1.45, r0, r0 * 0.82, r0 * 0.6, r0 * 0.2], tc, 10, sd0);
   const nC = 9; if (fm) for (let k = 0; k < 3; k++) { const q = Tp([0.88, 0.7, 0.6][k]), a = a0 + k * 2.6, d = h * [0.02, 0.13, 0.15][k], w = h * [0.15, 0.16, 0.13][k], X = q[0] + Math.cos(a) * d, Z = q[2] + Math.sin(a) * d; fm.dome(X, q[1], Z, w, w * 0.62, w, 6, 2, V3.sc(g, 0.85), 20, V3.sc(g, 1.3)); fm.dome(X, q[1], Z, w, -w * 0.3, w, 6, 1, V3.sc(g, 0.7), 20, V3.sc(g, 0.4)); }
   for (let k = 0; k < nC; k++) { const t = k === 0 ? 0.93 : 0.5 + 0.4 * (k / nC) + 0.05 * (hs(k + 5) - 0.5), o = Tp(t), a = a0 + k * 2.4 + hs(k + 9), d = k === 0 ? 0 : h * (0.23 - 0.17 * (t - 0.5) / 0.4) * (0.75 + 0.45 * hs(k + 13)), rr = h * (0.135 - 0.03 * k / nC) * (0.8 + 0.4 * hs(k + 17)), ry = rr * (0.5 + 0.12 * hs(k + 21)), X = o[0] + Math.cos(a) * d, Y = o[1] + h * 0.03 * hs(k + 25), Z = o[2] + Math.sin(a) * d, gk = V3.sc(g, 0.82 + 0.36 * hs(k + 29)), q8 = R.detail ? 0.8 : 1;
@@ -11398,7 +11391,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V384';
+const GAME_VERSION = 'V385';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -12250,14 +12243,14 @@ function perfTick(v) { if (!IS_TOUCH || (G.state !== 'race' && G.state !== 'coun
   else { PERF.lo = 0; if (v > hi) { if (DYN < 1) DYN = Math.min(1, DYN + 0.04); else if (++PERF.hi > 25 && PERF.t > 1 && PERF.t - 1 > (PERF.bad < 9 ? PERF.bad : 0)) { PERF.hi = 0; perfSet(PERF.t - 1); } } else PERF.hi = 0; } }
 // V377 — vraies images dans le décor : affiches touristiques, drapeau officiel, visages, garages. Dessinées ici, à partir de vues du jeu.
 const ATL = { S: 1024, k: 2, cv: null, tex: null, up: false,
-  T: (() => { const o = {}; for (let i = 0; i < 6; i++) o['p' + i] = [(i % 3) * 341 + 2, Math.floor(i / 3) * 193 + 2, 337, 189]; o.flag = [2, 390, 236, 157]; for (let i = 0; i < 8; i++) o['f' + i] = [244 + i * 97, 390, 94, 118]; o.pit = [2, 556, 496, 130]; o.zel = [504, 556, 200, 130]; o.or = [710, 556, 60, 60]; o.lens = [709, 622, 62, 62]; for (let i = 0; i < 10; i++) { o['n' + i] = [3 + i * 102, 692, 96, 158]; o['j' + i] = [3 + i * 102, 858, 96, 158]; } return o; })(),
+  T: (() => { const o = {}; for (let i = 0; i < 6; i++) o['p' + i] = [(i % 3) * 341 + 2, Math.floor(i / 3) * 193 + 2, 337, 189]; o.flag = [2, 390, 236, 157]; for (let i = 0; i < 8; i++) o['f' + i] = [244 + i * 97, 390, 94, 118]; o.pit = [2, 556, 496, 130]; o.zel = [504, 556, 200, 130]; o.or = [710, 556, 60, 60]; o.lens = [709, 622, 62, 62]; o.tail = [246, 513, 100, 37]; o.tail2 = [350, 513, 134, 37]; for (let i = 0; i < 3; i++) o['pl' + i] = [488 + i * 166, 513, 162, 37]; for (let i = 0; i < 10; i++) { o['n' + i] = [3 + i * 102, 692, 96, 158]; o['j' + i] = [3 + i * 102, 858, 96, 158]; } return o; })(),
   uv(n) { const q = this.T[n], e = 0.6; return [(q[0] + e) / 1024, (q[1] + e) / 1024, (q[0] + q[2] - e) / 1024, (q[1] + q[3] - e) / 1024]; },
   // a bas-gauche, b bas-droite, c haut-droite, d haut-gauche ; em : 1 = image éclairée (écran, caisson lumineux)
   quad(mb, n, a, b, c, d, em = 0, u0 = 0, u1 = 1) { const q = this.uv(n), x0 = q[0] + (q[2] - q[0]) * u0, x1 = q[0] + (q[2] - q[0]) * u1; mb.quad(a, b, c, d, [x0, q[3], em], 33, [x1, q[3], em], [x1, q[1], em], [x0, q[1], em]); },
   // drapeau dans le plan (tangente, verticale), lisible des deux côtés
   flag(mb, C, w, h, tg, nr) { const P = (u, v) => [C[0] + tg[0] * u, C[1] + v, C[2] + tg[2] * u]; this.quad(mb, 'flag', P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)); },
   init() { try { const k = this.k = IS_TOUCH && PERF.t >= 4 ? 1 : 2, cv = this.cv = document.createElement('canvas'); cv.width = cv.height = 1024 * k; const c = this.c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = '#808080'; c.fillRect(0, 0, 1024, 1024);
-      this.drawFlag(); this.drawFaces(); this.drawPit(); this.drawZel(); this.drawWin(); this.drawTxt(); this.drawLens(); const g = c.createLinearGradient(710, 556, 710, 616); g.addColorStop(0, '#ffe9a6'); g.addColorStop(0.5, '#d79a1c'); g.addColorStop(1, '#7a4a08'); c.fillStyle = g; c.fillRect(708, 554, 64, 64);
+      this.drawFlag(); this.drawFaces(); this.drawPit(); this.drawZel(); this.drawWin(); this.drawTxt(); this.drawLens(); this.drawTail(); const g = c.createLinearGradient(710, 556, 710, 616); g.addColorStop(0, '#ffe9a6'); g.addColorStop(0.5, '#d79a1c'); g.addColorStop(1, '#7a4a08'); c.fillStyle = g; c.fillRect(708, 554, 64, 64);
       const A = [['corniche', 'SIDI BOU SAÏD', 'زوروا تونس'], ['sahara', 'DOUZ', 'بوّابة الصحراء'], ['el_jem', 'EL JEM', 'تراث تونس'], ['djerba', 'DJERBA', 'جزيرة الأحلام'], ['circuit', 'GRAND PRIX DE TUNISIE', 'سباق تونس الكبير']];
       A.forEach((a, i) => { this.poster(i, null, a[1], a[2]); const im = new Image(); im.onload = () => { this.poster(i, im, a[1], a[2]); this.up = true; }; im.src = 'img/tracks/' + a[0] + '.jpg'; }); this.harissa(5); this.up = true; } catch (e) { console.error(e); } },
   poster(i, im, fr, ar) { const c = this.c, q = this.T['p' + i], [x, y, w, h] = q; c.save(); c.beginPath(); c.rect(x - 2, y - 2, w + 4, h + 4); c.clip(); if (im) { const r = Math.max((w + 4) / im.width, (h + 4) / im.height); c.drawImage(im, x - 2 + (w + 4 - im.width * r) / 2, y - 2 + (h + 4 - im.height * r) / 2, im.width * r, im.height * r); } else { const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#2f7fc4'); g.addColorStop(1, '#f0d9a8'); c.fillStyle = g; c.fillRect(x - 2, y - 2, w + 4, h + 4); }
@@ -12284,6 +12277,18 @@ const ATL = { S: 1024, k: 2, cv: null, tex: null, up: false,
       const lp = fem ? '#8e2f36' : '#6e4a42', ly = 72 + (i % 2) * 2, sm = [3, 1, 4, 3, 0, 5, 4, 2][i]; c.fillStyle = lp; c.beginPath(); c.moveTo(-23, ly - sm * 0.6); c.quadraticCurveTo(-9, ly - 7, 0, ly - 4.6); c.quadraticCurveTo(9, ly - 7, 23, ly - sm * 0.6); c.quadraticCurveTo(0, ly + 13, -23, ly - sm * 0.6); c.fill(); c.strokeStyle = 'rgba(28,8,8,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-24, ly - sm); c.quadraticCurveTo(0, ly + sm + 1.5, 24, ly - sm); c.stroke(); sh(0, ly + 13, 16, 5, 'rgba(50,30,26,.35)'); sh(0, ly + 5, 11, 2.6, 'rgba(190,160,150,.5)');
       if (i === 5) for (const e of [-1, 1]) { c.fillStyle = '#d00f18'; c.fillRect(e * 45 - 11, 28, 22, 14); c.fillStyle = '#e8e4e0'; c.beginPath(); c.arc(e * 45, 35, 4.6, 0, 7); c.fill(); c.fillStyle = '#c00f18'; c.beginPath(); c.arc(e * 45 + 0.8, 35, 2.6, 0, 7); c.fill(); }   // drapeau peint sur les joues
       c.restore(); } },
+  // V385 — feux arrière (extérieur à gauche) et plaques tunisiennes
+  drawTail() { const c = this.c; for (const [n, sp] of [['tail', 0], ['tail2', 1]]) { const [x, y, w, h] = this.T[n]; c.save(); c.beginPath(); c.rect(x - 1.5, y - 1, w + 3, h + 2); c.clip(); let g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#5a060b'); g.addColorStop(0.45, '#96101a'); g.addColorStop(1, '#2c0306'); c.fillStyle = g; c.fillRect(x - 2, y - 2, w + 4, h + 4);
+      c.fillStyle = 'rgba(255,70,70,.2)'; for (let j = 0; j < 9; j++) for (let i = 0; i < w / 4 + 1; i++) { c.beginPath(); c.arc(x + i * 4 + (j % 2) * 2, y + 3 + j * 4, 1.25, 0, 7); c.fill(); }   // réflecteurs en nid d'abeille
+      const rr = (a, b, u, v, r) => { c.beginPath(); c.moveTo(a + r, b); c.arcTo(a + u, b, a + u, b + v, r); c.arcTo(a + u, b + v, a, b + v, r); c.arcTo(a, b + v, a, b, r); c.arcTo(a, b, a + u, b, r); c.closePath(); };
+      const iw = sp ? 18 : 15, rx = x + w - iw - 5; rr(rx, y + 7, iw, h - 14, 3); g = c.createLinearGradient(rx, y + 7, rx, y + h - 7); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#b9c0c8'); g.addColorStop(1, '#6d737b'); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(40,46,54,.5)'; c.lineWidth = 0.7; for (let k = 1; k < 5; k++) { c.beginPath(); c.moveTo(rx + k * iw / 5, y + 8); c.lineTo(rx + k * iw / 5, y + h - 8); c.stroke(); }   // recul
+      if (!sp) { rr(x + 16, y + h - 11, rx - x - 21, 5, 2); c.fillStyle = '#ff9a1e'; c.fill(); }   // clignotant
+      c.shadowColor = '#ff3a3a'; c.shadowBlur = 7; c.strokeStyle = '#ff5a52'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = 4; const L = () => { c.beginPath(); c.moveTo(rx - 5, y + 6.5); c.lineTo(x + 11, y + 6.5); c.quadraticCurveTo(x + 6, y + 6.5, x + 6, y + 12); c.lineTo(x + 6, y + h - 10); c.quadraticCurveTo(x + 6, y + h - 6, x + 11, y + h - 6); if (sp) c.lineTo(rx - 5, y + h - 6); c.stroke(); }; L(); c.shadowBlur = 0; c.strokeStyle = '#ffd9d2'; c.lineWidth = 1.5; L();   // guide de lumière
+      const nb = sp ? 5 : 4, bw = (rx - x - 21) / nb; for (let k = 0; k < nb; k++) { const a = x + 14 + k * bw; rr(a, y + 13, bw - 3, 9.5, 2); g = c.createRadialGradient(a + bw / 2 - 1.5, y + 17.5, 0.5, a + bw / 2 - 1.5, y + 17.5, bw * 0.6); g.addColorStop(0, '#ff8d80'); g.addColorStop(0.35, '#ef2430'); g.addColorStop(1, '#7d0b13'); c.fillStyle = g; c.fill(); }
+      g = c.createLinearGradient(x, y, x, y + h * 0.42); g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x, y, w, h * 0.42); c.restore(); }
+    [['178', '4512'], ['214', '7860'], ['236', '1097']].forEach(([a, b], i) => { const [x, y, w, h] = this.T['pl' + i]; c.save(); c.beginPath(); c.rect(x - 1.5, y - 1, w + 3, h + 2); c.clip(); c.fillStyle = '#0c0c0e'; c.fillRect(x - 2, y - 2, w + 4, h + 4); c.strokeStyle = '#d8d8d4'; c.lineWidth = 1.6; c.strokeRect(x + 2, y + 2, w - 4, h - 4); c.fillStyle = '#f4f4f0'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = '700 25px "Arial Narrow",Roboto,Arial,sans-serif'; c.fillText(a, x + 28, y + h / 2 + 1.5); c.fillText(b, x + w - 36, y + h / 2 + 1.5); c.font = '700 17px "Noto Sans Arabic","Segoe UI",Arial,sans-serif'; c.fillText('تونس', x + w / 2 - 8, y + h / 2 - 1); c.restore(); }); },
+  // rectangle arrondi habillé d'une image, face arrière ; mir = extérieur du côté x négatif
+  rr(mb, n, cx, cy, z, w, h, r, em, mir) { const q = Array.isArray(n) ? null : this.uv(n), P = [], hw = w / 2, hh = h / 2; for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 4; k++) { const a = (a0 + k / 4) * 1.5708; P.push([sx * (hw - r) + Math.cos(a) * r, sy * (hh - r) + Math.sin(a) * r]); } const V = p => [cx + p[0], cy + p[1], z], C = p => { if (Array.isArray(n)) return n; const u = 0.5 - p[0] / w * (mir ? -1 : 1), v = 0.5 + p[1] / h; return [q[0] + (q[2] - q[0]) * u, q[3] + (q[1] - q[3]) * v, em]; }, m = Array.isArray(n) ? em : 33; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; mb.tri(V([0, 0]), V(b), V(a), C([0, 0]), m, C(b), C(a)); } },
   // V382 — optique de phare : réflecteur strié, anneau LED, lentille et ampoule
   lens(x, y) { const q = this.T.lens; return [(q[0] + q[2] / 2 + x * (q[2] / 2 - 1)) / 1024, (q[1] + q[3] / 2 - y * (q[3] / 2 - 1)) / 1024, 1]; },
   drawLens() { const c = this.c, [x, y, w, h] = this.T.lens, X = x + w / 2, Y = y + h / 2, R0 = w / 2; c.save(); c.beginPath(); c.rect(x - 1, y - 1, w + 2, h + 2); c.clip(); c.fillStyle = '#0b0d10'; c.fillRect(x - 1, y - 1, w + 2, h + 2); let g = c.createRadialGradient(X, Y, 2, X, Y, R0); g.addColorStop(0, '#ffffff'); g.addColorStop(0.2, '#fffdf2'); g.addColorStop(0.3, '#c3cbd6'); g.addColorStop(0.42, '#59616d'); g.addColorStop(0.58, '#1c2027'); g.addColorStop(0.7, '#2c323b'); g.addColorStop(1, '#0b0d10'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R0, 0, 7); c.fill();

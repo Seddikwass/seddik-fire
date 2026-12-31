@@ -29,10 +29,10 @@ A2='/home/claude/apk/'
 if os.path.exists(A2+'out/Seddik-Run.apk'):
   V=int(open(A2+'version').read());shutil.copy(A2+'out/Seddik-Run.apk',S+'Seddik-Run.apk');json.dump({'v':V},open(S+'version.json','w'))
   mo=round(os.path.getsize(S+'Seddik-Run.apk')/1e6);open(S+'telecharger.html','w').write(open(A2+'telecharger.html').read().replace('@MO@',str(mo)).replace('@V@',f'1.{V}'))
-  shutil.copy(A2+'confidentialite.html',S+'confidentialite.html')
+  shutil.copy(A2+'confidentialite.html',S+'confidentialite.html');shutil.copy(A2+'app-ads.txt',S+'app-ads.txt')
   os.makedirs(S+'android/src',exist_ok=True)
   for a,b in(('AndroidManifest.xml','AndroidManifest.xml'),('src/tn/seddik/run/Main.java','src/Main.java'),('build.py','build.py')):shutil.copy(A2+a,S+'android/'+b)
 # Render publie le dossier public : tout ce qui n'est pas index.html, assets ou lib doit y être déjà rangé
 P=S+'public/';os.makedirs(P,exist_ok=True)
-for f in('sw.js','manifest.webmanifest','icon-512.png','icon-192.png','icon-180.png','telecharger.html','confidentialite.html','version.json','Seddik-Run.apk'):
+for f in('sw.js','manifest.webmanifest','icon-512.png','icon-192.png','icon-180.png','telecharger.html','confidentialite.html','app-ads.txt','version.json','Seddik-Run.apk'):
   if os.path.exists(S+f):shutil.move(S+f,P+f)

@@ -1,0 +1,52 @@
+name: Seddik B13 Android
+on:
+  push:
+    branches: [b13-android]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: seddik-b13, path: jeu }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Compiler
+        id: build
+        continue-on-error: true
+        env: { CODE: "${{ github.run_number }}" }
+        run: |
+          set -o pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"; export PATH="$JAVA_HOME/bin:$PATH"
+          { yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true; "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" | tail -2; bash app/build.sh; } 2>&1 | tee build.log
+      - name: Accélération de l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Essai sur Android émulé
+        id: essai
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash app/essai.sh
+      - name: Ranger le résultat dans b13-android-builds
+        if: always()
+        run: |
+          mkdir -p out; cp build.log app/dist/* out/ 2>/dev/null || true
+          echo "compilation=${{ steps.build.outcome }} essai=${{ steps.essai.outcome }} numero=${{ github.run_number }}" > out/STATUS.txt
+          cd out; git init -q; git checkout -q -b b13-android-builds; git add -A
+          git -c user.name=build-bot -c user.email=build-bot@users.noreply.github.com commit -q -m "Compilation ${{ github.run_number }} : ${{ steps.build.outcome }}, essai ${{ steps.essai.outcome }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" b13-android-builds

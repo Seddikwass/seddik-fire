@@ -11,5 +11,5 @@ for i in $(seq 1 12);do adb shell input swipe 540 1700 540 1100 90; sleep 2; [ $
 adb shell input keyevent 4; sleep 4; im
 adb shell input keyevent 4; sleep 4; im
 adb shell input keyevent 3; sleep 3; adb shell am start -n $P/.MainActivity; sleep 6; im
-adb shell settings put system user_rotation 1; sleep 10; im
+adb shell input keyevent 4; sleep 2; im; adb shell cmd window user-rotation lock 1; sleep 12; im; adb shell input keyevent 4; sleep 3; im
 adb logcat -d | grep -E "Capacitor/Console|AndroidRuntime|FATAL|ANR in|chromium.*(ERROR|Error)" | tail -80 > $A/journal.txt; echo "pid $(adb shell pidof $P)" >> $A/journal.txt; adb shell dumpsys meminfo $P | grep -E "TOTAL" >> $A/journal.txt

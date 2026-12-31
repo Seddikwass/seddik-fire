@@ -2,7 +2,9 @@ package com.seddikwass.parkour;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.view.WindowManager;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -19,6 +21,13 @@ public class MainActivity extends BridgeActivity {
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(lp);
         }
+        // le jeu remplit tout l'écran, même autour de la caméra ; il place lui-même ses boutons
+        getWindow().getDecorView().setBackgroundColor(0xFF12171D);
+        View w = getBridge().getWebView();
+        w.setBackgroundColor(0xFF12171D);
+        View z = (View) w.getParent();
+        z.setBackgroundColor(0xFF12171D);
+        ViewCompat.setOnApplyWindowInsetsListener(z, (v, i) -> { v.setPadding(0, 0, 0, 0); return i; });
         plein();
     }
 

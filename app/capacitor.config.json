@@ -1,1 +1,17 @@
-{"appId":"com.seddikwass.parkour","appName":"Seddik B13","webDir":"www","android":{"backgroundColor":"#12171d","allowMixedContent":false,"captureInput":false,"webContentsDebuggingEnabled":false}}
+{
+ "appId": "com.seddikwass.parkour",
+ "appName": "Seddik B13",
+ "webDir": "www",
+ "android": {
+  "backgroundColor": "#12171d",
+  "allowMixedContent": false,
+  "captureInput": false,
+  "webContentsDebuggingEnabled": false
+ },
+ "plugins": {
+  "SystemBars": {
+   "insetsHandling": "disable",
+   "hidden": true
+  }
+ }
+}

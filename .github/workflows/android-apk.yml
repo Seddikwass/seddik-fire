@@ -327,7 +327,7 @@ jobs:
           python3 -m pip install --user Pillow
           python3 - <<'PY'
           from pathlib import Path
-          from PIL import Image
+          from PIL import Image, ImageDraw
           src = Image.open("icons/launcher-car.png").convert("RGBA")
           res = Path("android/app/src/main/res")
           densities = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -336,10 +336,12 @@ jobs:
               folder.mkdir(parents=True, exist_ok=True)
               icon = src.resize((px, px), Image.Resampling.LANCZOS)
               icon.save(folder / "ic_launcher.png")
-              icon.save(folder / "ic_launcher_round.png")
+              disc = Image.new("L", (px * 4, px * 4), 0)
+              ImageDraw.Draw(disc).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
+              rnd = icon.copy(); rnd.putalpha(disc.resize((px, px), Image.Resampling.LANCZOS)); rnd.save(folder / "ic_launcher_round.png")
               fg_size = round(px * 2.25)
               canvas = Image.new("RGBA", (fg_size, fg_size), (0, 0, 0, 0))
-              artwork = src.resize((round(fg_size * 0.68), round(fg_size * 0.68)), Image.Resampling.LANCZOS)
+              artwork = src.resize((round(fg_size * 0.74), round(fg_size * 0.74)), Image.Resampling.LANCZOS)
               canvas.alpha_composite(artwork, ((fg_size - artwork.width) // 2, (fg_size - artwork.height) // 2))
               canvas.save(folder / "ic_launcher_foreground.png")
           adaptive = res / "mipmap-anydpi-v26"
@@ -398,12 +400,9 @@ jobs:
           """
           if "android.intent.action.TTS_SERVICE" not in source:
               source = source.replace("</manifest>", query + "</manifest>")
-          if "android.permission.RECORD_AUDIO" not in source:
-              perms = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n'
-              source = source.replace("</manifest>", perms + "</manifest>")
-              path.write_text(source, encoding="utf-8")
+          # V386 : pas de micro dans l'application Android (aucune permission sensible)
           path.write_text(source, encoding="utf-8")
-          print("Android TTS service visibility and microphone permission declared")
+          print("Android TTS service visibility declared")
           PY
       - name: Set Android version and Google Play target API
         run: |

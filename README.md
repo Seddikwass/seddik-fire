@@ -1,4 +1,4 @@
-# SUPER SEDDIK@JOUD
+# SUPER SEDDIK & JOUD
 
 Jeu de course 3D (WebGL) : 33 circuits, 19 véhicules originaux (voitures, motos, 4x4 et pick-up, camion et bus, rétro), 8 pilotes à choisir, météo (pluie), course, contre-la-montre, poursuite police, garage (peinture, jantes, néons, tuning) et carrière de 60 étapes.
 
@@ -484,6 +484,13 @@ Site statique (index.html, manifest, service worker). Hébergé sur Render (bran
 - Montagnes : chaînes et massifs sculptés (crêtes, ravins, strates), neige seulement au Djebel Chambi
 - Balance des blancs de jour : plus d'image entièrement rouge ou orange (Gammarth, Chebika, Kairouan…)
 - Désert : tempête de sable au dernier tour (environ 7 courses sur 10)
+
+## V386 — prête pour Google Play
+- Application Android sans microphone (permission retirée) ; la radio vocale entre joueurs reste sur le site.
+- Politique de confidentialité à jour : mode en ligne, polices embarquées, circuits payants.
+- Articles payants affichés seulement s'ils existent dans la Play Console.
+- Nouvelle icône tirée du jeu ; noms de véhicules trop proches de marques remplacés (identifiants inchangés).
+- Message de l'ingénieur : ne recouvre plus le frein à main sur tablette.
 
 ## V385 — l'arrière des voitures et les arbres
 - Feux arrière en image détaillée (guide de lumière, nid d'abeille, blocs stop, clignotant, recul) à coins arrondis ; ils s'illuminent au freinage. Bandeau refait sur les sportives.

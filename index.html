@@ -1861,7 +1861,7 @@ html[dir=rtl] #fanc{left:auto!important;right:366px}
     <button id="ad-bonus" class="adbonus hidden"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><b>+1 000 $</b></button>
     <button id="lvl-chip" class="lvlchip" aria-label="Niveau"><b id="lvl-n">1</b><span><small id="lvl-rank"></small><i><u id="lvl-bar"></u></i></span></button>
     <div class="money" id="money">$ 0</div>
-    <span id="build-tag" aria-label="Version">V385</span>
+    <span id="build-tag" aria-label="Version">V386</span>
     <button id="btn-install" class="icon hidden" title="Install" aria-label="Install"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="btnFs" class="icon" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
   </div>
@@ -5518,6 +5518,7 @@ function radioVoiceAttach(call) {
   RADIO_VOICE.calls.add(call);
 }
 async function radioVoiceStart(mode) {
+  if (ADS.native()) return;   // V386 — pas de micro dans l'application Android
   if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     radioVoiceStatus('Micro indisponible : ouvre le jeu en HTTPS sur un navigateur compatible.','error');return;
   }
@@ -5560,6 +5561,7 @@ async function radioVoiceStart(mode) {
 }
 async function radioVoiceAutoReconnect() {
   try {
+    if (ADS.native()) return;
     if(localStorage.getItem('sj_radio_auto')!=='1') return;
     const room=localStorage.getItem('sj_radio_room'), mode=localStorage.getItem('sj_radio_mode');
     if(!room || !['host','guest'].includes(mode)) return;
@@ -9665,11 +9667,11 @@ const CARS = [
   { id: 'phenix', name: 'Phénix E', cls: 'A', tier: 3, style: 'ev', price: 92000, vmax: 318, acc: 12.4, lat: 24, nos: 1.2, desc: 'Supercar électrique silencieuse : couple instantané, accélération foudroyante.' },
   { id: 'hannibal', name: 'Hannibal V12', cls: 'S', tier: 4, style: 'hyper', price: 125000, vmax: 348, acc: 12.2, lat: 25.5, nos: 1.5, desc: 'Hypercar V12. La reine absolue de la route.' },
   // Collection Prestige : silhouettes fictives inspirées des grandes écoles automobiles.
-  { id: 'monza_v12', name: 'Monza V12 Competizione', cls: 'S', tier: 4, style: 'hyper', price: 168000, vmax: 362, acc: 13.1, lat: 26.2, nos: 1.55, desc: 'Hypercar italienne à moteur central, aérodynamique extrême et V12 atmosphérique.' },
-  { id: 'stuttgart_gt', name: 'Stuttgart GT-RS', cls: 'S', tier: 4, style: 'gt', price: 154000, vmax: 342, acc: 12.8, lat: 27.2, nos: 1.4, desc: 'Grand tourisme allemand, précision chirurgicale et freinage carbone.' },
+  { id: 'monza_v12', name: 'Carthago V12 Corsa', cls: 'S', tier: 4, style: 'hyper', price: 168000, vmax: 362, acc: 13.1, lat: 26.2, nos: 1.55, desc: 'Hypercar à moteur central, aérodynamique extrême et V12 atmosphérique.' },
+  { id: 'stuttgart_gt', name: 'Dougga GT Sport', cls: 'S', tier: 4, style: 'gt', price: 154000, vmax: 342, acc: 12.8, lat: 27.2, nos: 1.4, desc: 'Grand tourisme de course, précision chirurgicale et freinage carbone.' },
   { id: 'royale_w12', name: 'Royale W12 Grand Tourer', cls: 'S', tier: 4, style: 'grandgt', price: 196000, vmax: 350, acc: 12.5, lat: 25.8, nos: 1.45, desc: 'Coupé de grand luxe britannique, moteur W12 et confort haute vitesse.' },
-  { id: 'eclipse_gtx', name: 'Eclipse GTX Electric', cls: 'S', tier: 4, style: 'ev', price: 142000, vmax: 338, acc: 14.1, lat: 27.5, nos: 1.35, desc: 'Supercar électrique à quatre moteurs, couple instantané et motricité intégrale.' },
-  { id: 'alpine_xr', name: 'Alpine XR-900', cls: 'S', tier: 4, style: 'sports', price: 138000, vmax: 330, acc: 12.9, lat: 28.1, nos: 1.4, desc: 'Sportive légère de précision, châssis affûté et appui aérodynamique.' },
+  { id: 'eclipse_gtx', name: 'Éclipse E-Volt', cls: 'S', tier: 4, style: 'ev', price: 142000, vmax: 338, acc: 14.1, lat: 27.5, nos: 1.35, desc: 'Supercar électrique à quatre moteurs, couple instantané et motricité intégrale.' },
+  { id: 'alpine_xr', name: 'Zaghouan XR-900', cls: 'S', tier: 4, style: 'sports', price: 138000, vmax: 330, acc: 12.9, lat: 28.1, nos: 1.4, desc: 'Sportive légère de précision, châssis affûté et appui aérodynamique.' },
   // motos (adversaires : motos aussi)
   { id: 'quad_hammamet', name: 'Hammamet Mini 110', cls: 'D', tier: 0, cat: 'quad', style: 'quad_mini', price: 0, vmax: 78, acc: 6.0, lat: 20, nos: 1.0, mass: 0.3, desc: "Mini-quad 110 cm³ pour débuter : léger, maniable, parfait sur le sable de Hammamet." },
   { id: 'quad_fellah', name: 'Fellah 450 4x4', cls: 'C', tier: 1, cat: 'quad', style: 'quad_util', price: 7800, vmax: 104, acc: 6.4, lat: 20.5, nos: 1.05, mass: 0.55, desc: "Quad de travail 4x4 : porte-bagages, treuil et caisse en bois, increvable dans les oliveraies." },
@@ -9716,7 +9718,7 @@ const CARS = [
   { id: 'sfax', name: 'Sfax Turbo 86', cls: 'C', tier: 1, cat: 'retro', style: 'retro80', price: 32000, vmax: 252, acc: 8.6, lat: 21, nos: 1.15, desc: 'Coupé turbo des années 80.' },
   // Série Prestige+ : carrosseries et réglages propres, silhouettes 3D originales.
   { id: 'sirocco_xr', name: 'Sirocco XR-R', cls: 'S', tier: 4, style: 'prototype', price: 218000, vmax: 368, acc: 13.6, lat: 27.8, nos: 1.58, desc: 'Hypercar à moteur central, diffuseur massif et appui de compétition.' },
-  { id: 'elysium_gt', name: 'Elysium GT-R', cls: 'S', tier: 4, style: 'hyper_gt', price: 204000, vmax: 356, acc: 13.2, lat: 28.2, nos: 1.48, desc: 'Grand tourisme de luxe, châssis long et freinage haute performance.' },
+  { id: 'elysium_gt', name: 'Elysium GT', cls: 'S', tier: 4, style: 'hyper_gt', price: 204000, vmax: 356, acc: 13.2, lat: 28.2, nos: 1.48, desc: 'Grand tourisme de luxe, châssis long et freinage haute performance.' },
   { id: 'voltaris_one', name: 'Voltaris One', cls: 'S', tier: 4, style: 'hyper_ev', price: 226000, vmax: 360, acc: 15.2, lat: 29.0, nos: 1.42, desc: 'Hyper-électrique à quatre moteurs, accélération instantanée.' },
   { id: 'desert_venom', name: 'Desert Venom R', cls: 'S', tier: 4, style: 'sport_wide', price: 232000, vmax: 372, acc: 13.9, lat: 28.7, nos: 1.62, desc: 'Sportive extrême, carrosserie large et aérodynamique active.' },
   // V353 — collection PRESTIGE : achat réel uniquement (Google Play). Performances au niveau des meilleures voitures du jeu, jamais au-dessus.
@@ -9764,12 +9766,12 @@ const CARS = [
   { id: 'salon_kairouan', name: 'Salon de Kairouan', cls: 'S', tier: 4, style: 'salon', price: 0, val: 360000, iap: 'sj_salon_kairouan', pn: '#16203a', vmax: 278, acc: 11.2, lat: 22.8, nos: 1.45, mass: 1.9, desc: 'Le salon roulant : van de grand luxe, toit de verre et calandre en arc de médina.' },
   { id: 'barbaresque_wr', name: 'Barbaresque WR', cls: 'S', tier: 4, style: 'barbaresque', price: 0, val: 380000, iap: 'sj_barbaresque', pn: '#0e5aa7', vmax: 338, acc: 15.0, lat: 29.0, nos: 1.65, desc: 'Compacte de rallye déchaînée : ailes énormes, prise d’air, feux en réacteur.' },
   { id: 'titan_v10', name: 'Titan d’Hamilcar V10', cls: 'S', tier: 4, style: 'titan10', price: 0, val: 370000, iap: 'sj_titan_v10', pn: '#2a2a2e', vmax: 312, acc: 12.8, lat: 23.6, nos: 1.55, mass: 1.9, desc: 'Le pick-up des géants : V10, benne haute, dorures et grande calandre.' },
-  { id: 'caravelle_chop', name: 'Caravelle Chopper', cls: 'S', tier: 4, cat: 'moto', style: 'moto_chopper', price: 0, val: 220000, iap: 'sj_caravelle', pn: '#5a1030', vmax: 268, acc: 12.6, lat: 22.8, nos: 1.45, mass: 0.7, desc: 'Fourche interminable, V2 doré et dosseret de cuir : la route comme une promenade royale.' },
+  { id: 'caravelle_chop', name: 'Caravane Chopper', cls: 'S', tier: 4, cat: 'moto', style: 'moto_chopper', price: 0, val: 220000, iap: 'sj_caravelle', pn: '#5a1030', vmax: 268, acc: 12.6, lat: 22.8, nos: 1.45, mass: 0.7, desc: 'Fourche interminable, V2 doré et dosseret de cuir : la route comme une promenade royale.' },
   { id: 'tanit_zero', name: 'Tanit Zéro', cls: 'S', tier: 4, cat: 'moto', style: 'moto_tanit0', price: 0, val: 260000, iap: 'sj_tanit_zero', pn: '#dfe5ea', vmax: 334, acc: 15.0, lat: 26.2, nos: 1.45, mass: 0.5, desc: 'Électrique du futur : anneaux de lumière dans les roues, corps d’un seul tenant.' },
   { id: 'foudre_drag', name: 'Foudre Dragster', cls: 'S', tier: 4, cat: 'moto', style: 'moto_drag', price: 0, val: 250000, iap: 'sj_foudre', pn: '#e0a010', vmax: 345, acc: 15.0, lat: 23.4, nos: 1.7, mass: 0.55, desc: 'Née pour l’accélération : pneu arrière géant et barre anti-cabrage.' },
   { id: 'centenaire_chasse', name: 'Hannibal Chasse Royale', cls: 'S', tier: 4, style: 'chasse', price: 0, val: 390000, iap: 'sj_chasse_royale', pn: '#123a2e', vmax: 352, acc: 13.2, lat: 26.8, nos: 1.5, mass: 1.2, desc: 'Break de chasse V12 : long toit de verre, robe deux tons et cuir. Le grand voyage en grand luxe.' },
   { id: 'sirocco_lm', name: 'Sirocco LM Hybride', cls: 'S', tier: 4, style: 'proto_lm', price: 0, val: 450000, iap: 'sj_sirocco_lm', pn: '#f2f2f2', vmax: 388, acc: 15.0, lat: 30.0, nos: 1.7, desc: 'Prototype d’endurance : quatre roues carénées, dérive dorsale et bande dorée.' },
-  { id: 'mehari_royale', name: 'Méhari Royale', cls: 'S', tier: 4, style: 'dunes', price: 0, val: 340000, iap: 'sj_mehari_royale', pn: '#d8b26a', vmax: 284, acc: 12.2, lat: 23.4, nos: 1.5, mass: 1.5, desc: 'Découvrable des dunes : arceau-cage doré, pare-buffle et rampe de phares.' },
+  { id: 'mehari_royale', name: 'Dromadaire Royal', cls: 'S', tier: 4, style: 'dunes', price: 0, val: 340000, iap: 'sj_mehari_royale', pn: '#d8b26a', vmax: 284, acc: 12.2, lat: 23.4, nos: 1.5, mass: 1.5, desc: 'Découvrable des dunes : arceau-cage doré, pare-buffle et rampe de phares.' },
   { id: 'zitouna_e', name: 'Zitouna E-Concept', cls: 'S', tier: 4, style: 'mono_e', price: 0, val: 400000, iap: 'sj_zitouna_e', pn: '#5f7f56', vmax: 340, acc: 15.0, lat: 27.4, nos: 1.5, mass: 1.25, desc: 'Monocorps électrique du futur : bulle de verre, roues carénées, signature lumineuse continue.' },
   { id: 'bey_1938', name: 'Bey 1938 Aérodyne', cls: 'S', tier: 4, style: 'deco38', price: 0, val: 480000, iap: 'sj_bey_1938', pn: '#4a1020', vmax: 312, acc: 11.8, lat: 23.6, nos: 1.45, mass: 1.6, desc: 'Coupé Art déco : poupe en goutte d’eau, calandre-porte de médina et signe de Tanit.' },
   { id: 'scorpion_chott', name: 'Scorpion du Chott', cls: 'S', tier: 4, style: 'scorpion', price: 0, val: 410000, iap: 'sj_scorpion_chott', pn: '#c8501e', vmax: 366, acc: 14.6, lat: 27.0, nos: 1.65, desc: 'Muscle élargie : prise d’air géante, persiennes, feux en réacteur et triple échappement.' },
@@ -9791,7 +9793,7 @@ const CARS = [
   { id: 'barq_e1', name: 'Barq E-1 Superbike', cls: 'S', tier: 4, cat: 'moto', style: 'moto_esport', price: 158000, vmax: 330, acc: 15.0, lat: 26.0, nos: 1.4, mass: 0.5, desc: 'Superbike 100 % électrique : carénage à lames, bloc batterie apparent et signature LED.' },
   { id: 'carthage_royal', name: 'Carthage Royal Tourer 1800', cls: 'S', tier: 4, cat: 'moto', style: 'moto_touring', price: 146000, vmax: 268, acc: 11.0, lat: 21.8, nos: 1.3, mass: 0.75, desc: 'Grande routière de luxe : valises peintes, dosseret en cuir, bulle haute et chromes.' },
   // Sept nouveaux coupés et supercars.
-  { id:'tunis_raptor',name:'Tunis Raptor GT',cls:'A',tier:3,style:'sports',price:98000,vmax:326,acc:11.8,lat:25.2,nos:1.32,desc:'Coupé sportif à moteur avant et châssis affûté.' },
+  { id:'tunis_raptor',name:'Tunis Rapace GT',cls:'A',tier:3,style:'sports',price:98000,vmax:326,acc:11.8,lat:25.2,nos:1.32,desc:'Coupé sportif à moteur avant et châssis affûté.' },
   { id:'capbon_spyder',name:'Cap Bon Spyder',cls:'A',tier:3,style:'spyder',price:112000,vmax:332,acc:12.1,lat:25.8,nos:1.36,desc:'Grand tourisme découvrable, équilibre et vitesse.' },
   { id:'medina_coupe_rs',name:'Médina Coupé RS',cls:'B',tier:2,style:'coupe',price:62000,vmax:296,acc:10.2,lat:24.8,nos:1.24,desc:'Coupé compact, léger et précis.' },
   { id:'sahara_x8',name:'Sahara X8',cls:'A',tier:3,style:'suvcoupe',price:104000,vmax:306,acc:10.9,lat:23.2,nos:1.38,mass:1.4,desc:'SUV sportif huit cylindres et transmission intégrale.' },
@@ -9810,12 +9812,12 @@ const CARS = [
   { id:'sahara_apex_1100',name:'Sahara Apex 1100',cls:'S',tier:4,cat:'moto',style:'moto_sport_d',price:118000,vmax:336,acc:14.2,lat:25.8,nos:1.42,mass:0.46,desc:'Superbike haut de gamme, moteur quatre cylindres et aérodynamique de piste.' },
   { id:'carthage_vortex_900',name:'Carthage Vortex 900',cls:'A',tier:3,cat:'moto',style:'moto_sport_e',price:89000,vmax:312,acc:13.1,lat:25.2,nos:1.34,mass:0.47,desc:'Sportive premium légère, freinage radial et châssis précis.' },
   { id:'bizerte_titan_1300',name:'Bizerte Titan 1300',cls:'S',tier:4,cat:'moto',style:'moto_trail_b',price:126000,vmax:298,acc:12.6,lat:23.8,nos:1.38,mass:0.62,desc:'Maxi-trail de luxe, grand tourisme et suspensions pilotées.' },
-  { id:'gulf_nightblade_1000',name:'Gulf Nightblade 1000',cls:'A',tier:3,cat:'moto',style:'moto_naked_d',price:94000,vmax:318,acc:13.5,lat:25.5,nos:1.36,mass:0.48,desc:'Naked premium au couple généreux et à la réponse vive.' },
+  { id:'gulf_nightblade_1000',name:'Golfe Nightblade 1000',cls:'A',tier:3,cat:'moto',style:'moto_naked_d',price:94000,vmax:318,acc:13.5,lat:25.5,nos:1.36,mass:0.48,desc:'Naked premium au couple généreux et à la réponse vive.' },
   { id:'djerba_tourer_1600',name:'Djerba Tourer 1600',cls:'S',tier:4,cat:'moto',style:'moto_touring_e',price:139000,vmax:286,acc:12.2,lat:22.8,nos:1.32,mass:0.68,desc:'Routière de prestige, carénage protecteur et confort longue distance.' },
   { id:'atlas_rally_850',name:'Atlas Rally 850 Pro',cls:'A',tier:3,cat:'moto',style:'moto_rally_b',price:82000,vmax:274,acc:11.8,lat:23.6,nos:1.28,mass:0.52,desc:'Adventure rallye avec grande garde au sol et suspensions longues courses.' },
-  { id:'tunis_eclipse_750',name:'Tunis Eclipse 750',cls:'B',tier:2,cat:'moto',style:'moto_sport_f',price:67000,vmax:258,acc:11.4,lat:23.2,nos:1.2,mass:0.49,desc:'Sportive premium polyvalente, équilibre entre accélération et maniabilité.' },
+  { id:'tunis_eclipse_750',name:'Tunis Éclipse 750',cls:'B',tier:2,cat:'moto',style:'moto_sport_f',price:67000,vmax:258,acc:11.4,lat:23.2,nos:1.2,mass:0.49,desc:'Sportive premium polyvalente, équilibre entre accélération et maniabilité.' },
   // Sept 4x4 et pick-up.
-  { id:'jebel_raptor',name:'Jebel Raptor 4x4',cls:'A',tier:3,cat:'offroad',style:'offroad',price:69000,vmax:248,acc:9.4,lat:21,nos:1.24,mass:1.58,desc:'Tout-terrain à garde au sol haute et pneus renforcés.' },
+  { id:'jebel_raptor',name:'Jebel Rapace 4x4',cls:'A',tier:3,cat:'offroad',style:'offroad',price:69000,vmax:248,acc:9.4,lat:21,nos:1.24,mass:1.58,desc:'Tout-terrain à garde au sol haute et pneus renforcés.' },
   { id:'ksar_explorer',name:'Ksar Explorer',cls:'B',tier:2,cat:'offroad',style:'offroad',price:48000,vmax:226,acc:8.6,lat:20.5,nos:1.18,mass:1.62,desc:'4x4 familial préparé pour les pistes du désert.' },
   { id:'dunes_pickup_x',name:'Dunes Pickup X',cls:'A',tier:3,cat:'offroad',style:'pickup',price:61000,vmax:242,acc:9.1,lat:20.8,nos:1.22,mass:1.65,desc:'Pick-up sportif double cabine et benne renforcée.' },
   { id:'sahara_rescue',name:'Sahara Rescue 6x6',cls:'A',tier:3,cat:'offroad',style:'offroad',price:78000,vmax:236,acc:9.6,lat:19.8,nos:1.3,mass:1.9,desc:'6x6 d’intervention, robuste et puissant.' },
@@ -11231,7 +11233,7 @@ const ADS = {
   async init() {
     if (!this.native()) return;
     document.body.classList.add('native');
-    this.backButton();
+    document.documentElement.classList.add('app-android'); this.backButton();
     const P = this.plugin('AdMob'); if (!P) return;
     this.P = P;
     this.cfg = Object.assign({ test: true, rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712' }, window.SJ_ADS || {});
@@ -11352,6 +11354,7 @@ const IAP = {
   P: null, prices: {}, busy: false, have: [],
   cars() { return CARS.filter(c => c.iap); },
   items() { return this.cars().concat(TRACKS.filter(d => d.iap)); }, sheet: -1,
+  shown(d) { return !d.iap || !ADS.native() || this.have.includes(d.iap) || !!this.prices[d.iap]; },   // V386
   locked(d) { return !!(d && d.iap) && !this.have.includes(d.iap); },
   async init() {
     try { const a = JSON.parse(localStorage.getItem(IAP_KEY) || '[]'); if (Array.isArray(a) && ADS.native()) this.have = a; } catch (e) { }
@@ -11391,7 +11394,7 @@ function fmtCd(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches);
-const GAME_VERSION = 'V385';
+const GAME_VERSION = 'V386';
 const SAVE_KEY = 'superjoud_save_v1';
 const SAVE_BACKUP_KEY = 'superjoud_save_backup_v1';
 // Profils : le premier joueur garde l'emplacement historique (aucune partie existante n'est perdue),
@@ -11516,10 +11519,10 @@ const UI = {
     IAP.sync();
     const list = $('carlist');
     // catégories : voitures, motos, 4x4, poids lourds, rétro
-    list.innerHTML = `<div class="cats">${CATS.map(k => `<button data-cat="${k}" class="${this.cat === k ? 'on' : ''}">${t('cat_' + k)}</button>`).join('')}</div>`;
-    list.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { this.cat = b.dataset.cat; const f = CARS.find(k => gcat(k) === this.cat); if (f && gcat(CARS.find(k => k.id === this.viewCar) || f) !== this.cat) { this.viewCar = f.id; this.viewPaint = null; this.viewNeon = undefined; this.viewRim = null; } AU.shot(800, 0.04, 'sine', 0.05); this.renderGarage(); });
+    list.innerHTML = `<div class="cats">${CATS.filter(k => CARS.some(c => gcat(c) === k && IAP.shown(c))).map(k => `<button data-cat="${k}" class="${this.cat === k ? 'on' : ''}">${t('cat_' + k)}</button>`).join('')}</div>`;
+    list.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { this.cat = b.dataset.cat; const f = CARS.find(k => gcat(k) === this.cat && IAP.shown(k)); if (f && gcat(CARS.find(k => k.id === this.viewCar) || f) !== this.cat) { this.viewCar = f.id; this.viewPaint = null; this.viewNeon = undefined; this.viewRim = null; } AU.shot(800, 0.04, 'sine', 0.05); this.renderGarage(); });
     for (const c of CARS) {
-      if (gcat(c) !== (this.cat || 'car')) continue;
+      if (gcat(c) !== (this.cat || 'car') || !IAP.shown(c)) continue;
       const own = SAVE.owned.includes(c.id), cur = SAVE.car === c.id;
       const b = document.createElement('button');
       b.className = 'ccard' + (c.iap ? ' iap' : '') + (this.viewCar === c.id ? ' on' : '') + (cur ? ' cur' : '') + (!own ? ' lock' : '');
@@ -11575,7 +11578,7 @@ const UI = {
     const trackFilters=['all','prestige','piste','city','desert','mountain','coast','circuit'].map(k=>[k,k==='prestige'?t('cat_prestige'):t('f_'+k)]);
     $('q-track-filters').innerHTML=trackFilters.map(([key,label])=>`<button type="button" data-filter="${key}" class="${(q.trackFilter||'all')===key?'on':''}">${label}</button>`).join('');
     $('q-track-filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{q.trackFilter=b.dataset.filter;this.renderQuick();});
-    const visibleTracks=TRACKS.map((d,i)=>({d,i})).filter(x=>(q.trackFilter||'all')==='all'||(q.trackFilter==='prestige'?!!x.d.iap:q.trackFilter==='piste'?!!x.d.piste:x.d.theme===(q.trackFilter||'all')));
+    const visibleTracks=TRACKS.map((d,i)=>({d,i})).filter(x=>IAP.shown(x.d)).filter(x=>(q.trackFilter||'all')==='all'||(q.trackFilter==='prestige'?!!x.d.iap:q.trackFilter==='piste'?!!x.d.piste:x.d.theme===(q.trackFilter||'all')));
     $('q-tracks').innerHTML = visibleTracks.map(({d,i}) => `<button class="trk ${q.track === i ? 'on' : ''} ${d.iap ? 'iap' : ''} ${IAP.locked(d) ? 'tlock' : ''}" data-i="${i}"><span class="tinfo" role="button" aria-label="${t('ts_info')}">i</span><canvas width="240" height="160"></canvas><b>${d.name}</b><small>${tTrk(d)}</small>${trackFacts(d)}<small>${IAP.locked(d) ? '🔒 ' + IAP.label(d) : t('record', SAVE.best[d.id + (VMODE[q.mode] ? '_' + q.mode : '')] ? fmtT(SAVE.best[d.id + (VMODE[q.mode] ? '_' + q.mode : '')]) : '—')}</small></button>`).join('');
     $('q-tracks').querySelectorAll('button').forEach(b => { b.onclick = () => { if (IAP.locked(TRACKS[+b.dataset.i])) { openTrackSheet(+b.dataset.i); return; } q.track = +b.dataset.i; this.renderQuick(); }; b.querySelector('.tinfo').onclick = e => { e.stopPropagation(); const ti = +b.dataset.i; openTrackSheet(ti, () => { q.track = ti; this.renderQuick(); }); }; lazyPreview(b.querySelector('canvas'), TRACKS[+b.dataset.i], q.track === +b.dataset.i); });
     { const VM = VMODE[q.mode], vb = !!VM, bx = $('q-bikes'); bx.classList.toggle('hidden', !vb);
@@ -17058,7 +17061,7 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
   const BOSSES = [
     { nick: 'Zouz Roues', name: 'Amine Trabelsi', city: S3('Sfax', 'Sfax', 'صفاقس'), car: 'medina', paint: '#e8c01e', look: { skin: '#b98258', hair: 'cap', capC: '#e8c01e', hairC: '#111', suit: '#2b2d31' },
       steps: [['race', 'sfax', 2], ['race', 'kerkennah', 2], ['duel', 'sfax', 2, 'night']],
-      bio: S3('Roi des ruelles de Sfax. Il passe partout où une Vespa passe… en voiture.', 'King of the Sfax back streets. If a scooter fits, so does his car.', 'ملك زناقي صفاقس. وين تتعدّى الفيسبا، تتعدّى كرهبتو.'),
+      bio: S3('Roi des ruelles de Sfax. Il passe partout où un scooter passe… en voiture.', 'King of the Sfax back streets. If a scooter fits, so does his car.', 'ملك زناقي صفاقس. وين تتعدّى السكوتر، تتعدّى كرهبتو.'),
       intro: [['n', S3('Sfax, route de Gremda, minuit. Les ateliers sont fermés, les moteurs non.', 'Sfax, Gremda road, midnight. The workshops are closed, the engines are not.', 'صفاقس، طريق قرمدة، نص الليل. الورشات مسكّرة، أما الموتورات لا.')],
         ['boss', S3('C’est toi le petit qui s’est fait voler son garage ? Ici on ne pleure pas, on roule.', 'So you’re the kid who lost his garage? Down here we don’t cry, we drive.', 'إنتي هو الصغير اللي سرقولو الگاراج؟ هنا ما نبكيوش، نسوقو.')]],
       win: [['boss', S3('D’accord… t’as du pied. Prends ma Medina, elle t’ira mieux qu’à moi.', 'Alright… you’ve got a heavy foot. Take my Medina, it suits you better.', 'باهي… عندك ساق. خوذ المدينة متاعي، تلبقلك خير منّي.')],
@@ -17105,14 +17108,14 @@ html body #scr-garage #g-action:disabled{background:rgba(255,255,255,.08)!import
       bio: S3('Calme comme la lagune, rapide comme le vent de l’île. Il n’a jamais perdu sur Djerba.', 'Calm as the lagoon, fast as the island wind. He has never lost on Djerba.', 'هادي كيف البحيرة، سريع كيف ريح الجزيرة. عمرو ما خسر في جربة.'),
       intro: [['n', S3('Houmt Souk. Les maisons blanches, les portes bleues, la chaussée romaine derrière nous.', 'Houmt Souk. White houses, blue doors, the Roman causeway behind us.', 'حومة السوق. الديار البيض، البيبان الزرق، والقنطرة الرومانية وراءنا.')],
         ['boss', S3('Sur mon île, tu es un touriste. Les touristes, je les double.', 'On my island you’re a tourist. Tourists, I overtake.', 'في جزيرتي إنتي سايح. والسوّاح نفوتهم.')]],
-      win: [['boss', S3('Tu n’es plus un touriste. Prends la Raptor, et salue Le Pacha pour moi.', 'You’re no tourist any more. Take the Raptor, and give Le Pacha my regards.', 'ما عادش سايح. خوذ الرابتور، وسلّملي على الباشا.')],
+      win: [['boss', S3('Tu n’es plus un touriste. Prends la Rapace, et salue Le Pacha pour moi.', 'You’re no tourist any more. Take the Rapace, and give Le Pacha my regards.', 'ما عادش سايح. خوذ الراباس، وسلّملي على الباشا.')],
         ['hedia', S3('Trois rois. Ensuite Le Pacha… et ensuite moi.', 'Three kings. Then Le Pacha… and then me.', 'ثلاثة ملوك. من بعد الباشا… ومن بعد أنا.')]] },
     { nick: 'La Panthère', name: 'Ines Chaabane', city: S3('Monastir', 'Monastir', 'المنستير'), car: 'alpine_xr', paint: '#8c36d9', look: { skin: '#d29e74', hair: 'bob', hairC: '#120b08', suit: '#8c36d9' },
       steps: [['race', 'monastir', 2], ['chase', 'takrouna', 1], ['duel', 'monastir', 3, 'rain']],
       bio: S3('Ancienne pilote de circuit. Elle attend, elle observe… et elle bondit au dernier virage.', 'A former circuit racer. She waits, watches… and pounces at the last corner.', 'بيلوت قديمة متاع حلبة. تستنّى، تراقب… وتنقز في آخر دورة.'),
       intro: [['n', S3('Monastir. Le ribat face à la mer, la pluie qui fouette la marina.', 'Monastir. The ribat facing the sea, rain lashing the marina.', 'المنستير. الرباط قدّام البحر، والمطر يضرب في المارينا.')],
         ['boss', S3('Tous ceux que tu as battus étaient des amateurs. Moi, je suis une pro.', 'Everyone you beat was an amateur. I’m a pro.', 'الكل اللي غلبتهم هواة. أنا بروفيسيونال.')]],
-      win: [['boss', S3('Tu m’as prise à mon propre jeu. L’Alpine est à toi, champion.', 'You beat me at my own game. The Alpine is yours, champ.', 'غلبتني بلعبتي. الألبين ليك يا شومبيون.')],
+      win: [['boss', S3('Tu m’as prise à mon propre jeu. La Zaghouan est à toi, champion.', 'You beat me at my own game. The Zaghouan is yours, champ.', 'غلبتني بلعبتي. زغوان ليك يا شومبيون.')],
         ['joud', S3('Le Docteur, sur le circuit de Carthage. Après lui… Le Pacha.', 'The Doctor, at the Carthage circuit. After him… Le Pacha.', 'الدكتور في حلبة قرطاج. من بعدو… الباشا.')]] },
     { nick: 'Le Docteur', name: 'Hichem Kefi', city: S3('Carthage', 'Carthage', 'قرطاج'), car: 'hannibal', paint: '#101114', look: { skin: '#87583f', hair: 'short', hairC: '#16110e', beard: 'full', suit: '#101114' },
       steps: [['race', 'gammarth', 3], ['race', 'corniche', 3], ['duel', 'circuit', 3]],
@@ -18279,5 +18282,6 @@ html[dir=rtl] #hud .hud-tl{background:linear-gradient(270deg,rgba(6,10,18,.72),r
 #sj-goal,#scr-main .hero #dch{border-radius:16px!important}#scr-main .mainnav #m-play{border-radius:18px!important}
 }
 </style>
+<style>html.app-android #radio-team .radio-voice-controls{display:none!important}@media (orientation:landscape) and (min-height:441px) and (max-height:640px){#hud #radio-eng{right:auto;left:50%;top:calc(max(6px,env(safe-area-inset-top)) + 56px);max-width:min(400px,46vw);transform:translate(-50%,8px) scale(.96)}#hud #radio-eng.on{transform:translate(-50%,0)}}</style>
 </body>
 </html>

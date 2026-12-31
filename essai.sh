@@ -13,8 +13,13 @@ for i in $(seq 1 14); do r=$(node cdp.mjs "[SRApp.adReady(0),SRApp.adReady(1)].j
 sleep 2; im menu; js "document.getElementById('bshop').click()"; sleep 3; im boutique
 js "JSON.parse(localStorage.ejri1).dt"; js "(document.querySelector('[data-a=\"ad:bon\"]')||{click(){return 0}}).click()"; sleep 9; im video; sleep 34; im video-fin
 adb shell input keyevent 4; sleep 5; im apres-video; js "JSON.parse(localStorage.ejri1).dt+' dinars, '+document.visibilityState"
-js "[...document.querySelectorAll('[data-a=close]')].map(b=>b.click()).length"; js "SRApp.adShow(1)"; sleep 9; im plein-ecran; adb shell input keyevent 4; sleep 5; im apres-plein-ecran
-js "localStorage.setItem('ejri1',JSON.stringify({...JSON.parse(localStorage.ejri1),tu:1}));location.reload()"; sleep 45; port; js "document.getElementById('play').click()"; sleep 5; js "(document.querySelector('.btn.go[data-a^=stage]')||{click(){}}).click()"; sleep 25; im course
+js "[...document.querySelectorAll('[data-a=close]')].map(b=>b.click()).length"; js "SRApp.adShow(1)"; sleep 9; im plein-ecran; adb shell input tap 1030 62; sleep 5; im apres-plein-ecran
+js "localStorage.setItem('ejri1',JSON.stringify({...JSON.parse(localStorage.ejri1),tu:1,unl:12}));location.reload()"; sleep 3
+# le joueur quitte le jeu pendant le chargement, puis revient
+adb shell input keyevent 3; sleep 25; adb shell am start -n $P/.Main; sleep 25; port; im retour-pendant-chargement
+js "document.visibilityState+' '+!document.getElementById('load')"
+js "document.getElementById('play').click()"; sleep 4; im intro; js "(document.querySelector('.btn.go[data-a^=\"stage\"]')||{click(){}}).click()"; sleep 14; im course
 adb shell input swipe 540 1600 900 1600 90; sleep 2; im course2; adb shell input keyevent 4; sleep 3; im retour-pause
-adb shell input keyevent 3; sleep 3; adb shell am start -n $P/.Main; sleep 5; im reprise
+adb shell input keyevent 3; sleep 4; adb shell am start -n $P/.Main; sleep 6; im reprise
+js "[...document.querySelectorAll('#ov .btn')].map(b=>b.dataset.a).join()"
 adb logcat -d | grep -E "AndroidRuntime|FATAL|ANR in|chromium.*(ERROR|Error|Uncaught)|Ads *:" | tail -60 >> $D/journal.txt; echo "pid $(adb shell pidof $P)" >> $D/journal.txt; adb shell dumpsys meminfo $P | grep -E "TOTAL" >> $D/journal.txt

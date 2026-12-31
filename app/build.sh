@@ -12,4 +12,4 @@ cd android; chmod +x gradlew; ./gradlew --no-daemon bundleRelease assembleDebug
 cd ..; mkdir -p dist
 cp android/app/build/outputs/bundle/release/app-release.aab dist/seddik-b13-non-signe.aab
 cp android/app/build/outputs/apk/debug/app-debug.apk dist/seddik-b13-essai.apk
-{ grep -E "versionCode|versionName" android/app/build.gradle; grep -E "minSdk|compileSdk|targetSdk" android/variables.gradle; "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging dist/seddik-b13-essai.apk | grep -E "package|sdk|permission|feature|label=" | head -20; ls -la dist; } | tee dist/versions.txt
+{ grep -E "versionCode|versionName" android/app/build.gradle; grep -E "minSdk|compileSdk|targetSdk" android/variables.gradle; "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging dist/seddik-b13-essai.apk | grep -E "package|sdk|permission|feature|label=|gl-es" | head -20; ls -la dist; } | tee dist/versions.txt

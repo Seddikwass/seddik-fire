@@ -31,3 +31,4 @@ Lanterne ("Lantern") et poisson ("Barramundi Fish") : Khronos glTF Sample Assets
 Musiques (zik_*.mp3) et bruitages : creations originales du projet, generees par le code (zik.py, zikfete.py, zikrap.py de SEDDIK RUN ; synthese Web Audio dans src/5render.js).
 Monuments, maisons, rues, voitures, enseignes, fresques et interface : creations originales, modelisees par le code dans src/.
 Tenues des dealers (n7a, n7b, n7c) : texture Rocketbox recoloree, licence MIT.
+El Dhib (n1d) : textures Rocketbox recolorees, licence MIT. Affiches s0 a s9 et portraits : captures du jeu.

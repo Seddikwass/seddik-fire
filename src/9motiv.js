@@ -17,8 +17,8 @@ const TEN={};function tenue(src,k){if(TEN[k])return TEN[k];const M=MAIL[k],im=sr
   for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i+=4){const r=d[i],G1=d[i+1],b1=d[i+2],u=x/w,v=y/h;if(r>60&&G1<r*.42&&b1<r*.48){const l=Math.min(1.12,r/228);d[i]=a[0]*l;d[i+1]=a[1]*l;d[i+2]=a[2]*l}else if(u>.375&&u<.625&&(v<.3||v>.535&&v<.85)&&Math.max(r,G1,b1)<72&&Math.max(r,G1,b1)>8){const l=Math.min(1.12,.6+Math.max(r,G1,b1)/125);d[i]=b[0]*l;d[i+1]=b[1]*l;d[i+2]=b[2]*l}}g.putImageData(D,0,0)});
  const t=src.clone();t.source=new THREE.Source(c);t.needsUpdate=true;return TEN[k]=t}
 function habille(r){const m=r.mats[0];r.m0=r.m0||m.map;const k=S.mail||0;if(!r.m0?.image)return;m.map=k?tenue(r.m0,k):r.m0;m.needsUpdate=true}
-const vestUI=()=>`<h3 class="vt">${tr('vest')}</h3><div class="vs">${MAIL.map((m,i)=>{const ok=stCount()>=m.s;return`<button data-a="mail:${i}" class="${(S.mail||0)==i?'on':''}" ${ok?'':'disabled'}><i style="--a:${m.a};--b:${m.b}"><b>B13</b></i><span>${m.n[LG]}</span>${ok?'':`<small>${tr('need',m.s)}</small>`}</button>`}).join('')}</div>`;
-const nextM=()=>MAIL.find(m=>m.s>stCount());
+const vestUI=()=>`<h3 class="vt">${tr('vest')}</h3><div class="vs">${MAIL.map((m,i)=>{const ok=mOk(i);return`<button data-a="mail:${i}" class="${(S.mail||0)==i?'on':''}" ${ok?'':'disabled'}><i style="--a:${m.a};--b:${m.b}"><b>B13</b></i><span>${m.n[LG]}</span>${ok?'':`<small>${m.px?tr('pas')+' '+m.px:tr('need',m.s)}</small>`}</button>`}).join('')}</div>`;
+const nextM=()=>MAIL.find(m=>m.s>stCount()&&!m.px);
 const contP=()=>100+G.stg.n*3;
 function repart(){S.co-=contP();save();G.cont=1;G.shown=0;G.hp=1;closeOv();$('hud').hidden=false;P.respawn();resetLife();G.near=14;hist=[];G.cy=P.y;G.st='run';hudAll();sfx('win');pop('Yalla !','')}
 /* écart avec son meilleur passage, à chaque quart */

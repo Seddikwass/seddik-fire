@@ -1,4 +1,4 @@
-# Suivi du cahier des charges (V25)
+# Suivi du cahier des charges (V26)
 
 Fait = intégré et testé. Partiel = une partie manque. À faire = absent du jeu.
 
@@ -19,7 +19,7 @@ Fait = intégré et testé. Partiel = une partie manque. À faire = absent du je
 | 13 Interface | Fait | Courir, Histoire, 200 stages, Modes, Garage, Profil, Réglages |
 | 14 Audio | Partiel | Musique et effets réglés séparément. Voix à faire |
 | 15 Performance | Partiel | Profils Faible, Moyen, Élevé, Auto. Mesure sur vrai téléphone à faire |
-| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`), à la V23 (`91a6161`), à la V24 (`7264110`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
+| 17 Projet | Fait | Branche dédiée, retour possible à la V19 (commit `33f2c93`), à la V20 (`d226b9b`), à la V21 (`eedfe03`), à la V22 (`61cc68b`), à la V23 (`91a6161`), à la V24 (`7264110`), à la V25 (`d7b23e6`) ou V18 (`766b2bf`), ancienne sauvegarde relue sans perte |
 | 19 Tests | Partiel | 26 contrôles d'interface, 11 contrôles de la saison 2, 50 missions jouées dans le vrai jeu, 200 stages finis par un pilote automatique en normal et en Légende. Vrai téléphone et vidéo de démonstration à faire |
 
 ## V23 : combats et tension
@@ -33,3 +33,7 @@ Avant, la difficulté plafonnait vers le stage 90. Chaque stage a maintenant une
 ## V25 : défendre la cité
 
 Dealers sur les parcours, bagarres de groupe avec caïd, 39 stages « Défends la cité » avec jauge, mode du même nom, villes à libérer (`src/9cite.js`). Les graines des parcours se recalculent avec `python3 regraine.py` ; parties complètes avec bagarres : `t127.py`.
+
+## V26 : saga « La cité B13 »
+
+30 épisodes en 3 parties (`src/0saga.js`, écrans `src/9saga.js`), enquête avec accusation, affrontement final contre El Dhib, Passe de la cité gratuit (40 niveaux). La Nila est une poudre inventée. Affiches tournées avec le moteur du jeu : `t130.py`. Épisodes joués en entier : `t132.py`.

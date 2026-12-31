@@ -7,7 +7,7 @@ Tous les graphismes du jeu (personnages, armes, véhicules, bâtiments, arbres, 
 | Code, graphismes procéduraux, musique et effets sonores synthétisés | Seddik Fire (Wassim Khalfalli, avec Claude) | Propriétaire |
 | Police « Barlow Condensed » | Jeremy Tribby (Google Fonts) | SIL Open Font License 1.1 |
 | Police « Saira Stencil One » | Omnibus-Type (Google Fonts) | SIL Open Font License 1.1 |
-| Icône et écran de présentation (photo du guerrier) | Fournie par le propriétaire du jeu | À vérifier par le propriétaire |
+| Icône, bannière et écran d'ouverture (version 4.16) | Images tirées du jeu : décor d'accueil et soldat du projet | Voir « Soldats 3D » ci-dessous |
 
 Noms d'armes, de cartes et de personnages : inventés. Aucune marque, aucun logo réel.
 

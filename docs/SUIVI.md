@@ -40,4 +40,4 @@ Dealers sur les parcours, bagarres de groupe avec caïd, 39 stages « Défends l
 
 ## V27 : préparation du Play Store
 
-Écrans Crédits et Confidentialité dans les réglages, page `confidentialite.html`, bouton Retour et partage de photo dans l'application (`src/9natif.js`), nouvelle icône. Projet Android : branche `b13-android`, résultats dans `b13-android-builds` (AAB non signé). La clé de signature n'est jamais dans le dépôt.
+Écrans Crédits et Confidentialité dans les réglages, page `assets/confidentialite.html`, bouton Retour et partage de photo dans l'application (`src/9natif.js`), nouvelle icône. Projet Android : branche `b13-android`, résultats dans `b13-android-builds` (AAB non signé). La clé de signature n'est jamais dans le dépôt.

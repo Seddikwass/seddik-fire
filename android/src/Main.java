@@ -30,6 +30,7 @@ public class Main extends Activity {
   static final String HOST = "appassets.androidplatform.net", SITE = "https://ejri.onrender.com/";
   private WebView web;
   private volatile String save = "";
+  private volatile int top = 0;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -39,8 +40,31 @@ public class Main extends Activity {
       p.getClass().getField("layoutInDisplayCutoutMode").setInt(p, 1);
       getWindow().setAttributes(p);
     } catch (Exception e) { /* sans importance */ }
+    if (Build.VERSION.SDK_INT >= 33) Back33.on(this);
+    if (Build.VERSION.SDK_INT >= 28) getWindow().getDecorView().setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+      @Override public android.view.WindowInsets onApplyWindowInsets(View v, android.view.WindowInsets w) {
+        try {
+          Object c = android.view.WindowInsets.class.getMethod("getDisplayCutout").invoke(w);
+          int t = c == null ? 0 : (Integer) c.getClass().getMethod("getSafeInsetTop").invoke(c);
+          top = Math.round(t / getResources().getDisplayMetrics().density);
+          if (web != null) web.evaluateJavascript("window.srTop&&srTop(" + top + ")", null);
+        } catch (Exception e) { /* pas d'encoche */ }
+        return v.onApplyWindowInsets(w);
+      }
+    });
     readSave(getIntent());
     open();
+  }
+
+  /* Android 16 : le geste retour passe par ce nouveau service */
+  static class Back33 {
+    static void on(final Main a) {
+      try {
+        Object d = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(a);
+        android.window.OnBackInvokedCallback c = new android.window.OnBackInvokedCallback() { @Override public void onBackInvoked() { a.onBackPressed(); } };
+        Class.forName("android.window.OnBackInvokedDispatcher").getMethod("registerOnBackInvokedCallback", int.class, android.window.OnBackInvokedCallback.class).invoke(d, 0, c);
+      } catch (Throwable t) { /* ancien geste retour */ }
+    }
   }
 
   private void open() {
@@ -108,7 +132,7 @@ public class Main extends Activity {
       try {
         return new WebResourceResponse(mime(p), text(p) ? "utf-8" : null, 200, "OK", h, getAssets().open("www/" + p));
       } catch (Exception e) { /* pas dans l'application : on demande au site */ }
-      if (!p.matches("version\\.json|assets/[A-Za-z0-9_]+\\.(jpg|webp|json|mp3)")) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
+      if (Cfg.PLAY || !p.matches("version\\.json|assets/[A-Za-z0-9_]+\\.(jpg|webp|json|mp3)")) return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", h, null);
       try {
         HttpURLConnection c = (HttpURLConnection) new URL(SITE + p).openConnection();
         c.setConnectTimeout(8000); c.setReadTimeout(15000);
@@ -145,6 +169,7 @@ public class Main extends Activity {
   }
 
   class Bridge {
+    @JavascriptInterface public int top() { return top; }
     @JavascriptInterface public String save() { String c = save; save = ""; return c; }
     @JavascriptInterface public void open(final String url) { if (url != null && url.startsWith(SITE)) runOnUiThread(new Runnable() { @Override public void run() { view(url); } }); }
     @JavascriptInterface public void share(final String b64, final String txt) {

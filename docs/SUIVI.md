@@ -37,3 +37,7 @@ Dealers sur les parcours, bagarres de groupe avec caïd, 39 stages « Défends l
 ## V26 : saga « La cité B13 »
 
 30 épisodes en 3 parties (`src/0saga.js`, écrans `src/9saga.js`), enquête avec accusation, affrontement final contre El Dhib, Passe de la cité gratuit (40 niveaux). La Nila est une poudre inventée. Affiches tournées avec le moteur du jeu : `t130.py`. Épisodes joués en entier : `t132.py`.
+
+## V27 : préparation du Play Store
+
+Écrans Crédits et Confidentialité dans les réglages, page `confidentialite.html`, bouton Retour et partage de photo dans l'application (`src/9natif.js`), nouvelle icône. Projet Android : branche `b13-android`, résultats dans `b13-android-builds` (AAB non signé). La clé de signature n'est jamais dans le dépôt.

@@ -1,0 +1,9 @@
+/* ---------- Application Android : bouton Retour, partage de photo ; crédits et confidentialité lisibles dans le jeu ---------- */
+Object.assign(TXT,{conf:['Confidentialité','الخصوصية','Privacy'],creds:['Crédits et licences','المصادر والرخص','Credits and licences'],quit:['Appuie encore pour quitter','عاود انزل باش تخرج','Press again to quit']});
+const NAT=()=>{const c=window.Capacitor;return c?.isNativePlatform?.()?c:null},plug=n=>{const c=NAT();return c?(c.Plugins?.[n]||c.registerPlugin?.(n)):null};
+async function lireUI(k){const bk=()=>setUI(G.st=='pause'?'pause':'');let h='…';try{const t=await(await fetch(k=='conf'?'confidentialite.html':AU('CREDITS.txt'))).text();if(k=='conf'){const d=new DOMParser().parseFromString(t,'text/html');h=d.querySelector('main').innerHTML}else h='<pre>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>'}catch(e){h=''}
+ ov(`<h2>${tr(k=='conf'?'conf':'creds')}</h2><div class="lire" dir="ltr">${h}</div>${bt('lirex',tr('close'),'w')}`,{c:'big',back:bk});lireUI.b=bk}
+/* bouton Retour : comme la touche Échap ; au menu, deux appuis pour quitter */
+let bkT=0;function retour(){if(cineR){cineR.end();return}if(G.rv)return void rvEnd();if(!$('ov').hidden){ovBack?.();return}if(!$('map').hidden){screen('menu');menuUI();return}if(G.st=='run'){if(!G.lu)pauseUI();return}if(G.st=='menu'){if(performance.now()-bkT<2200)return void plug('App')?.exitApp();bkT=performance.now();pop2(tr('quit'))}}
+function natif(){const A=plug('App');if(!A)return;A.addListener('backButton',retour);A.addListener('pause',()=>{if(G.st=='run')pauseUI();AC?.suspend?.()});A.addListener('resume',()=>AC?.resume?.())}
+async function partNat(bl,nom,txt){const F=plug('Filesystem'),H=plug('Share');if(!F||!H)return 0;try{const b=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl)});const{uri}=await F.writeFile({path:nom,data:b,directory:'CACHE'});await H.share({text:txt,files:[uri]})}catch(e){}return 1}

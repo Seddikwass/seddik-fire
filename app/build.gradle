@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+def ads = new groovy.json.JsonSlurper().parse(rootProject.file('ads.json'))
+def essai = ads.test
+android {
+  namespace 'tn.seddik.run'
+  compileSdk 36
+  defaultConfig {
+    applicationId 'tn.seddik.run'
+    minSdk 24
+    targetSdk 36
+    versionCode Integer.parseInt(rootProject.file('version.txt').text.trim())
+    versionName '1.' + rootProject.file('version.txt').text.trim()
+    manifestPlaceholders = [admob: essai ? 'ca-app-pub-3940256099942544~3347511713' : ads.appId]
+  }
+  buildFeatures { buildConfig true }
+  buildTypes { release { minifyEnabled false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  lint { checkReleaseBuilds false; abortOnError false }
+}
+dependencies {
+  implementation 'com.google.android.gms:play-services-ads:25.5.0'
+  implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}

@@ -1,0 +1,7 @@
+{
+  "_comment": "Tant que test vaut true : publicités de TEST de Google (aucun revenu, aucun risque pour le compte). Pour le vrai : mettre les trois identifiants du compte AdMob et passer test à false.",
+  "test": true,
+  "appId": "",
+  "rewarded": "",
+  "interstitial": ""
+}

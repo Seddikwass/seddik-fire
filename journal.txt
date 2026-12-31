@@ -1,0 +1,48 @@
+menu après 50 s
+[...document.querySelectorAll('[data-a=close]')].map(b=>b.click()).length => 1
+getComputedStyle(document.documentElement).getPropertyValue('--st')+' '+innerWidth+'x'+innerHeight+' '+JSON.stringify(window.ADS) => 49px 412x915 {"r":"ca-app-pub-3940256099942544/5224354917","i":"ca-app-pub-3940256099942544/1033173712"}
+pub prête 1 : false,false
+pub prête 2 : true,true
+document.getElementById('bshop').click() => 
+JSON.parse(localStorage.ejri1).dt => 1000
+(document.querySelector('[data-a="ad:bon"]')||{click(){return 0}}).click() => 
+JSON.parse(localStorage.ejri1).dt+' dinars, '+document.visibilityState => 1300 dinars, visible
+[...document.querySelectorAll('[data-a=close]')].map(b=>b.click()).length => 1
+SRApp.adShow(1) => 
+localStorage.setItem('ejri1',JSON.stringify({...JSON.parse(localStorage.ejri1),tu:1,unl:12}));location.reload() => 
+document.visibilityState+' '+!document.getElementById('load') => visible true
+document.getElementById('play').click() => 
+(document.querySelector('.btn.go[data-a^="stage"]')||{click(){}}).click() => 
+[...document.querySelectorAll('#ov .btn')].map(b=>b.dataset.a).join() => resume,restart,mis,snd,quit
+12-31 12:50:03.977  2777  2777 E chromium: [1231/125003.977714:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-31 12:50:06.786  1563  3147 I Ads     : Parental control value is stale. Refreshing.
+12-31 12:50:06.786  1563  3147 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-31 12:50:06.787  1563  3147 I Ads     : Initialized AdMob in container 25.26.35 (260800-{{cl}})
+12-31 12:50:42.634  1563  4210 I Ads     : Initialized AdMob in container 25.26.35 (260800-{{cl}})
+12-31 12:51:43.288  2453  2453 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-31 12:51:45.884  2453  4975 I Ads     : This request is sent from a test device.
+12-31 12:51:46.265  2453  4720 W Ads     : Invoke Firebase method getInstance error.
+12-31 12:51:46.265  2453  4720 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-31 12:51:46.315  2453  4975 I Ads     : This request is sent from a test device.
+12-31 12:51:47.111  2453  4959 W Ads     : Not retrying to fetch app settings
+12-31 12:51:50.561  2453  2453 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1116)
+12-31 12:51:51.557  2453  4962 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-31 12:51:51.558  2453  4962 I Ads     : HTTP timeout: 60000 milliseconds.
+12-31 12:51:51.587  2453  4800 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-31 12:51:51.587  2453  4800 I Ads     : HTTP timeout: 60000 milliseconds.
+12-31 12:51:55.109  2453  2453 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-31 12:51:57.661  2453  2453 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-31 12:51:57.661  2453  2453 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-31 12:51:57.661  2453  2453 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-31 12:51:57.661  2453  2453 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-31 12:51:57.661  2453  2453 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-31 12:51:57.661  2453  2453 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://www.gstatic.com/mysidia/40ac1ac94340c1e30137f268a45c6d46.js?tag=addon/rewarded_video:506)
+12-31 12:53:04.805  2453  4975 I Ads     : This request is sent from a test device.
+12-31 12:53:06.253  2453  5355 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-31 12:53:06.253  2453  5355 I Ads     : HTTP timeout: 60000 milliseconds.
+12-31 12:53:26.433  2453  4975 I Ads     : This request is sent from a test device.
+12-31 12:53:27.619  2453  5444 I Ads     : SDK version: afma-sdk-a-v263305000.263305000.0
+12-31 12:53:27.619  2453  5444 I Ads     : HTTP timeout: 60000 milliseconds.
+pid 2453
+        TOTAL   173856   123700     9628        0   371364    83159    67730    10451
+           TOTAL PSS:   173856            TOTAL RSS:   371364      TOTAL SWAP (KB):        0

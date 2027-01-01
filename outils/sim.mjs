@@ -1,0 +1,5 @@
+import * as G from './out/regles.js';
+const N=24,st=Array.from({length:N},()=>({gem:0,up:{mur:0,or:0,arme:0}})),r=[];
+function bot(n,up,sf){const g=G.partie(n,up,sf);let a=0;while(!g.fin&&g.t<2500){a-=.05;if(a<=0){a=.6;let m=false;for(let i=0;i<15&&!m;i++)for(let j=0;j<15&&!m;j++)if(i!==j&&g.grid[i]&&g.grid[j]&&g.grid[i].f===g.grid[j].f&&g.grid[i].l===g.grid[j].l)m=G.poser(g,i,j);if(!m&&G.recruter(g)<0&&!g.act)G.lancer(g);if(g.charge>=G.CHARGE&&g.en.length>5)G.ruee(g)}G.pas(g,.05);g.ev=[]}return g}
+for(let n=1;n<=40;n++){let w=0,s=0,t=0;for(const S of st){const g=bot(n,S.up);if(g.fin==='gagne'){w++;s+=G.etoiles(g)}t+=g.t;S.gem+=g.fin==='gagne'?G.gainVictoire(g,G.etoiles(g)):G.gainDefaite(g);for(;;){const k=['arme','mur','or'].sort((a,b)=>S.up[a]-S.up[b])[0];if(S.up[k]<G.UPMAX&&S.gem>=G.prix(S.up[k])){S.gem-=G.prix(S.up[k]);S.up[k]++}else break}}r.push(n+':'+Math.round(w/N*100)+'%/'+(s/Math.max(1,w)).toFixed(1)+'/'+Math.round(t/N)+'s')}
+console.log(r.join('  '),st[0].up);console.log('sans fin',Array.from({length:8},()=>bot(20,{mur:5,or:5,arme:5},true).vague).join());
